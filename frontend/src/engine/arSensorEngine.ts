@@ -1,0 +1,267 @@
+import {
+  calculateArDistanceMeters,
+  calculateArBearingDegrees,
+  getSignedAngleDifference,
+  normalizeDegrees,
+} from "./arGeoEngine";
+
+import type {
+  ArCoordinates,
+} from "../types/ar";
+
+export const AR_REQUIRED_ACCURACY_METERS =
+  25;
+
+export const AR_REQUIRED_STABLE_GPS_SAMPLES =
+  3;
+
+export const AR_REQUIRED_STABLE_HEADING_SAMPLES =
+  6;
+
+export const AR_MAX_ORIENTATION_AGE_MS = 1000;
+export const AR_MAX_GPS_AGE_MS = 10000;
+
+// Margen de prueba para fijar el rumbo. No expresa precisión magnética.
+const MAX_REFERENCE_HEADING_SPREAD_DEGREES = 8;
+export type ArHeadingReading = { degrees: number; atMs: number };
+
+export function getStableArReferenceHeading(
+  readings: ArHeadingReading[],
+  nowMs: number
+): number | null {
+  if (readings.length !== AR_REQUIRED_STABLE_HEADING_SAMPLES) return null;
+  const newest = readings[readings.length - 1];
+  if (nowMs - newest.atMs > AR_MAX_ORIENTATION_AGE_MS) return null;
+
+  // También admite sensores lentos si las lecturas son continuas.
+  const latest = newest.degrees;
+  const offsets = readings.map(({ degrees }) => getSignedAngleDifference(degrees, latest));
+  const spread = Math.max(...offsets) - Math.min(...offsets);
+  // Usar rumbo y postura de la misma lectura evita el retraso del indicador visual.
+  return spread <= MAX_REFERENCE_HEADING_SPREAD_DEGREES ? latest : null;
+}
+
+type OrientationPermissionConstructor =
+  typeof DeviceOrientationEvent & {
+    requestPermission?: () => Promise<
+      "granted" | "denied"
+    >;
+  };
+
+type CompassOrientationEvent =
+  DeviceOrientationEvent & {
+    webkitCompassHeading?: number;
+    webkitCompassAccuracy?: number;
+  };
+
+export type NormalizedHeading = {
+  degrees: number;
+  isAbsolute: boolean;
+};
+
+export function calculateArCompassHeading(
+  alphaDegrees: number,
+  betaDegrees: number,
+  gammaDegrees: number
+): number {
+  const toRadians = Math.PI / 180;
+  const alpha =
+    alphaDegrees * toRadians;
+  const beta =
+    betaDegrees * toRadians;
+  const gamma =
+    gammaDegrees * toRadians;
+
+  const cosineGamma = Math.cos(gamma);
+  const cosineAlpha = Math.cos(alpha);
+  const sineBeta = Math.sin(beta);
+  const sineGamma = Math.sin(gamma);
+  const sineAlpha = Math.sin(alpha);
+
+  const vectorX =
+    -cosineAlpha * sineGamma -
+    sineAlpha * sineBeta *
+      cosineGamma;
+
+  const vectorY =
+    -sineAlpha * sineGamma +
+    cosineAlpha * sineBeta *
+      cosineGamma;
+
+  return normalizeDegrees(
+    Math.atan2(
+      vectorX,
+      vectorY
+    ) *
+      180 /
+      Math.PI
+  );
+}
+
+export async function requestArOrientationPermission(): Promise<boolean> {
+  if (
+    typeof window === "undefined" ||
+    typeof DeviceOrientationEvent ===
+      "undefined"
+  ) {
+    return false;
+  }
+
+  const constructor =
+    DeviceOrientationEvent as
+      OrientationPermissionConstructor;
+
+  if (!constructor.requestPermission) {
+    return true;
+  }
+
+  return (
+    await constructor.requestPermission()
+  ) === "granted";
+}
+
+export function getHeadingFromOrientation(
+  event: DeviceOrientationEvent
+): NormalizedHeading | null {
+  const compassEvent =
+    event as CompassOrientationEvent;
+
+  if (
+    typeof compassEvent.webkitCompassHeading ===
+      "number" &&
+    Number.isFinite(
+      compassEvent.webkitCompassHeading
+    )
+  ) {
+    return {
+      degrees: normalizeDegrees(
+        compassEvent.webkitCompassHeading
+      ),
+      isAbsolute: true,
+    };
+  }
+
+  if (
+    typeof event.alpha !== "number" ||
+    typeof event.beta !== "number" ||
+    typeof event.gamma !== "number" ||
+    !Number.isFinite(event.alpha) ||
+    !Number.isFinite(event.beta) ||
+    !Number.isFinite(event.gamma)
+  ) {
+    return null;
+  }
+
+  return {
+    degrees: calculateArCompassHeading(
+      event.alpha,
+      event.beta,
+      event.gamma
+    ),
+    isAbsolute: event.absolute === true,
+  };
+}
+
+export function smoothArHeading(
+  previousDegrees: number | null,
+  nextDegrees: number,
+  strength = 0.1
+): number {
+  if (previousDegrees === null) {
+    return normalizeDegrees(nextDegrees);
+  }
+
+  const difference =
+    getSignedAngleDifference(
+      nextDegrees,
+      previousDegrees
+    );
+
+  /*
+   * El magnetómetro suele oscilar incluso con el teléfono quieto.
+   * Conservamos un pequeño punto muerto y limitamos cada corrección
+   * para que la escena no salte de lado a lado.
+   */
+  if (Math.abs(difference) < 1.5) {
+    return normalizeDegrees(
+      previousDegrees
+    );
+  }
+
+  const step = Math.max(
+    -4,
+    Math.min(4, difference * strength)
+  );
+
+  return normalizeDegrees(
+    previousDegrees + step
+  );
+}
+
+/** Filtra únicamente el punto de vista AR. Una lectura aislada no mueve la cámara. */
+export function createArPositionFilter() {
+  let anchor: ArCoordinates | null = null;
+  let pending: { point: ArCoordinates; time: number } | null = null;
+  return {
+    interrupt() { pending = null; },
+    update(point: ArCoordinates, time: number): ArCoordinates {
+      if (!anchor) return (anchor = point);
+      const accuracy = point.accuracyMeters ?? AR_REQUIRED_ACCURACY_METERS;
+      if (calculateArDistanceMeters(anchor, point) <= Math.max(2, accuracy)) {
+        pending = null;
+        return anchor;
+      }
+      if (pending && time - pending.time <= AR_MAX_GPS_AGE_MS) {
+        const angle = getSignedAngleDifference(
+          calculateArBearingDegrees(anchor, point), calculateArBearingDegrees(anchor, pending.point)
+        );
+        // Dos lecturas compatibles con desplazamiento peatonal confirman la salida del margen GPS.
+        const maxSeparation = Math.max(accuracy, pending.point.accuracyMeters ?? accuracy, 4) * 2 +
+          3 * (time - pending.time) / 1000;
+        if (Math.abs(angle) <= 60 && calculateArDistanceMeters(pending.point, point) <= maxSeparation) {
+          const deltaLongitude = getSignedAngleDifference(point.longitude, pending.point.longitude);
+          anchor = {
+            latitude: (pending.point.latitude + point.latitude) / 2,
+            longitude: getSignedAngleDifference(pending.point.longitude + deltaLongitude / 2, 0),
+            accuracyMeters: Math.max(accuracy, pending.point.accuracyMeters ?? accuracy),
+          };
+          pending = null;
+          return anchor;
+        }
+      }
+      pending = { point, time };
+      return anchor;
+    },
+  };
+}
+
+export async function requestRearCameraStream(): Promise<MediaStream> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error(
+      "camera-not-supported"
+    );
+  }
+
+  return navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: {
+      facingMode: {
+        ideal: "environment",
+      },
+      width: {
+        ideal: 1280,
+      },
+      height: {
+        ideal: 720,
+      },
+    },
+  });
+}
+
+export function stopArCameraStream(
+  stream: MediaStream | null
+) {
+  stream?.getTracks().forEach(
+    (track) => track.stop()
+  );
+}
