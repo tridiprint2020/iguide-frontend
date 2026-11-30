@@ -216,3 +216,16 @@
   .ar-level-info h1 { margin-bottom: 2px; }
   .ar-align-panel { bottom: 12px; max-height: 65dvh; }
 }
+
+.ar-help-link, .ar-compass-label a { display: inline-block; color: #86e8ef; font-size: .83rem; padding: .45rem; pointer-events: auto; }
+.ar-level-info .ar-help-link { display: block; }
+.ar-compass-guide { position: absolute; z-index: 14; inset: 0; pointer-events: none; }
+.ar-compass-beam { position: absolute; top: 0; height: 50%; width: 3px; border-radius: 2px; background: #ff52e4; box-shadow: 0 0 8px #fc2ac1; }
+.ar-compass-label { position: absolute; top: 50%; transform: translate(-50%,-100%); min-width: 72px; width: max-content; max-width: 38%; padding: .5rem .6rem; text-align: center; color: white; background: #161021ee; border: 1px solid #ee86dd; border-radius: .75rem; }
+.ar-compass-label span { display: flex; align-items: center; justify-content: center; gap: .35rem; font-weight: 750; }
+.ar-compass-label strong, .ar-compass-label small { display: block; }
+.ar-compass-label strong { color: #6fe6ef; }
+.ar-compass-label small { font-size: .76rem; }
+.ar-compass-guide.is-waiting { z-index: 16; }
+.ar-compass-guide.is-waiting .ar-compass-label { top: 38%; }
+.ar-compass-guide.is-waiting .ar-compass-beam { height: 38%; }

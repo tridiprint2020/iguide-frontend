@@ -5,28 +5,21 @@ import {
 
 import {
   CalendarDays,
+  Link2,
   Download,
-  Footprints,
-  Heart,
   MapPin,
-  MessageCircleHeart,
-  Repeat2,
   Share2,
 } from "lucide-react";
 
-import {
-  getFavorite,
-  setFavoriteReaction,
-} from "../data/user";
+import { PlaceReactions } from "./PlaceReactions";
+import { getMemoryShareUrl } from "../engine/memoryPlaceLink";
 
 import MemoryMapCanvas from "./sharing/MemoryMapCanvas";
 import MemoryRouteGraphic from "./sharing/MemoryRouteGraphic";
 
 import logo from "../assets/branding/logo-dark-bg.png";
 
-import type {
-  FavoriteReaction,
-} from "../types/user/user";
+
 
 import type {
   MemoryCardData,
@@ -43,16 +36,6 @@ type Props = {
   data: MemoryCardData;
   onShare: () => void | Promise<void>;
   onDownload?: () => void | Promise<void>;
-};
-
-type ReactionOption = {
-  id: FavoriteReaction;
-  label: string;
-  compactLabel: string;
-  icon:
-    | typeof Heart
-    | typeof MessageCircleHeart
-    | typeof Repeat2;
 };
 
 const MAGENTA_SOFT = "#FF65DF";
@@ -73,27 +56,6 @@ const AUTOMATIC_NOTES = [
   "este punto forma parte de mi recorrido hacia",
   "llegué a",
   "un momento registrado durante mi recorrido",
-];
-
-const REACTIONS: ReactionOption[] = [
-  {
-    id: "loved",
-    label: "Me encantó",
-    compactLabel: "Me encantó",
-    icon: Heart,
-  },
-  {
-    id: "recommended",
-    label: "Lo recomiendo",
-    compactLabel: "Recomiendo",
-    icon: MessageCircleHeart,
-  },
-  {
-    id: "must_try",
-    label: "Quiero repetir",
-    compactLabel: "Repetir",
-    icon: Repeat2,
-  },
 ];
 
 function isUserNote(note?: string): boolean {
@@ -162,13 +124,8 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
         data.title.trim().toLocaleLowerCase()
     );
 
-    const [
-      reactionSelection,
-      setReactionSelection,
-    ] = useState<{
-      experienceId: string;
-      reaction: FavoriteReaction;
-    } | null>(null);
+    const [copyMessage, setCopyMessage] = useState("");
+    const shareUrl = getMemoryShareUrl(data);
 
     const [
       isDownloading,
@@ -179,14 +136,6 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
       isSharing,
       setIsSharing,
     ] = useState(false);
-
-    const selectedReaction =
-      experienceId &&
-      reactionSelection?.experienceId === experienceId
-        ? reactionSelection.reaction
-        : experienceId
-          ? getFavorite(experienceId)?.reaction ?? null
-          : null;
 
     const formattedDistance =
       `${data.stats.totalDistanceKm.toFixed(2)} km`;
@@ -200,20 +149,6 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
           point.type === "finish" ||
           point.type === "abort"
       ) ?? false;
-
-    function handleReaction(
-      reaction: FavoriteReaction
-    ) {
-      if (!experienceId) {
-        return;
-      }
-
-      setFavoriteReaction(experienceId, reaction);
-      setReactionSelection({
-        experienceId,
-        reaction,
-      });
-    }
 
     async function handleDownloadClick() {
       if (!onDownload || isDownloading) {
@@ -651,96 +586,9 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
         </section>
 
         {/* Controles de la app: no forman parte de la imagen exportada. */}
-        {experienceId && (
-          <section
-            data-export-ignore="true"
-            style={{
-              padding: "14px 14px 0",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                marginBottom: "9px",
-                color: "rgba(255,255,255,0.48)",
-                fontSize: "8px",
-                fontWeight: 850,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-              }}
-            >
-              <Footprints size={13} color={CYAN} />
-              {tx("¿Qué te dejó esta experiencia?")}
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns:
-                  "repeat(3, minmax(0, 1fr))",
-                gap: "7px",
-              }}
-            >
-              {REACTIONS.map((reaction) => {
-                const Icon = reaction.icon;
-                const selected =
-                  selectedReaction === reaction.id;
-
-                return (
-                  <button
-                    key={reaction.id}
-                    type="button"
-                    onClick={() =>
-                      handleReaction(reaction.id)
-                    }
-                    aria-pressed={selected}
-                    title={tx(reaction.label)}
-                    style={{
-                      minWidth: 0,
-                      minHeight: "50px",
-                      padding: "7px 5px",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: "4px",
-                      borderRadius: "13px",
-                      border: selected
-                        ? "1px solid rgba(255,32,206,0.58)"
-                        : "1px solid rgba(255,255,255,0.08)",
-                      background: selected
-                        ? "linear-gradient(145deg, rgba(255,32,206,0.20), rgba(18,19,31,0.98))"
-                        : "rgba(255,255,255,0.035)",
-                      color: selected
-                        ? MAGENTA_SOFT
-                        : "rgba(255,255,255,0.68)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <Icon
-                      size={17}
-                      strokeWidth={selected ? 2.2 : 1.7}
-                    />
-                    <span
-                      style={{
-                        maxWidth: "100%",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        fontSize: "8px",
-                        fontWeight: 800,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {tx(reaction.compactLabel)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
+        {experienceId && <section data-export-ignore="true" style={{ padding: "0 14px" }}>
+          <PlaceReactions experienceId={experienceId} />
+        </section>}
 
         <footer
           data-export-ignore="true"
@@ -820,6 +668,15 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
                   : tx("Compartir momento")}
             </button>
           </div>
+          {shareUrl && <button type="button" className="memory-copy-link" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(shareUrl);
+              setCopyMessage(tx("Enlace copiado."));
+            } catch {
+              setCopyMessage(shareUrl);
+            }
+          }}><Link2 size={15} aria-hidden="true" />{tx("Copiar enlace del lugar")}</button>}
+          {copyMessage && <p role="status" className="memory-link-feedback">{copyMessage}</p>}
         </footer>
       </article>
     );

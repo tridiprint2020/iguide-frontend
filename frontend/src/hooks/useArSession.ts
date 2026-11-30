@@ -240,7 +240,14 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
 
       const openedAt = performance.now();
       silenceTimer = setInterval(() => {
-        if (!stale && performance.now() - (orientationAt ?? openedAt) > 3000) {
+        const now = performance.now();
+        if (usableGpsAt !== null && now - usableGpsAt > AR_MAX_GPS_AGE_MS) {
+          usableGpsAt = null;
+          gpsCount = 0;
+          positionFilter.interrupt();
+          patch({ ...viewState(), gpsMeasuredAtMs: null });
+        }
+        if (!stale && now - (orientationAt ?? openedAt) > 3000) {
           stale = true;
           patch({ orientationStale: true });
         }
@@ -281,7 +288,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
         });
       }, error => {
         if (!active) return;
-        if ((reference || horizonDiagnostics) && (error.code === 2 || error.code === 3)) {
+        if (error.code === 2 || error.code === 3) {
           usableGpsAt = null;
           gpsCount = 0;
           positionFilter.interrupt();

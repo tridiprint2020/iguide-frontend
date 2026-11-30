@@ -7,6 +7,8 @@ import type {
 const STORAGE_KEY =
   "iguide_user_profile";
 
+let sessionProfile: UserProfile | null = null;
+
 const defaultUser: UserProfile = {
   name: "Explorador",
 
@@ -117,10 +119,9 @@ export function loadUserProfile():
     return cloneDefaultUser();
   }
 
-  const storedData =
-    localStorage.getItem(
-      STORAGE_KEY
-    );
+  let storedData: string | null;
+  try { storedData = localStorage.getItem(STORAGE_KEY); }
+  catch { return sessionProfile ?? cloneDefaultUser(); }
 
   if (!storedData) {
     const initialProfile =
@@ -188,10 +189,8 @@ export function saveUserProfile(
     return;
   }
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(profile)
-  );
+  sessionProfile = profile;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch { /* Disponible durante esta visita. */ }
 
   /*
    * Permite que otros componentes sincronicen
@@ -336,56 +335,31 @@ export function toggleFavorite(
   return profile;
 }
 
-/**
- * Cambia la valoración positiva.
- * Si aún no estaba guardado, lo crea.
- */
-export function setFavoriteReaction(
-  experienceId: string,
-  reaction: FavoriteReaction
-): UserProfile {
-  const profile =
-    loadUserProfile();
+export function getFavoriteReactions(favorite: UserFavorite | null): FavoriteReaction[] {
+  if (!favorite) return [];
+  const allowed: FavoriteReaction[] = ["loved", "recommended", "must_try"];
+  const stored = Array.isArray(favorite.reactions) ? favorite.reactions : [favorite.reaction];
+  const positive = [...new Set(stored.filter(reaction => allowed.includes(reaction)))];
+  return positive.length ? positive : ["saved"];
+}
 
-  const now =
-    Date.now();
-
-  const existing =
-    profile.favorites.find(
-      (favorite) =>
-        favorite.experienceId ===
-        experienceId
-    );
-
-  if (existing) {
-    profile.favorites =
-      profile.favorites.map(
-        (favorite) =>
-          favorite.experienceId ===
-          experienceId
-            ? {
-                ...favorite,
-                reaction,
-                updatedAt: now,
-              }
-            : favorite
-      );
-  } else {
-    profile.favorites = [
-      ...profile.favorites,
-      {
-        experienceId,
-        reaction,
-        createdAt: now,
-        updatedAt: now,
-      },
-    ];
-  }
-
-  saveUserProfile(
-    profile
-  );
-
+export function togglePlaceReaction(experienceId: string, reaction: Exclude<FavoriteReaction, "saved">): UserProfile {
+  const profile = loadUserProfile();
+  const existing = profile.favorites.find(favorite => favorite.experienceId === experienceId);
+  const prior = getFavoriteReactions(existing ?? null).filter(value => value !== "saved");
+  const positive = prior.includes(reaction) ? prior.filter(value => value !== reaction) : [...prior, reaction];
+  const now = Date.now();
+  const favorite: UserFavorite = {
+    experienceId,
+    reaction: positive.at(-1) ?? "saved",
+    reactions: positive.length ? positive : ["saved"],
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
+  profile.favorites = existing
+    ? profile.favorites.map(item => item.experienceId === experienceId ? favorite : item)
+    : [...profile.favorites, favorite];
+  saveUserProfile(profile);
   return profile;
 }
 

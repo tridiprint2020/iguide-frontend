@@ -182,6 +182,13 @@ test("un fallo temporal de GPS conserva el horizonte y exige datos nuevos para r
   await locate(); assert.equal(await recenter(), true);
 });
 
+test("un tiempo de espera GPS inicial conserva la cámara y permite recuperar la misión", async () => {
+  await start(); await hold();
+  await act(async () => gpsError({ code: 3 }));
+  assert.equal(session.phase, "locating"); assert.ok(session.cameraStream);
+  await locate(); assert.equal(session.phase, "ready");
+});
+
 test("retirar permiso de ubicación cierra la sesión y los recursos", async () => {
   await ready(); await act(async () => gpsError({ code: 1 }));
   assert.equal(session.phase, "error"); assert.equal(stoppedTracks, 1); assert.equal(gps, null);

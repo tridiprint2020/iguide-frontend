@@ -4,6 +4,16 @@
  * allowing the whole interface to share one central dictionary.
  */
 const en: Record<string, string> = {
+  "Tu opinión del lugar": "Your take on this place",
+  "Copiar enlace del lugar": "Copy place link",
+  "Enlace copiado.": "Link copied.",
+  "Guía por brújula": "Compass guide",
+  "Gira a la izquierda": "Turn left",
+  "Gira a la derecha": "Turn right",
+  "Esperando el rumbo del teléfono.": "Waiting for the phone’s compass.",
+  "La entrada está dentro del margen del GPS.": "The entrance is within GPS accuracy.",
+  "Orientación de la misión": "Mission guidance",
+  "Ver mapa mientras se obtiene la señal": "Open the map while waiting for a signal",
   "Álbum de fotos": "Photo album",
   "Centra la puerta en el recuadro antes de capturar.": "Center the door in the frame before capturing.",
   "Guía de nivelación": "Horizon guide",

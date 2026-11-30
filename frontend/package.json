@@ -12,7 +12,8 @@
     "test:ar-field": "node --experimental-strip-types scripts/test-ar-field-coherence.mjs",
     "test:ar-beacon": "node --experimental-strip-types --test scripts/test-ar-beacon-label.mjs",
     "test:ar-horizon": "node --experimental-strip-types --test scripts/test-ar-horizon.mjs scripts/test-ar-session.mjs",
-    "test:ar-facade": "node --experimental-strip-types --test scripts/test-ar-facade.mjs"
+    "test:ar-facade": "node --experimental-strip-types --test scripts/test-ar-facade.mjs",
+    "postbuild": "node --experimental-strip-types scripts/build-place-pages.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

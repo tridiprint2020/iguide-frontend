@@ -1,0 +1,7 @@
+.place-reactions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .4rem; margin-top: .65rem; }
+.place-reactions button { min-height: 44px; min-width: 0; display: flex; gap: .32rem; flex-wrap: wrap; justify-content: center; align-items: center; padding: .45rem .2rem; border: 1px solid #545367; border-radius: .8rem; color: #e7e8ee; background: #171622; font: inherit; font-size: .8rem; cursor: pointer; }
+.place-reactions button[aria-pressed="true"] { color: #fff; border-color: #ff89e5; background: #542346; font-weight: 750; }
+.place-reactions button[aria-pressed="true"] svg { fill: #d861b5; stroke: #fff; }
+.place-reactions button:focus-visible, .memory-copy-link:focus-visible { outline: 2px solid #69e4ef; outline-offset: 2px; }
+.memory-copy-link { display: inline-flex; align-items: center; gap: .4rem; min-height: 42px; margin-top: .25rem; border: 0; background: transparent; color: #91e9f0; font: inherit; font-size: .82rem; cursor: pointer; }
+.memory-link-feedback { color: #cee9ef; font-size: .82rem; margin: 0; overflow-wrap: anywhere; }

@@ -1,8 +1,7 @@
 import { AR_MAX_GPS_AGE_MS, AR_REQUIRED_ACCURACY_METERS, AR_REQUIRED_STABLE_GPS_SAMPLES } from "./arSensorEngine";
 
-const endpoint = (import.meta.env?.VITE_SUPABASE_URL ?? "").trim().replace(/\/$/, "");
-const publicKey = (import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
-export const facadeConfigured = /^https:\/\/[a-z0-9.-]+$/i.test(endpoint) && /^sb_publishable_[\w-]+$/.test(publicKey);
+import { pilotConfigured as facadeConfigured, pilotRequest as api } from "./pilotApi";
+export { facadeConfigured };
 export const FACADE_PILOT_ID = "HOT-0103";
 export const FACADE_RANGE_METERS = 100;
 export const FACADE_CONSENT = "facade-v1";
@@ -15,15 +14,6 @@ export function canUseFacade(missionId: string | null, distance: number | undefi
     now >= fix.gpsMeasuredAtMs && now - fix.gpsMeasuredAtMs <= AR_MAX_GPS_AGE_MS;
 }
 
-async function api(path: string, options: RequestInit = {}, token?: string) {
-  if (!facadeConfigured) throw Error("unconfigured");
-  const headers = new Headers(options.headers);
-  headers.set("apikey", publicKey);
-  if (options.body) headers.set("Content-Type", "application/json");
-  if (token) headers.set("Authorization", "Bearer " + token);
-  const response = await fetch(endpoint + path, { ...options, headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
-  return response;
-}
 export async function getFacadeReferences(missionId: string, signal: AbortSignal): Promise<string[]> {
   const response = await api("/rest/v1/iguide_facade_references?select=signature&mission_id=eq." +
     encodeURIComponent(missionId) + "&order=approved_at.desc&limit=48", { signal });

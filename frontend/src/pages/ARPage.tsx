@@ -30,6 +30,9 @@ import {
 
 import "../components/ar/ArPilot.css";
 import { getArDeviceQuaternion } from "../engine/arPoseEngine";
+import { getArCompassGuide } from "../engine/arCompassGuide";
+import { ArCompassGuide } from "../components/ar/ArCompassGuide";
+import { formatArDistance } from "../engine/arGeoEngine";
 import { ArLevelGuide } from "../components/ar/ArLevelGuide";
 import { FacadeContribution } from "../components/ar/FacadeContribution";
 import type { FacadeDraft } from "../components/ar/FacadeContribution";
@@ -109,6 +112,7 @@ function ARPage() {
   const [draft, setDraft] = useState<FacadeDraft | null>(null);
   const [checkingFacade, setCheckingFacade] = useState(false);
   const checkRef = useRef<AbortController | null>(null);
+  const [missionVisible, setMissionVisible] = useState(false);
   const [graphicsAvailable, setGraphicsAvailable] = useState(true);
   const session = useArSession(horizonDiagnostics);
   const {
@@ -213,6 +217,9 @@ function ARPage() {
   );
 
   const activeMissionPlacement = placements[0] ?? null;
+
+  const compassGuide = getArCompassGuide(activeMission, session);
+  const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
 
   const facadePilot = facadeConfigured && activeMissionId === FACADE_PILOT_ID;
   const withinFacadeRange = canUseFacade(activeMissionId, activeMissionPlacement?.distanceMeters, session);
@@ -360,12 +367,15 @@ function ARPage() {
       if (offerFacade && facadePilot && canUseFacade(activeMissionId, activeMissionPlacement?.distanceMeters, session)) {
         try { facadeFrame = readFacadeCrop(video); } catch { /* A missing crop must not interrupt a personal memory. */ }
       }
+      const capturedLabels = scene.getCaptureLabels();
+      const fallback = useCompassGuide && compassGuide?.direction === "ahead" && !capturedLabels.length ? compassGuide : null;
       const photo =
         await captureArCompositeBlob({
           video,
           overlayCanvas,
-          labels:
-            scene.getCaptureLabels(),
+          labels: fallback ? [{ title: journey.experience.title,
+            distanceText: formatArDistance(fallback.distance), xRatio: fallback.x, yRatio: 0.50, mission: true }] : capturedLabels,
+          compassBeamX: fallback?.x,
           missionTitle:
             journey.experience.title,
         });
@@ -474,6 +484,7 @@ function ARPage() {
           viewerPosition={viewerPosition}
           orientationReceivedAtMs={session.orientationReceivedAtMs}
           onRenderAvailability={setGraphicsAvailable}
+          onMissionVisibility={setMissionVisible}
           onSelect={setSelectedExperienceId}
         />
       )}
@@ -755,7 +766,10 @@ function ARPage() {
         </div>
       )}
 
-      {isStarting && !measuringLevel && <ArLevelGuide session={session} />}
+      {isStarting && !measuringLevel && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {(phase === "locating" || sessionReady) && !measuringLevel && !alignmentOpen && !draft &&
+        activeMission && useCompassGuide && compassGuide &&
+        <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
       {!isStarting && !sessionReady && !measuringLevel && (
         <section
           style={{
@@ -842,7 +856,7 @@ function ARPage() {
                   fontSize: "11px",
                 }}
               >
-                {errorMessage}
+                {errorMessage} <Link className="ar-help-link" to="/mapa">{tx("Ver mapa")}</Link>
               </p>
             )}
 
@@ -900,13 +914,13 @@ function ARPage() {
         </section>
       )}
 
-      {(sessionReady && (!graphicsAvailable || session.orientationStale || placements.length === 0) || measuringLevel) && (
+      {(sessionReady && ((!graphicsAvailable && !useCompassGuide) || session.orientationStale || placements.length === 0) || measuringLevel) && (
         <aside className="ar-places-notice">
           <div role="status">{!graphicsAvailable ? tx("El navegador no pudo dibujar el faro.") :
             sessionReady && session.orientationStale ? tx("Sin lecturas recientes de giro. Si ya estás girando, revisa el permiso de movimiento.") :
             measuringLevel ? tx("Midiendo el nivel. El faro necesita una lectura de brújula y GPS.") :
               activeMission ? tx("El destino aún no tiene coordenadas disponibles.") : tx("Elige una misión en el mapa para ver su faro.")}</div>
-          {sessionReady && placements.length === 0 && <Link className="ar-room-link" to="/mapa">{tx("Ver mapa")}</Link>}
+          {sessionReady && <Link className="ar-room-link" to="/mapa">{tx("Ver mapa")}</Link>}
         </aside>
       )}
 
@@ -941,7 +955,7 @@ function ARPage() {
 
       {sessionReady &&
         activeMissionPlacement &&
-        !alignmentOpen && missionTurnDirection && (
+        !alignmentOpen && !draft && !useCompassGuide && !session.orientationStale && missionTurnDirection && (
           <ArMissionDirectionGuide
             direction={
               missionTurnDirection

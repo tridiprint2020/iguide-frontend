@@ -5,6 +5,7 @@ import {
   renderMemoryCardBlob,
 } from "./memoryCardRenderEngine";
 import { tx } from "../i18n";
+import { memoryShareCaption, getMemoryShareUrl } from "./memoryPlaceLink";
 
 export interface SharePayload {
   title: string;
@@ -33,40 +34,6 @@ function sanitizeFileName(
       ""
     )
     .toLowerCase();
-}
-
-function buildShareText(
-  cardData: MemoryCardData
-): string {
-  const note =
-    cardData.note?.trim();
-  const memoryCount = cardData.stats.totalMemories;
-  const memorySummary =
-    memoryCount === 1
-      ? tx("1 recuerdo")
-      : tx("{{count}} recuerdos", { count: memoryCount });
-
-  const sections = [
-    tx("Estoy descubriendo {{title}} en {{city}} con I.GUIDE.", {
-      title: cardData.title,
-      city: cardData.city,
-    }),
-    note
-      ? `“${note}”`
-      : null,
-    `${cardData.stats.totalDistanceKm.toFixed(2)} km · ${memorySummary}`,
-    tx("No visites. Pertenece. Vive la ciudad como un local."),
-    "#IGuide #LiveLikeLocal #FeelTheCity",
-  ];
-
-  return sections
-    .filter(
-      (
-        section
-      ): section is string =>
-        Boolean(section)
-    )
-    .join("\n\n");
 }
 
 async function nativeShare(
@@ -191,7 +158,7 @@ export const shareEngine = {
       title:
         tx("Mi momento en {{title}}", { title: cardData.title }),
       text:
-        buildShareText(
+        memoryShareCaption(
           cardData
         ),
     };
@@ -232,7 +199,7 @@ export const shareEngine = {
     cardData: MemoryCardData
   ): Promise<string> {
     const text =
-      buildShareText(
+      memoryShareCaption(
         cardData
       );
 
@@ -250,9 +217,10 @@ export const shareEngine = {
   async copyShareLink(
     cardData: MemoryCardData
   ): Promise<string> {
-    return this.copyShareText(
-      cardData
-    );
+    const url = getMemoryShareUrl(cardData);
+    if (!url) return this.copyShareText(cardData);
+    await navigator.clipboard.writeText(url);
+    return url;
   },
 
   async shareAchievement(

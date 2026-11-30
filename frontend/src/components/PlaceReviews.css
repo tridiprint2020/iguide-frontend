@@ -1,0 +1,24 @@
+.place-reviews { margin: 12px 0; padding: 16px; border: 1px solid #343c4d; border-radius: 16px; background: #101522; color: #f5f7fb; font: inherit; }
+.place-reviews header, .review-choice, .review-scores { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.place-reviews header { justify-content: space-between; }
+.place-reviews h2 { margin: 0; font-size: 1.15rem; }
+.place-reviews p, .review-scores span, .place-reviews small { color: #c3ceda; line-height: 1.5; }
+.review-scores { margin-top: 10px; }
+.review-scores span, .place-reviews small { display: block; }
+.place-reviews button { min-height: 44px; padding: 6px 13px; border-radius: 10px; border: 1px solid #617082; color: inherit; background: #1a2332; font: inherit; cursor: pointer; }
+.place-reviews .review-action { color: #09232c; background: #63e1e4; font-weight: 700; }
+.place-reviews button:disabled { opacity: .55; cursor: default; }
+.place-reviews form { margin: 14px 0; }
+.place-reviews fieldset { border: 0; margin: 14px 0; padding: 0; }
+.place-reviews form > label { display: block; margin: 10px 0; }
+.place-reviews input:not([type=radio]), .place-reviews textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px; font: inherit; font-size: 1rem; color: inherit; background: #0b111c; border: 1px solid #63748a; border-radius: 8px; }
+.review-choice label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.review-stars { display: flex; flex-wrap: wrap; }
+.review-stars label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.review-stars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.review-stars span { color:#8592a3; font-size: 1.9rem; line-height: 1; }
+.review-stars span[data-filled="true"] { color: #ffd36c; }
+.review-stars input:focus-visible + span { outline: 2px solid #63e1e4; outline-offset: 2px; }
+.place-reviews ul { list-style: none; padding: 0; margin: 0; }
+.place-reviews li { border-top: 1px solid #343c4d; padding: 10px 0; overflow-wrap: anywhere; }
+.place-reviews li p { white-space: pre-wrap; margin: 4px 0; }

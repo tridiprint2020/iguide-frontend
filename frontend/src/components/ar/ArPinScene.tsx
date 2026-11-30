@@ -52,6 +52,7 @@ type ArPinSceneProps = {
   viewQuaternion: ArQuaternion | null;
   orientationReceivedAtMs: number | null;
   onRenderAvailability: (available: boolean) => void;
+  onMissionVisibility?: (visible: boolean) => void;
   calibrationRevision: number;
   screenOrientationDegrees: number;
   viewerPosition: ArWorldCoordinates;
@@ -105,6 +106,7 @@ export const ArPinScene =
       viewQuaternion,
       orientationReceivedAtMs,
       onRenderAvailability,
+      onMissionVisibility,
       calibrationRevision,
       screenOrientationDegrees,
       viewerPosition,
@@ -444,6 +446,7 @@ export const ArPinScene =
         new THREE.Vector3();
 
       let animationFrame = 0;
+      let priorVisible = false;
 
       const renderScene = () => {
         if (viewport.width <= 0 || viewport.height <= 0) {
@@ -467,6 +470,7 @@ export const ArPinScene =
         camera.updateMatrixWorld();
 
         captureLabels.clear();
+        let missionVisible = false;
 
         models.forEach(
           (model, experienceId) => {
@@ -549,6 +553,7 @@ export const ArPinScene =
             label.style.transform =
               `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
 
+            if (model.state === "mission") missionVisible = true;
             captureLabels.set(
               experienceId,
               {
@@ -574,6 +579,10 @@ export const ArPinScene =
           }
         );
 
+        if (priorVisible !== missionVisible) {
+          priorVisible = missionVisible;
+          onMissionVisibility?.(missionVisible);
+        }
         renderer.render(scene, camera);
       };
 
@@ -616,7 +625,7 @@ export const ArPinScene =
         cameraRef.current = null;
         framesPerSecondRef.current = 0;
       };
-    }, [onRenderAvailability]);
+    }, [onRenderAvailability, onMissionVisibility]);
 
     useEffect(() => {
       const scene = sceneRef.current;

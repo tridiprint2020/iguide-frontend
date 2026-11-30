@@ -27,6 +27,9 @@ import {
   catalog,
 } from "../data/catalog";
 
+import { placeForCode } from "../engine/memoryPlaceLink";
+import { PlaceReviews } from "../components/PlaceReviews";
+import { PlaceReactions } from "../components/PlaceReactions";
 import ExpeditionMap from "../components/ExpeditionMap";
 import MemoryPreviewModal from "../components/sharing/MemoryPreviewModal";
 
@@ -126,9 +129,7 @@ function getTypeLabel(
 }
 
 function Expedition() {
-  const {
-    slug,
-  } = useParams();
+  const { slug, code } = useParams();
 
   const navigate =
     useNavigate();
@@ -138,11 +139,7 @@ function Expedition() {
     startWalking,
   } = useJourney();
 
-  const expedition =
-    catalog.find(
-      (experience) =>
-        experience.slug === slug
-    ) ?? null;
+  const expedition = code ? placeForCode(code) : catalog.find(experience => experience.slug === slug);
 
   const [
     shareOpen,
@@ -764,7 +761,10 @@ function Expedition() {
               ? `${tx("Misión activa · Ver recorrido")} →`
               : `${tx("Comenzar misión")} →`}
           </button>
+          <PlaceReactions experienceId={expedition.experienceId} />
         </section>
+
+        <PlaceReviews key={expedition.experienceId} place={expedition.experienceId} />
 
         {/* EL MAPA ES EL PROTAGONISTA */}
         <ExpeditionMap

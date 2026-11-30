@@ -91,3 +91,56 @@ test("si el almacén rechaza una edición, la foto anterior sigue accesible", ()
   } finally { storage.setItem = write; }
   assert.equal(loadMemoryAlbum([hotel])[0].item.photo, oldPhoto);
 });
+
+const { getArCompassGuide } = await import("../src/engine/arCompassGuide.ts");
+const { placeCode, placeForCode, getMemoryShareUrl, memoryShareCaption } = await import("../src/engine/memoryPlaceLink.ts");
+const { createReviewService } = await import("../src/engine/travelerReviews.ts");
+
+test("todos los lugares admiten enlace directo, incluido un recuerdo antiguo y Wanka Palace", () => {
+  for (const place of catalog) assert.equal(placeForCode(placeCode(place.experienceId))?.experienceId, place.experienceId);
+  const base = "https://piloto.example";
+  assert.equal(getMemoryShareUrl(hotel, base), base + "/m/kiya/");
+  assert.equal(getMemoryShareUrl({title:hotel.title, city:hotel.city},base), base + "/m/kiya/");
+  assert.equal(getMemoryShareUrl({experienceId:"no-existe", title:hotel.title,city:hotel.city},base), null);
+  assert.equal(memoryShareCaption(hotel,base), hotel.title + " · " + hotel.city + "\n" + base + "/m/kiya/");
+  assert.equal(placeForCode("WANKA").slug,"hotel-wanka-palace");
+});
+
+test("un único GPS reciente permite orientar con brújula fresca aun sin 3D", () => {
+  const fix = { coordinates:{latitude:0,longitude:0}, gpsMeasuredAtMs:9000, measuredAccuracyMeters:4, stableGpsSamples:1,
+    headingDegrees:0, headingIsAbsolute:true, stableHeadingReady:true, orientationStale:false, orientationReceivedAtMs:9900, phase:"locating" };
+  const north={latitude:0.001,longitude:0};
+  assert.equal(getArCompassGuide(north,fix,10000).direction,"ahead");
+  assert.equal(getArCompassGuide({latitude:0,longitude:0.001},fix,10000).direction,"right");
+  assert.equal(getArCompassGuide({latitude:0,longitude:-0.001},fix,10000).direction,"left");
+  assert.equal(getArCompassGuide(north,{...fix,headingIsAbsolute:false},10000).direction,"gps");
+  assert.equal(getArCompassGuide(north,{...fix,orientationStale:true},10000).direction,"gps");
+  assert.equal(getArCompassGuide(fix.coordinates,fix,10000).direction,"close");
+  assert.equal(getArCompassGuide(north,fix,21000),null);
+});
+
+test("la lectura pública y la edición autenticada tienen permisos distintos", async () => {
+  const calls = [];
+  const api = createReviewService(async (path, options, token) => {
+    calls.push({path,options,token});
+    if (path.includes("/auth/v1/token")) return Response.json({ access_token:"test-session", expires_in:600 });
+    if (path.endsWith("iguide_submit_review")) {
+      if (JSON.parse(options.body).p_expected === "old") return Response.json({code:"40001"},{status:409});
+      return Response.json("new-version");
+    }
+    if (path.endsWith("iguide_remove_review")) return Response.json(false);
+    return Response.json([]);
+  });
+  await api.list("HOT-0103"); await api.totals("HOT-0103");
+  assert.equal(calls.at(-1).token,undefined);
+  const draft={stars:4,visited:false,alias:" A ",body:" Me interesa. "};
+  await assert.rejects(api.save("HOT-0103",draft,null),/session/);
+  await api.signIn("test@example.test","fixture");
+  assert.equal(await api.save("HOT-0103",draft,null),"new-version");
+  assert.equal(calls.at(-1).token,"test-session");
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),{p_place_id:"HOT-0103",p_stars:4,p_visited:false,p_alias:"A",p_body:"Me interesa.",p_expected:null});
+  await assert.rejects(api.save("HOT-0103",draft,"old"),/conflict/);
+  await assert.rejects(api.remove("HOT-0103","old"),/conflict/);
+  await api.signOut();
+  assert.equal(api.signedIn(),false);
+});

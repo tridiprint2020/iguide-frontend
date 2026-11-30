@@ -68,7 +68,7 @@ function JourneyUiCoordinator() {
   useEffect(() => {
     if (
       journey.screen !== "completed" ||
-      location.pathname === "/journey"
+      (location.pathname === "/journey" || /^\/(?:expedition|m)\//.test(location.pathname))
     ) {
       return;
     }
@@ -148,6 +148,8 @@ function TourRoutes() {
           path="/journey"
           element={<WalkingView />}
         />
+
+        <Route path="/m/:code" element={<Expedition />} />
 
         <Route
           path="/expedition/:slug"

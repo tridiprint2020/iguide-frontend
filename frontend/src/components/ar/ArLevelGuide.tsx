@@ -1,9 +1,10 @@
 import { getArDeviceQuaternion, getArViewTiltDegrees } from "../../engine/arPoseEngine";
 import { AR_REQUIRED_ACCURACY_METERS, AR_REQUIRED_STABLE_GPS_SAMPLES } from "../../engine/arSensorEngine";
+import { Link } from "react-router-dom";
 import { tx } from "../../i18n";
 import type { ArSensorSnapshot } from "../../types/ar";
 
-export function ArLevelGuide({ session }: { session: ArSensorSnapshot }) {
+export function ArLevelGuide({ session, hasPlace }: { session: ArSensorSnapshot; hasPlace: boolean }) {
   const sample = session.orientationSample;
   const tilt = sample && !session.orientationStale ? getArViewTiltDegrees(getArDeviceQuaternion(sample)) : null;
   const level = tilt && tilt.roll !== null && Math.abs(tilt.pitch) <= 6 && Math.abs(tilt.roll) <= 6;
@@ -31,6 +32,7 @@ export function ArLevelGuide({ session }: { session: ArSensorSnapshot }) {
       <p role="status">{tx(instruction)}</p>
       <small>{session.phase === "requesting" ? tx("Esperando permisos de la cámara y los sensores.") :
         (session.stableHeadingReady && !session.orientationStale ? tx("Rumbo listo.") : tx("Esperando brújula.")) + " " + gpsText}</small>
+      {hasPlace && <Link to="/mapa" className="ar-help-link">{tx("Ver mapa mientras se obtiene la señal")}</Link>}
     </div>
   </section>;
 }

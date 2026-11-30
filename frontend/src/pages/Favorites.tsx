@@ -27,7 +27,8 @@ import {
 import {
   loadUserProfile,
   removeFavorite,
-  setFavoriteReaction,
+  getFavoriteReactions,
+  togglePlaceReaction,
 } from "../data/user";
 
 import type {
@@ -103,7 +104,7 @@ const FILTERS: Array<{
   },
 ];
 
-const REACTION_OPTIONS: FavoriteReaction[] = [
+const REACTION_OPTIONS: Exclude<FavoriteReaction, "saved">[] = [
   "recommended",
   "loved",
   "must_try",
@@ -153,7 +154,7 @@ function Favorites() {
   const reactionCounts = useMemo(() => {
     return profile.favorites.reduce(
       (counts, favorite) => {
-        counts[favorite.reaction] += 1;
+        for (const reaction of getFavoriteReactions(favorite)) counts[reaction] += 1;
         return counts;
       },
       {
@@ -172,8 +173,7 @@ function Favorites() {
 
     return profile.favorites.filter(
       (favorite) =>
-        favorite.reaction ===
-        activeFilter
+        getFavoriteReactions(favorite).includes(activeFilter)
     );
   }, [
     activeFilter,
@@ -216,10 +216,10 @@ function Favorites() {
 
   function updateReaction(
     experienceId: string,
-    reaction: FavoriteReaction
+    reaction: Exclude<FavoriteReaction, "saved">
   ) {
     const updated =
-      setFavoriteReaction(
+      togglePlaceReaction(
         experienceId,
         reaction
       );
@@ -571,10 +571,7 @@ function Favorites() {
                   favorite,
                   experience,
                 }) => {
-                  const meta =
-                    REACTION_LABELS[
-                      favorite.reaction
-                    ];
+                  const reactions = getFavoriteReactions(favorite);
 
                   return (
                     <section
@@ -651,7 +648,7 @@ function Favorites() {
                               fontWeight: 850,
                             }}
                           >
-                            {meta.icon} {tx(meta.label)}
+                            {reactions.map(value => tx(REACTION_LABELS[value].label)).join(" · ")}
                           </span>
                         </div>
 
@@ -671,13 +668,13 @@ function Favorites() {
                                 ];
 
                               const active =
-                                favorite.reaction ===
-                                reaction;
+                                reactions.includes(reaction);
 
                               return (
                                 <button
                                   key={reaction}
                                   type="button"
+                                  aria-pressed={active}
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     updateReaction(

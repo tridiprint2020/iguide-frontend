@@ -129,9 +129,8 @@ export function getHeadingFromOrientation(
   if (
     typeof compassEvent.webkitCompassHeading ===
       "number" &&
-    Number.isFinite(
-      compassEvent.webkitCompassHeading
-    )
+    Number.isFinite(compassEvent.webkitCompassHeading) &&
+    compassEvent.webkitCompassHeading >= 0 && compassEvent.webkitCompassHeading <= 360
   ) {
     return {
       degrees: normalizeDegrees(

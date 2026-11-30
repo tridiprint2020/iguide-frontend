@@ -85,9 +85,7 @@ function MemoryPreviewModal({
   const exportData:
     MemoryCardData = {
     ...memoryData,
-    experienceId:
-      experienceContext
-        ?.experienceId,
+    experienceId: experienceContext?.experienceId ?? memoryData.experienceId,
     placeCategory:
       experienceContext?.placeCategory ??
       experienceContext?.type ??

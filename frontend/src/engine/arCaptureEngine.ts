@@ -14,6 +14,7 @@ type CaptureArCompositeOptions = {
   overlayCanvas: HTMLCanvasElement;
   labels: ArCaptureLabel[];
   missionTitle?: string;
+  compassBeamX?: number;
 };
 
 const MAX_CAPTURE_EDGE_PIXELS = 1440;
@@ -379,6 +380,7 @@ export async function captureArCompositeBlob({
   overlayCanvas,
   labels,
   missionTitle,
+  compassBeamX,
 }: CaptureArCompositeOptions): Promise<Blob> {
   if (
     video.readyState <
@@ -439,6 +441,11 @@ export async function captureArCompositeBlob({
     output.height
   );
 
+  if (compassBeamX !== undefined) {
+    const beamX = compassBeamX * output.width;
+    context.fillStyle = "#ff52e4";
+    context.fillRect(beamX - 1, 0, 2, output.height * 0.5);
+  }
   drawBranding(
     context,
     output.width,

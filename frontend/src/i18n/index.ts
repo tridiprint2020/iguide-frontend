@@ -16,18 +16,11 @@ const LANGUAGE_STORAGE_KEY =
   "iguide.lang";
 
 function getInitialLanguage(): AppLanguage {
-  const storedLanguage =
-    localStorage.getItem(
-      LANGUAGE_STORAGE_KEY
-    );
-
-  if (storedLanguage === "en" || storedLanguage === "es") {
-    return storedLanguage;
-  }
-
-  return navigator.language.toLowerCase().startsWith("en")
-    ? "en"
-    : "es";
+  try {
+    const saved = globalThis.localStorage?.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved === "en" || saved === "es") return saved;
+  } catch { /* Algunos navegadores bloquean el almacenamiento en enlaces compartidos. */ }
+  return typeof window !== "undefined" && navigator.language?.toLowerCase().startsWith("en") ? "en" : "es";
 }
 
 const initialLanguage =
@@ -67,13 +60,8 @@ function synchronizeLanguage(
         ? "en"
         : "es";
 
-  document.documentElement.lang =
-    normalizedLanguage;
-
-  localStorage.setItem(
-    LANGUAGE_STORAGE_KEY,
-    normalizedLanguage
-  );
+  if (typeof document !== "undefined") document.documentElement.lang = normalizedLanguage;
+  try { globalThis.localStorage?.setItem(LANGUAGE_STORAGE_KEY, normalizedLanguage); } catch { /* El idioma sigue activo en esta pestaña. */ }
 }
 
 synchronizeLanguage(initialLanguage);
