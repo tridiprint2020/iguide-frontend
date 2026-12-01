@@ -1,8 +1,10 @@
 import {
+  useEffect,
   useState,
 } from "react";
 
 import {
+  useLocation,
   useNavigate,
   useParams,
 } from "react-router-dom";
@@ -140,6 +142,12 @@ function Expedition() {
   } = useJourney();
 
   const expedition = code ? placeForCode(code) : catalog.find(experience => experience.slug === slug);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#mapa-del-lugar") {
+      document.getElementById("mapa-del-lugar")?.scrollIntoView({ block: "start" });
+    }
+  }, [hash, expedition?.experienceId]);
 
   const [
     shareOpen,
@@ -239,10 +247,8 @@ function Expedition() {
       : null;
 
   const isTrackingActive =
-    isSameExperience &&
-    journey.state !== "IDLE" &&
-    journey.state !==
-      "COMPLETED";
+    isSameExperience && (journey.state === "WALKING" ||
+      journey.state === "CAMERA_OPEN" || journey.state === "POINT_SAVED");
 
   const hospesMessage =
     getHospesMessage({
@@ -409,30 +415,19 @@ function Expedition() {
       : []),
   ];
 
-  function handleStart() {
-  if (!expedition) {
-    return;
+  function handleStart(destination: "/journey" | "/ar") {
+    if (!expedition) return;
+    const state = { missionPlaceId: expedition.experienceId };
+    if (isTrackingActive) {
+      navigate(destination, { state });
+      return;
+    }
+    if (!navigator.geolocation) {
+      navigate("/journey", { state });
+      return;
+    }
+    if (startWalking(expedition)) navigate(destination, { state });
   }
-
-  if (!navigator.geolocation) {
-    alert(
-      tx("Tu dispositivo no permite usar la ubicación.")
-    );
-    return;
-  }
-
-  const confirmedExpedition: Experience =
-    expedition;
-
-  const missionStarted =
-    startWalking(
-      confirmedExpedition
-    );
-
-  if (missionStarted) {
-    navigate("/journey");
-  }
-}
 
   return (
     <div
@@ -724,16 +719,13 @@ function Expedition() {
             </div>
           </div>
 
+          {expedition.slug === "hotel-kiya" && <button type="button" className="kiya-beacon-entry"
+            onClick={() => handleStart("/ar")}>
+            <Compass size={20} aria-hidden="true" />{tx("Ver el faro en AR")}
+          </button>}
           <button
             type="button"
-            onClick={
-              isTrackingActive
-                ? () =>
-                    navigate(
-                      "/journey"
-                    )
-                : handleStart
-            }
+            onClick={() => handleStart("/journey")}
             style={{
               width: "100%",
               minHeight:
@@ -743,7 +735,7 @@ function Expedition() {
               border: "none",
               borderRadius:
                 "14px",
-              background:
+              background: expedition.slug === "hotel-kiya" ? "#252638" :
                 `linear-gradient(135deg, ${MAGENTA}, #D5009D)`,
               color:
                 "#FFFFFF",
@@ -767,6 +759,7 @@ function Expedition() {
         <PlaceReviews key={expedition.experienceId} place={expedition.experienceId} />
 
         {/* EL MAPA ES EL PROTAGONISTA */}
+        <div id="mapa-del-lugar">
         <ExpeditionMap
           expedition={
             expedition
@@ -785,6 +778,7 @@ function Expedition() {
             );
           }}
         />
+        </div>
 
         {/* DATOS ÚTILES COMPACTOS, DESPUÉS DEL MAPA */}
         <section

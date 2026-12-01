@@ -4,6 +4,15 @@
  * allowing the whole interface to share one central dictionary.
  */
 const en: Record<string, string> = {
+  "Ver el faro en AR": "See the AR beacon",
+  "Elige un lugar para tu misión": "Choose a place for your mission",
+  "Necesitamos tu ubicación para mostrar el faro": "We need your location to show the beacon",
+  "Permite la ubicación de este sitio en los ajustes del navegador y vuelve a intentarlo.": "Allow location for this site in your browser settings, then try again.",
+  "La señal tardó demasiado. Busca un punto a cielo abierto y vuelve a intentarlo.": "The signal took too long. Move to an open area and try again.",
+  "Activa la ubicación del teléfono y vuelve a intentarlo desde un punto a cielo abierto.": "Turn on your phone’s location and try again from an open area.",
+  "Abre la ficha en un navegador con ubicación o consulta el mapa del lugar.": "Open the place in a browser with location support, or view its map.",
+  "Reintentar ubicación": "Retry location",
+  "Ver mapa del lugar": "View place map",
   "Tu opinión del lugar": "Your take on this place",
   "Copiar enlace del lugar": "Copy place link",
   "Enlace copiado.": "Link copied.",

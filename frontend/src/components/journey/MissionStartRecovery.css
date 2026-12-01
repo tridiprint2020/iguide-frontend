@@ -1,0 +1,46 @@
+.mission-recovery {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #090a12;
+  color: #f6f7fc;
+}
+.mission-recovery section {
+  width: min(100%, 27rem);
+  box-sizing: border-box;
+  padding: clamp(22px, 5vw, 32px);
+  border: 1px solid #343547;
+  border-radius: 20px;
+  background: #141523;
+}
+.mission-recovery svg { color: #65e5ef; }
+.mission-recovery h1 { margin: 16px 0; font-size: 1.75rem; line-height: 1.2; }
+.mission-recovery h2 { margin: 0; font-size: 1.06rem; }
+.mission-recovery p { margin: 8px 0 24px; color: #d1d4e2; font-size: 1rem; line-height: 1.5; }
+.mission-recovery a, .mission-recovery button, .kiya-beacon-entry {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 48px;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 750;
+  text-align: center;
+  cursor: pointer;
+}
+.mission-recovery button, .kiya-beacon-entry {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #ae007f, #980077);
+  color: #fff;
+}
+.mission-recovery a { margin-top: 10px; color: #65e5ef; }
+.mission-recovery :focus-visible, .kiya-beacon-entry:focus-visible {
+  outline: 3px solid #65e5ef;
+  outline-offset: 3px;
+}

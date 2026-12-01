@@ -35,6 +35,7 @@ import { tx } from "../i18n";
 
 interface JourneyContextType {
   journey: ActiveJourney;
+  startFailure: { experience: Experience; code: number } | null;
   startWalking: (experience: Experience) => boolean;
   pauseJourney: () => void;
   abandonJourney: () => void;
@@ -93,6 +94,8 @@ export function JourneyProvider({
 }) {
   const [journey, setJourney] =
     useState<ActiveJourney>(() => restoreActiveJourney());
+  const [startFailure, setStartFailure] = useState<JourneyContextType["startFailure"]>(null);
+  const startAttempt = useRef(0);
 
   useEffect(() => {
     function onPhotoChanged(event: Event) {
@@ -333,6 +336,8 @@ export function JourneyProvider({
       targetExperienceId
     );
 
+  const attempt = ++startAttempt.current;
+  setStartFailure(null);
   if (
     existingTrack &&
     !existingTrack.completedAt
@@ -386,8 +391,23 @@ export function JourneyProvider({
    * 4. GPS EN SEGUNDO PLANO
    * =====================================================
    */
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
+  function stillStarting() {
+    if (attempt !== startAttempt.current) return false;
+    // Another tab may already have started a real track while GPS was pending.
+    const saved = restoreActiveJourney();
+    if (saved.state !== "WALKING") return true;
+    setJourney(saved);
+    return false;
+  }
+
+  function locationFailed(code: number) {
+    if (!stillStarting()) return;
+    setStartFailure({ experience, code });
+    setJourney(defaultJourney);
+  }
+
+  function locationReady(position: GeolocationPosition) {
+      if (!stillStarting()) return;
       const {
         latitude,
         longitude,
@@ -451,38 +471,15 @@ export function JourneyProvider({
           };
         }
       );
-    },
+  }
 
-    (error) => {
-      console.error(
-        "No se pudo obtener la ubicación inicial:",
-        error
-      );
-
-      localStorage.removeItem(
-        ACTIVE_JOURNEY_KEY
-      );
-
-      setJourney(
-        defaultJourney
-      );
-
-      alert(
-        tx("No se pudo iniciar la misión. Activa el GPS y concede permiso de ubicación.")
-      );
-    },
-
-    {
-      enableHighAccuracy:
-        true,
-
-      maximumAge:
-        5000,
-
-      timeout:
-        15000,
-    }
-  );
+  try {
+    navigator.geolocation.getCurrentPosition(locationReady, error => locationFailed(error.code), {
+      enableHighAccuracy: true, maximumAge: 5000, timeout: 15000,
+    });
+  } catch {
+    locationFailed(2);
+  }
 
   return true;
 }
@@ -552,6 +549,8 @@ export function JourneyProvider({
 }
 
 function abandonJourney() {
+  ++startAttempt.current;
+  setStartFailure(null);
   locationTracker.stop();
 
   const activeExperience =
@@ -695,6 +694,8 @@ function resetToHome() {
   }
 
   locationTracker.stop();
+  ++startAttempt.current;
+  setStartFailure(null);
   setJourney(
     defaultJourney
   );
@@ -872,6 +873,7 @@ function confirmArrival(): Promise<CompletionResult> {
    <JourneyContext.Provider
   value={{
     journey,
+    startFailure,
     startWalking,
     pauseJourney,
     abandonJourney,

@@ -41,6 +41,7 @@ import {
 } from "./components/journey/WalkingView";
 
 import ActiveJourneyBubble from "./components/journey/ActiveJourneyBubble";
+import { MissionStartRecovery } from "./components/journey/MissionStartRecovery";
 
 import {
   JourneyProvider,
@@ -134,6 +135,11 @@ function App() {
 }
 
 function TourRoutes() {
+  const { journey, startFailure } = useJourney();
+  const location = useLocation();
+  const idle = journey.screen === "idle";
+  const recoverAr = idle && Boolean(startFailure || location.state?.missionPlaceId) &&
+    new URLSearchParams(location.search).get("arDebug") !== "1";
   return (
     <>
       <JourneyUiCoordinator />
@@ -146,7 +152,7 @@ function TourRoutes() {
 
         <Route
           path="/journey"
-          element={<WalkingView />}
+          element={idle ? <MissionStartRecovery /> : <WalkingView />}
         />
 
         <Route path="/m/:code" element={<Expedition />} />
@@ -207,7 +213,7 @@ function TourRoutes() {
                 </div>
               }
             >
-              <ARPage />
+              {recoverAr ? <MissionStartRecovery /> : <ARPage />}
             </Suspense>
           }
         />
