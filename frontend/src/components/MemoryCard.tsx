@@ -1,3 +1,4 @@
+import { isArMemoryCardPhoto } from "../engine/memoryCardEngine";
 import {
   forwardRef,
   useState,
@@ -356,6 +357,15 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
               }}
             />
           </div>
+
+          {hasPhoto && isArMemoryCardPhoto(data) && (
+            <div style={{ position: "absolute", top: "10px", right: "12px", maxWidth: "48%",
+              textAlign: "right", overflowWrap: "anywhere", zIndex: 5, pointerEvents: "none",
+              color: "#fff", textShadow: "0 1px 5px #000" }}>
+              <strong style={{ display: "block", fontSize: "1rem" }}>I.GUIDE AR</strong>
+              <span style={{ fontSize: ".75rem", color: "#39e7ff" }}>{tx("MISIÓN · {{title}}", { title: data.title })}</span>
+            </div>
+          )}
 
           {/* Texto inferior: ocupa solo el lado izquierdo del mapa. */}
           <div

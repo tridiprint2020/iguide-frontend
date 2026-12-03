@@ -13,21 +13,8 @@ const AR_PIN_SCALE_END_DISTANCE_METERS =
 const AR_PIN_SELECTED_SCALE_BOOST =
   0.06;
 
-export const AR_MISSION_BEACON_BELOW_GROUND_METERS =
-  -40;
-
-export const AR_MISSION_BEACON_ABOVE_GROUND_METERS =
-  180;
-
-export const AR_MISSION_BEACON_HEIGHT_METERS =
-  AR_MISSION_BEACON_ABOVE_GROUND_METERS -
-  AR_MISSION_BEACON_BELOW_GROUND_METERS;
-
-export const AR_MISSION_BEACON_CENTER_Y_METERS =
-  (
-    AR_MISSION_BEACON_ABOVE_GROUND_METERS +
-    AR_MISSION_BEACON_BELOW_GROUND_METERS
-  ) / 2;
+export const AR_MISSION_BEACON_HEIGHT_METERS = 180;
+export const AR_MISSION_BEACON_CENTER_Y_METERS = AR_MISSION_BEACON_HEIGHT_METERS / 2;
 
 const AR_PIN_BODY_ROTATION_RADIANS_PER_SECOND =
   -0.32;
@@ -133,7 +120,7 @@ export function projectArMissionBeaconLabel(
   ).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
   labelFrustum.setFromProjectionMatrix(labelProjection);
 
-  const beamHeight = AR_MISSION_BEACON_ABOVE_GROUND_METERS;
+  const beamHeight = AR_MISSION_BEACON_HEIGHT_METERS;
   let lowest = 0;
   let highest = beamHeight;
   for (const plane of labelFrustum.planes) {

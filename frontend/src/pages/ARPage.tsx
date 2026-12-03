@@ -1,3 +1,4 @@
+import { getMissionArrivalPoint } from "../engine/missionArrival";
 import {
   useEffect,
   useMemo,
@@ -118,6 +119,7 @@ function ARPage() {
   const {
     phase,
     coordinates,
+    measuredCoordinates,
     referenceCoordinates,
     headingDegrees,
     referenceHeadingDegrees,
@@ -159,14 +161,17 @@ function ARPage() {
     setIsFlashing] =
     useState(false);
 
-  const activeMission = isJourneyActive(journey.state) ? journey.experience : null;
+  const activeMission = useMemo(() => {
+    const place = journey.experience;
+    return place && isJourneyActive(journey.state) ? { ...place, ...getMissionArrivalPoint(place) } : null;
+  }, [journey.experience, journey.state]);
   const activeMissionId = activeMission?.experienceId ?? null;
 
   const placements = useMemo(() => {
     if (!referenceCoordinates || referenceHeadingDegrees === null) return [];
     const anchoredPlacements = getArMissionPlacements(activeMission, referenceCoordinates, referenceHeadingDegrees);
 
-    if (!coordinates) {
+    if (!measuredCoordinates) {
       return anchoredPlacements;
     }
 
@@ -175,24 +180,13 @@ function ARPage() {
         ...placement,
         spatialDistanceMeters:
           placement.distanceMeters,
-        distanceMeters:
-          calculateArDistanceMeters(
-            coordinates,
-            {
-              latitude:
-                placement.experience
-                  .latitude,
-              longitude:
-                placement.experience
-                  .longitude,
-            }
-          ),
+        distanceMeters: calculateArDistanceMeters(measuredCoordinates, placement.experience),
       })
     );
   },
     [
       activeMission,
-      coordinates,
+      measuredCoordinates,
       referenceCoordinates,
       referenceHeadingDegrees,
     ]
@@ -376,8 +370,6 @@ function ARPage() {
           labels: fallback ? [{ title: journey.experience.title,
             distanceText: formatArDistance(fallback.distance), xRatio: fallback.x, yRatio: 0.50, mission: true }] : capturedLabels,
           compassBeamX: fallback?.x,
-          missionTitle:
-            journey.experience.title,
         });
 
       storedPhotoReference =
@@ -390,6 +382,7 @@ function ARPage() {
         lng: coordinates.longitude,
         timestamp: Date.now(),
         photo: storedPhotoReference,
+        arCapture: true,
       });
 
       if (facadeFrame && activeMissionId && latestFacade.current.placement?.experience.experienceId === activeMissionId) {
@@ -544,7 +537,7 @@ function ARPage() {
             "space-between",
           gap: "10px",
           padding:
-            "max(12px, env(safe-area-inset-top)) 12px 10px",
+            "max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left))",
           pointerEvents: "none",
         }}
       >
@@ -576,8 +569,10 @@ function ARPage() {
         <div
           style={{
             minWidth: 0,
-            flex: 1,
-            textAlign: "center",
+            order: 2,
+            textAlign: "right",
+            overflowWrap: "anywhere",
+            flex: "0 1 auto",
             textShadow:
               "0 2px 9px rgba(0,0,0,0.85)",
           }}
@@ -607,6 +602,7 @@ function ARPage() {
         <div
           title={tx("Precisión GPS")}
           style={{
+            marginLeft: "auto",
             minWidth: "42px",
             height: "42px",
             display: "grid",

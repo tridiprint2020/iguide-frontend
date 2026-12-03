@@ -513,6 +513,7 @@ export function JourneyProvider({
       lng: item.lng,
       note: item.note,
       photo: item.photo,
+      arCapture: item.arCapture,
     });
 
     const updatedTrack =
@@ -741,10 +742,7 @@ function confirmArrival(): Promise<CompletionResult> {
             certifyArrivalAtPosition(
               activeExperience
                 .experienceId,
-              position.coords
-                .latitude,
-              position.coords
-                .longitude
+              position
             );
 
           if (result.success) {
@@ -770,7 +768,7 @@ function confirmArrival(): Promise<CompletionResult> {
         {
           enableHighAccuracy:
             true,
-          maximumAge: 3000,
+          maximumAge: 0,
           timeout: 15000,
         }
       );

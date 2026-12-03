@@ -46,6 +46,7 @@ export type ArSessionPhase =
 export type ArSensorSnapshot = {
   phase: ArSessionPhase;
   coordinates: ArCoordinates | null;
+  measuredCoordinates: ArCoordinates | null;
   referenceCoordinates: ArCoordinates | null;
   headingDegrees: number | null;
   referenceHeadingDegrees: number | null;

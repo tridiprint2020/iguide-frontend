@@ -15,6 +15,7 @@ export default function AlbumPhotoEditor({ entry, onClose, onSaved }: {
   const input = useRef<HTMLInputElement>(null);
   const { url } = useMediaUrl(entry.item.photo);
   const [draft, setDraft] = useState<{ blob: Blob; url: string }>();
+  const [replacesOriginal, setReplacesOriginal] = useState(false);
   const [brightness, setBrightness] = useState(100);
   const [cropOpen, setCropOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +59,7 @@ export default function AlbumPhotoEditor({ entry, onClose, onSaved }: {
   async function save() {
     await edit(async () => {
       const blob = await adjustPhotoBrightness(await currentBlob(), brightness);
-      await replaceMemoryPhotoBlob(entry.experience.experienceId, entry.item.id, entry.item.photo, blob, entry.track.sessionId);
+      await replaceMemoryPhotoBlob(entry.experience.experienceId, entry.item.id, entry.item.photo, blob, entry.track.sessionId, replacesOriginal);
       onSaved();
     });
   }
@@ -73,7 +74,7 @@ export default function AlbumPhotoEditor({ entry, onClose, onSaved }: {
       <input ref={input} type="file" accept="image/*" hidden onChange={event => {
         const file = event.currentTarget.files?.[0];
         event.currentTarget.value = "";
-        if (file) void edit(async () => { setDraftBlob(await compressPhotoFile(file)); setBrightness(100); });
+        if (file) void edit(async () => { setDraftBlob(await compressPhotoFile(file)); setReplacesOriginal(true); setBrightness(100); });
       }} />
       <div className="album-tools">
         <button type="button" disabled={busy} onClick={() => input.current?.click()}><ImagePlus />{tx(source ? "Cambiar foto" : "Añadir foto")}</button>

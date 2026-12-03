@@ -21,6 +21,8 @@ export interface TimelineItem {
   lat: number;
   lng: number;
   timestamp: number;
+  accuracyMeters?: number;
+  arCapture?: boolean;
   note?: string;
   photo?: string;
   audio?: string;

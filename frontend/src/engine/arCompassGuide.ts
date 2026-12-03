@@ -10,7 +10,7 @@ export function getArCompassGuide(target: ArCoordinates | null, session: ArSenso
       !Number.isFinite(target.longitude) || Math.abs(target.longitude) > 180 ||
       !session.stableGpsSamples || gpsMeasuredAtMs === null || now < gpsMeasuredAtMs || now - gpsMeasuredAtMs > AR_MAX_GPS_AGE_MS ||
       measuredAccuracyMeters === null || measuredAccuracyMeters > AR_REQUIRED_ACCURACY_METERS) return null;
-  const distance = calculateArDistanceMeters(coordinates, target);
+  const distance = calculateArDistanceMeters(session.measuredCoordinates ?? coordinates, target);
   let direction: Direction = "gps";
   let x = 0.5;
   if (distance <= Math.max(3, measuredAccuracyMeters)) direction = "close";

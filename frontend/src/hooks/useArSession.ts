@@ -27,6 +27,7 @@ import { tx } from "../i18n";
 const INITIAL_STATE: ArSensorSnapshot = {
   phase: "idle",
   coordinates: null,
+  measuredCoordinates: null,
   referenceCoordinates: null,
   headingDegrees: null,
   referenceHeadingDegrees: null,
@@ -270,8 +271,8 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
           Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
           Number.isFinite(longitude) && Math.abs(longitude) <= 180;
 
-        if (usable) {
-          const measured = { latitude, longitude, accuracyMeters: accuracy };
+        const measured = usable ? { latitude, longitude, accuracyMeters: accuracy } : null;
+        if (measured && measuredAt !== null) {
           coordinates = positionFilter.update(measured, measuredAt);
           usableGpsAt = measuredAt;
           gpsCount = Math.min(gpsCount + 1, AR_REQUIRED_STABLE_GPS_SAMPLES);
@@ -282,7 +283,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
           positionFilter.interrupt();
         }
         patch({
-          ...viewState(), coordinates,
+          ...viewState(), coordinates, measuredCoordinates: measured,
           gpsMeasuredAtMs: measuredAt,
           measuredAccuracyMeters: measuredAccuracy,
         });
@@ -292,7 +293,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
           usableGpsAt = null;
           gpsCount = 0;
           positionFilter.interrupt();
-          patch({ ...viewState(), gpsMeasuredAtMs: null, measuredAccuracyMeters: null });
+          patch({ ...viewState(), gpsMeasuredAtMs: null, measuredCoordinates: null, measuredAccuracyMeters: null });
           return;
         }
         stop();

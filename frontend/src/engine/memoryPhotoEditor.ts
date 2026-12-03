@@ -22,13 +22,14 @@ export async function replaceMemoryPhotoBlob(
   memoryId: string,
   previousPhotoReference: string | undefined,
   nextPhotoBlob: Blob,
-  sessionId?: string
+  sessionId?: string,
+  replacesOriginal = false
 ): Promise<ExpeditionTrack> {
   const nextReference = await storePhotoBlob(nextPhotoBlob);
   let updated: ExpeditionTrack | null;
   try {
     updated = updateMemoryPhoto(experienceId, memoryId, nextReference, {
-      sessionId, expectedPhoto: previousPhotoReference,
+      sessionId, expectedPhoto: previousPhotoReference, replacesOriginal,
     });
     if (!updated) throw new Error(tx("El recuerdo cambió. Vuelve a abrirlo para editar su foto."));
   } catch (error) {

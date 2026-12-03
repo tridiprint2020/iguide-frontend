@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import {
-  AR_MISSION_BEACON_ABOVE_GROUND_METERS,
+  AR_MISSION_BEACON_HEIGHT_METERS,
   AR_PIN_HEIGHT_METERS,
   getArPinVisualScale,
   projectArMissionBeaconLabel,
@@ -60,7 +60,7 @@ for (const distance of [68, 288]) {
     assertFits(actual);
     const world = actual.clone().unproject(camera);
     assert.ok(Math.abs(world.x) < 1e-6 && Math.abs(world.z + distance) < 1e-6);
-    assert.ok(world.y > preferredHeight(distance) && world.y <= AR_MISSION_BEACON_ABOVE_GROUND_METERS);
+    assert.ok(world.y > preferredHeight(distance) && world.y <= AR_MISSION_BEACON_HEIGHT_METERS);
     assert.ok(base.equals(original), "subir el rótulo no debe mover el destino");
   });
 }

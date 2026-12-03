@@ -1,3 +1,5 @@
+import { getMissionArrivalPoint, MISSION_ARRIVAL_RADIUS_METERS } from "../../engine/missionArrival";
+import { calculateArDistanceMeters } from "../../engine/arGeoEngine";
 import {
   useMemo,
   useState,
@@ -48,44 +50,7 @@ import { tx } from "../../i18n";
 const MAGENTA = "#FF00FF";
 const CYAN = "#39E7FF";
 
-function distanceInMeters(
-  firstLat: number,
-  firstLng: number,
-  secondLat: number,
-  secondLng: number
-): number {
-  const earthRadius = 6371000;
-  const toRadians =
-    (value: number) =>
-      (value * Math.PI) / 180;
 
-  const deltaLat = toRadians(
-    secondLat - firstLat
-  );
-  const deltaLng = toRadians(
-    secondLng - firstLng
-  );
-
-  const firstLatitude =
-    toRadians(firstLat);
-  const secondLatitude =
-    toRadians(secondLat);
-
-  const haversine =
-    Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(firstLatitude) *
-      Math.cos(secondLatitude) *
-      Math.sin(deltaLng / 2) ** 2;
-
-  return (
-    earthRadius *
-    2 *
-    Math.atan2(
-      Math.sqrt(haversine),
-      Math.sqrt(1 - haversine)
-    )
-  );
-}
 
 function formatDistance(
   meters: number | null
@@ -176,15 +141,9 @@ export function WalkingView() {
         return null;
       }
 
-      return distanceInMeters(
-        lastLocation.lat,
-        lastLocation.lng,
-        experience
-          .arrivalLatitude ??
-          experience.latitude,
-        experience
-          .arrivalLongitude ??
-          experience.longitude
+      return calculateArDistanceMeters(
+        { latitude: lastLocation.lat, longitude: lastLocation.lng },
+        getMissionArrivalPoint(experience)
       );
     }, [
       journey.experience,
@@ -201,18 +160,11 @@ export function WalkingView() {
           )
         );
 
-  const manualArrivalRadius =
-    journey.experience
-      ?.manualCertificationRadiusMeters ??
-    journey.experience
-      ?.certificationRadiusMeters ??
-    25;
-
   const canConfirmArrival =
     journey.startedAt !== null &&
     distanceToTargetMeters !== null &&
     distanceToTargetMeters <=
-      manualArrivalRadius;
+      MISSION_ARRIVAL_RADIUS_METERS;
 
   const hospesBannerMessage =
     useMemo(() => {
@@ -671,7 +623,7 @@ export function WalkingView() {
                   lineHeight: 1.4,
                 }}
               >
-                {tx("Si el pin comercial está desplazado, confirma tu llegada con la ubicación GPS actual.")}
+                {tx("Para confirmar, tu ubicación y su margen de precisión deben quedar dentro de los 20 m del punto de llegada.")}
               </span>
 
               <button

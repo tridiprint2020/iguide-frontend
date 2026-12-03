@@ -13,7 +13,6 @@ type CaptureArCompositeOptions = {
   video: HTMLVideoElement;
   overlayCanvas: HTMLCanvasElement;
   labels: ArCaptureLabel[];
-  missionTitle?: string;
   compassBeamX?: number;
 };
 
@@ -173,67 +172,6 @@ function fitLabelText(
   return `${shortened}…`;
 }
 
-function drawBranding(
-  context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  missionTitle?: string
-) {
-  const padding = width * 0.044;
-  const titleSize = Math.max(
-    18,
-    width * 0.037
-  );
-  const subtitleSize = Math.max(
-    11,
-    width * 0.021
-  );
-  const gradient =
-    context.createLinearGradient(
-      0,
-      0,
-      0,
-      height * 0.22
-    );
-
-  gradient.addColorStop(
-    0,
-    "rgba(4,5,12,0.82)"
-  );
-  gradient.addColorStop(
-    1,
-    "rgba(4,5,12,0)"
-  );
-  context.fillStyle = gradient;
-  context.fillRect(
-    0,
-    0,
-    width,
-    height * 0.24
-  );
-
-  context.fillStyle = "#FFFFFF";
-  context.font =
-    `900 ${titleSize}px system-ui, sans-serif`;
-  context.fillText(
-    "I.GUIDE AR",
-    padding,
-    padding + titleSize
-  );
-
-  context.fillStyle = "#39E7FF";
-  context.font =
-    `800 ${subtitleSize}px system-ui, sans-serif`;
-  context.fillText(
-    missionTitle
-      ? `MISIÓN · ${missionTitle}`
-      : "EXPLORACIÓN 360°",
-    padding,
-    padding + titleSize +
-      subtitleSize * 1.55
-  );
-}
-
 function drawLabels(
   context: CanvasRenderingContext2D,
   labels: ArCaptureLabel[],
@@ -379,7 +317,6 @@ export async function captureArCompositeBlob({
   video,
   overlayCanvas,
   labels,
-  missionTitle,
   compassBeamX,
 }: CaptureArCompositeOptions): Promise<Blob> {
   if (
@@ -446,12 +383,6 @@ export async function captureArCompositeBlob({
     context.fillStyle = "#ff52e4";
     context.fillRect(beamX - 1, 0, 2, output.height * 0.5);
   }
-  drawBranding(
-    context,
-    output.width,
-    output.height,
-    missionTitle
-  );
   drawLabels(
     context,
     labels,

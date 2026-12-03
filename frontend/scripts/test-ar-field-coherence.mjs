@@ -10,8 +10,6 @@ import {
 } from "../src/engine/arCaptureEngine.ts";
 
 import {
-  AR_MISSION_BEACON_ABOVE_GROUND_METERS,
-  AR_MISSION_BEACON_BELOW_GROUND_METERS,
   AR_MISSION_BEACON_CENTER_Y_METERS,
   AR_MISSION_BEACON_HEIGHT_METERS,
   getArPinRotationState,
@@ -104,25 +102,10 @@ assert.deepEqual(
   "reduced motion debe inmovilizar el pin y su símbolo"
 );
 
-assert.deepEqual(
-  {
-    below:
-      AR_MISSION_BEACON_BELOW_GROUND_METERS,
-    above:
-      AR_MISSION_BEACON_ABOVE_GROUND_METERS,
-    height:
-      AR_MISSION_BEACON_HEIGHT_METERS,
-    center:
-      AR_MISSION_BEACON_CENTER_Y_METERS,
-  },
-  {
-    below: -40,
-    above: 180,
-    height: 220,
-    center: 70,
-  },
-  "el faro debe atravesar el punto desde el subsuelo hasta el cielo"
-);
+assert.equal(AR_MISSION_BEACON_CENTER_Y_METERS - AR_MISSION_BEACON_HEIGHT_METERS / 2, 0,
+  "el halo y el núcleo arrancan en la punta del pin");
+assert.equal(AR_MISSION_BEACON_CENTER_Y_METERS + AR_MISSION_BEACON_HEIGHT_METERS / 2, 180,
+  "el faro se extiende solo hacia arriba");
 
 assert.deepEqual(
   [

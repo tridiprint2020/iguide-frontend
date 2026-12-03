@@ -1,3 +1,4 @@
+import { isArMemoryCardPhoto } from "./memoryCardEngine";
 import logoUrl from "../assets/branding/logo-dark-bg.png";
 
 import type {
@@ -864,6 +865,34 @@ export async function renderMemoryCardBlob(
       103
     );
     context.restore();
+
+    if (photo && isArMemoryCardPhoto(data)) {
+      context.save();
+      const right = WIDTH - 28;
+      const textWidth = WIDTH / 2;
+      context.textAlign = "right";
+      context.shadowColor = "rgba(0,0,0,0.9)";
+      context.shadowBlur = 8;
+      context.fillStyle = "#FFFFFF";
+      context.font = "900 32px Arial, sans-serif";
+      context.fillText("I.GUIDE AR", right, 54, textWidth);
+      context.fillStyle = "#39E7FF";
+      context.font = "800 19px Arial, sans-serif";
+      let line = "";
+      let baseline = 83;
+      for (const word of tx("MISIÓN · {{title}}", { title: data.title }).split(/\s+/)) {
+        const next = line ? line + " " + word : word;
+        if (line && context.measureText(next).width > textWidth) {
+          context.fillText(line, right, baseline, textWidth);
+          baseline += 24;
+          line = word;
+        } else {
+          line = next;
+        }
+      }
+      context.fillText(line, right, baseline, textWidth);
+      context.restore();
+    }
 
     const hasMap = Boolean(data.mapBackground || data.path?.length);
     const textWidth = hasMap ? 500 : WIDTH - 96;

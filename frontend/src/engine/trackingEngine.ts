@@ -1,3 +1,4 @@
+import { assessMissionArrival, isCurrentArrivalFix, MISSION_ARRIVAL_RADIUS_METERS } from "./missionArrival";
 import { catalog } from "../data/catalog";
 
 import type {
@@ -472,6 +473,7 @@ type:
     note?: string;
     photo?: string;
     audio?: string;
+    arCapture?: boolean;
   }
 ): TimelineItem {
   return {
@@ -705,7 +707,7 @@ export function getTimelineRouteSegments(
 
 export function addMemoryToTrack(
   experienceId: string,
-  memory: { lat: number; lng: number; note?: string; photo?: string }
+  memory: Pick<TimelineItem, "lat" | "lng" | "note" | "photo" | "arCapture">
 ): void {
   const track = loadTrack(experienceId);
   if (!track) return;
@@ -720,6 +722,7 @@ export function addMemoryToTrack(
       createTimelineItem(id, "memory", memory.lat, memory.lng, now, {
         note: memory.note,
         photo: memory.photo,
+        arCapture: memory.arCapture,
       }),
     ],
   };
@@ -787,6 +790,7 @@ export function updateMemoryNote(
 export interface MemoryPhotoTarget {
   sessionId?: string;
   expectedPhoto?: string;
+  replacesOriginal?: boolean;
 }
 
 export const MEMORY_PHOTO_CHANGED = "iguide:memory-photo-changed";
@@ -806,6 +810,7 @@ export function updateMemoryPhoto(
   if (!track || !memory || (target && memory.photo !== target.expectedPhoto)) return null;
 
   const updatedMemory = { ...memory, photo };
+  if (!photo || target?.replacesOriginal || (!target && photo !== memory.photo)) delete updatedMemory.arCapture;
   const updatedTrack = {
     ...track,
     timeline: track.timeline.map(item => item === memory ? updatedMemory : item),
@@ -868,38 +873,6 @@ export function addAbortPoint(
 }
 
 
-export function addFinishPoint(
-  experienceId: string,
-  lat: number,
-  lng: number
-): ExpeditionTrack | null {
-  const track = loadTrack(experienceId);
-
-  if (!track) {
-    return null;
-  }
-
-  const alreadyHasFinish = track.timeline.some(
-    (item) => item.type === "finish"
-  );
-
-  if (!alreadyHasFinish) {
-    track.timeline.push(
-      createTimelineItem(
-        crypto.randomUUID(),
-        "finish",
-        lat,
-        lng,
-        Date.now()
-      )
-    );
-
-    saveTrack(track);
-  }
-
-  return track;
-}
-
 /**
  * Marca oficialmente el recorrido como completado.
  * Solo debe llamarse después de canCompleteJourney().
@@ -913,6 +886,8 @@ export function completeTrack(
     return null;
   }
 
+  if (track.completedAt) return track;
+  if (!canCompleteJourney(experienceId).success) return null;
   track.completedAt = Date.now();
   saveTrack(track);
 
@@ -922,46 +897,19 @@ export function completeTrack(
 // =======================================================================
 // 🤖 4. MOTOR DE VALIDACIÓN DE REGLAS DE NEGOCIO SANEADO
 // =======================================================================
-function isInsideCertificationArea(
-  currentLat: number,
-  currentLng: number,
-  targetLat: number,
-  targetLng: number,
-  radiusMeters: number
-): boolean {
-
-  const distanceKm = calculateHaversineDistance(
-    currentLat,
-    currentLng,
-    targetLat,
-    targetLng
-  );
-
-  return distanceKm * 1000 <= radiusMeters;
+function arrivalFailure(reason: "gps" | "distance"): CompletionResult {
+  return {
+    success: false, reason,
+    message: reason === "distance"
+      ? tx("El GPS todavía te ubica fuera del área de {{radius}} m del destino.", { radius: MISSION_ARRIVAL_RADIUS_METERS })
+      : tx("El GPS aún no confirma que estés dentro de los 20 m. Acércate al punto o espera una lectura más precisa."),
+  };
 }
 
-/**
- * Respaldo de campo para catálogos cuyo pin comercial aún
- * necesita calibración. Solo se ejecuta por una acción
- * explícita del usuario y nunca amplía la llegada automática.
- */
 export function certifyArrivalAtPosition(
   experienceId: string,
-  currentLat: number,
-  currentLng: number
+  position: Pick<GeolocationPosition, "coords" | "timestamp">
 ): CompletionResult {
-  const track =
-    loadTrack(experienceId);
-
-  if (!track) {
-    return {
-      success: false,
-      reason: "timeline",
-      message:
-        tx("No se encontró una misión activa en este dispositivo."),
-    };
-  }
-
   const experience =
     catalog.find(
       (item) =>
@@ -978,43 +926,27 @@ export function certifyArrivalAtPosition(
     };
   }
 
-  const targetLatitude =
-    experience.arrivalLatitude ??
-    experience.latitude;
+  if (!isCurrentArrivalFix(position.timestamp)) return arrivalFailure("gps");
+  const result = assessMissionArrival(experience, position.coords, position.coords.accuracy);
+  if (result !== "inside") return arrivalFailure(result);
 
-  const targetLongitude =
-    experience.arrivalLongitude ??
-    experience.longitude;
-
-  const confirmationRadiusMeters =
-    experience
-      .manualCertificationRadiusMeters ??
-    experience
-      .certificationRadiusMeters ??
-    25;
-
-  if (
-    !isInsideCertificationArea(
-      currentLat,
-      currentLng,
-      targetLatitude,
-      targetLongitude,
-      confirmationRadiusMeters
-    )
-  ) {
-    return {
-      success: false,
-      reason: "distance",
-      message:
-        tx("El GPS todavía te ubica fuera del área de {{radius}} m del destino.", { radius: confirmationRadiusMeters }),
-    };
+  const track = loadTrack(experienceId);
+  if (!track || track.completedAt) {
+    return { success: false, reason: "timeline", message: tx("No se encontró una misión activa en este dispositivo.") };
   }
+  if (position.timestamp < track.startedAt) return arrivalFailure("gps");
 
-  addFinishPoint(
-    experienceId,
-    currentLat,
-    currentLng
-  );
+  // Una misión reanudada puede tener una llegada antigua sin precisión registrada.
+  const previous = [...track.timeline].reverse().find(item => item.type === "finish");
+  const finish: TimelineItem = {
+    id: previous?.id ?? crypto.randomUUID(), type: "finish",
+    lat: position.coords.latitude, lng: position.coords.longitude,
+    timestamp: position.timestamp, accuracyMeters: position.coords.accuracy,
+  };
+  const timeline = previous
+    ? track.timeline.map(item => item === previous ? finish : item)
+    : [...track.timeline, finish];
+  saveTrack({ ...track, timeline });
 
   return {
     success: true,
@@ -1071,45 +1003,9 @@ export function canCompleteJourney(
     };
   }
 
-  const configuredRadiusMeters =
-    experience
-      .certificationRadiusMeters ??
-    25;
-
-  const targetLatitude =
-    experience.arrivalLatitude ??
-    experience.latitude;
-
-  const targetLongitude =
-    experience.arrivalLongitude ??
-    experience.longitude;
-
-  /*
-   * La llegada manual solo amplía el radio cuando el
-   * catálogo lo declara expresamente. Así dos locales
-   * cercanos nunca comparten una tolerancia genérica.
-   */
-  const certificationRadiusMeters =
-    experience
-      .manualCertificationRadiusMeters ??
-    configuredRadiusMeters;
-
-  const inside =
-    isInsideCertificationArea(
-      finish.lat,
-      finish.lng,
-      targetLatitude,
-      targetLongitude,
-      certificationRadiusMeters
-    );
-
-  if (!inside) {
-    return {
-      success: false,
-      reason: "distance",
-      message:
-        tx("La llegada quedó fuera del área de certificación de {{radius}} metros.", { radius: certificationRadiusMeters }),
-    };
+  if (!track.completedAt) {
+    const result = assessMissionArrival(experience, { latitude: finish.lat, longitude: finish.lng }, finish.accuracyMeters);
+    if (result !== "inside") return arrivalFailure(result);
   }
 
   /*

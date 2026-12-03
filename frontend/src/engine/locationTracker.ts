@@ -1,12 +1,7 @@
 import {
   addPointToTrack,
-  addFinishPoint,
-  loadTrack,
+  certifyArrivalAtPosition,
 } from "./trackingEngine";
-
-import {
-  catalog,
-} from "../data/catalog";
 
 import {
   sensoryFeedbackEngine,
@@ -15,14 +10,6 @@ import {
 const MIN_DISTANCE_METERS = 8;
 const MAX_ACCEPTABLE_ACCURACY_METERS = 45;
 const MIN_TIME_BETWEEN_POINTS_MS = 4000;
-/*
- * Una lectura de alta precisión dentro de 20 m es suficiente.
- * Exigir dos dejaba la llegada congelada cuando el usuario ya
- * estaba quieto y el GPS no emitía una segunda posición.
- */
-const REQUIRED_ARRIVAL_READINGS = 1;
-const MAX_ARRIVAL_READING_GAP_MS = 20000;
-
 const HIGH_ACCURACY_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
   maximumAge: 3000,
@@ -96,12 +83,6 @@ export class LocationTracker {
   private arrivalCompleted =
     false;
 
-  private arrivalCandidateCount =
-    0;
-
-  private lastArrivalCandidateAt =
-    0;
-
   /**
    * Debe llamarse desde un clic real del usuario.
    * Android/Chrome bloquea el audio si el contexto
@@ -138,11 +119,6 @@ export class LocationTracker {
     this.arrivalCompleted =
       false;
 
-    this.arrivalCandidateCount =
-      0;
-
-    this.lastArrivalCandidateAt =
-      0;
 
     this.watchId =
       navigator.geolocation.watchPosition(
@@ -152,79 +128,6 @@ export class LocationTracker {
             longitude,
             accuracy,
           } = position.coords;
-
-          const experience =
-            catalog.find(
-              (item) =>
-                item.experienceId ===
-                experienceId
-            );
-
-          if (!experience) {
-            console.error(
-              "No se encontró la experiencia activa:",
-              experienceId
-            );
-
-            return;
-          }
-
-          /*
-           * El punto comercial puede seguir dentro
-           * del edificio. Cuando el catálogo incluya
-           * arrivalLatitude/arrivalLongitude, el GPS
-           * certificará usando el acceso público.
-           */
-          const targetLat =
-            experience
-              .arrivalLatitude ??
-            experience.latitude;
-
-          const targetLng =
-            experience
-              .arrivalLongitude ??
-            experience.longitude;
-
-          const configuredRadius =
-            experience
-              .certificationRadiusMeters ??
-            25;
-
-          const safeAccuracy =
-            Number.isFinite(
-              accuracy
-            ) &&
-            accuracy > 0
-              ? accuracy
-              : 35;
-
-          /*
-           * El error informado por el GPS no puede ampliar
-           * el área del destino: en una calle con locales
-           * cercanos certificaría el negocio equivocado.
-           * La lectura debe entrar en el radio publicado y
-           * además tener una precisión razonable para ese
-           * tipo de experiencia.
-           */
-          const effectiveRadius =
-            configuredRadius;
-
-          const maximumArrivalAccuracy =
-            Math.max(
-              25,
-              Math.min(
-                configuredRadius * 1.5,
-                100
-              )
-            );
-
-          const distanceToDestination =
-            getDistanceMeters(
-              latitude,
-              longitude,
-              targetLat,
-              targetLng
-            );
 
           const now =
             Date.now();
@@ -260,119 +163,13 @@ export class LocationTracker {
             );
           }
 
-          const isReliableArrivalReading =
-            safeAccuracy <=
-              maximumArrivalAccuracy;
-
-          const isInsideArrivalArea =
-            distanceToDestination <=
-              effectiveRadius;
-
-          if (
-            isInsideArrivalArea &&
-            isReliableArrivalReading
-          ) {
-            const followsPreviousReading =
-              this.lastArrivalCandidateAt > 0 &&
-              now -
-                this.lastArrivalCandidateAt <=
-                MAX_ARRIVAL_READING_GAP_MS;
-
-            this.arrivalCandidateCount =
-              followsPreviousReading
-                ? this.arrivalCandidateCount + 1
-                : 1;
-
-            this.lastArrivalCandidateAt =
-              now;
-          } else {
-            this.arrivalCandidateCount =
-              0;
-
-            this.lastArrivalCandidateAt =
-              0;
-          }
-
-          console.info(
-            "Proximidad I.GUIDE",
-            {
-              destination:
-                experience.title,
-              distanceMeters:
-                Math.round(
-                  distanceToDestination
-                ),
-              effectiveRadius:
-                Math.round(
-                  effectiveRadius
-                ),
-              accuracyMeters:
-                Math.round(
-                  safeAccuracy
-                ),
-              requiredAccuracyMeters:
-                Math.round(
-                  maximumArrivalAccuracy
-                ),
-              arrivalReadings:
-                this.arrivalCandidateCount,
-              targetPosition: {
-                lat: targetLat,
-                lng: targetLng,
-              },
-            }
-          );
-
-          if (
-            !this.arrivalCompleted &&
-            this.arrivalCandidateCount >=
-              REQUIRED_ARRIVAL_READINGS
-          ) {
-            const currentTrack =
-              loadTrack(
-                experienceId
-              );
-
-            if (
-              currentTrack &&
-              !currentTrack.completedAt
-            ) {
-              this.arrivalCompleted =
-                true;
-
-              const alreadyHasFinish =
-                currentTrack.timeline.some(
-                  (item) =>
-                    item.type ===
-                    "finish"
-                );
-
-              if (
-                !alreadyHasFinish
-              ) {
-                addFinishPoint(
-                  experienceId,
-                  latitude,
-                  longitude
-                );
-              }
-
-              /*
-               * Primero sincronizamos Timeline,
-               * luego cerramos el sensor y finalmente
-               * cambiamos React a la pantalla completada.
-               */
-              onUpdate(
-                latitude,
-                longitude
-              );
-
-              sensoryFeedbackEngine.arrival();
-              this.stop();
-              completeJourneyContext();
-
-              return;
-            }
+          if (!this.arrivalCompleted && certifyArrivalAtPosition(experienceId, position).success) {
+            this.arrivalCompleted = true;
+            onUpdate(latitude, longitude);
+            sensoryFeedbackEngine.arrival();
+            this.stop();
+            completeJourneyContext();
+            return;
           }
 
           if (
@@ -494,11 +291,6 @@ export class LocationTracker {
     this.lastAcceptedTimestamp =
       0;
 
-    this.arrivalCandidateCount =
-      0;
-
-    this.lastArrivalCandidateAt =
-      0;
   }
 }
 
