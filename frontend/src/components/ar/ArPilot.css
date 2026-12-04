@@ -148,7 +148,7 @@
 }
 
 .ar-aim { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 17; pointer-events: none; color: white; text-shadow: 0 1px 3px black, 0 0 2px black; font: 32px/1 system-ui; }
-.ar-align-panel { position: absolute; z-index: 23; bottom: max(116px, 17%); left: 50%; transform: translateX(-50%); width: min(90%, 355px); box-sizing: border-box; padding: 14px; background: #10131aee; border: 1px solid #55737b; border-radius: 14px; color: white; }
+.ar-align-panel { position: absolute; z-index: 23; bottom: 13%; left: 50%; transform: translateX(-50%); width: min(90%, 355px); box-sizing: border-box; padding: 14px; background: #10131aee; border: 1px solid #55737b; border-radius: 14px; color: white; }
 .ar-align-panel p { margin: 5px 0 8px; font-size: .88rem; }
 .ar-align-panel button { min-height: 40px; border: 0; border-radius: 8px; margin: 3px; padding: 5px 9px; color: white; background: #2e3343; cursor: pointer; }
 .ar-align-panel button:first-of-type { background: #83eaec; color: #10151b; font-weight: 750; }
@@ -189,7 +189,8 @@
 .facade-opt input { flex: 0 0 auto; width: 19px; height: 19px; accent-color: #7aeae8; }
 .facade-crop-frame { position: absolute; z-index: 13; top: 50%; left: 50%; width: 62vmin; height: 62vmin; transform: translate(-50%,-50%); border: 1px dashed #c6faf9ad; border-radius: 5px; pointer-events:none; }
 .ar-crop-hint { max-width: 165px; padding: 5px 8px; border-radius: 8px; background: #121a24e8; color: white; font-size: .8rem; text-align: right; }
-.ar-align-panel { max-height: 53dvh; overflow-y: auto; }
+/* Deja libre la mira central, incluso con los controles de reconocimiento abiertos. */
+.ar-align-panel { max-height: calc(37% - 24px); overflow-y: auto; }
 .ar-align-panel button:disabled, .facade-dialog button:disabled, .facade-review button:disabled { opacity: .55; cursor: default; }
 .facade-dialog, .facade-review article, .facade-review form {
   color: #f2f6fb; background: #151c29; border: 1px solid #465b6c; border-radius: 16px; padding: 18px; box-sizing: border-box;
@@ -214,7 +215,7 @@
   .ar-level-sight { top: 38%; }
   .ar-level-info { top: auto; bottom: 10px; padding: 8px 14px; }
   .ar-level-info h1 { margin-bottom: 2px; }
-  .ar-align-panel { bottom: 12px; max-height: 65dvh; }
+  .ar-align-panel { left: 12px; transform: none; width: calc(50% - 36px); bottom: 12px; max-height: calc(100% - 76px); }
 }
 
 .ar-help-link, .ar-compass-label a { display: inline-block; color: #86e8ef; font-size: .83rem; padding: .45rem; pointer-events: auto; }

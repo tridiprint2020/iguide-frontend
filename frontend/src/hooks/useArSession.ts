@@ -15,6 +15,7 @@ import {
 } from "../engine/arSensorEngine";
 import type { ArHeadingReading } from "../engine/arSensorEngine";
 import {
+  getArMarkedHeightMeters,
   getArOrientationSample,
   getArReferenceYawRadians,
   getRelativeArViewQuaternion,
@@ -43,14 +44,24 @@ const INITIAL_STATE: ArSensorSnapshot = {
   stableGpsSamples: 0,
   stableHeadingReady: false,
   calibrationRevision: 0,
+  alignmentSource: null,
+  markedHeightMeters: 0,
   cameraStream: null,
   errorMessage: null,
 };
+
+type TimedPose = { sample: ArOrientationSample; atMs: number };
 
 type Reference = {
   heading: number;
   orientation: ArOrientationSample;
   coordinates: ArCoordinates;
+  alignment: {
+    source: "relative" | "compass";
+    channel: string;
+    yaw: number;
+    heightMeters: number;
+  } | null;
 };
 
 export function useArSession(horizonDiagnostics = false, roomTest = false) {
@@ -91,37 +102,68 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
     let roomChannel: string | null = null;
     let lastRoomYaw: number | null = null;
     let turn = 0;
-    let absoluteChannel: string | null = null;
+    let absolutePose: (TimedPose & { channel: string }) | null = null;
+    let relativePose: (TimedPose & { continuous: boolean }) | null = null;
     let revision = 0;
 
     function patch(update: Partial<ArSensorSnapshot>) {
       if (active) setSnapshot(current => ({ ...current, ...update }));
     }
 
-    let headingCorrection = 0;
-
     function setReference(landmark?: ArCoordinates): boolean {
       const now = performance.now();
-      if (!coordinates || !orientation || usableGpsAt === null ||
+      if (!coordinates || !absolutePose || usableGpsAt === null ||
           now - usableGpsAt > AR_MAX_GPS_AGE_MS || gpsCount < AR_REQUIRED_STABLE_GPS_SAMPLES) return false;
       const heading = getStableArReferenceHeading(headings, now);
       if (heading === null) return false;
-      if (landmark && calculateArDistanceMeters(coordinates, landmark) <= (coordinates.accuracyMeters ?? 0)) return false;
-      const alignedHeading = landmark ? calculateArBearingDegrees(coordinates, landmark) : heading;
-      headingCorrection = getSignedAngleDifference(alignedHeading, heading);
+
+      // La brújula sirve para orientarse al abrir. Tras marcar una entrada, los giros
+      // deben medirse respecto del mismo cero, aunque el norte magnético se reajuste.
+      const motion = landmark && relativePose?.continuous && now - relativePose.atMs <= AR_MAX_ORIENTATION_AGE_MS
+        ? relativePose : null;
+      const selected = motion ?? absolutePose;
+      const pose = { ...selected.sample, screenOrientationDegrees: getScreenOrientationDegrees() };
+      const yaw = getArReferenceYawRadians(pose);
+      if (yaw === null) return false;
+      let alignment: Reference["alignment"] = null;
+      if (landmark) {
+        const distance = calculateArDistanceMeters(coordinates, landmark);
+        if (!Number.isFinite(distance) || distance <= (coordinates.accuracyMeters ?? 0)) return false;
+        alignment = {
+          source: motion ? "relative" : "compass",
+          channel: motion ? "deviceorientation" : absolutePose.channel,
+          yaw,
+          heightMeters: getArMarkedHeightMeters(distance, pose),
+        };
+      }
+      orientation = pose;
+      orientationAt = selected.atMs;
+      stale = false;
       displayHeading = heading;
-      reference = { heading: alignedHeading, orientation, coordinates };
+      positionFilter.interrupt();
+      reference = {
+        heading: landmark ? calculateArBearingDegrees(coordinates, landmark) : heading,
+        orientation: pose, coordinates, alignment,
+      };
       return true;
     }
 
     function viewState(): Partial<ArSensorSnapshot> {
       const anchor = roomTest ? roomAnchor : reference?.orientation;
       const view = anchor && orientation ? getRelativeArViewQuaternion(anchor, orientation) : null;
+      const alignment = reference?.alignment;
+      let heading = displayHeading;
+      if (reference && alignment && orientation) {
+        const yaw = getArReferenceYawRadians(orientation);
+        heading = yaw === null ? null : normalizeDegrees(reference.heading + (alignment.yaw - yaw) * 180 / Math.PI);
+      }
       return {
         referenceCoordinates: reference?.coordinates ?? null,
         referenceHeadingDegrees: reference?.heading ?? null,
         calibrationRevision: revision,
-        headingDegrees: displayHeading === null ? null : normalizeDegrees(displayHeading + headingCorrection),
+        alignmentSource: alignment?.source ?? null,
+        markedHeightMeters: alignment?.heightMeters ?? 0,
+        headingDegrees: heading,
         viewQuaternion: view,
         roomTurnDegrees: roomAnchor ? turn : null,
         stableGpsSamples: gpsCount,
@@ -141,7 +183,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
       recalibrate(landmark) {
         if (!active || !setReference(landmark)) return false;
         revision++;
-        patch(viewState());
+        patch({ ...viewState(), orientationSample: orientation, orientationReceivedAtMs: orientationAt, orientationStale: false });
         return true;
       },
     };
@@ -183,31 +225,46 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
             if (lastRoomYaw !== null) turn += getSignedAngleDifference(lastRoomYaw, degrees);
             lastRoomYaw = degrees;
           }
-        } else if (absolute) {
-          // Algunos móviles envían norte real en deviceorientation aunque anuncien ambos eventos.
-          if (absoluteChannel && event.type !== absoluteChannel && interval !== null && interval <= AR_MAX_ORIENTATION_AGE_MS) return;
-          if (absoluteChannel !== event.type) headings.length = 0;
-          absoluteChannel = event.type;
-        } else if (hasAbsoluteReading) {
-          if (event.type === absoluteChannel) headings.length = 0;
-          return;
+        } else {
+          const relative = event.type === "deviceorientation" && event.absolute !== true;
+          // Una lectura aislada al iniciar no garantiza que este canal siga entregando giros.
+          if (event.type === "deviceorientation") {
+            const continuous = relativePose !== null && now - relativePose.atMs <= AR_MAX_ORIENTATION_AGE_MS;
+            relativePose = relative ? { sample, atMs: now, continuous } : null;
+          }
+          const sameChannel = absolutePose?.channel === event.type;
+          const absoluteExpired = !absolutePose || now - absolutePose.atMs > AR_MAX_ORIENTATION_AGE_MS;
+          const useAbsolute = absolute && (sameChannel || absoluteExpired);
+          if (useAbsolute && heading) {
+            if (!sameChannel || absoluteExpired) headings.length = 0;
+            absolutePose = { sample, atMs: now, channel: event.type };
+            hasAbsoluteReading = true;
+            displayHeading = smoothArHeading(displayHeading, heading.degrees);
+            if (getArReferenceYawRadians(sample) === null) {
+              headings.length = 0;
+            } else {
+              headings.push({ degrees: heading.degrees, atMs: now });
+              if (headings.length > AR_REQUIRED_STABLE_HEADING_SAMPLES) headings.shift();
+            }
+          } else if (sameChannel && !absolute) {
+            headings.length = 0;
+          }
+
+          // La brújula sigue disponible para «Usar la brújula», pero sus correcciones
+          // posteriores no desplazan el punto fijado con la orientación relativa.
+          const alignment = reference?.alignment;
+          if (alignment) {
+            if (event.type !== alignment.channel) return;
+            if (alignment.source === "relative" ? !relative : !absolute) return;
+          } else if (hasAbsoluteReading && !useAbsolute) {
+            return;
+          }
         }
 
         orientationAt = now;
         stale = false;
         orientation = sample;
-        if (!roomTest && absolute && heading) {
-          if (interval !== null && interval > AR_MAX_ORIENTATION_AGE_MS) headings.length = 0;
-          hasAbsoluteReading = true;
-          displayHeading = smoothArHeading(displayHeading, heading.degrees);
-          if (getArReferenceYawRadians(sample) === null) {
-            headings.length = 0;
-          } else {
-            headings.push({ degrees: heading.degrees, atMs: now });
-            if (headings.length > AR_REQUIRED_STABLE_HEADING_SAMPLES) headings.shift();
-          }
-          if (!reference) setReference();
-        }
+        if (!roomTest && !reference && absolute) setReference();
         patch({
           ...viewState(),
           orientationSample: sample,
@@ -273,7 +330,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
 
         const measured = usable ? { latitude, longitude, accuracyMeters: accuracy } : null;
         if (measured && measuredAt !== null) {
-          coordinates = positionFilter.update(measured, measuredAt);
+          coordinates = positionFilter.update(measured, measuredAt, Boolean(reference?.alignment));
           usableGpsAt = measuredAt;
           gpsCount = Math.min(gpsCount + 1, AR_REQUIRED_STABLE_GPS_SAMPLES);
           if (!reference) setReference();

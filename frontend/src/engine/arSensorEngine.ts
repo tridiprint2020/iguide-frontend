@@ -203,10 +203,13 @@ export function createArPositionFilter() {
   let pending: { point: ArCoordinates; time: number } | null = null;
   return {
     interrupt() { pending = null; },
-    update(point: ArCoordinates, time: number): ArCoordinates {
+    update(point: ArCoordinates, time: number, aligned = false): ArCoordinates {
       if (!anchor) return (anchor = point);
       const accuracy = point.accuracyMeters ?? AR_REQUIRED_ACCURACY_METERS;
-      if (calculateArDistanceMeters(anchor, point) <= Math.max(2, accuracy)) {
+      // Al girar en el mismo sitio, ambos fixes tienen incertidumbre. Solo se desplaza
+      // la cámara cuando el movimiento supera ese margen y la siguiente lectura lo confirma.
+      const movementThreshold = aligned ? Math.hypot(accuracy, anchor.accuracyMeters ?? 0) : accuracy;
+      if (calculateArDistanceMeters(anchor, point) <= Math.max(2, movementThreshold)) {
         pending = null;
         return anchor;
       }

@@ -62,6 +62,8 @@ export type ArSensorSnapshot = {
   stableGpsSamples: number;
   stableHeadingReady: boolean;
   calibrationRevision: number;
+  alignmentSource: "relative" | "compass" | null;
+  markedHeightMeters: number;
   cameraStream: MediaStream | null;
   errorMessage: string | null;
 };

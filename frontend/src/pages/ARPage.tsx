@@ -212,7 +212,7 @@ function ARPage() {
 
   const activeMissionPlacement = placements[0] ?? null;
 
-  const compassGuide = getArCompassGuide(activeMission, session);
+  const compassGuide = getArCompassGuide(activeMission, session, performance.now(), graphicsAvailable);
   const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
 
   const facadePilot = facadeConfigured && activeMissionId === FACADE_PILOT_ID;
@@ -309,7 +309,7 @@ function ARPage() {
 
     setCalibrationMessage(
       calibrated
-        ? tx(landmark ? "Rumbo alineado con la fachada para esta visita." : "Escena recentrada.")
+        ? (landmark ? null : tx("Escena recentrada."))
         : tx(
             "Mantén el móvil quieto y espera lecturas recientes de brújula y GPS. Para alinear, sitúate fuera del margen de error GPS del destino."
           )
@@ -414,6 +414,10 @@ function ARPage() {
   const sessionReady =
     phase === "ready";
 
+  const alignmentStatus = session.alignmentSource && !session.orientationStale
+    ? tx(session.alignmentSource === "relative" ? "Punto marcado · Giro del teléfono" : "Punto marcado · Brújula")
+    : null;
+
   const measuringLevel = horizonDiagnostics && phase === "locating" && session.orientationSample !== null;
   const sceneQuaternion = useMemo(() => {
     if (viewQuaternion) return viewQuaternion;
@@ -429,6 +433,8 @@ function ARPage() {
       style={{
         position: "fixed",
         inset: 0,
+        // La burbuja flotante de misión no debe tapar los controles al marcar.
+        zIndex: alignmentOpen ? 10003 : undefined,
         overflow: "hidden",
         background: "#05060B",
         color: "#FFFFFF",
@@ -474,6 +480,7 @@ function ARPage() {
           viewQuaternion={sceneQuaternion}
           screenOrientationDegrees={session.orientationSample?.screenOrientationDegrees ?? 0}
           calibrationRevision={measuringLevel ? -1 : calibrationRevision}
+          markedHeightMeters={session.markedHeightMeters}
           viewerPosition={viewerPosition}
           orientationReceivedAtMs={session.orientationReceivedAtMs}
           onRenderAvailability={setGraphicsAvailable}
@@ -496,15 +503,15 @@ function ARPage() {
         <span className="ar-aim" aria-hidden="true">+</span>
         <section className="ar-align-panel" aria-label={tx("Alinear el faro")}>
           <strong>{tx("Alinear el faro")}</strong>
-          <p>{tx("Centra la mira en la entrada de {{title}} y mantén el teléfono quieto.", { title: activeMissionPlacement.experience.title })}</p>
+          <p>{tx("Coloca la mira en la base de la entrada de {{title}}. Mantén el teléfono quieto y toca «Alinear aquí».", { title: activeMissionPlacement.experience.title })}</p>
+          <button onClick={() => handleRecalibrate(true)}>{tx("Alinear aquí")}</button>
+          <button onClick={() => handleRecalibrate()}>{tx("Usar la brújula")}</button>
+          <button onClick={() => setAlignmentOpen(false)}>{tx("Cancelar")}</button>
           {facadePilot && <>
             <button type="button" disabled={checkingFacade || !withinFacadeRange} onClick={recognizeFacade}>{tx(checkingFacade ? "Comparando…" : "Reconocer entrada")}</button>
             {!withinFacadeRange && <p>{tx("La comparación está disponible a menos de {{distance}} m y con GPS reciente.", { distance: FACADE_RANGE_METERS })}</p>}
             <label className="facade-opt"><input type="checkbox" checked={offerFacade} onChange={e => setOfferFacade(e.target.checked)} />{tx("Revisar un aporte al capturar la entrada")}</label>
           </>}
-          <button onClick={() => handleRecalibrate(true)}>{tx("Alinear aquí")}</button>
-          <button onClick={() => handleRecalibrate()}>{tx("Usar la brújula")}</button>
-          <button onClick={() => setAlignmentOpen(false)}>{tx("Cancelar")}</button>
           {calibrationMessage && <p role="status">{calibrationMessage}</p>}
         </section>
       </>}
@@ -721,7 +728,7 @@ function ARPage() {
 
           {offerFacade && facadePilot && withinFacadeRange && !alignmentOpen && !draft &&
             <small className="ar-crop-hint">{tx("Centra la puerta en el recuadro antes de capturar.")}</small>}
-          {calibrationMessage && !alignmentOpen && (
+          {(calibrationMessage || alignmentStatus) && !alignmentOpen && (
             <span
               role="status"
               style={{
@@ -732,12 +739,12 @@ function ARPage() {
                   "rgba(7,8,17,0.78)",
                 color:
                   "rgba(255,255,255,0.78)",
-                fontSize: "9px",
+                fontSize: "12px",
                 lineHeight: 1.35,
                 textAlign: "right",
               }}
             >
-              {calibrationMessage}
+              {calibrationMessage || alignmentStatus}
             </span>
           )}
 
@@ -913,7 +920,7 @@ function ARPage() {
       {(sessionReady && ((!graphicsAvailable && !useCompassGuide) || session.orientationStale || placements.length === 0) || measuringLevel) && (
         <aside className="ar-places-notice">
           <div role="status">{!graphicsAvailable ? tx("El navegador no pudo dibujar el faro.") :
-            sessionReady && session.orientationStale ? tx("Sin lecturas recientes de giro. Si ya estás girando, revisa el permiso de movimiento.") :
+            sessionReady && session.orientationStale ? tx("Si el faro dejó de seguir tus giros, toca la mira y vuelve a alinear o elige «Usar la brújula».") :
             measuringLevel ? tx("Midiendo el nivel. El faro necesita una lectura de brújula y GPS.") :
               activeMission ? tx("El destino aún no tiene coordenadas disponibles.") : tx("Elige una misión en el mapa para ver su faro.")}</div>
           {sessionReady && <Link className="ar-room-link" to="/mapa">{tx("Ver mapa")}</Link>}

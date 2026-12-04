@@ -11,7 +11,7 @@ import {
 import * as THREE from "three";
 
 import { projectArMissionBeaconLabel } from "../../engine/arPinVisualEngine";
-import { createArViewFilter, getArSmoothingAlpha } from "../../engine/arPoseEngine";
+import { AR_VIEWER_HEIGHT_METERS, createArViewFilter, getArSmoothingAlpha } from "../../engine/arPoseEngine";
 
 import {
   createArPinModel,
@@ -54,6 +54,7 @@ type ArPinSceneProps = {
   onRenderAvailability: (available: boolean) => void;
   onMissionVisibility?: (visible: boolean) => void;
   calibrationRevision: number;
+  markedHeightMeters?: number;
   screenOrientationDegrees: number;
   viewerPosition: ArWorldCoordinates;
   onSelect?: (experienceId: string) => void;
@@ -84,11 +85,9 @@ export type ArRenderDiagnostics = {
 
 type SceneModel = ArPinModel & {
   placement: ArScenePlacement;
-  targetPosition: THREE.Vector3;
 };
 
 // Equivalentes aproximados al ajuste anterior a 60 FPS, en segundos.
-const POSITION_TIME_CONSTANT_SECONDS = 0.23;
 const CAMERA_ROTATION_TIME_CONSTANT_SECONDS = 0.075;
 const CAMERA_POSITION_TIME_CONSTANT_SECONDS = 0.20;
 const AR_CAMERA_FAR_METERS = 20_000;
@@ -108,6 +107,7 @@ export const ArPinScene =
       onRenderAvailability,
       onMissionVisibility,
       calibrationRevision,
+      markedHeightMeters = 0,
       screenOrientationDegrees,
       viewerPosition,
       onSelect,
@@ -145,7 +145,7 @@ export const ArPinScene =
       useRef(
         new THREE.Vector3(
           viewerPosition.x,
-          1.65,
+          AR_VIEWER_HEIGHT_METERS,
           viewerPosition.z
         )
       );
@@ -261,7 +261,7 @@ export const ArPinScene =
     useLayoutEffect(() => {
       targetCameraPositionRef.current.set(
         viewerPosition.x,
-        1.65,
+        AR_VIEWER_HEIGHT_METERS,
         viewerPosition.z
       );
     }, [
@@ -299,7 +299,7 @@ export const ArPinScene =
       filterView,
     ]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       const canvas = canvasRef.current;
       const container =
         containerRef.current;
@@ -363,7 +363,7 @@ export const ArPinScene =
       );
       camera.lookAt(
         camera.position.x,
-        1.65,
+        AR_VIEWER_HEIGHT_METERS,
         camera.position.z - 1
       );
       camera.quaternion.copy(targetCameraQuaternionRef.current);
@@ -457,7 +457,6 @@ export const ArPinScene =
         const elapsed = (now - startedAt) / 1000;
         const deltaSeconds = Math.max(0, now - previousFrameAt) / 1000;
         previousFrameAt = now;
-        const positionAlpha = getArSmoothingAlpha(deltaSeconds, POSITION_TIME_CONSTANT_SECONDS);
 
         camera.quaternion.slerp(
           targetCameraQuaternionRef.current,
@@ -474,15 +473,6 @@ export const ArPinScene =
 
         models.forEach(
           (model, experienceId) => {
-            model.group.position.x +=
-              (model.targetPosition.x -
-                model.group.position.x) *
-              positionAlpha;
-            model.group.position.z +=
-              (model.targetPosition.z -
-                model.group.position.z) *
-              positionAlpha;
-
             updateArPinModel(
               model,
               elapsed,
@@ -627,7 +617,7 @@ export const ArPinScene =
       };
     }, [onRenderAvailability, onMissionVisibility]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       const scene = sceneRef.current;
 
       if (!scene) return;
@@ -672,7 +662,6 @@ export const ArPinScene =
           );
 
         let model: SceneModel;
-        let modelWasCreated = false;
 
         if (
           previous &&
@@ -692,10 +681,7 @@ export const ArPinScene =
               state
             ),
             placement,
-            targetPosition:
-              new THREE.Vector3(),
           };
-          modelWasCreated = true;
           scene.add(model.group);
           modelsRef.current.set(
             experienceId,
@@ -708,21 +694,11 @@ export const ArPinScene =
             placement
           );
 
-        model.targetPosition.set(
-          world.x,
-          0,
-          world.z
-        );
-
-        if (modelWasCreated) {
-          model.group.position.set(
-            world.x,
-            0,
-            world.z
-          );
-        }
+        // La cámara y el pin cambian de referencia en el mismo fotograma. Interpolar
+        // entre dos marcos haría deslizarse la marca justo después de confirmarla.
+        model.group.position.set(world.x, model.missionBeacon ? markedHeightMeters : 0, world.z);
       });
-    }, [markerStates, placements]);
+    }, [markerStates, placements, markedHeightMeters, onRenderAvailability, onMissionVisibility]);
 
     return (
       <div

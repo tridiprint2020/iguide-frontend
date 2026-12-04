@@ -5,6 +5,8 @@ import type {
   ArQuaternion,
 } from "../types/ar";
 
+export const AR_VIEWER_HEIGHT_METERS = 1.65;
+
 const DEVICE_CAMERA_ALIGNMENT =
   new THREE.Quaternion(
     -Math.sqrt(0.5),
@@ -176,6 +178,12 @@ export function getArViewTiltDegrees(value: ArQuaternion) {
       ? null
       : Math.atan2(up.x, up.y) * 180 / Math.PI,
   };
+}
+
+/** Altura local de la punta en el rayo de la mira. La gravedad sigue definiendo la vertical. */
+export function getArMarkedHeightMeters(distanceMeters: number, sample: ArOrientationSample): number {
+  const pitch = getArViewTiltDegrees(getArDeviceQuaternion(sample)).pitch;
+  return AR_VIEWER_HEIGHT_METERS + distanceMeters * Math.tan(toRadians(pitch));
 }
 
 /** Segmento del horizonte en coordenadas de pantalla 0..1; null si queda fuera. */

@@ -399,3 +399,185 @@ test("una referencia dentro de la incertidumbre GPS o con datos vencidos no muev
   assert.equal(result, false);
   assert.equal(session.calibrationRevision, revision);
 });
+
+async function turnWithBothSensors(relativeAlpha, compassAlpha, beta = 90) {
+  await face(relativeAlpha, beta, 0, "deviceorientation");
+  await face(compassAlpha, beta);
+}
+
+async function markParis(beta = 90) {
+  await start();
+  for (let i = 0; i < 6; i++) await turnWithBothSensors(48, 12, beta);
+  for (let i = 0; i < 3; i++) await fix(16);
+  const target = { latitude: session.coordinates.latitude + 70 / 111195, longitude: session.coordinates.longitude };
+  let marked;
+  await act(async () => { marked = session.recalibrate(target); });
+  assert.equal(marked, true);
+  return target;
+}
+
+test("París a 70 m: una vuelta completa con un cambio magnético de 24° devuelve faro y flecha a la marca", async () => {
+  await markParis();
+  const initialView = session.viewQuaternion;
+  let halfway;
+  for (let angle = 15; angle <= 360; angle += 15) {
+    await turnWithBothSensors((48 + angle) % 360, (12 + angle + 24) % 360);
+    if (angle === 180) halfway = session.headingDegrees;
+  }
+  assert.deepEqual(session.viewQuaternion, initialView);
+  near(session.headingDegrees, 0);
+  near(halfway, 180);
+  assert.equal(session.calibrationRevision, 1);
+});
+
+test("la punta marcada conserva altura y dirección al mirar al suelo, al cielo y volver en ambas orientaciones", async () => {
+  const { AR_VIEWER_HEIGHT_METERS } = await import("../src/engine/arPoseEngine.ts");
+  const { calculateArDistanceMeters } = await import("../src/engine/arGeoEngine.ts");
+  const target = await markParis(77);
+  assert.equal(session.alignmentSource, "relative");
+  const distance = calculateArDistanceMeters(session.referenceCoordinates, target);
+  const height = session.markedHeightMeters;
+  const project = () => {
+    const camera = new PerspectiveCamera(62, 390 / 760, 0.1, 20000);
+    camera.position.set(0, AR_VIEWER_HEIGHT_METERS, 0);
+    camera.quaternion.copy(session.viewQuaternion);
+    camera.updateMatrixWorld();
+    return new Vector3(0, session.markedHeightMeters, -distance).project(camera);
+  };
+  near(project().x, 0); near(project().y, 0);
+  await turnWithBothSensors(48, 40, 110);
+  assert.ok(project().y < -0.5);
+  await turnWithBothSensors(48, 40, 45);
+  assert.ok(project().y > 0.5);
+  screenTarget.angle = 90;
+  await act(async () => screenTarget.dispatchEvent(new Event("change")));
+  await turnWithBothSensors(48, 64, 77);
+  near(project().x, 0); near(project().y, 0);
+  screenTarget.angle = 0;
+  await act(async () => screenTarget.dispatchEvent(new Event("change")));
+  near(project().x, 0); near(project().y, 0);
+  near(session.markedHeightMeters, height);
+});
+
+test("GPS ±16 m: dos lecturas que se solapan no mueven el visor marcado, caminar fuera del margen sí", async () => {
+  await markParis();
+  const fixed = session.referenceCoordinates;
+  for (const meters of [18, 19]) await fix(16, epoch + now + 10, meters);
+  assert.deepEqual(session.coordinates, fixed);
+  assert.notEqual(session.measuredCoordinates.latitude, fixed.latitude);
+  for (const meters of [26, 29]) await fix(16, epoch + now + 10, meters);
+  assert.ok(session.coordinates.latitude > fixed.latitude);
+  assert.deepEqual(session.referenceCoordinates, fixed);
+});
+
+test("volver a la brújula elimina altura y corrección manual sin reutilizar el cero del giro relativo", async () => {
+  await markParis(78);
+  assert.notEqual(session.markedHeightMeters, 0);
+  for (let i = 0; i < 6; i++) await turnWithBothSensors(272, 20, 92);
+  assert.equal(await recenter(), true);
+  assert.equal(session.alignmentSource, null);
+  assert.equal(session.markedHeightMeters, 0);
+  near(session.headingDegrees, 340);
+  near(session.orientationSample.alphaDegrees, 20);
+  await face(130, 100, 0, "deviceorientation");
+  near(session.orientationSample.alphaDegrees, 20);
+});
+
+test("un equipo con solo brújula también vuelve al rumbo marcado al girar y excluye muestras relativas antiguas", async () => {
+  await ready();
+  await face(63, 80, 0, "deviceorientation");
+  now += 1200;
+  await hold();
+  const target = { ...session.coordinates, latitude: session.coordinates.latitude + 0.001 };
+  await act(async () => { assert.equal(session.recalibrate(target), true); });
+  assert.equal(session.alignmentSource, "compass");
+  await face(90); near(session.headingDegrees, 270);
+  await face(180); near(session.headingDegrees, 180);
+  await face(1); near(session.headingDegrees, 359);
+  await face(0); near(session.headingDegrees, 0);
+});
+
+test("tras una pausa, el otro canal no reemplaza silenciosamente la referencia marcada", async () => {
+  await markParis();
+  const original = session.viewQuaternion;
+  now += 1500;
+  await face(121);
+  assert.deepEqual(session.viewQuaternion, original);
+  await face(112, 90, 0, "deviceorientation");
+  near(session.headingDegrees, 296);
+  await face(48, 90, 0, "deviceorientation");
+  near(session.headingDegrees, 0);
+  assert.deepEqual(session.viewQuaternion, original);
+});
+
+test("una lectura relativa aislada no deja inmóvil el faro de un teléfono que sigue enviando brújula", async () => {
+  await ready();
+  await face(128, 90, 0, "deviceorientation");
+  const target = { ...session.coordinates, latitude: session.coordinates.latitude + 0.001 };
+  await act(async () => { assert.equal(session.recalibrate(target), true); });
+  assert.equal(session.alignmentSource, "compass");
+  await face(270); near(session.headingDegrees, 90);
+  await face(0); near(session.headingDegrees, 0);
+});
+
+test("fuera de cuadro indica hacia dónde volver sin inventar otro haz en la vista 3D ni en la foto", async () => {
+  const { getArCompassGuide } = await import("../src/engine/arCompassGuide.ts");
+  const target = await markParis(77);
+  const guide = () => getArCompassGuide(target, session, now, true);
+  assert.equal(guide(), null);
+  await turnWithBothSensors(48, 36, 42);
+  assert.equal(guide().direction, "up");
+  assert.equal(getArCompassGuide(target, session, now, false).direction, "up");
+  await turnWithBothSensors(48, 36, 125);
+  assert.equal(guide().direction, "down");
+  assert.equal(getArCompassGuide(target, session, now, false).direction, "down");
+  await turnWithBothSensors(138, 126, 77);
+  assert.equal(guide().direction, "right");
+  await turnWithBothSensors(318, 306, 77);
+  assert.equal(guide().direction, "left");
+  await turnWithBothSensors(48, 36, 77);
+  assert.equal(guide(), null);
+  // Sin gráficos 3D se conserva la indicación de brújula para los equipos que la necesitan.
+  assert.equal(getArCompassGuide(target, session, now, false).direction, "ahead");
+});
+
+test("otro destino: la punta proyectada sale de cuadro a 90° y regresa tras varios giros en ambos sentidos", async () => {
+  const { AR_VIEWER_HEIGHT_METERS, createArViewFilter } = await import("../src/engine/arPoseEngine.ts");
+  const { getArMissionPlacements, projectArPlacementToWorld } = await import("../src/engine/arGeoEngine.ts");
+  await start();
+  for (let i = 0; i < 6; i++) await turnWithBothSensors(354, 223, 82);
+  await locate();
+  const target = { experienceId: "otro", latitude: -12.07025, longitude: -75.2095 };
+  await act(async () => { assert.equal(session.recalibrate(target), true); });
+  const [placement] = getArMissionPlacements(target, session.referenceCoordinates, session.referenceHeadingDegrees);
+  const world = projectArPlacementToWorld(placement);
+  const camera = new PerspectiveCamera(62, 390 / 760, 0.1, 20000);
+  camera.position.set(0, AR_VIEWER_HEIGHT_METERS, 0);
+  const filter = createArViewFilter();
+  const point = new Vector3(world.x, session.markedHeightMeters, world.z);
+  const wrap = angle => (angle + 360) % 360;
+  const rotate = turn => turnWithBothSensors(wrap(354 + turn), wrap(223 + turn + 31), 82);
+  function project() {
+    camera.quaternion.copy(filter(session.viewQuaternion, session.orientationReceivedAtMs));
+    camera.updateMatrixWorld();
+    return point.clone().project(camera);
+  }
+  near(project().x, 0); near(project().y, 0);
+  for (const total of [90, -90, 360, -360]) {
+    for (let n = 1; n <= Math.abs(total) / 5; n++) {
+      const turn = Math.sign(total) * n * 5;
+      await rotate(turn);
+      const screen = project();
+      if (Math.abs(turn) === 90) assert.ok(Math.abs(screen.x) > 1 || screen.z > 1);
+    }
+    if (Math.abs(total) === 90) {
+      for (let n = 17; n >= 0; n--) {
+        const turn = Math.sign(total) * n * 5;
+        await rotate(turn);
+        project();
+      }
+    }
+    near(project().x, 0); near(project().y, 0);
+    near(session.headingDegrees, session.referenceHeadingDegrees);
+  }
+});
