@@ -11,6 +11,7 @@ import {
 
 import {
   Car,
+  CalendarDays,
   Clock3,
   Compass,
   Footprints,
@@ -53,6 +54,7 @@ import {
 import {
   getExperienceScheduleLabel,
 } from "../engine/experienceScheduleEngine";
+import { getMemoryCardDescriptor, getPlaceCategoryLabel } from "../engine/experiencePresentation";
 
 import type {
   Experience,
@@ -330,8 +332,7 @@ function Expedition() {
       : null;
 
   const admissionRequired =
-    "admissionRequired" in expedition &&
-    expedition.admissionRequired === true;
+    "admissionRequired" in expedition ? expedition.admissionRequired : undefined;
 
   const difficulty =
     expedition.type === "expedition"
@@ -340,6 +341,10 @@ function Expedition() {
 
   const openingHours =
     getExperienceScheduleLabel(expedition);
+  const isGalleryCafe = expedition.placeCategory === "gallery_cafe";
+  const typeLabel = isGalleryCafe && expedition.placeCategory
+    ? getPlaceCategoryLabel(expedition.placeCategory)
+    : getTypeLabel(expedition.type);
 
   const localTip =
     huarique?.hospesTip ??
@@ -375,10 +380,7 @@ function Expedition() {
       : []),
     {
       label: tx("Tipo"),
-      value:
-        getTypeLabel(
-          expedition.type
-        ),
+      value: typeLabel,
       icon: Compass,
     },
     ...(openingHours
@@ -392,6 +394,13 @@ function Expedition() {
               Clock3,
           } satisfies InfoItem,
         ]
+      : []),
+    ...(isGalleryCafe && "reservationRequired" in expedition && typeof expedition.reservationRequired === "boolean"
+      ? [{
+          label: tx("Reserva"),
+          value: expedition.reservationRequired ? tx("Se requiere reserva") : tx("Sin reserva"),
+          icon: CalendarDays,
+        }]
       : []),
     ...(distance
       ? [
@@ -462,11 +471,11 @@ function Expedition() {
           } satisfies InfoItem,
         ]
       : []),
-    ...(admissionRequired
+    ...(admissionRequired !== undefined
       ? [
           {
             label: tx("Entrada"),
-            value: tx("Sí"),
+            value: admissionRequired ? tx("Sí") : tx("Ingreso libre"),
             icon: Wallet,
           } satisfies InfoItem,
         ]
@@ -580,9 +589,9 @@ function Expedition() {
                   "uppercase",
               }}
             >
-              {getTypeLabel(
-                expedition.type
-              )}
+              {isGalleryCafe && expedition.listingStatus
+                ? getMemoryCardDescriptor(expedition.placeCategory ?? expedition.type, expedition.listingStatus)
+                : typeLabel}
             </span>
 
             {isTrackingActive && (
@@ -972,6 +981,21 @@ function Expedition() {
               </span>
               {localTip}
             </p>
+          )}
+          {expedition.programLinks && expedition.programLinks.length > 0 && (
+            <nav aria-label={tx("Cartelera de actividades")} style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+              {expedition.programLinks.map(({ platform, url }) => (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", color: CYAN, fontSize: "13px" }}
+                >
+                  {tx("Ver programación en {{platform}}", { platform })}
+                </a>
+              ))}
+            </nav>
           )}
         </section>
 

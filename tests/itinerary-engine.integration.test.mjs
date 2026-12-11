@@ -12,6 +12,7 @@ let getRecommendations;
 let getProfilePreferenceScore;
 let getExperienceOpeningWindow;
 let getExperienceOpeningStatus;
+let getExperienceScheduleLabel;
 let getScheduleReadiness;
 let hasRecommendableSchedule;
 let isWetRisky;
@@ -119,6 +120,7 @@ before(async () => {
     canCompleteVisitNow,
     getExperienceOpeningWindow,
     getExperienceOpeningStatus,
+    getExperienceScheduleLabel,
     getScheduleReadiness,
     hasRecommendableSchedule,
   } = await server.ssrLoadModule(
@@ -895,6 +897,47 @@ test("un turno que cierra feriados no atraviesa el día cerrado ni revive al sig
   assert.equal(getExperienceOpeningStatus(club, new Date(2026, 6, 28, 0)).isOpen, false);
   assert.equal(getExperienceOpeningStatus(club, new Date(2026, 6, 30, 1)).isOpen, false);
   assert.equal(canCompleteVisitNow(club, new Date(2026, 6, 30, 21)), true);
+});
+
+test("Imaginarte respeta ambos cierres de atención y el domingo cerrado", () => {
+  const place = catalog.find(experience => experience.slug === "imaginarte");
+  assert.ok(place);
+  assert.equal(place.listingStatus, "pilot_partner");
+  assert.equal(place.placeCategory, "gallery_cafe");
+  assert.equal(place.certificationRadiusMeters, 20);
+  assert.equal(place.reservationRequired, false);
+  assert.equal(place.admissionRequired, false);
+  assert.equal(place.admissionFee, 0);
+  assert.deepEqual([place.latitude, place.longitude], [-12.050103736925946, -75.19981733542967]);
+  assert.equal(getExperienceScheduleLabel(place), "Lun–Jue · 14:00–21:00 · Vie–Sáb · 14:00–22:00 · Dom · cerrado");
+
+  // Del lunes 30 de noviembre al domingo 6 de diciembre.
+  for (const [date, closingHour] of [
+    ["2026-11-30", 21], ["2026-12-01", 21], ["2026-12-02", 21], ["2026-12-03", 21],
+    ["2026-12-04", 22], ["2026-12-05", 22],
+  ]) {
+    assert.deepEqual(getExperienceOpeningWindow(place, date), {
+      hasSchedule: true, isScheduledToday: true, opensAt: 14 * 60, closesAt: closingHour * 60,
+    });
+    assert.equal(getExperienceOpeningStatus(place, new Date(`${date}T13:59:00`)).isOpen, false);
+    assert.equal(getExperienceOpeningStatus(place, new Date(`${date}T14:00:00`)).isOpen, true);
+    assert.equal(getExperienceOpeningStatus(place, new Date(`${date}T${closingHour - 1}:59:00`)).isOpen, true);
+    assert.equal(getExperienceOpeningStatus(place, new Date(`${date}T${closingHour}:00:00`)).isOpen, false);
+  }
+  assert.equal(getExperienceOpeningWindow(place, "2026-12-06").isScheduledToday, false);
+  assert.equal(getExperienceOpeningStatus(place, new Date("2026-12-06T00:01:00")).isOpen, false);
+  assert.equal(canCompleteVisitNow(place, new Date("2026-12-06T15:00:00")), false);
+});
+
+test("la madrugada conserva el cierre del turno anterior cuando el siguiente tiene otro horario", () => {
+  const venue = { type: "cafe", weeklySchedule: {
+    days: [4], opensAt: "20:00", closesAt: "02:00",
+    additionalPeriods: [{ days: [5], opensAt: "14:00", closesAt: "22:00" }],
+  } };
+  assert.equal(getExperienceOpeningStatus(venue, new Date("2026-12-04T01:59:00")).isOpen, true);
+  assert.equal(getExperienceOpeningStatus(venue, new Date("2026-12-04T02:00:00")).isOpen, false);
+  assert.equal(getExperienceOpeningStatus(venue, new Date("2026-12-04T14:00:00")).isOpen, true);
+  assert.equal(getExperienceOpeningStatus(venue, new Date("2026-12-05T01:00:00")).isOpen, false);
 });
 
 test("todos los candidatos activos declaran su relación con clima y ambiente", () => {

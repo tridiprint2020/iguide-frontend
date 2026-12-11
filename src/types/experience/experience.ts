@@ -10,6 +10,7 @@ export type ExperienceType =
 export type PlaceCategory =
   | ExperienceType
   | "icecream_shop"
+  | "gallery_cafe"
   | "art_experience";
 
 export type ListingStatus =
@@ -46,10 +47,15 @@ export type MealServiceSlot =
   | "snack"
   | "dinner";
 
-export interface WeeklyOpeningSchedule {
+export interface WeeklyOpeningPeriod {
   days: Weekday[];
   opensAt: string;
   closesAt: string;
+}
+
+export interface WeeklyOpeningSchedule extends WeeklyOpeningPeriod {
+  /** Turnos de otros días de la semana con un horario distinto. */
+  additionalPeriods?: WeeklyOpeningPeriod[];
   closedOnHolidays?: boolean;
   closesWhenSoldOut?: boolean;
 }
@@ -115,6 +121,7 @@ export interface BaseExperience {
   latitude: number;
   longitude: number;
   link?: string;
+  programLinks?: { platform: "Facebook" | "Instagram"; url: string }[];
   tags: string[];
   rating?: number;
   certificationRadiusMeters?: number;

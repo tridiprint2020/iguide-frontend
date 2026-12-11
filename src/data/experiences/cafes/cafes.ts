@@ -266,6 +266,46 @@ estimatedVisitMinutes: 60
         "Confirmación del Fundador basada en visita personal realizada aproximadamente dos semanas antes del 2026-09-11.",
     },
 
+},
+
+{
+  experienceId: "CAF-0103",
+  slug: "imaginarte",
+  certificationRadiusMeters: 20,
+  title: "Imaginarte",
+  type: "cafe",
+  placeCategory: "gallery_cafe",
+  listingStatus: "pilot_partner",
+  city: "Huancayo",
+  address: "San Judas Tadeo 545, San Carlos",
+  latitude: -12.050103736925946,
+  longitude: -75.19981733542967,
+  description: "El único lugar donde tendrás experiencias culturales y artísticas. El lugar adecuado para todos.",
+  tags: ["cultura", "arte", "galería café"],
+  environment: "indoor",
+  weatherSensitivity: "low",
+  weeklySchedule: {
+    days: [1, 2, 3, 4],
+    opensAt: "14:00",
+    closesAt: "21:00",
+    additionalPeriods: [{ days: [5, 6], opensAt: "14:00", closesAt: "22:00" }],
+  },
+  reservationRequired: false,
+  admissionRequired: false,
+  admissionFee: 0,
+  hospesTip: "Algunas actividades tienen un costo aparte. Consulta el precio en el anuncio de cada actividad.",
+  programLinks: [
+    { platform: "Facebook", url: "https://www.facebook.com/106839109355679/" },
+  ],
+  image: "",
+  coverImage: "",
+  isActive: true,
+  lastUpdated: "2026-12-02",
+  operationalVerification: {
+    verifiedAt: "2026-12-02",
+    precision: "day",
+    evidenceSource: "El fundador confirmó la galería café, su ubicación, el horario, el cierre dominical, la atención bajo techo sin reserva, el ingreso libre y las actividades con precio aparte.",
+  },
 }
 
 ];
