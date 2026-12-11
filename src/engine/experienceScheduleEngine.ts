@@ -290,9 +290,11 @@ export function getScheduleReadiness(
   const weekly = getWeeklySchedule(experience);
 
   if (weekly) {
-    return weekly.days.length > 0 &&
-      parseClock(weekly.opensAt) !== null &&
-      parseClock(weekly.closesAt) !== null
+    return [weekly, ...(weekly.additionalPeriods ?? [])].every(period =>
+      period.days.length > 0 &&
+      parseClock(period.opensAt) !== null &&
+      parseClock(period.closesAt) !== null
+    )
       ? "ready"
       : "unverified";
   }
@@ -308,7 +310,7 @@ export function hasRecommendableSchedule(
   return getScheduleReadiness(experience) === "ready";
 }
 
-function parseSelectedWeekday(selectedDate: string): Weekday | null {
+function parseSelectedDate(selectedDate: string): Date | null {
   const match = selectedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
   if (!match) return null;
@@ -316,7 +318,7 @@ function parseSelectedWeekday(selectedDate: string): Weekday | null {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
+  const date = new Date(year, month - 1, day, 12);
 
   if (
     date.getFullYear() !== year ||
@@ -326,7 +328,7 @@ function parseSelectedWeekday(selectedDate: string): Weekday | null {
     return null;
   }
 
-  return date.getDay() as Weekday;
+  return date;
 }
 
 /** Un cierre por feriado cubre el día civil completo, incluida su madrugada. */
@@ -339,6 +341,28 @@ function limitCloseBeforeHoliday(
   const tomorrow = new Date(date);
   tomorrow.setDate(tomorrow.getDate() + 1);
   return isPeruNationalHoliday(tomorrow) ? 24 * 60 : closesAt;
+}
+
+function getWeeklyOpeningWindow(
+  weekly: WeeklyOpeningSchedule,
+  date: Date
+): ExperienceOpeningWindow {
+  const weekday = date.getDay() as Weekday;
+  const period = [weekly, ...(weekly.additionalPeriods ?? [])]
+    .find(shift => shift.days.includes(weekday));
+  const opensAt = parseClock((period ?? weekly).opensAt);
+  const rawClose = parseClock((period ?? weekly).closesAt);
+
+  if (opensAt === null || rawClose === null) {
+    return { hasSchedule: false, isScheduledToday: true, opensAt: 0, closesAt: 24 * 60 };
+  }
+
+  return {
+    hasSchedule: true,
+    isScheduledToday: !!period && !(weekly.closedOnHolidays && isPeruNationalHoliday(date)),
+    opensAt,
+    closesAt: limitCloseBeforeHoliday(weekly, date, rawClose <= opensAt ? rawClose + 24 * 60 : rawClose),
+  };
 }
 
 type WeeklyWindowAtDateTime = {
@@ -364,71 +388,31 @@ function getWeeklyWindowAtDateTime(
 
   if (!weekly) return null;
 
-  const opensAt = parseClock(weekly.opensAt);
-  const rawClose = parseClock(weekly.closesAt);
+  const today = getWeeklyOpeningWindow(weekly, currentDate);
   const currentMinutes =
     currentDate.getHours() * 60 +
     currentDate.getMinutes();
 
-  if (opensAt === null || rawClose === null) {
-    return {
-      hasSchedule: false,
-      isScheduledToday: true,
-      isOpen: true,
-      opensAt: 0,
-      closesAt: 24 * 60,
-      currentMinutes,
-    };
+  if (!today.hasSchedule) {
+    return { ...today, isOpen: true, currentMinutes };
   }
 
-  const weekday = currentDate.getDay() as Weekday;
-  const previousWeekday = ((weekday + 6) % 7) as Weekday;
-  const startsToday = weekly.days.includes(weekday);
-  const holidayClosed = weekly.closedOnHolidays && isPeruNationalHoliday(currentDate);
-  if (holidayClosed) {
-    return { hasSchedule: true, isScheduledToday: false, isOpen: false,
-      opensAt, closesAt: rawClose, currentMinutes };
-  }
-  const crossesMidnight = rawClose <= opensAt;
-
-  if (!crossesMidnight) {
-    return {
-      hasSchedule: true,
-      isScheduledToday: startsToday,
-      isOpen:
-        startsToday &&
-        currentMinutes >= opensAt &&
-        currentMinutes < rawClose,
-      opensAt,
-      closesAt: rawClose,
-      currentMinutes,
-    };
+  if (today.isScheduledToday && currentMinutes >= today.opensAt && currentMinutes < today.closesAt) {
+    return { ...today, isOpen: true, currentMinutes };
   }
 
   const yesterday = new Date(currentDate);
   yesterday.setDate(yesterday.getDate() - 1);
-  const continuesFromYesterday =
-    weekly.days.includes(previousWeekday) &&
-    !(weekly.closedOnHolidays && isPeruNationalHoliday(yesterday)) &&
-    currentMinutes < rawClose;
-  const currentShiftStarted =
-    startsToday && currentMinutes >= opensAt;
+  const previous = getWeeklyOpeningWindow(weekly, yesterday);
+  if (previous.isScheduledToday && currentMinutes < previous.closesAt - 24 * 60) {
+    return {
+      ...previous, isOpen: true, currentMinutes,
+      opensAt: previous.opensAt - 24 * 60,
+      closesAt: previous.closesAt - 24 * 60,
+    };
+  }
 
-  return {
-    hasSchedule: true,
-    isScheduledToday:
-      startsToday || continuesFromYesterday,
-    isOpen:
-      continuesFromYesterday ||
-      currentShiftStarted,
-    opensAt: continuesFromYesterday
-      ? opensAt - 24 * 60
-      : opensAt,
-    closesAt: continuesFromYesterday
-      ? rawClose
-      : limitCloseBeforeHoliday(weekly, currentDate, rawClose + 24 * 60),
-    currentMinutes,
-  };
+  return { ...today, isOpen: false, currentMinutes };
 }
 
 export function getExperienceOpeningWindow(
@@ -450,29 +434,9 @@ export function getExperienceOpeningWindow(
   const weekly = getWeeklySchedule(experience);
 
   if (weekly) {
-    const opensAt = parseClock(weekly.opensAt);
-    const rawClose = parseClock(weekly.closesAt);
-    const weekday = parseSelectedWeekday(selectedDate);
-
-    if (opensAt === null || rawClose === null || weekday === null) {
-      return {
-        hasSchedule: false,
-        isScheduledToday: true,
-        opensAt: 0,
-        closesAt: 24 * 60,
-      };
-    }
-
-    return {
-      hasSchedule: true,
-      isScheduledToday: weekly.days.includes(weekday) &&
-        !(weekly.closedOnHolidays && isPeruNationalHoliday(new Date(`${selectedDate}T12:00:00`))),
-      opensAt,
-      closesAt: limitCloseBeforeHoliday(
-        weekly, new Date(`${selectedDate}T12:00:00`),
-        rawClose <= opensAt ? rawClose + 24 * 60 : rawClose
-      ),
-    };
+    const date = parseSelectedDate(selectedDate);
+    return date ? getWeeklyOpeningWindow(weekly, date)
+      : { hasSchedule: false, isScheduledToday: true, opensAt: 0, closesAt: 24 * 60 };
   }
 
   const legacy = parseLegacySchedule(experience);
@@ -632,6 +596,8 @@ function getDayRangeLabel(days: readonly Weekday[]): string {
   if (unique.length === 7) return tx("Todos los días");
   if (unique.join(",") === "1,2,3,4,5,6") return tx("Lun–Sáb");
   if (unique.join(",") === "0,6") return tx("Sáb–Dom");
+  if (unique.join(",") === "1,2,3,4") return `${tx("Lun")}–${tx("Jue")}`;
+  if (unique.join(",") === "5,6") return `${tx("Vie")}–${tx("Sáb")}`;
 
   return unique.map((day) => tx(DAY_LABELS[day])).join(", ");
 }
@@ -642,10 +608,18 @@ export function getExperienceScheduleLabel(
   const weekly = getWeeklySchedule(experience);
 
   if (weekly) {
-    const parts = [
-      getDayRangeLabel(weekly.days),
-      `${weekly.opensAt}–${weekly.closesAt}`,
-    ];
+    const periods = [weekly, ...(weekly.additionalPeriods ?? [])];
+    const parts = periods.map(period =>
+      `${getDayRangeLabel(period.days)} · ${period.opensAt}–${period.closesAt}`
+    );
+
+    if (periods.length > 1) {
+      const weekdays: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
+      const closedDays = weekdays.filter(day => !periods.some(period => period.days.includes(day)));
+      if (closedDays.length) {
+        parts.push(tx("{{days}} · cerrado", { days: getDayRangeLabel(closedDays) }));
+      }
+    }
 
     if (weekly.closedOnHolidays) {
       parts.push(tx("feriados cerrado"));

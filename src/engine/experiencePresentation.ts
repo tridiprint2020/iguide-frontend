@@ -25,6 +25,7 @@ const PLACE_CATEGORY_LABELS: Record<
   event: "Evento",
   food_route: "Ruta gastronómica",
   icecream_shop: "Heladería",
+  gallery_cafe: "Galería café",
   art_experience: "Arte y experiencias",
 };
 
@@ -37,6 +38,10 @@ const LISTING_STATUS_LABELS: Record<
   sponsored: "Patrocinado",
   access_point: "Punto de acceso I.GUIDE",
 };
+
+export function getPlaceCategoryLabel(category: PlaceCategory): string {
+  return tx(PLACE_CATEGORY_LABELS[category]);
+}
 
 /**
  * Integridad comercial: sin listingStatus explícito NO se
@@ -52,11 +57,9 @@ export function getMemoryCardDescriptor(
       ? "en-US"
       : "es-PE";
 
-  const categoryLabel = tx(
-    placeCategory
-      ? PLACE_CATEGORY_LABELS[placeCategory]
-      : "Experiencia"
-  );
+  const categoryLabel = placeCategory
+    ? getPlaceCategoryLabel(placeCategory)
+    : tx("Experiencia");
 
   if (!listingStatus) {
     return categoryLabel.toLocaleUpperCase(
