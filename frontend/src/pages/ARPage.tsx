@@ -102,7 +102,7 @@ const MISSION_DIRECTION_THRESHOLD_DEGREES =
 
 function ARPage() {
   const [params] = useSearchParams();
-  const parisDiagnostics = params.get("arParisDebug") === "1";
+  const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1";
   const horizonDiagnostics = params.get("arDebug") === "1";
   const navigate = useNavigate();
 
@@ -125,8 +125,8 @@ function ARPage() {
   }, [journey.experience, journey.state]);
   const activeMissionId = activeMission?.experienceId ?? null;
 
-  const parisTarget = activeMissionId === "RES-0001" ? activeMission : null;
-  const session = useArSession(horizonDiagnostics, false, parisTarget);
+  const fieldTarget = activeMission;
+  const session = useArSession(horizonDiagnostics, false, fieldTarget);
   const {
     phase,
     coordinates,
@@ -218,26 +218,26 @@ function ARPage() {
   const activeMissionPlacement = placements[0] ?? null;
 
   const now = performance.now();
-  const parisDistance = parisTarget && measuredCoordinates
-    ? calculateArDistanceMeters(measuredCoordinates, parisTarget) : null;
+  const fieldDistance = fieldTarget && measuredCoordinates
+    ? calculateArDistanceMeters(measuredCoordinates, fieldTarget) : null;
   const gpsAge = session.gpsMeasuredAtMs === null ? Infinity : now - session.gpsMeasuredAtMs;
-  const parisGpsMode = parisDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS
-    ? getArParisGpsMode(parisDistance, measuredAccuracyMeters) : "map";
-  const showBeacon = !parisTarget || parisGpsMode === "beacon";
+  const fieldGpsMode = fieldDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS
+    ? getArParisGpsMode(fieldDistance, measuredAccuracyMeters) : "map";
+  const showBeacon = !fieldTarget || fieldGpsMode === "beacon";
   const scenePlacements = useMemo(() => showBeacon ? placements : [], [showBeacon, placements]);
   const compassGuide = showBeacon ? getArCompassGuide(activeMission, session, now, graphicsAvailable) : null;
   const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
 
   const orientationAge = session.orientationReceivedAtMs === null ? Infinity : now - session.orientationReceivedAtMs;
-  const approximateTurn = parisGpsMode === "approximate" && parisTarget && measuredCoordinates &&
+  const approximateTurn = fieldGpsMode === "approximate" && fieldTarget && measuredCoordinates &&
     headingIsAbsolute && headingDegrees !== null && !session.orientationStale &&
     orientationAge >= 0 && orientationAge <= AR_MAX_ORIENTATION_AGE_MS
-    ? getSignedAngleDifference(calculateArBearingDegrees(measuredCoordinates, parisTarget), headingDegrees)
+    ? getSignedAngleDifference(calculateArBearingDegrees(measuredCoordinates, fieldTarget), headingDegrees)
     : null;
 
-  const showParisDiagnostics = parisDiagnostics && activeMissionId === "RES-0001";
+  const showFieldDiagnostics = fieldDiagnostics && fieldTarget !== null;
 
-  function getParisDiagnostic() {
+  function getFieldDiagnostic() {
     const now = performance.now();
     const fix = measuredCoordinates ?? coordinates;
     const bearing = fix && activeMission ? calculateArBearingDegrees(fix, activeMission) : null;
@@ -262,7 +262,7 @@ function ARPage() {
     return [
       "Fase: " + phase + " · GPS estables: " + session.stableGpsSamples,
       "Rumbo estable: " + (session.stableHeadingReady ? "sí" : "no"),
-      "GPS→París: " + degrees(bearing) + " · diferencia: " + degrees(difference),
+      "GPS→destino: " + degrees(bearing) + " · diferencia: " + degrees(difference),
       "Rumbo recibido: " + degrees(headingDegrees) +
         " · " + (headingDegrees === null ? "sin rumbo" : headingIsAbsolute ? "absoluto" : "relativo"),
       "Edad orientación: " + age(session.orientationReceivedAtMs) +
@@ -270,9 +270,9 @@ function ARPage() {
       "GPS: " + accuracy(measuredAccuracyMeters) + " · edad: " + age(session.gpsMeasuredAtMs),
       "Ancla: " + accuracy(referenceCoordinates?.accuracyMeters) +
         " · rumbo de referencia: " + degrees(referenceHeadingDegrees),
-      "Ancla→París: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
+      "Ancla→destino: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
       "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
-      "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + parisGpsMode,
+      "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + fieldGpsMode,
     ].join("\n");
   }
 
@@ -365,8 +365,8 @@ function ARPage() {
 
   function handleRecalibrate(useFacade = false) {
     const landmark = useFacade && activeMissionPlacement ? activeMissionPlacement.experience : undefined;
-    if (showParisDiagnostics && landmark) {
-      setAlignmentDiagnostic(getParisDiagnostic());
+    if (showFieldDiagnostics && landmark) {
+      setAlignmentDiagnostic(getFieldDiagnostic());
     }
     const calibrated = recalibrate(landmark);
     if (calibrated) setAlignmentOpen(false);
@@ -553,15 +553,15 @@ function ARPage() {
         />
       )}
 
-      {showParisDiagnostics && cameraStream && (
+      {showFieldDiagnostics && cameraStream && (
         <details style={{
           position: "absolute", top: "132px", left: "12px", zIndex: 32,
           maxWidth: "calc(100% - 24px)", maxHeight: "35dvh", overflow: "auto",
           background: "#101321", color: "#fff", padding: "8px", borderRadius: "8px",
         }}>
-          <summary>Diagnóstico AR · París</summary>
+          <summary>Diagnóstico AR · {fieldTarget?.title}</summary>
           <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: "11px" }}>
-            {"Lectura actual\n" + getParisDiagnostic()}
+            {"Lectura actual\n" + getFieldDiagnostic()}
             {alignmentDiagnostic && "\n\nAntes de «Alinear aquí»\n" + alignmentDiagnostic}
           </pre>
         </details>
@@ -847,22 +847,22 @@ function ARPage() {
         </div>
       )}
 
-      {parisTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
+      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
         <div className="ar-compass-guide">
           <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
             <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>
-            {approximateTurn !== null && parisDistance !== null && <>
-              <strong>{formatArDistance(parisDistance)}</strong>
+            {approximateTurn !== null && fieldDistance !== null && <>
+              <strong>{formatArDistance(fieldDistance)}</strong>
               <small>{approximateTurn < -20 ? "Gira a la izquierda" : approximateTurn > 20 ? "Gira a la derecha" : "Sigue al frente"}</small>
             </>}
-            <small role="status">{parisDistance === null || gpsAge > AR_MAX_GPS_AGE_MS
+            <small role="status">{fieldDistance === null || gpsAge > AR_MAX_GPS_AGE_MS
               ? "Esperando ubicación reciente."
               : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
             <Link to="/mapa">Ver en mapa</Link>
           </div>
         </div>
       )}
-      {isStarting && !measuringLevel && (!parisTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
       {(phase === "locating" || sessionReady) && !measuringLevel && !alignmentOpen && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
