@@ -217,7 +217,14 @@ function ARPage() {
 
   const activeMissionPlacement = placements[0] ?? null;
 
-  const now = performance.now();
+  const [clockMs, setClockMs] = useState(0);
+  useEffect(() => {
+    if (!cameraStream) return;
+    const timer = window.setInterval(() => setClockMs(performance.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [cameraStream]);
+
+  const now = Math.max(clockMs, session.gpsMeasuredAtMs ?? 0, session.orientationReceivedAtMs ?? 0);
   const fieldDistance = fieldTarget && measuredCoordinates
     ? calculateArDistanceMeters(measuredCoordinates, fieldTarget) : null;
   const gpsAge = session.gpsMeasuredAtMs === null ? Infinity : now - session.gpsMeasuredAtMs;
@@ -237,8 +244,7 @@ function ARPage() {
 
   const showFieldDiagnostics = fieldDiagnostics && fieldTarget !== null;
 
-  function getFieldDiagnostic() {
-    const now = performance.now();
+  function getFieldDiagnostic(now: number) {
     const fix = measuredCoordinates ?? coordinates;
     const bearing = fix && activeMission ? calculateArBearingDegrees(fix, activeMission) : null;
     const anchorBearing = referenceCoordinates && activeMission
@@ -366,7 +372,7 @@ function ARPage() {
   function handleRecalibrate(useFacade = false) {
     const landmark = useFacade && activeMissionPlacement ? activeMissionPlacement.experience : undefined;
     if (showFieldDiagnostics && landmark) {
-      setAlignmentDiagnostic(getFieldDiagnostic());
+      setAlignmentDiagnostic(getFieldDiagnostic(performance.now()));
     }
     const calibrated = recalibrate(landmark);
     if (calibrated) setAlignmentOpen(false);
@@ -561,7 +567,7 @@ function ARPage() {
         }}>
           <summary>Diagnóstico AR · {fieldTarget?.title}</summary>
           <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: "11px" }}>
-            {"Lectura actual\n" + getFieldDiagnostic()}
+            {"Lectura actual\n" + getFieldDiagnostic(now)}
             {alignmentDiagnostic && "\n\nAntes de «Alinear aquí»\n" + alignmentDiagnostic}
           </pre>
         </details>
