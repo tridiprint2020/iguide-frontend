@@ -38,3 +38,9 @@ npm run build
 Guardar aquí el resultado para cada SHA revisado. Las pruebas automatizadas y el resultado en calle se registran por separado.
 
 La instalación con Node 24.24.0, las cinco suites listadas y el build terminaron correctamente. Vite advirtió sobre paquetes minificados de más de 500 kB. El JavaScript servido para AR y la entrada de la app coinciden byte por byte con el directorio dist versionado de v9. La compilación fresca desde frontend produce otros nombres de archivos. Esa diferencia de compilación queda pendiente de reconciliar para certificar que el frontend fuente reproduce exactamente lo publicado.
+
+## Referencia de campo preferida por Christian · 11 dic. 2026
+
+Christian identificó el [diagnóstico aislado de París](https://iguide-paris-diagnostico.burlydaisy5.chatgpt.site) como la versión más acertada hasta ahora. Código `d0af8ea`, despliegue `0e932fc`. En HONOR X8b con Chrome, el faro apareció automáticamente sin «Alinear aquí», señaló aproximadamente hacia París a 101 m con ±4 m de precisión GPS reportada y conservó la dirección al girar. Christian informó que un segundo intento también salió bien.
+
+Otra captura mostró el faro a 98 m con ±48 m de precisión reportada. Conservar el comportamiento observado con buena lectura y corregir la degradación a guía aproximada o mapa cuando la lectura empeore. Siguen pendientes la prueba ciega en calle, la llegada a 20 m y reabrir el recuerdo desde Memory Card. Estado comercial del faro automático: NO-GO hasta validar.

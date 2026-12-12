@@ -100,6 +100,7 @@ const MISSION_DIRECTION_THRESHOLD_DEGREES =
 
 function ARPage() {
   const [params] = useSearchParams();
+  const parisDiagnostics = params.get("arParisDebug") === "1";
   const horizonDiagnostics = params.get("arDebug") === "1";
   const navigate = useNavigate();
 
@@ -113,6 +114,7 @@ function ARPage() {
   const [draft, setDraft] = useState<FacadeDraft | null>(null);
   const [checkingFacade, setCheckingFacade] = useState(false);
   const checkRef = useRef<AbortController | null>(null);
+  const [alignmentDiagnostic, setAlignmentDiagnostic] = useState<string | null>(null);
   const [missionVisible, setMissionVisible] = useState(false);
   const [graphicsAvailable, setGraphicsAvailable] = useState(true);
   const session = useArSession(horizonDiagnostics);
@@ -215,6 +217,47 @@ function ARPage() {
   const compassGuide = getArCompassGuide(activeMission, session, performance.now(), graphicsAvailable);
   const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
 
+  const showParisDiagnostics = parisDiagnostics && activeMissionId === "RES-0001";
+
+  function getParisDiagnostic() {
+    const now = performance.now();
+    const fix = measuredCoordinates ?? coordinates;
+    const bearing = fix && activeMission ? calculateArBearingDegrees(fix, activeMission) : null;
+    const anchorBearing = referenceCoordinates && activeMission
+      ? calculateArBearingDegrees(referenceCoordinates, activeMission)
+      : null;
+    const difference = bearing !== null && headingDegrees !== null
+      ? getSignedAngleDifference(bearing, headingDegrees)
+      : null;
+    const degrees = (value: number | null) => value === null ? "—" : value.toFixed(1) + "°";
+    const accuracy = (value: number | null | undefined) =>
+      value == null ? "—" : "±" + value.toFixed(1) + " m";
+    const age = (timestamp: number | null) =>
+      timestamp === null ? "—" : Math.max(0, now - timestamp).toFixed(0) + " ms";
+    let sceneStatus = "Sin visibilidad informada por la escena";
+    if (phase !== "ready") sceneStatus = "Sesión aún no lista";
+    else if (!activeMissionPlacement) sceneStatus = "Sin destino proyectado desde el ancla";
+    else if (!sceneQuaternion) sceneStatus = "Sin orientación para la escena";
+    else if (!graphicsAvailable) sceneStatus = "Renderizado 3D no disponible";
+    else if (missionVisible) sceneStatus = "Faro 3D visible";
+
+    return [
+      "Fase: " + phase + " · GPS estables: " + session.stableGpsSamples,
+      "Rumbo estable: " + (session.stableHeadingReady ? "sí" : "no"),
+      "GPS→París: " + degrees(bearing) + " · diferencia: " + degrees(difference),
+      "Rumbo recibido: " + degrees(headingDegrees) +
+        " · " + (headingDegrees === null ? "sin rumbo" : headingIsAbsolute ? "absoluto" : "relativo"),
+      "Edad orientación: " + age(session.orientationReceivedAtMs) +
+        (session.orientationStale ? " (vencida)" : ""),
+      "GPS: " + accuracy(measuredAccuracyMeters) + " · edad: " + age(session.gpsMeasuredAtMs),
+      "Ancla: " + accuracy(referenceCoordinates?.accuracyMeters) +
+        " · rumbo de referencia: " + degrees(referenceHeadingDegrees),
+      "Ancla→París: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
+      "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
+      "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva"),
+    ].join("\n");
+  }
+
   const facadePilot = facadeConfigured && activeMissionId === FACADE_PILOT_ID;
   const withinFacadeRange = canUseFacade(activeMissionId, activeMissionPlacement?.distanceMeters, session);
   const latestFacade = useRef({ session, placement: activeMissionPlacement });
@@ -304,6 +347,9 @@ function ARPage() {
 
   function handleRecalibrate(useFacade = false) {
     const landmark = useFacade && activeMissionPlacement ? activeMissionPlacement.experience : undefined;
+    if (showParisDiagnostics && landmark) {
+      setAlignmentDiagnostic(getParisDiagnostic());
+    }
     const calibrated = recalibrate(landmark);
     if (calibrated) setAlignmentOpen(false);
 
@@ -487,6 +533,20 @@ function ARPage() {
           onMissionVisibility={setMissionVisible}
           onSelect={setSelectedExperienceId}
         />
+      )}
+
+      {showParisDiagnostics && cameraStream && (
+        <details style={{
+          position: "absolute", top: "132px", left: "12px", zIndex: 32,
+          maxWidth: "calc(100% - 24px)", maxHeight: "35dvh", overflow: "auto",
+          background: "#101321", color: "#fff", padding: "8px", borderRadius: "8px",
+        }}>
+          <summary>Diagnóstico AR · París</summary>
+          <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: "11px" }}>
+            {"Lectura actual\n" + getParisDiagnostic()}
+            {alignmentDiagnostic && "\n\nAntes de «Alinear aquí»\n" + alignmentDiagnostic}
+          </pre>
+        </details>
       )}
 
       {horizonDiagnostics && cameraStream && (
