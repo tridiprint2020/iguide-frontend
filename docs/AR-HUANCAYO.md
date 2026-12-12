@@ -44,3 +44,9 @@ La instalación con Node 24.24.0, las cinco suites listadas y el build terminaro
 Christian identificó el [diagnóstico aislado de París](https://iguide-paris-diagnostico.burlydaisy5.chatgpt.site) como la versión más acertada hasta ahora. Código `d0af8ea`, despliegue `0e932fc`. En HONOR X8b con Chrome, el faro apareció automáticamente sin «Alinear aquí», señaló aproximadamente hacia París a 101 m con ±4 m de precisión GPS reportada y conservó la dirección al girar. Christian informó que un segundo intento también salió bien.
 
 Otra captura mostró el faro a 98 m con ±48 m de precisión reportada. Conservar el comportamiento observado con buena lectura y corregir la degradación a guía aproximada o mapa cuando la lectura empeore. Siguen pendientes la prueba ciega en calle, la llegada a 20 m y reabrir el recuerdo desde Memory Card. Estado comercial del faro automático: NO-GO hasta validar.
+
+## Candidato de campo · calidad GPS de París
+
+El faro se muestra con incertidumbre angular de hasta 8°. Entre 8° y 15° se ofrece dirección aproximada si hay rumbo vigente. Para más de 15°, datos vencidos o rumbo insuficiente en modo aproximado, se ofrece el mapa. El cálculo usa la precisión GPS reportada y la distancia de la lectura reciente, no una promesa de precisión de brújula. Al recuperar calidad suficiente tras perderla, se actualiza el ancla de posición manteniendo su referencia de orientación.
+
+Validación local con Node 24.24.0: 112 comprobaciones en seis suites, con un criterio pendiente sobre sesgo de brújula. Build correcto. La prueba P1–P5 en calle y la validación comercial siguen pendientes.

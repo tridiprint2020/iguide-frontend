@@ -22,6 +22,8 @@ const sensors = await import("../src/engine/arSensorEngine.ts");
 const pose = await import("../src/engine/arPoseEngine.ts");
 const { getArCompassGuide } = await import("../src/engine/arCompassGuide.ts");
 
+const { getArParisGpsMode } = await import("../src/engine/arParisGpsQuality.ts");
+
 const paris = { latitude: -12.066938209309713, longitude: -75.20915417754811 };
 const metersPerDegree = 111320;
 const toRadians = (degrees) => degrees * Math.PI / 180;
@@ -188,5 +190,19 @@ test("la guía indica cercanía cuando París cae dentro del margen de ubicació
 });
 
 test("criterio pendiente: una referencia estable y sesgada no habilita el faro automático preciso", { todo: true });
-test("criterio pendiente: ±16 m a 90 m solo permite orientación aproximada con motivo visible", { todo: true });
-test("criterio pendiente: unos 10° de incertidumbre bloquean el faro preciso incluso al frente", { todo: true });
+test("±16 m a 90 m solo habilita dirección aproximada", () => {
+  assert.equal(getArParisGpsMode(90, 16), "approximate");
+});
+test("la degradación y recuperación reproducen las lecturas del HONOR", () => {
+  assert.equal(getArParisGpsMode(101, 4), "beacon");
+  assert.equal(getArParisGpsMode(98, 48), "map");
+  assert.equal(getArParisGpsMode(101, 4), "beacon");
+});
+
+test("los límites de 8° y 15° son inclusivos y una lectura inválida va al mapa", () => {
+  const accuracyAt = (degrees) => 100 * Math.tan(toRadians(degrees));
+  assert.equal(getArParisGpsMode(100, accuracyAt(8)), "beacon");
+  assert.equal(getArParisGpsMode(100, accuracyAt(15)), "approximate");
+  assert.equal(getArParisGpsMode(100, accuracyAt(15.01)), "map");
+  assert.equal(getArParisGpsMode(100, null), "map");
+});

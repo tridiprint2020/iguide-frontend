@@ -31,6 +31,8 @@ import {
 
 import "../components/ar/ArPilot.css";
 import { getArDeviceQuaternion } from "../engine/arPoseEngine";
+import { getArParisGpsMode } from "../engine/arParisGpsQuality";
+import { AR_MAX_GPS_AGE_MS, AR_MAX_ORIENTATION_AGE_MS } from "../engine/arSensorEngine";
 import { getArCompassGuide } from "../engine/arCompassGuide";
 import { ArCompassGuide } from "../components/ar/ArCompassGuide";
 import { formatArDistance } from "../engine/arGeoEngine";
@@ -117,7 +119,14 @@ function ARPage() {
   const [alignmentDiagnostic, setAlignmentDiagnostic] = useState<string | null>(null);
   const [missionVisible, setMissionVisible] = useState(false);
   const [graphicsAvailable, setGraphicsAvailable] = useState(true);
-  const session = useArSession(horizonDiagnostics);
+  const activeMission = useMemo(() => {
+    const place = journey.experience;
+    return place && isJourneyActive(journey.state) ? { ...place, ...getMissionArrivalPoint(place) } : null;
+  }, [journey.experience, journey.state]);
+  const activeMissionId = activeMission?.experienceId ?? null;
+
+  const parisTarget = activeMissionId === "RES-0001" ? activeMission : null;
+  const session = useArSession(horizonDiagnostics, false, parisTarget);
   const {
     phase,
     coordinates,
@@ -162,12 +171,6 @@ function ARPage() {
   const [isFlashing,
     setIsFlashing] =
     useState(false);
-
-  const activeMission = useMemo(() => {
-    const place = journey.experience;
-    return place && isJourneyActive(journey.state) ? { ...place, ...getMissionArrivalPoint(place) } : null;
-  }, [journey.experience, journey.state]);
-  const activeMissionId = activeMission?.experienceId ?? null;
 
   const placements = useMemo(() => {
     if (!referenceCoordinates || referenceHeadingDegrees === null) return [];
@@ -214,8 +217,23 @@ function ARPage() {
 
   const activeMissionPlacement = placements[0] ?? null;
 
-  const compassGuide = getArCompassGuide(activeMission, session, performance.now(), graphicsAvailable);
+  const now = performance.now();
+  const parisDistance = parisTarget && measuredCoordinates
+    ? calculateArDistanceMeters(measuredCoordinates, parisTarget) : null;
+  const gpsAge = session.gpsMeasuredAtMs === null ? Infinity : now - session.gpsMeasuredAtMs;
+  const parisGpsMode = parisDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS
+    ? getArParisGpsMode(parisDistance, measuredAccuracyMeters) : "map";
+  const showBeacon = !parisTarget || parisGpsMode === "beacon";
+  const scenePlacements = useMemo(() => showBeacon ? placements : [], [showBeacon, placements]);
+  const compassGuide = showBeacon ? getArCompassGuide(activeMission, session, now, graphicsAvailable) : null;
   const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
+
+  const orientationAge = session.orientationReceivedAtMs === null ? Infinity : now - session.orientationReceivedAtMs;
+  const approximateTurn = parisGpsMode === "approximate" && parisTarget && measuredCoordinates &&
+    headingIsAbsolute && headingDegrees !== null && !session.orientationStale &&
+    orientationAge >= 0 && orientationAge <= AR_MAX_ORIENTATION_AGE_MS
+    ? getSignedAngleDifference(calculateArBearingDegrees(measuredCoordinates, parisTarget), headingDegrees)
+    : null;
 
   const showParisDiagnostics = parisDiagnostics && activeMissionId === "RES-0001";
 
@@ -254,7 +272,7 @@ function ARPage() {
         " · rumbo de referencia: " + degrees(referenceHeadingDegrees),
       "Ancla→París: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
       "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
-      "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva"),
+      "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + parisGpsMode,
     ].join("\n");
   }
 
@@ -518,7 +536,7 @@ function ARPage() {
       {(sessionReady || measuringLevel) && (
         <ArPinScene
           ref={sceneRef}
-          placements={placements}
+          placements={scenePlacements}
           markerStates={markerStates}
           selectedExperienceId={
             selectedExperienceId
@@ -829,7 +847,22 @@ function ARPage() {
         </div>
       )}
 
-      {isStarting && !measuringLevel && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {parisTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
+        <div className="ar-compass-guide">
+          <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
+            <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>
+            {approximateTurn !== null && parisDistance !== null && <>
+              <strong>{formatArDistance(parisDistance)}</strong>
+              <small>{approximateTurn < -20 ? "Gira a la izquierda" : approximateTurn > 20 ? "Gira a la derecha" : "Sigue al frente"}</small>
+            </>}
+            <small role="status">{parisDistance === null || gpsAge > AR_MAX_GPS_AGE_MS
+              ? "Esperando ubicación reciente."
+              : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
+            <Link to="/mapa">Ver en mapa</Link>
+          </div>
+        </div>
+      )}
+      {isStarting && !measuringLevel && (!parisTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
       {(phase === "locating" || sessionReady) && !measuringLevel && !alignmentOpen && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
@@ -1017,7 +1050,7 @@ function ARPage() {
         )}
 
       {sessionReady &&
-        activeMissionPlacement &&
+        activeMissionPlacement && showBeacon &&
         !alignmentOpen && !draft && !useCompassGuide && !session.orientationStale && missionTurnDirection && (
           <ArMissionDirectionGuide
             direction={

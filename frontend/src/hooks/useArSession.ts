@@ -23,6 +23,7 @@ import {
 } from "../engine/arPoseEngine";
 import type { ArCoordinates, ArOrientationSample, ArSensorSnapshot } from "../types/ar";
 import { calculateArBearingDegrees, calculateArDistanceMeters, getSignedAngleDifference, normalizeDegrees } from "../engine/arGeoEngine";
+import { getArParisGpsMode } from "../engine/arParisGpsQuality";
 import { tx } from "../i18n";
 
 const INITIAL_STATE: ArSensorSnapshot = {
@@ -64,7 +65,7 @@ type Reference = {
   } | null;
 };
 
-export function useArSession(horizonDiagnostics = false, roomTest = false) {
+export function useArSession(horizonDiagnostics = false, roomTest = false, gpsQualityTarget: ArCoordinates | null = null) {
   const [snapshot, setSnapshot] = useState<ArSensorSnapshot>(INITIAL_STATE);
   const sessionRef = useRef<{ stop: () => void; recalibrate: (landmark?: ArCoordinates) => boolean } | null>(null);
 
@@ -94,10 +95,12 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
     const headings: ArHeadingReading[] = [];
     let coordinates: ArCoordinates | null = null;
     let lastPositionEpoch = -Infinity;
+    let parisFixAt: number | null = null;
     let usableGpsAt: number | null = null;
     let gpsCount = 0;
+    let needsGpsReanchor = false;
     let reference: Reference | null = null;
-    const positionFilter = createArPositionFilter();
+    let positionFilter = createArPositionFilter();
     let roomAnchor: ArOrientationSample | null = null;
     let roomChannel: string | null = null;
     let lastRoomYaw: number | null = null;
@@ -299,10 +302,16 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
       const openedAt = performance.now();
       silenceTimer = setInterval(() => {
         const now = performance.now();
+        if (parisFixAt !== null && now - parisFixAt > AR_MAX_GPS_AGE_MS) {
+          parisFixAt = null;
+          needsGpsReanchor = true;
+          patch({ gpsMeasuredAtMs: null, measuredCoordinates: null });
+        }
         if (usableGpsAt !== null && now - usableGpsAt > AR_MAX_GPS_AGE_MS) {
           usableGpsAt = null;
           gpsCount = 0;
           positionFilter.interrupt();
+          needsGpsReanchor = true;
           patch({ ...viewState(), gpsMeasuredAtMs: null });
         }
         if (!stale && now - (orientationAt ?? openedAt) > 3000) {
@@ -323,14 +332,32 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
         if (validTime) lastPositionEpoch = position.timestamp;
         const measuredAt = validTime ? now - ageMs : null;
         const measuredAccuracy = Number.isFinite(accuracy) && accuracy >= 0 ? accuracy : null;
-        const usable = measuredAt !== null && ageMs <= AR_MAX_GPS_AGE_MS &&
-          measuredAccuracy !== null && measuredAccuracy <= AR_REQUIRED_ACCURACY_METERS &&
+        const fresh = measuredAt !== null && ageMs <= AR_MAX_GPS_AGE_MS &&
+          measuredAccuracy !== null &&
           Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
           Number.isFinite(longitude) && Math.abs(longitude) <= 180;
+        const raw = fresh && measuredAccuracy !== null
+          ? { latitude, longitude, accuracyMeters: measuredAccuracy } : null;
+        const preciseForTarget = gpsQualityTarget && raw
+          ? getArParisGpsMode(calculateArDistanceMeters(raw, gpsQualityTarget), raw.accuracyMeters) === "beacon"
+          : false;
+        const measured = raw && (raw.accuracyMeters <= AR_REQUIRED_ACCURACY_METERS || preciseForTarget)
+          ? raw : null;
+        if (gpsQualityTarget) {
+          parisFixAt = raw ? measuredAt : null;
+          if (!preciseForTarget) needsGpsReanchor = true;
+        }
 
-        const measured = usable ? { latitude, longitude, accuracyMeters: accuracy } : null;
         if (measured && measuredAt !== null) {
-          coordinates = positionFilter.update(measured, measuredAt, Boolean(reference?.alignment));
+          if (gpsQualityTarget && preciseForTarget && needsGpsReanchor) {
+            // Rebase position without changing the orientation and manual calibration.
+            positionFilter = createArPositionFilter();
+            coordinates = positionFilter.update(measured, measuredAt);
+            if (reference) reference = { ...reference, coordinates: measured };
+            needsGpsReanchor = false;
+          } else {
+            coordinates = positionFilter.update(measured, measuredAt, Boolean(reference?.alignment));
+          }
           usableGpsAt = measuredAt;
           gpsCount = Math.min(gpsCount + 1, AR_REQUIRED_STABLE_GPS_SAMPLES);
           if (!reference) setReference();
@@ -340,16 +367,18 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
           positionFilter.interrupt();
         }
         patch({
-          ...viewState(), coordinates, measuredCoordinates: measured,
+          ...viewState(), coordinates, measuredCoordinates: gpsQualityTarget ? raw : measured,
           gpsMeasuredAtMs: measuredAt,
           measuredAccuracyMeters: measuredAccuracy,
         });
       }, error => {
         if (!active) return;
         if (error.code === 2 || error.code === 3) {
+          parisFixAt = null;
           usableGpsAt = null;
           gpsCount = 0;
           positionFilter.interrupt();
+          needsGpsReanchor = true;
           patch({ ...viewState(), gpsMeasuredAtMs: null, measuredCoordinates: null, measuredAccuracyMeters: null });
           return;
         }
@@ -377,7 +406,7 @@ export function useArSession(horizonDiagnostics = false, roomTest = false) {
                   : tx("No se pudo iniciar la vista AR. Revisa los permisos de cámara, ubicación y movimiento.");
       setSnapshot({ ...INITIAL_STATE, phase: "error", errorMessage });
     }
-  }, [stop, horizonDiagnostics, roomTest]);
+  }, [stop, horizonDiagnostics, roomTest, gpsQualityTarget]);
 
   useEffect(() => stop, [stop]);
 
