@@ -50,3 +50,13 @@ Otra captura mostró el faro a 98 m con ±48 m de precisión reportada. Conserva
 El faro se muestra con incertidumbre angular de hasta 8°. Entre 8° y 15° se ofrece dirección aproximada si hay rumbo vigente. Para más de 15°, datos vencidos o rumbo insuficiente en modo aproximado, se ofrece el mapa. El cálculo usa la precisión GPS reportada y la distancia de la lectura reciente, no una promesa de precisión de brújula. Al recuperar calidad suficiente tras perderla, se actualiza el ancla de posición manteniendo su referencia de orientación.
 
 Validación local con Node 24.24.0: 112 comprobaciones en seis suites, con un criterio pendiente sobre sesgo de brújula. Build correcto. La prueba P1–P5 en calle y la validación comercial siguen pendientes.
+
+## Sondeo del catálogo · 11 dic. 2026 (Huancayo)
+
+Christian reportó pruebas en tres teléfonos y desde distintos puntos. El sitio de diagnóstico compiló el código `6e315a5` en el despliegue `c769822`, con la misma regla de calidad GPS para las misiones activas del catálogo. Se conserva el resultado de París como referencia inicial.
+
+- Lalo’s: faro 3D a 203 m con ±14 m. Otra captura mostró guía por brújula a 202 m con ±18 m mientras la sesión esperaba su tercera lectura GPS. En el segundo celular, 190 m con ±38 m activó «Dirección aproximada» y permitió abrir el mapa.
+- Bicho: faro visible a 354 m con ±7 m. Girasoles: faro visible a 721–724 m con ±7–8 m. Christian reportó aparición automática después del aviso de horizonte. Las capturas incluyen avisos de recentrado en algunas tomas y no establecen el orden de todas las acciones.
+- El aviso de Memory Card llegó a superponerse sobre el título del modo aproximado. La captura de la confirmación acredita el aviso; la reapertura del recuerdo queda pendiente.
+
+Resultado: sondeo favorable para continuar la revisión. La prueba ciega en calle, la llegada de 20 m y la validación comercial siguen pendientes. Compilación correcta con 112 pruebas aprobadas y un criterio pendiente sobre el sesgo de la brújula.
