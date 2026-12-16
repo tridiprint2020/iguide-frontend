@@ -16,6 +16,22 @@ node server/local.mjs
 Para terminar, presiona Ctrl+C en la ventana de comandos.
 Las funciones de mapas y pronóstico necesitan Internet.
 
+NUEVO · PREGÚNTALE A HOSPES
+
+En Inicio, toca el signo de interrogación de Hospes. También puedes ir a
+http://127.0.0.1:4178/hospes con el servidor local encendido.
+Prueba «¿Qué feria hay el jueves?», «¿Qué significa yapa?»,
+«¿Dónde compro para una papa a la huancaína?» y «Fiestas en Jauja».
+Pulsa Mercados, Fiestas, Léxico o Costumbres para explorar sin escribir.
+La guía usa fichas locales en español e inglés. Para ver las fuentes
+o abrir Google Maps, usa los enlaces con conexión a Internet.
+
+No hay datos en vivo de apertura, precios, stock ni asistencia. La plaza
+de referencia, el recinto de una fiesta y la entrada del mercado pueden
+ser lugares diferentes. Los pines aún requieren comprobación de campo.
+Las fechas son tradicionales. Confirma el programa de la edición vigente.
+Esta ampliación no genera misiones GPS ni modifica las reglas de llegada.
+
 DÓNDE ESTÁ CADA FUNCIÓN
 
 En Inicio baja hasta la barra de I.GUIDE 2.0. Allí encontrarás Misiones en

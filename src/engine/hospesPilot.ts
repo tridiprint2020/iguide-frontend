@@ -1,10 +1,11 @@
+import {askRegion,type Selection} from "./hospesRegion";
 import {catalog} from "../data/catalog";
 import {findHospesHelp} from "./hospesHelp";
 import {getExperienceScheduleLabel, getScheduleReadiness} from "./experienceScheduleEngine";
 import {getAppLanguage,tx} from "../i18n";
 
 type Intent = {topic:string; tone:string; interests:string[]};
-export type Answer = {message:string; path?:string; action?:string};
+export type Answer = {message:string; guide?:Selection; path?:string; action?:string};
 const simplify=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
 const hints:Record<string,RegExp>={
   gastronomy:/\b(comida|comer|almorzar|almuerzo|cena|gastronomia|desayuno|cafe|cafes|restaurant|lunch|eat|food|dinner)\b/,
@@ -38,6 +39,8 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
     return say(tr("El GPS necesita que la distancia y su margen de error quepan dentro del radio del destino. Solo tu misión puede confirmar la llegada.","The distance plus the GPS margin of error must fit inside the destination radius. Only your mission can confirm arrival."));
   if (import.meta.env.VITE_PILOT_WEB !== "1" && group)
     return say(tr("Cada persona informa su propia llegada después de que el GPS la confirme. El grupo termina cuando llegan todos, con al menos dos participantes.","Each person checks in after GPS confirms their own arrival. The group needs at least two people and finishes when everyone arrives."),"/grupo/",tr("Ver grupos","View groups"));
+  const regional = askRegion(question,en);
+  if (regional) return regional;
   if(/\b(permiso|permission|gps|location off|ubicacion)\b/.test(q))return say(tr("Sin una ubicación actual no puedo calcular tu distancia. ","Without a current location I cannot calculate your distance. ")+tx(faq("gps")!.answer));
   if (/\b(olvida|ignore)\b/.test(q) && /horario|schedule/.test(q))
     return say(tr("Necesito el nombre del lugar para comprobar su horario en la guía.","I need the name of the place to check the hours in the guide."));
