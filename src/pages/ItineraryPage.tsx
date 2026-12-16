@@ -112,7 +112,7 @@ function InterestSummary({plan, wants}: {plan: ItineraryPlan; wants: string[]}) 
   const missing = requested.filter(o => !covered.has(o.value)).map(o => tx(o.label));
   return (
     <aside role="status" style={{padding: 15, marginBottom: 16, lineHeight: 1.55,
-      borderLeft: "3px solid #42E8F5", background: "rgba(66,232,245,.09)", borderRadius: 10}}>
+      borderLeft: "3px solid var(--nav-cyan)", background: "var(--cool-wash, rgba(66,232,245,.09))", borderRadius: 10}}>
       {missing.length
         ? tx("Quedó pendiente {{interests}}. No encontré una opción compatible con tu plan. ¿Probamos otra hora o cambiamos el día?", { interests: missing.join(", ") })
         : plan.stops.map(s => (
@@ -271,18 +271,19 @@ function Chip({
   return (
     <button
       type="button"
+      aria-pressed={selected}
       onClick={onClick}
       style={{
         padding: "9px 14px",
         borderRadius: "999px",
         border: selected
-          ? "1px solid rgba(255,0,200,0.55)"
-          : "1px solid rgba(255,255,255,0.12)",
+          ? "1px solid var(--tinted-line, rgba(255,0,200,0.55))"
+          : "1px solid var(--line, rgba(255,255,255,0.12))",
         background: selected
-          ? "linear-gradient(135deg, #FF00C8, #B500FF)"
-          : "rgba(255,255,255,0.05)",
-        color: "#FFFFFF",
-        fontSize: "12px",
+          ? "var(--day-action, linear-gradient(135deg, #FF00C8, #B500FF))"
+          : "var(--day-inset, rgba(255,255,255,0.05))",
+        color: selected ? "white" : "var(--c-text)",
+        fontSize: "max(12px, var(--floor-secondary))",
         fontWeight: 750,
         cursor: "pointer",
         whiteSpace: "nowrap",
@@ -938,22 +939,22 @@ function ItineraryPage() {
           <p
             style={{
               margin: 0,
-              fontSize: "12px",
+              fontSize: "max(12px, var(--floor-secondary))",
               fontWeight: 800,
               letterSpacing: "0.18em",
               textTransform: "uppercase",
-              color: "#FF00C8",
+              color: "var(--day-pink, #FF00C8)",
             }}
           >
             {tx("Arma tu plan")}
           </p>
 
-          <h1
+          <h1 className="guide-title"
             style={{
               margin: 0,
               fontSize: "36px",
               lineHeight: 1,
-              color: "#FFFFFF",
+              color: "var(--c-text)",
               textAlign: "center",
             }}
           >
@@ -978,12 +979,12 @@ function ItineraryPage() {
               padding: "10px 12px",
               borderRadius: "13px",
               background:
-                "rgba(57,231,255,0.07)",
+                "var(--cool-wash, rgba(57,231,255,0.07))",
               border:
-                "1px solid rgba(57,231,255,0.16)",
+                "1px solid var(--cool-line, rgba(57,231,255,0.16))",
               color:
-                "rgba(255,255,255,0.78)",
-              fontSize: "11px",
+                "var(--day-body, rgba(255,255,255,0.78))",
+              fontSize: "max(11px, var(--floor-secondary))",
               lineHeight: 1.45,
             }}
           >
@@ -1011,10 +1012,10 @@ function ItineraryPage() {
             marginBottom: "12px",
             borderRadius: "13px",
             border:
-              "1px solid rgba(255,255,255,0.1)",
-            background: "rgba(255,255,255,0.04)",
-            color: "rgba(255,255,255,0.78)",
-            fontSize: "12px",
+              "1px solid var(--line, rgba(255,255,255,0.1))",
+            background: "var(--day-inset, rgba(255,255,255,0.04))",
+            color: "var(--day-body, rgba(255,255,255,0.78))",
+            fontSize: "max(12px, var(--floor-secondary))",
             fontWeight: 750,
             cursor: "pointer",
           }}
@@ -1039,11 +1040,11 @@ function ItineraryPage() {
             borderRadius: "24px",
             padding: "18px",
             background:
-              "linear-gradient(180deg, rgba(20,20,34,0.96), rgba(16,16,28,0.96))",
+              "var(--day-surface, linear-gradient(180deg, rgba(20,20,34,0.96), rgba(16,16,28,0.96)))",
             border:
-              "1px solid rgba(255,255,255,0.06)",
+              "1px solid var(--line, rgba(255,255,255,0.06))",
             boxShadow:
-              "0 18px 40px rgba(0,0,0,0.24)",
+              "var(--day-shadow, 0 18px 40px rgba(0,0,0,0.24))",
             marginBottom: "16px",
           }}
         >
@@ -1058,12 +1059,12 @@ function ItineraryPage() {
             <Calendar
               size={16}
               strokeWidth={2.2}
-              color="#FF00C8"
+              color="var(--day-pink, #FF00C8)"
             />
             <strong
               style={{
-                color: "#FFFFFF",
-                fontSize: "13px",
+                color: "var(--c-text)",
+                fontSize: "max(13px, var(--floor-secondary))",
               }}
             >
               {today.toLocaleDateString(
@@ -1080,7 +1081,7 @@ function ItineraryPage() {
             style={{
               display: "grid",
               gridTemplateColumns:
-                "repeat(7, 1fr)",
+                "repeat(7, minmax(0, 1fr))",
               gap: "4px",
               marginBottom: "6px",
             }}
@@ -1090,9 +1091,9 @@ function ItineraryPage() {
                 key={`${label}-${index}`}
                 style={{
                   textAlign: "center",
-                  fontSize: "10px",
+                  fontSize: "max(10px, var(--floor-micro))",
                   color:
-                    "rgba(255,255,255,0.45)",
+                    "var(--day-soft, rgba(255,255,255,0.45))",
                 }}
               >
                 {label}
@@ -1104,7 +1105,7 @@ function ItineraryPage() {
             style={{
               display: "grid",
               gridTemplateColumns:
-                "repeat(7, 1fr)",
+                "repeat(7, minmax(0, 1fr))",
               gap: "4px",
             }}
           >
@@ -1123,22 +1124,24 @@ function ItineraryPage() {
                   key={iso}
                   type="button"
                   disabled={isPast}
+                  aria-pressed={isSelected}
                   onClick={() =>
                     handleSelectDate(date)
                   }
                   style={{
+                    width: "100%", minWidth: 0, padding: 0,
                     aspectRatio: "1",
                     borderRadius: "10px",
                     border: isSelected
-                      ? "1px solid rgba(255,0,200,0.6)"
+                      ? "1px solid var(--tinted-line, rgba(255,0,200,0.6))"
                       : "1px solid transparent",
                     background: isSelected
-                      ? "linear-gradient(135deg, #FF00C8, #B500FF)"
-                      : "rgba(255,255,255,0.03)",
+                      ? "var(--day-action, linear-gradient(135deg, #FF00C8, #B500FF))"
+                      : "var(--day-inset, rgba(255,255,255,0.03))",
                     color: isPast
-                      ? "rgba(255,255,255,0.20)"
-                      : "#FFFFFF",
-                    fontSize: "12px",
+                      ? "var(--muted-day, rgba(255,255,255,0.20))"
+                      : isSelected ? "white" : "var(--c-text)",
+                    fontSize: "max(12px, var(--floor-secondary))",
                     fontWeight: isSelected
                       ? 800
                       : 600,
@@ -1164,8 +1167,8 @@ function ItineraryPage() {
                 margin:
                   "-6px 2px 16px",
                 color:
-                  "rgba(255,255,255,0.62)",
-                fontSize: "11px",
+                  "var(--day-soft, rgba(255,255,255,0.62))",
+                fontSize: "max(11px, var(--floor-secondary))",
                 lineHeight: 1.45,
               }}
             >
@@ -1193,12 +1196,12 @@ function ItineraryPage() {
               <Clock
                 size={16}
                 strokeWidth={2.2}
-                color="#39E7FF"
+                color="var(--link, #39E7FF)"
               />
               <strong
                 style={{
-                  color: "#FFFFFF",
-                  fontSize: "13px",
+                  color: "var(--c-text)",
+                  fontSize: "max(13px, var(--floor-secondary))",
                 }}
               >
                 {tx("¿A qué hora empiezas?")}
@@ -1240,8 +1243,8 @@ function ItineraryPage() {
             <strong
               style={{
                 display: "block",
-                color: "#FFFFFF",
-                fontSize: "13px",
+                color: "var(--c-text)",
+                fontSize: "max(13px, var(--floor-secondary))",
                 marginBottom: "10px",
               }}
             >
@@ -1288,8 +1291,8 @@ function ItineraryPage() {
               <strong
                 style={{
                   display: "block",
-                  color: "#FFFFFF",
-                  fontSize: "13px",
+                  color: "var(--c-text)",
+                  fontSize: "max(13px, var(--floor-secondary))",
                   marginBottom: "10px",
                 }}
               >
@@ -1350,8 +1353,8 @@ function ItineraryPage() {
               <strong
                 style={{
                   display: "block",
-                  color: "#FFFFFF",
-                  fontSize: "13px",
+                  color: "var(--c-text)",
+                  fontSize: "max(13px, var(--floor-secondary))",
                   marginBottom: "10px",
                 }}
               >
@@ -1400,18 +1403,18 @@ function ItineraryPage() {
             border: "none",
             borderRadius: "18px",
             background: canBuildPlan
-              ? "linear-gradient(135deg, #FF00C8, #D100FF)"
-              : "rgba(255,255,255,0.08)",
+              ? "var(--day-action, linear-gradient(135deg, #FF00C8, #D100FF))"
+              : "var(--day-inset, rgba(255,255,255,0.08))",
             color: canBuildPlan
               ? "#FFFFFF"
-              : "rgba(255,255,255,0.35)",
+              : "var(--day-soft, rgba(255,255,255,0.35))",
             fontSize: "16px",
             fontWeight: 800,
             cursor: canBuildPlan
               ? "pointer"
               : "not-allowed",
             boxShadow: canBuildPlan
-              ? "0 12px 32px rgba(255,0,200,0.30)"
+              ? "var(--day-shadow, 0 12px 32px rgba(255,0,200,0.30))"
               : "none",
             marginBottom: "18px",
           }}
@@ -1465,9 +1468,9 @@ function ItineraryPage() {
             padding: "16px",
             borderRadius: "16px",
             background:
-              "rgba(255,0,200,0.06)",
+              "var(--pink-wash, rgba(255,0,200,0.06))",
             border:
-              "1px solid rgba(255,0,200,0.18)",
+              "1px solid var(--tinted-line, rgba(255,0,200,0.18))",
             textAlign: "center",
           }}
         >
@@ -1478,8 +1481,8 @@ function ItineraryPage() {
               justifyContent: "center",
               gap: "6px",
               marginBottom: "8px",
-              color: "rgba(255,255,255,0.7)",
-              fontSize: "12px",
+              color: "var(--day-soft, rgba(255,255,255,0.7))",
+              fontSize: "max(12px, var(--floor-secondary))",
             }}
           >
             <Route size={14} strokeWidth={2.2} />
@@ -1498,7 +1501,7 @@ function ItineraryPage() {
                 Theme.Colors.primary,
               color: "#FFFFFF",
               fontWeight: 800,
-              fontSize: "12px",
+              fontSize: "max(12px, var(--floor-secondary))",
               cursor: "pointer",
             }}
           >

@@ -32,7 +32,7 @@ function MoodCarousel() {
                 borderRadius: Theme.Radius.medium,
                 padding: Theme.Space.md,
                 cursor: "pointer",
-                border: `1px solid ${Theme.Colors.textSoft}22`,
+                border: `1px solid ${Theme.Colors.borderSoft}`,
               }}
             >
               <div

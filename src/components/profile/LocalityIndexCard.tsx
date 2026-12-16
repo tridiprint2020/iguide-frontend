@@ -46,7 +46,7 @@ export default function LocalityIndexCard({
         borderRadius: "22px",
 
         background:
-          "linear-gradient(145deg, rgba(224,242,254,0.98) 0%, rgba(191,219,254,0.96) 48%, rgba(147,197,253,0.96) 100%)",
+          "var(--day-locality, linear-gradient(145deg, rgba(224,242,254,0.98) 0%, rgba(191,219,254,0.96) 48%, rgba(147,197,253,0.96) 100%))",
 
         border:
           "1px solid rgba(255,255,255,0.72)",
@@ -73,9 +73,9 @@ export default function LocalityIndexCard({
               display: "block",
               marginBottom: "3px",
 
-              color: "#2563EB",
+              color: "var(--day-blue, #2563EB)",
 
-              fontSize: "10px",
+              fontSize: "max(10px, var(--floor-micro))",
               fontWeight: 850,
               letterSpacing: "0.10em",
               textTransform: "uppercase",
@@ -116,7 +116,7 @@ export default function LocalityIndexCard({
             border:
               "1px solid rgba(255,255,255,0.78)",
 
-            color: "#2563EB",
+            color: "var(--day-blue, #2563EB)",
           }}
         >
           <MapPin
@@ -138,7 +138,7 @@ export default function LocalityIndexCard({
       >
         <span
           style={{
-            fontSize: "12px",
+            fontSize: "max(12px, var(--floor-secondary))",
             fontWeight: 700,
             color: "#334155",
           }}
@@ -149,7 +149,7 @@ export default function LocalityIndexCard({
         <strong
           style={{
             color: "#1D4ED8",
-            fontSize: "13px",
+            fontSize: "max(13px, var(--floor-secondary))",
           }}
         >
           {
@@ -202,9 +202,9 @@ export default function LocalityIndexCard({
 
           marginTop: "6px",
 
-          color: "#475569",
+          color: "var(--day-soft, #475569)",
 
-          fontSize: "9px",
+          fontSize: "max(9px, var(--floor-micro))",
           fontWeight: 700,
         }}
       >
@@ -213,7 +213,7 @@ export default function LocalityIndexCard({
       </div>
 
       {/* TIERS */}
-      <div
+      <div className="profile-tiers"
         style={{
           display: "grid",
 
@@ -255,7 +255,7 @@ export default function LocalityIndexCard({
 
                 background:
                   isCurrent
-                    ? "#2563EB"
+                    ? "var(--day-blue, #2563EB)"
                     : isReached
                       ? "rgba(255,255,255,0.70)"
                       : "rgba(255,255,255,0.32)",
@@ -270,9 +270,9 @@ export default function LocalityIndexCard({
                     ? "#FFFFFF"
                     : isReached
                       ? "#1E3A8A"
-                      : "#64748B",
+                      : "var(--day-soft, #64748B)",
 
-                fontSize: "8px",
+                fontSize: "max(8px, var(--floor-micro))",
 
                 fontWeight:
                   isCurrent
@@ -316,7 +316,7 @@ export default function LocalityIndexCard({
         <Sparkles
           size={17}
           strokeWidth={2.3}
-          color="#2563EB"
+          color="var(--day-blue, #2563EB)"
           style={{
             flexShrink: 0,
             marginTop: "1px",
@@ -330,7 +330,7 @@ export default function LocalityIndexCard({
 
               color: "#0F172A",
 
-              fontSize: "11px",
+              fontSize: "max(11px, var(--floor-secondary))",
               fontWeight: 800,
               lineHeight: 1.4,
             }}
@@ -342,9 +342,9 @@ export default function LocalityIndexCard({
             style={{
               margin: "4px 0 0",
 
-              color: "#475569",
+              color: "var(--day-soft, #475569)",
 
-              fontSize: "9px",
+              fontSize: "max(9px, var(--floor-micro))",
               lineHeight: 1.4,
             }}
           >

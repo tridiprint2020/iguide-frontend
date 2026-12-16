@@ -28,7 +28,7 @@ try{
     assert(files.find(f=>f.name.startsWith(part+"-")&&f.name.endsWith(".js")),part);
     assert(!index.includes("/"+part+"-"));
   }
-  const routes=["/","/journey","/ar","/grupo/?mision=res-0001","/guardianes","/favoritos","/itinerario?intereses=gastronomy,culture","/hospes","/perfil","/expedition/imaginarte","/mapa","/memory-cards"];
+  const routes=["/","/privacidad","/journey","/ar","/grupo/?mision=res-0001","/guardianes","/favoritos","/itinerario?intereses=gastronomy,culture","/hospes","/perfil","/expedition/imaginarte","/mapa","/memory-cards"];
   for(const route of routes)assert.equal(await (await fetch(origin+route)).text(),index,route);
   const settings=await fetch(origin+"/api/estado").then(r=>r.json());
   assert.equal(settings.ai,false);

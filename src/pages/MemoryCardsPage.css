@@ -29,3 +29,16 @@
 .album-save { justify-content: flex-end; border-top: 1px solid #39394b; padding-top: 12px; }
 .album-tools button:disabled { opacity: .5; cursor: default; }
 .album-content :focus-visible, .album-editor :focus-visible { outline: 2px solid #81e6e8; outline-offset: 2px; }
+
+[data-skin="claro"] .memory-album { color: var(--c-text); background: var(--c-background); }
+[data-skin="claro"] .album-content h1 { font-weight: 800; }
+[data-skin="claro"] :is(.album-content header p,.album-place,.album-content time,.album-empty p) { color: var(--day-soft); }
+[data-skin="claro"] :is(.album-editor,.album-empty,.album-tile,.album-tools button) { color: var(--c-text); background: white; border-color: var(--line); box-shadow: var(--day-shadow); }
+[data-skin="claro"] .album-cover { background: var(--day-inset); color: var(--day-soft); }
+[data-skin="claro"] :is(.album-tools svg,.album-brightness output) { color: var(--link); }
+[data-skin="claro"] .album-empty > svg { color: var(--day-pink); }
+[data-skin="claro"] .album-empty, [data-skin="claro"] .album-content header { margin-inline: auto; }
+[data-skin="claro"] :is(.album-tools .album-primary,.album-empty a) { color: white; background: var(--link); }
+[data-skin="claro"] .album-primary svg { color: inherit; }
+[data-skin="claro"] .album-save { border-color: var(--line); }
+[data-skin="claro"] .album-brightness input { accent-color: var(--link); }

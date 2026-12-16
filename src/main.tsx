@@ -14,12 +14,10 @@ import { WeatherProvider } from "./context/WeatherContext";
 import "./i18n";
 import "./index.css";
 
-if(import.meta.env.MODE==="piloto") {
-  void import("./pilot.css");
-  try {
-    if(localStorage.getItem("iguide.apariencia")==="light") document.documentElement.dataset.guide="light";
-  } catch { /* Preferencia opcional. */ }
-}
+import "./styles/skin.css";
+import { initSkin } from "./styles/skin";
+
+initSkin();
 
 ReactDOM.createRoot(
   document.getElementById("root")!

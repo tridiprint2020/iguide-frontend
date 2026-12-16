@@ -222,7 +222,7 @@ return (
               width: "100%",
               padding: "10px",
               borderRadius: Theme.Radius.small,
-              border: `1px solid ${Theme.Colors.textSoft}44`,
+              border: `1px solid ${Theme.Colors.borderMedium}`,
               backgroundColor: Theme.Colors.background,
               color: Theme.Colors.text,
               marginBottom: Theme.Space.sm,

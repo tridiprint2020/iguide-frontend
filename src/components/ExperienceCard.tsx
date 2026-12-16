@@ -90,7 +90,7 @@ function ExperienceCard({
           "border-box",
 
         border:
-          `1px solid ${Theme.Colors.textSoft}22`,
+          `1px solid ${Theme.Colors.borderSoft}`,
 
         borderRadius:
           Theme.Radius.medium,
@@ -150,7 +150,7 @@ function ExperienceCard({
             "calc(100% - 58px)",
         }}
       >
-        <h2
+        <h2 className="guide-title"
           style={{
             margin:
               "0 0 8px",
@@ -210,7 +210,7 @@ function ExperienceCard({
                   Theme.Shadows.card,
 
                 fontSize:
-                  "12px",
+                  "max(12px, var(--floor-secondary))",
 
                 whiteSpace:
                   "normal",
@@ -296,15 +296,15 @@ function ExperienceCard({
             "9px 14px",
 
           border:
-            "1px solid rgba(255,255,255,0.14)",
+            "1px solid var(--line, rgba(255,255,255,0.14))",
 
           borderRadius:
             "17px",
 
           background:
             isStarting
-              ? "linear-gradient(145deg, rgba(255,61,232,0.58), rgba(125,0,110,0.72))"
-              : "linear-gradient(145deg, #FF3DE8 0%, #D4008D 58%, #7D006E 100%)",
+              ? "var(--day-action, linear-gradient(145deg, rgba(255,61,232,0.58), rgba(125,0,110,0.72)))"
+              : "var(--day-action, linear-gradient(145deg, #FF3DE8 0%, #D4008D 58%, #7D006E 100%))",
 
           color:
             "#FFFFFF",
@@ -323,7 +323,7 @@ function ExperienceCard({
             "left",
 
           boxShadow:
-            "0 12px 28px rgba(255,0,184,0.26), 0 0 18px rgba(255,0,255,0.12)",
+            "var(--day-shadow, 0 12px 28px rgba(255,0,184,0.26), 0 0 18px rgba(255,0,255,0.12))",
         }}
       >
         <span
@@ -348,7 +348,7 @@ function ExperienceCard({
               "rgba(8,9,18,0.24)",
 
             border:
-              "1px solid rgba(255,255,255,0.16)",
+              "1px solid var(--line, rgba(255,255,255,0.16))",
           }}
         >
           {isStarting ? (
@@ -399,10 +399,10 @@ function ExperienceCard({
                 "4px",
 
               color:
-                "rgba(255,255,255,0.74)",
+                "var(--day-on-action, rgba(255,255,255,0.74))",
 
               fontSize:
-                "10px",
+                "max(10px, var(--floor-micro))",
 
               fontWeight:
                 650,
@@ -447,16 +447,16 @@ function MetaChip({
           "999px",
 
         background:
-          "rgba(255,255,255,0.045)",
+          "var(--day-inset, rgba(255,255,255,0.045))",
 
         border:
-          "1px solid rgba(255,255,255,0.07)",
+          "1px solid var(--line, rgba(255,255,255,0.07))",
 
         color:
           Theme.Colors.textSoft,
 
         fontSize:
-          "11px",
+          "max(11px, var(--floor-secondary))",
 
         fontWeight:
           700,

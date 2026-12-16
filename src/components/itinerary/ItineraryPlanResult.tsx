@@ -231,17 +231,17 @@ export function ItineraryPlanResult({
           borderRadius: "18px",
           padding: "14px",
           background:
-            "rgba(255,0,200,0.065)",
+            "var(--pink-wash, rgba(255,0,200,0.065))",
           border:
-            "1px solid rgba(255,0,200,0.2)",
+            "1px solid var(--tinted-line, rgba(255,0,200,0.2))",
         }}
       >
         <strong
           style={{
             display: "block",
             marginBottom: "5px",
-            color: "#FF65DC",
-            fontSize: "11px",
+            color: "var(--day-pink, #FF65DC)",
+            fontSize: "max(11px, var(--floor-secondary))",
             letterSpacing: "0.08em",
             textTransform: "uppercase",
           }}
@@ -252,8 +252,8 @@ export function ItineraryPlanResult({
           style={{
             margin: 0,
             color:
-              "rgba(255,255,255,0.84)",
-            fontSize: "12px",
+              "var(--day-body, rgba(255,255,255,0.84))",
+            fontSize: "max(12px, var(--floor-secondary))",
             lineHeight: 1.5,
           }}
         >
@@ -263,8 +263,8 @@ export function ItineraryPlanResult({
           style={{
             display: "block",
             marginTop: "7px",
-            color: "rgba(255,255,255,0.62)",
-            fontSize: "10px",
+            color: "var(--day-soft, rgba(255,255,255,0.62))",
+            fontSize: "max(10px, var(--floor-micro))",
           }}
         >
           {tx("Ventana elegida")}: {formatMinutes(
@@ -284,9 +284,9 @@ export function ItineraryPlanResult({
             padding: "12px 14px",
             borderRadius: "16px",
             background:
-              "rgba(57,231,255,0.045)",
+              "var(--cool-wash, rgba(57,231,255,0.045))",
             border:
-              "1px solid rgba(57,231,255,0.13)",
+              "1px solid var(--cool-line, rgba(57,231,255,0.13))",
           }}
         >
           <span
@@ -300,8 +300,8 @@ export function ItineraryPlanResult({
             <strong
               style={{
                 display: "block",
-                color: "#FFFFFF",
-                fontSize: "12px",
+                color: "var(--c-text)",
+                fontSize: "max(12px, var(--floor-secondary))",
               }}
             >
               {tx("Pronóstico usado")}: {" "}
@@ -312,8 +312,8 @@ export function ItineraryPlanResult({
             <span
               style={{
                 color:
-                  "rgba(255,255,255,0.58)",
-                fontSize: "10px",
+                  "var(--day-soft, rgba(255,255,255,0.58))",
+                fontSize: "max(10px, var(--floor-micro))",
               }}
             >
               {plan.selectedForecastPeriod
@@ -338,8 +338,8 @@ export function ItineraryPlanResult({
                   display: "block",
                   marginTop: "3px",
                   color:
-                    "rgba(255,255,255,0.48)",
-                  fontSize: "9px",
+                    "var(--day-soft, rgba(255,255,255,0.48))",
+                  fontSize: "max(9px, var(--floor-micro))",
                 }}
               >
                 {plan.forecast.uvIndexMax !==
@@ -364,8 +364,8 @@ export function ItineraryPlanResult({
               alignItems: "center",
               gap: "4px",
               color:
-                "rgba(255,255,255,0.64)",
-              fontSize: "10px",
+                "var(--day-soft, rgba(255,255,255,0.64))",
+              fontSize: "max(10px, var(--floor-micro))",
             }}
           >
             <Wind
@@ -390,8 +390,8 @@ export function ItineraryPlanResult({
             border:
               "1px solid rgba(255,190,70,0.18)",
             color:
-              "rgba(255,255,255,0.72)",
-            fontSize: "11px",
+              "var(--day-soft, rgba(255,255,255,0.72))",
+            fontSize: "max(11px, var(--floor-secondary))",
             lineHeight: 1.45,
           }}
         >
@@ -407,12 +407,12 @@ export function ItineraryPlanResult({
             padding: "16px",
             borderRadius: "18px",
             background:
-              "rgba(255,255,255,0.03)",
+              "var(--day-inset, rgba(255,255,255,0.03))",
             border:
-              "1px solid rgba(255,255,255,0.08)",
+              "1px solid var(--line, rgba(255,255,255,0.08))",
             color:
-              "rgba(255,255,255,0.72)",
-            fontSize: "12px",
+              "var(--day-soft, rgba(255,255,255,0.72))",
+            fontSize: "max(12px, var(--floor-secondary))",
             textAlign: "center",
           }}
         >
@@ -433,9 +433,9 @@ export function ItineraryPlanResult({
               borderRadius: "18px",
               padding: "14px",
               background:
-                "rgba(255,255,255,0.03)",
+                "var(--day-inset, rgba(255,255,255,0.03))",
               border:
-                "1px solid rgba(255,255,255,0.06)",
+                "1px solid var(--line, rgba(255,255,255,0.06))",
             }}
           >
             <div
@@ -451,8 +451,8 @@ export function ItineraryPlanResult({
                 <p
                   style={{
                     margin: "0 0 3px",
-                    color: "#39E7FF",
-                    fontSize: "11px",
+                    color: "var(--link, #39E7FF)",
+                    fontSize: "max(11px, var(--floor-secondary))",
                     fontWeight: 800,
                   }}
                 >
@@ -467,7 +467,7 @@ export function ItineraryPlanResult({
                 <strong
                   style={{
                     display: "block",
-                    color: "#FFFFFF",
+                    color: "var(--c-text)",
                     fontSize: "14px",
                   }}
                 >
@@ -478,8 +478,8 @@ export function ItineraryPlanResult({
                     display: "block",
                     marginTop: "4px",
                     color:
-                      "rgba(255,255,255,0.48)",
-                    fontSize: "10px",
+                      "var(--day-soft, rgba(255,255,255,0.48))",
+                    fontSize: "max(10px, var(--floor-micro))",
                   }}
                 >
                   {stop.travelMinutes} min{" "}
@@ -497,9 +497,9 @@ export function ItineraryPlanResult({
                     padding: "5px 8px",
                     borderRadius: "999px",
                     background:
-                      "rgba(255,0,200,0.12)",
-                    color: "#FF83E2",
-                    fontSize: "9px",
+                      "var(--pink-wash, rgba(255,0,200,0.12))",
+                    color: "var(--day-pink, #FF83E2)",
+                    fontSize: "max(9px, var(--floor-micro))",
                     fontWeight: 800,
                   }}
                 >
@@ -514,10 +514,10 @@ export function ItineraryPlanResult({
                 padding: "7px 9px",
                 borderRadius: "10px",
                 background:
-                  "rgba(57,231,255,0.06)",
+                  "var(--cool-wash, rgba(57,231,255,0.06))",
                 color:
-                  "rgba(255,255,255,0.72)",
-                fontSize: "10px",
+                  "var(--day-soft, rgba(255,255,255,0.72))",
+                fontSize: "max(10px, var(--floor-micro))",
                 lineHeight: 1.35,
               }}
             >
@@ -544,9 +544,9 @@ export function ItineraryPlanResult({
                   border: "none",
                   borderRadius: "10px",
                   background:
-                    "linear-gradient(135deg, #FF00C8, #B500FF)",
+                    "var(--day-action, linear-gradient(135deg, #FF00C8, #B500FF))",
                   color: "#FFFFFF",
-                  fontSize: "11px",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   fontWeight: 800,
                   cursor: "pointer",
                 }}
@@ -565,11 +565,11 @@ export function ItineraryPlanResult({
                   padding: "0 12px",
                   borderRadius: "10px",
                   border:
-                    "1px solid rgba(255,255,255,0.12)",
+                    "1px solid var(--line, rgba(255,255,255,0.12))",
                   background:
-                    "rgba(255,255,255,0.05)",
-                  color: "#FFFFFF",
-                  fontSize: "11px",
+                    "var(--day-inset, rgba(255,255,255,0.05))",
+                  color: "var(--c-text)",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -587,16 +587,16 @@ export function ItineraryPlanResult({
             borderRadius: "16px",
             padding: "12px 14px",
             background:
-              "rgba(255,255,255,0.025)",
+              "var(--day-inset, rgba(255,255,255,0.025))",
             border:
-              "1px solid rgba(255,255,255,0.07)",
+              "1px solid var(--line, rgba(255,255,255,0.07))",
           }}
         >
           <summary
             style={{
               color:
-                "rgba(255,255,255,0.72)",
-              fontSize: "11px",
+                "var(--day-soft, rgba(255,255,255,0.72))",
+              fontSize: "max(11px, var(--floor-secondary))",
               fontWeight: 800,
               cursor: "pointer",
             }}
@@ -611,8 +611,8 @@ export function ItineraryPlanResult({
               margin: "10px 0 0",
               paddingLeft: "18px",
               color:
-                "rgba(255,255,255,0.58)",
-              fontSize: "10px",
+                "var(--day-soft, rgba(255,255,255,0.58))",
+              fontSize: "max(10px, var(--floor-micro))",
               lineHeight: 1.5,
             }}
           >
@@ -621,7 +621,7 @@ export function ItineraryPlanResult({
                 <strong
                   style={{
                     color:
-                      "rgba(255,255,255,0.78)",
+                      "var(--day-body, rgba(255,255,255,0.78))",
                   }}
                 >
                   {item.title}

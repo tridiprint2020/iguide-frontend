@@ -519,3 +519,35 @@
     padding: 16px;
   }
 }
+
+/* Los emblemas usan tintas más profundas sobre papel claro. */
+[data-skin="claro"] .guardians-page { background: var(--c-background); color: var(--c-text); }
+[data-skin="claro"] .guardians-intro h1 { font-weight: 800; }
+[data-skin="claro"] :is(.guardians-eyebrow,.guardians-how a,.sticker-preview a,.guardian-entry) { color: var(--link); }
+[data-skin="claro"] :is(.guardians-intro > p:last-of-type,.guardian-place,.guardian-number,.guardians-progress,
+  .guardian-unavailable,.guardians-how p,.collectibles-section-copy,.sticker-preview p,.sticker-venue,.guardian-entry__copy > span,
+  .guardian-card:not(.guardian-card--collected) .guardian-status) { color: var(--day-soft); }
+[data-skin="claro"] .guardians-progress progress { background: var(--line); accent-color: var(--nav-cyan); }
+[data-skin="claro"] .guardians-progress progress::-webkit-progress-bar { background: var(--line); }
+[data-skin="claro"] .guardians-progress progress::-webkit-progress-value { background: var(--nav-cyan); }
+[data-skin="claro"] .guardians-progress progress::-moz-progress-bar { background: var(--nav-cyan); }
+[data-skin="claro"] :is(.guardian-entry,.guardian-card,.sticker-card,.guardians-how,.sticker-preview,.sticker-preview__heading button,.collectible-regions button) {
+  background: white; border-color: var(--line); box-shadow: var(--day-shadow);
+}
+[data-skin="claro"] :is(.sticker-preview,.sticker-preview__heading button,.guardian-entry__copy strong,.collectible-regions button) { color: var(--c-text); }
+[data-skin="claro"] .guardian-entry { background: var(--cool-wash); border-color: var(--cool-line); box-shadow: none; }
+[data-skin="claro"] .guardian-entry__icon { color: var(--link); }
+[data-skin="claro"] .guardian-entry__copy strong { font-size: 16px; }
+[data-skin="claro"] :is(.guardian-entry__copy > span,.guardian-status,.guardians-eyebrow,.sticker-preview__heading) { font-size: 12px; }
+[data-skin="claro"] :is(.guardians-progress,.guardian-place,.guardian-mission,.guardians-how p,
+  .guardians-how a,.sticker-venue,.sticker-preview p,.sticker-preview a,.collectible-regions button,.collectibles-section-copy) { font-size: 14px; }
+[data-skin="claro"] .guardian-card { --guardian-color: #8c4505; overflow-wrap: anywhere; }
+[data-skin="claro"] .guardian-card--picaflor { --guardian-color: #006b62; }
+[data-skin="claro"] .guardian-card--condor { --guardian-color: #4945a7; }
+[data-skin="claro"] .guardian-card--taruka { --guardian-color: var(--day-pink); }
+[data-skin="claro"] .guardian-card--collected { border-color: var(--guardian-color); }
+[data-skin="claro"] .guardian-mission { background: color-mix(in srgb,var(--guardian-color) 6%, white); }
+[data-skin="claro"] .guardian-mission svg { flex: none; }
+[data-skin="claro"] .collectible-regions button[aria-pressed=true] { background: var(--link); border-color: var(--link); color: white; }
+[data-skin="claro"] :is(.sticker-card > .guardian-status,.sticker-preview__heading) { color: var(--day-amber); }
+[data-skin="claro"] :is(.guardian-entry,.guardian-card,.sticker-card) :is(h3,strong,span) { overflow-wrap: anywhere; }

@@ -20,9 +20,10 @@ import {
   saveUserProfile,
 } from "../data/user";
 
-import logoIG from "../assets/branding/logo-dark-bg.png";
+import BrandLogo from "./BrandLogo";
 import { tx } from "../i18n";
 import { useTranslation } from "react-i18next";
+import SkinToggle from "./SkinToggle";
 import LanguageToggle from "./LanguageToggle";
 
 interface NameCaptureModalProps {
@@ -109,24 +110,24 @@ export function NameCaptureModal({
 
         display: "flex",
 
-        alignItems: "center",
+        alignItems: "safe center",
 
         justifyContent: "center",
 
         boxSizing: "border-box",
 
-        padding: "22px",
+        padding: "14px",
 
         overflowY: "auto",
 
         background:
-          "rgba(3, 4, 12, 0.88)",
+          "var(--scrim, rgba(3, 4, 12, 0.88))",
 
         backdropFilter:
           "blur(14px)",
       }}
     >
-      <form
+      <form className="onboard-user"
         onSubmit={
           handleSubmit
         }
@@ -140,44 +141,29 @@ export function NameCaptureModal({
           boxSizing:
             "border-box",
 
+          flexShrink: 0,
           overflow: "hidden",
 
           padding:
-            "28px 24px 24px",
+            "16px 20px 20px",
 
           borderRadius:
             "28px",
 
           border:
-            "1px solid rgba(255, 61, 232, 0.28)",
+            "1px solid var(--tinted-line, rgba(255, 61, 232, 0.28))",
 
-          background: `
-            radial-gradient(
-              circle at 12% 8%,
-              rgba(255, 61, 232, 0.20),
-              transparent 34%
-            ),
-            radial-gradient(
-              circle at 92% 94%,
-              rgba(0, 230, 255, 0.10),
-              transparent 30%
-            ),
-            linear-gradient(
-              145deg,
-              rgba(24, 25, 47, 0.99),
-              rgba(8, 9, 18, 0.99)
-            )
-          `,
+          background: "var(--card-bg)",
 
-          boxShadow: `
-            0 30px 90px rgba(0, 0, 0, 0.66),
-            0 0 38px rgba(255, 61, 232, 0.13)
-          `,
+          boxShadow: "var(--dialog-shadow, 0 30px 90px rgba(0,0,0,.66), 0 0 38px rgba(255,61,232,.13))",
 
-          color: "#FFFFFF",
+          color: "var(--c-text)",
         }}
       >
-        <LanguageToggle variant="welcome" />
+        <div className="welcome-tools">
+          <SkinToggle />
+          <LanguageToggle variant="welcome" />
+        </div>
 
         <div
           aria-hidden="true"
@@ -199,7 +185,7 @@ export function NameCaptureModal({
               "50%",
 
             background:
-              "rgba(255, 61, 232, 0.16)",
+              "var(--pink-wash, rgba(255, 61, 232, 0.16))",
 
             filter:
               "blur(35px)",
@@ -227,22 +213,21 @@ export function NameCaptureModal({
               "center",
           }}
         >
-          <img
-            src={logoIG}
+          <BrandLogo
             alt="I.GUIDE"
             style={{
-              width: "92px",
+              width: "112px",
 
               maxHeight:
-                "58px",
+                "72px",
 
               objectFit:
-                "contain",
+                "cover",
 
               display: "block",
 
               marginBottom:
-                "18px",
+                "10px",
             }}
           />
 
@@ -264,35 +249,35 @@ export function NameCaptureModal({
                 "center",
 
               marginBottom:
-                "18px",
+                "10px",
 
               borderRadius:
                 "22px",
 
               border:
-                "1px solid rgba(255, 61, 232, 0.40)",
+                "1px solid var(--tinted-line, rgba(255, 61, 232, 0.40))",
 
               background:
-                "linear-gradient(145deg, rgba(255,61,232,0.20), rgba(12,13,25,0.96))",
+                "var(--pink-wash, linear-gradient(145deg, rgba(255,61,232,0.20), rgba(12,13,25,0.96)))",
 
               boxShadow:
-                "0 0 25px rgba(255, 61, 232, 0.24)",
+                "var(--day-shadow, 0 0 25px rgba(255, 61, 232, 0.24))",
             }}
           >
             <Compass
               size={35}
               strokeWidth={1.45}
-              color="#FF3DE8"
+              color="var(--card-title)"
               style={{
                 filter:
-                  "drop-shadow(0 0 9px rgba(255,61,232,0.76))",
+                  "var(--day-glow, drop-shadow(0 0 9px rgba(255,61,232,0.76)))",
               }}
             />
 
             <Sparkles
               size={15}
               strokeWidth={1.7}
-              color="#00E6FF"
+              color="var(--link, #00E6FF)"
               style={{
                 position:
                   "absolute",
@@ -302,7 +287,7 @@ export function NameCaptureModal({
                 right: "7px",
 
                 filter:
-                  "drop-shadow(0 0 7px rgba(0,230,255,0.80))",
+                  "var(--day-glow, drop-shadow(0 0 7px rgba(0,230,255,0.80)))",
               }}
             />
           </div>
@@ -313,10 +298,10 @@ export function NameCaptureModal({
                 "0 0 6px",
 
               color:
-                "#FF3DE8",
+                "var(--card-title)",
 
               fontSize:
-                "10px",
+                "max(10px, var(--floor-micro))",
 
               fontWeight:
                 900,
@@ -338,7 +323,7 @@ export function NameCaptureModal({
                 "0 0 13px",
 
               color:
-                "#FFFFFF",
+                "var(--c-text)",
 
               fontSize:
                 "28px",
@@ -361,13 +346,13 @@ export function NameCaptureModal({
                 "315px",
 
               margin:
-                "0 0 24px",
+                "0 0 16px",
 
               color:
-                "rgba(255,255,255,0.72)",
+                "var(--day-soft, rgba(255,255,255,0.72))",
 
               fontSize:
-                "13px",
+                "max(13px, var(--floor-body))",
 
               lineHeight:
                 1.6,
@@ -386,10 +371,10 @@ export function NameCaptureModal({
                 "8px",
 
               color:
-                "rgba(255,255,255,0.88)",
+                "var(--day-body, rgba(255,255,255,0.88))",
 
               fontSize:
-                "13px",
+                "max(13px, var(--floor-body))",
 
               fontWeight:
                 800,
@@ -438,19 +423,19 @@ export function NameCaptureModal({
                 "14px",
 
               border:
-                "1px solid rgba(255,255,255,0.13)",
+                "1px solid var(--line, rgba(255,255,255,0.13))",
 
               outline:
                 "none",
 
               background:
-                "rgba(255,255,255,0.055)",
+                "var(--day-inset, rgba(255,255,255,0.055))",
 
               color:
-                "#FFFFFF",
+                "var(--c-text)",
 
               caretColor:
-                "#FF3DE8",
+                "var(--card-title)",
 
               fontSize:
                 "16px",
@@ -478,10 +463,10 @@ export function NameCaptureModal({
                 "8px 0 20px",
 
               color:
-                "rgba(255,255,255,0.38)",
+                "var(--day-soft, rgba(255,255,255,0.38))",
 
               fontSize:
-                "10px",
+                "max(10px, var(--floor-micro))",
 
               lineHeight:
                 1.4,
@@ -519,21 +504,21 @@ export function NameCaptureModal({
                 "12px 18px",
 
               border:
-                "1px solid rgba(255,255,255,0.12)",
+                "1px solid var(--line, rgba(255,255,255,0.12))",
 
               borderRadius:
                 "15px",
 
               background:
                 isSaving
-                  ? "rgba(255,61,232,0.45)"
-                  : "linear-gradient(145deg, #FF3DE8, #D4008D)",
+                  ? "var(--pink-wash, rgba(255,61,232,0.45))"
+                  : "var(--day-action, linear-gradient(145deg, #FF3DE8, #D4008D))",
 
               color:
                 "#FFFFFF",
 
               boxShadow:
-                "0 10px 28px rgba(255, 0, 184, 0.29)",
+                "var(--day-shadow, 0 10px 28px rgba(255, 0, 184, 0.29))",
 
               fontSize:
                 "14px",
@@ -563,10 +548,10 @@ export function NameCaptureModal({
                 "16px 0 0",
 
               color:
-                "rgba(255,255,255,0.35)",
+                "var(--day-soft, rgba(255,255,255,0.35))",
 
               fontSize:
-                "10px",
+                "max(10px, var(--floor-micro))",
 
               lineHeight:
                 1.4,

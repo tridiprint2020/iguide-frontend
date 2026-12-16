@@ -144,8 +144,8 @@ function SearchResultRating({
       style={{
         display: "block",
         marginTop: "2px",
-        color: "#39E7FF",
-        fontSize: "10px",
+        color: "var(--link, #39E7FF)",
+        fontSize: "max(10px, var(--floor-micro))",
         fontWeight: 700,
       }}
     >
@@ -217,7 +217,7 @@ const DEFAULT_CENTER: [number, number] = [
   -75.21,
 ];
 
-const MAGENTA = "#FF00FF";
+const MAGENTA = "var(--day-pink, #FF00FF)";
 const CYAN = "#42E8F5";
 
 type HistoricalMemory = {
@@ -914,14 +914,14 @@ function MapExplorerPage() {
     onlyHuariques;
 
   return (
-    <main
+    <main className="guide-map"
       style={{
         minHeight: "100vh",
         boxSizing: "border-box",
         padding:
           "18px 18px 40px",
         background:
-          "radial-gradient(circle at 50% -10%, rgba(255,0,255,0.10), transparent 34%), #090A12",
+          "var(--day-background, radial-gradient(circle at 50% -10%, rgba(255,0,255,0.10), transparent 34%), #090A12)",
         color: Theme.Colors.text,
       }}
     >
@@ -945,7 +945,7 @@ function MapExplorerPage() {
             marginBottom: "5px",
             color:
               Theme.Colors.primary,
-            fontSize: "10px",
+            fontSize: "max(10px, var(--floor-micro))",
             fontWeight: 850,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
@@ -955,7 +955,7 @@ function MapExplorerPage() {
           {tx("Tu ciudad, a tu manera")}
         </span>
 
-        <h1
+        <h1 className="guide-title"
           style={{
             margin: 0,
             color: Theme.Colors.text,
@@ -978,7 +978,7 @@ function MapExplorerPage() {
             margin: "8px 0 0",
             color:
               Theme.Colors.textSoft,
-            fontSize: "13px",
+            fontSize: "max(13px, var(--floor-secondary))",
           }}
         >
           {onlyHuariques
@@ -1000,16 +1000,16 @@ function MapExplorerPage() {
               margin: "0 auto 12px",
               padding: "14px",
               borderRadius: "16px",
-              border: "1px solid rgba(255,61,232,0.24)",
-              background: "linear-gradient(145deg, rgba(255,61,232,0.10), rgba(14,15,29,0.96))",
+              border: "1px solid var(--tinted-line, rgba(255,61,232,0.24))",
+              background: "var(--day-surface, linear-gradient(145deg, rgba(255,61,232,0.10), rgba(14,15,29,0.96)))",
               textAlign: "center",
             }}
           >
             <Sparkles size={22} color={MAGENTA} aria-hidden="true" />
-            <strong style={{ display: "block", marginTop: "6px", fontSize: "13px" }}>
+            <strong style={{ display: "block", marginTop: "6px", fontSize: "max(13px, var(--floor-secondary))" }}>
               {tx("Aún estamos verificando los primeros huariques del Valle del Mantaro.")}
             </strong>
-            <p style={{ margin: "5px 0 10px", color: Theme.Colors.textSoft, fontSize: "11px" }}>
+            <p style={{ margin: "5px 0 10px", color: Theme.Colors.textSoft, fontSize: "max(11px, var(--floor-secondary))" }}>
               {tx("Mientras tanto, puedes explorar restaurantes y cafés cercanos.")}
             </p>
             <button
@@ -1023,9 +1023,9 @@ function MapExplorerPage() {
                 padding: "8px 13px",
                 border: "none",
                 borderRadius: "12px",
-                background: `linear-gradient(145deg, ${MAGENTA}, #C90079)`,
+                background: `var(--day-action, linear-gradient(145deg, ${MAGENTA}, #C90079))`,
                 color: "#FFFFFF",
-                fontSize: "11px",
+                fontSize: "max(11px, var(--floor-secondary))",
                 fontWeight: 800,
                 cursor: "pointer",
               }}
@@ -1035,7 +1035,7 @@ function MapExplorerPage() {
           </section>
         )}
 
-      <section
+      <section className="map-return"
         style={{
           width: "100%",
           maxWidth: "760px",
@@ -1046,9 +1046,9 @@ function MapExplorerPage() {
           alignItems: "center",
           gap: "8px",
           borderRadius: "14px",
-          border: "1px solid rgba(66,232,245,0.18)",
+          border: "1px solid var(--cool-line, rgba(66,232,245,0.18))",
           background:
-            "linear-gradient(145deg, rgba(66,232,245,0.08), rgba(255,32,206,0.05))",
+            "var(--cool-wash, linear-gradient(145deg, rgba(66,232,245,0.08), rgba(255,32,206,0.05)))",
         }}
       >
         <span
@@ -1060,9 +1060,9 @@ function MapExplorerPage() {
             display: "grid",
             placeItems: "center",
             borderRadius: "11px",
-            color: "#42E8F5",
-            background: "rgba(66,232,245,0.10)",
-            border: "1px solid rgba(66,232,245,0.24)",
+            color: "var(--link, #42E8F5)",
+            background: "var(--cool-wash, rgba(66,232,245,0.10))",
+            border: "1px solid var(--cool-line, rgba(66,232,245,0.24))",
           }}
         >
           <House size={17} />
@@ -1079,7 +1079,7 @@ function MapExplorerPage() {
             style={{
               display: "block",
               overflow: "hidden",
-              fontSize: "10px",
+              fontSize: "max(10px, var(--floor-micro))",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
             }}
@@ -1094,8 +1094,8 @@ function MapExplorerPage() {
               display: "block",
               marginTop: "1px",
               overflow: "hidden",
-              color: "rgba(255,255,255,0.56)",
-              fontSize: "8px",
+              color: "var(--day-soft, rgba(255,255,255,0.56))",
+              fontSize: "max(8px, var(--floor-micro))",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
             }}
@@ -1113,10 +1113,10 @@ function MapExplorerPage() {
               flex: "0 0 auto",
               padding: "6px 8px",
               borderRadius: "10px",
-              border: "1px solid rgba(66,232,245,0.22)",
-              background: "rgba(66,232,245,0.06)",
-              color: "#42E8F5",
-              fontSize: "9px",
+              border: "1px solid var(--cool-line, rgba(66,232,245,0.22))",
+              background: "var(--cool-wash, rgba(66,232,245,0.06))",
+              color: "var(--link, #42E8F5)",
+              fontSize: "max(9px, var(--floor-micro))",
               fontWeight: 800,
               cursor: "pointer",
             }}
@@ -1135,10 +1135,10 @@ function MapExplorerPage() {
             flex: "0 0 auto",
             padding: "6px 8px",
             borderRadius: "10px",
-            border: "1px solid rgba(255,255,255,0.10)",
-            background: "rgba(255,255,255,0.05)",
-            color: "#FFFFFF",
-            fontSize: "9px",
+            border: "1px solid var(--line, rgba(255,255,255,0.10))",
+            background: "var(--day-inset, rgba(255,255,255,0.05))",
+            color: "var(--c-text)",
+            fontSize: "max(9px, var(--floor-micro))",
             fontWeight: 800,
             cursor: "pointer",
           }}
@@ -1168,11 +1168,11 @@ function MapExplorerPage() {
             padding: "0 14px",
             borderRadius: "16px",
             border:
-              "1px solid rgba(255,0,255,0.25)",
+              "1px solid var(--tinted-line, rgba(255,0,255,0.25))",
             background:
-              "linear-gradient(145deg, rgba(25,26,48,0.98), rgba(12,13,25,0.98))",
+              "var(--day-surface, linear-gradient(145deg, rgba(25,26,48,0.98), rgba(12,13,25,0.98)))",
             boxShadow:
-              "0 12px 28px rgba(0,0,0,0.24), 0 0 22px rgba(255,0,255,0.07)",
+              "var(--day-shadow, 0 12px 28px rgba(0,0,0,0.24), 0 0 22px rgba(255,0,255,0.07))",
           }}
         >
           <Search
@@ -1198,7 +1198,7 @@ function MapExplorerPage() {
               border: "none",
               outline: "none",
               background: "transparent",
-              color: "#FFFFFF",
+              color: "var(--c-text)",
               fontSize: "14px",
             }}
           />
@@ -1217,10 +1217,10 @@ function MapExplorerPage() {
                 placeItems: "center",
                 borderRadius: "10px",
                 border:
-                  "1px solid rgba(255,255,255,0.10)",
+                  "1px solid var(--line, rgba(255,255,255,0.10))",
                 background:
-                  "rgba(255,255,255,0.05)",
-                color: "#FFFFFF",
+                  "var(--day-inset, rgba(255,255,255,0.05))",
+                color: "var(--c-text)",
                 cursor: "pointer",
               }}
             >
@@ -1239,11 +1239,11 @@ function MapExplorerPage() {
               overflow: "hidden",
               borderRadius: "16px",
               border:
-                "1px solid rgba(255,255,255,0.10)",
+                "1px solid var(--line, rgba(255,255,255,0.10))",
               background:
-                "rgba(13,14,27,0.98)",
+                "var(--day-surface, rgba(13,14,27,0.98))",
               boxShadow:
-                "0 18px 38px rgba(0,0,0,0.46)",
+                "var(--day-shadow, 0 18px 38px rgba(0,0,0,0.46))",
               backdropFilter: "blur(14px)",
             }}
           >
@@ -1271,10 +1271,10 @@ function MapExplorerPage() {
                       gap: "12px",
                       border: "none",
                       borderBottom:
-                        "1px solid rgba(255,255,255,0.06)",
+                        "1px solid var(--line, rgba(255,255,255,0.06))",
                       background:
                         "transparent",
-                      color: "#FFFFFF",
+                      color: "var(--c-text)",
                       textAlign: "left",
                       cursor: "pointer",
                     }}
@@ -1283,7 +1283,7 @@ function MapExplorerPage() {
                       <strong
                         style={{
                           display: "block",
-                          fontSize: "13px",
+                          fontSize: "max(13px, var(--floor-secondary))",
                         }}
                       >
                         {experience.title}
@@ -1296,7 +1296,7 @@ function MapExplorerPage() {
                           color:
                             Theme.Colors
                               .textSoft,
-                          fontSize: "10px",
+                          fontSize: "max(10px, var(--floor-micro))",
                           letterSpacing:
                             "0.04em",
                         }}
@@ -1330,7 +1330,7 @@ function MapExplorerPage() {
                   padding: "14px",
                   color:
                     Theme.Colors.textSoft,
-                  fontSize: "12px",
+                  fontSize: "max(12px, var(--floor-secondary))",
                   textAlign: "center",
                 }}
               >
@@ -1461,16 +1461,16 @@ function MapExplorerPage() {
                     borderRadius: "14px",
                     border: isActive
                       ? `1px solid ${Theme.Colors.primary}`
-                      : "1px solid rgba(255,255,255,0.09)",
+                      : "1px solid var(--line, rgba(255,255,255,0.09))",
                     background: isActive
-                      ? "linear-gradient(145deg, rgba(255,0,255,0.92), rgba(201,0,97,0.94))"
-                      : "linear-gradient(145deg, rgba(25,26,48,0.96), rgba(14,15,29,0.96))",
-                    color: "#FFFFFF",
+                      ? "var(--day-action, linear-gradient(145deg, rgba(255,0,255,0.92), rgba(201,0,97,0.94)))"
+                      : "var(--day-surface, linear-gradient(145deg, rgba(25,26,48,0.96), rgba(14,15,29,0.96)))",
+                    color: isActive ? "white" : "var(--c-text)",
                     opacity:
                       count === 0
                         ? 0.42
                         : 1,
-                    fontSize: "12px",
+                    fontSize: "max(12px, var(--floor-secondary))",
                     fontWeight: 750,
                     whiteSpace: "nowrap",
                     cursor:
@@ -1478,7 +1478,7 @@ function MapExplorerPage() {
                         ? "not-allowed"
                         : "pointer",
                     boxShadow: isActive
-                      ? "0 7px 20px rgba(255,0,122,0.23)"
+                      ? "var(--day-shadow, 0 7px 20px rgba(255,0,122,0.23))"
                       : "none",
                     transition:
                       "border-color 0.18s ease, background 0.18s ease, transform 0.18s ease",
@@ -1508,12 +1508,12 @@ function MapExplorerPage() {
                         "999px",
                       background: isActive
                         ? "rgba(0,0,0,0.18)"
-                        : "rgba(255,255,255,0.07)",
+                        : "var(--day-inset, rgba(255,255,255,0.07))",
                       color: isActive
                         ? "#FFFFFF"
                         : Theme.Colors
                             .textSoft,
-                      fontSize: "9px",
+                      fontSize: "max(9px, var(--floor-micro))",
                       fontWeight: 800,
                     }}
                   >
@@ -1564,12 +1564,12 @@ function MapExplorerPage() {
                       borderRadius:
                         "999px",
                       border:
-                        "1px solid rgba(255,0,255,0.25)",
+                        "1px solid var(--tinted-line, rgba(255,0,255,0.25))",
                       background:
-                        "rgba(255,0,255,0.08)",
+                        "var(--pink-wash, rgba(255,0,255,0.08))",
                       color:
                         Theme.Colors.primary,
-                      fontSize: "10px",
+                      fontSize: "max(10px, var(--floor-micro))",
                       fontWeight: 750,
                       cursor: "pointer",
                     }}
@@ -1597,12 +1597,12 @@ function MapExplorerPage() {
                 gap: "6px",
                 borderRadius: "10px",
                 border:
-                  "1px solid rgba(255,255,255,0.10)",
+                  "1px solid var(--line, rgba(255,255,255,0.10))",
                 background:
-                  "rgba(255,255,255,0.04)",
+                  "var(--day-inset, rgba(255,255,255,0.04))",
                 color:
                   Theme.Colors.textSoft,
-                fontSize: "10px",
+                fontSize: "max(10px, var(--floor-micro))",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -1624,7 +1624,7 @@ function MapExplorerPage() {
           gap: "10px",
           color:
             Theme.Colors.textSoft,
-          fontSize: "10px",
+          fontSize: "max(10px, var(--floor-micro))",
         }}
       >
         <span>
@@ -1657,9 +1657,9 @@ function MapExplorerPage() {
           overflow: "hidden",
           borderRadius: "22px",
           border:
-            "1px solid rgba(255,255,255,0.07)",
+            "1px solid var(--line, rgba(255,255,255,0.07))",
           boxShadow:
-            "0 15px 38px rgba(0,0,0,0.42), 0 0 30px rgba(255,0,255,0.05)",
+            "var(--day-shadow, 0 15px 38px rgba(0,0,0,0.42), 0 0 30px rgba(255,0,255,0.05))",
         }}
       >
         <MapContainer
@@ -1713,7 +1713,7 @@ function MapExplorerPage() {
                     style={{
                       margin: "5px 0 0",
                       color: "#666666",
-                      fontSize: "11px",
+                      fontSize: "max(11px, var(--floor-secondary))",
                     }}
                   >
                     {tx("Esta casita queda guardada en este celular.")}
@@ -1859,7 +1859,7 @@ function MapExplorerPage() {
                           margin:
                             "6px 0 10px",
                           color: "#666666",
-                          fontSize: "11px",
+                          fontSize: "max(11px, var(--floor-secondary))",
                         }}
                       >
                         {
@@ -1884,7 +1884,7 @@ function MapExplorerPage() {
                             Theme.Colors
                               .primary,
                           color: "#FFFFFF",
-                          fontSize: "11px",
+                          fontSize: "max(11px, var(--floor-secondary))",
                           fontWeight: 750,
                           cursor: "pointer",
                         }}
@@ -1933,7 +1933,7 @@ function MapExplorerPage() {
 
           <span
             style={{
-              fontSize: "9px",
+              fontSize: "max(9px, var(--floor-micro))",
               fontWeight: 800,
               letterSpacing: "0.07em",
               textTransform: "uppercase",
@@ -1997,18 +1997,18 @@ function QuickFilterButton({
         gap: "4px",
         borderRadius: "999px",
         border: active
-          ? "1px solid rgba(255,61,232,0.48)"
-          : "1px solid rgba(255,255,255,0.10)",
+          ? "1px solid var(--tinted-line, rgba(255,61,232,0.48))"
+          : "1px solid var(--line, rgba(255,255,255,0.10))",
         background: active
-          ? "linear-gradient(145deg, rgba(255,61,232,0.20), rgba(20,21,40,0.96))"
-          : "rgba(255,255,255,0.045)",
+          ? "var(--pink-wash, linear-gradient(145deg, rgba(255,61,232,0.20), rgba(20,21,40,0.96)))"
+          : "var(--day-inset, rgba(255,255,255,0.045))",
         color: active
-          ? "#FF6EEF"
-          : "rgba(255,255,255,0.72)",
+          ? "var(--day-pink, #FF6EEF)"
+          : "var(--day-soft, rgba(255,255,255,0.72))",
         boxShadow: active
-          ? "0 0 18px rgba(255,0,255,0.12)"
+          ? "var(--day-shadow, 0 0 18px rgba(255,0,255,0.12))"
           : "none",
-        fontSize: "11px",
+        fontSize: "max(11px, var(--floor-secondary))",
         fontWeight: 750,
         whiteSpace: "nowrap",
         cursor: "pointer",

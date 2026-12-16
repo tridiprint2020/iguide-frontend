@@ -73,8 +73,8 @@ import type {
 
 import { tx } from "../i18n";
 
-const CYAN = "#39E7FF";
-const MAGENTA = "#FF00FF";
+const CYAN = "var(--link, #39E7FF)";
+const MAGENTA = "var(--day-pink, #FF00FF)";
 
 type InfoItem = {
   label: string;
@@ -184,9 +184,9 @@ function Expedition() {
           padding:
             Theme.Space.xl,
           background:
-            "#090A12",
+            "var(--c-background, #090A12)",
           color:
-            "#FFFFFF",
+            "var(--c-text)",
         }}
       >
         <div
@@ -513,9 +513,9 @@ function Expedition() {
         boxSizing:
           "border-box",
         background:
-          "radial-gradient(circle at 85% 5%, rgba(57,231,255,0.07), transparent 25%), radial-gradient(circle at 15% 22%, rgba(255,0,255,0.07), transparent 28%), #090A12",
+          "var(--day-background, radial-gradient(circle at 85% 5%, rgba(57,231,255,0.07), transparent 25%), radial-gradient(circle at 15% 22%, rgba(255,0,255,0.07), transparent 28%), #090A12)",
         color:
-          "#FFFFFF",
+          "var(--c-text)",
       }}
     >
       <main
@@ -539,11 +539,11 @@ function Expedition() {
             borderRadius:
               "20px",
             border:
-              "1px solid rgba(255,0,255,0.16)",
+              "1px solid var(--tinted-line, rgba(255,0,255,0.16))",
             background:
-              "linear-gradient(145deg, rgba(24,18,32,0.96), rgba(8,16,29,0.96))",
+              "var(--day-surface, linear-gradient(145deg, rgba(24,18,32,0.96), rgba(8,16,29,0.96)))",
             boxShadow:
-              "0 14px 38px rgba(0,0,0,0.26)",
+              "var(--day-shadow, 0 14px 38px rgba(0,0,0,0.26))",
           }}
         >
           <div
@@ -564,7 +564,7 @@ function Expedition() {
                 color:
                   MAGENTA,
                 fontSize:
-                  "9px",
+                  "max(9px, var(--floor-micro))",
                 fontWeight:
                   900,
                 letterSpacing:
@@ -586,13 +586,13 @@ function Expedition() {
                   borderRadius:
                     "999px",
                   border:
-                    "1px solid rgba(255,0,255,0.36)",
+                    "1px solid var(--tinted-line, rgba(255,0,255,0.36))",
                   background:
-                    "rgba(255,0,255,0.10)",
+                    "var(--pink-wash, rgba(255,0,255,0.10))",
                   color:
-                    "#FF74FF",
+                    "var(--day-pink, #FF74FF)",
                   fontSize:
-                    "9px",
+                    "max(9px, var(--floor-micro))",
                   fontWeight:
                     850,
                 }}
@@ -602,11 +602,11 @@ function Expedition() {
             )}
           </div>
 
-          <h1
+          <h1 className="guide-title"
             style={{
               margin: 0,
               color:
-                "#FFFFFF",
+                "var(--c-text)",
               fontFamily:
                 Theme.Typography.title,
               fontSize:
@@ -618,7 +618,7 @@ function Expedition() {
             {expedition.title}
           </h1>
 
-          {import.meta.env.MODE === "piloto" && expedition.city === "Huancayo" && expedition.isActive && (
+          {import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" && expedition.city === "Huancayo" && expedition.isActive && (
             <button type="button" className="pilot-shortcut" onClick={() =>
               navigate("/grupo/?mision=" + encodeURIComponent(placeCode(expedition.experienceId)))}>
               {tx("Invitar a mi grupo")}
@@ -630,9 +630,9 @@ function Expedition() {
                 margin:
                   "7px 0 10px",
                 color:
-                  "rgba(255,255,255,0.64)",
+                  "var(--day-soft, rgba(255,255,255,0.64))",
                 fontSize:
-                  "12px",
+                  "max(12px, var(--floor-secondary))",
                 lineHeight:
                   1.45,
               }}
@@ -649,8 +649,8 @@ function Expedition() {
                 margin: "9px 0 10px",
                 padding: "10px",
                 borderRadius: "13px",
-                border: "1px solid rgba(255,61,232,0.24)",
-                background: "linear-gradient(145deg, rgba(255,61,232,0.10), rgba(57,231,255,0.06))",
+                border: "1px solid var(--tinted-line, rgba(255,61,232,0.24))",
+                background: "var(--cool-wash, linear-gradient(145deg, rgba(255,61,232,0.10), rgba(57,231,255,0.06)))",
               }}
             >
               <strong
@@ -658,8 +658,8 @@ function Expedition() {
                   display: "flex",
                   alignItems: "center",
                   gap: "5px",
-                  color: "#FF74FF",
-                  fontSize: "10px",
+                  color: "var(--day-pink, #FF74FF)",
+                  fontSize: "max(10px, var(--floor-micro))",
                   letterSpacing: "0.07em",
                   textTransform: "uppercase",
                 }}
@@ -667,17 +667,17 @@ function Expedition() {
                 <Sparkles size={13} />
                 {tx("Huarique verificado")}
               </strong>
-              <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.76)", fontSize: "11px", lineHeight: 1.42 }}>
+              <p style={{ margin: "6px 0 0", color: "var(--day-body, rgba(255,255,255,0.76))", fontSize: "max(11px, var(--floor-secondary))", lineHeight: 1.42 }}>
                 <b>{tx("Por qué es un huarique")}:</b>{" "}
                 {huarique.reason}
               </p>
               {huarique.signatureDish && (
-                <p style={{ margin: "5px 0 0", color: CYAN, fontSize: "10px", fontWeight: 750 }}>
+                <p style={{ margin: "5px 0 0", color: CYAN, fontSize: "max(10px, var(--floor-micro))", fontWeight: 750 }}>
                   {tx("Plato recomendado")}: {huarique.signatureDish}
                 </p>
               )}
               {huarique.hospesTip && (
-                <p style={{ margin: "5px 0 0", color: "#FFB8F2", fontSize: "10px", fontWeight: 750 }}>
+                <p style={{ margin: "5px 0 0", color: "var(--day-pink, #FFB8F2)", fontSize: "max(10px, var(--floor-micro))", fontWeight: 750 }}>
                   {tx("Consejo de Hospes")}: {huarique.hospesTip}
                 </p>
               )}
@@ -696,7 +696,7 @@ function Expedition() {
               paddingTop:
                 "9px",
               borderTop:
-                "1px solid rgba(255,255,255,0.06)",
+                "1px solid var(--line, rgba(255,255,255,0.06))",
             }}
           >
             <div
@@ -711,9 +711,9 @@ function Expedition() {
                 borderRadius:
                   "11px",
                 border:
-                  "1px solid rgba(255,0,255,0.26)",
+                  "1px solid var(--tinted-line, rgba(255,0,255,0.26))",
                 background:
-                  "rgba(255,0,255,0.08)",
+                  "var(--pink-wash, rgba(255,0,255,0.08))",
                 color:
                   MAGENTA,
               }}
@@ -732,7 +732,7 @@ function Expedition() {
                   color:
                     MAGENTA,
                   fontSize:
-                    "11px",
+                    "max(11px, var(--floor-secondary))",
                   marginBottom:
                     "3px",
                 }}
@@ -744,9 +744,9 @@ function Expedition() {
                 style={{
                   margin: 0,
                   color:
-                    "rgba(255,255,255,0.74)",
+                    "var(--day-body, rgba(255,255,255,0.74))",
                   fontSize:
-                    "11px",
+                    "max(11px, var(--floor-secondary))",
                   lineHeight:
                     1.4,
                 }}
@@ -776,17 +776,17 @@ function Expedition() {
               borderRadius:
                 "14px",
               background:
-                `linear-gradient(135deg, ${MAGENTA}, #D5009D)`,
+                `var(--day-action, linear-gradient(135deg, ${MAGENTA}, #D5009D))`,
               color:
                 "#FFFFFF",
               fontSize:
-                "13px",
+                "max(13px, var(--floor-secondary))",
               fontWeight:
                 900,
               cursor:
                 "pointer",
               boxShadow:
-                "0 10px 26px rgba(255,0,255,0.22)",
+                "var(--day-shadow, 0 10px 26px rgba(255,0,255,0.22))",
             }}
           >
             {isTrackingActive
@@ -825,11 +825,11 @@ function Expedition() {
             borderRadius:
               "17px",
             border:
-              "1px solid rgba(57,231,255,0.20)",
+              "1px solid var(--cool-line, rgba(57,231,255,0.20))",
             background:
-              "linear-gradient(145deg, rgba(57,231,255,0.085), rgba(13,22,36,0.96))",
+              "var(--cool-wash, linear-gradient(145deg, rgba(57,231,255,0.085), rgba(13,22,36,0.96)))",
             boxShadow:
-              "0 12px 30px rgba(0,0,0,0.22)",
+              "var(--day-shadow, 0 12px 30px rgba(0,0,0,0.22))",
           }}
         >
           <div
@@ -852,7 +852,7 @@ function Expedition() {
               style={{
                 color: CYAN,
                 fontSize:
-                  "10px",
+                  "max(10px, var(--floor-micro))",
                 letterSpacing:
                   "0.10em",
                 textTransform:
@@ -895,9 +895,9 @@ function Expedition() {
                     borderRadius:
                       "11px",
                     border:
-                      "1px solid rgba(255,255,255,0.055)",
+                      "1px solid var(--line, rgba(255,255,255,0.055))",
                     background:
-                      "rgba(255,255,255,0.032)",
+                      "var(--day-inset, rgba(255,255,255,0.032))",
                   }}
                 >
                   <Icon
@@ -912,9 +912,9 @@ function Expedition() {
                         display:
                           "block",
                         color:
-                          "rgba(255,255,255,0.42)",
+                          "var(--day-soft, rgba(255,255,255,0.42))",
                         fontSize:
-                          "7px",
+                          "max(7px, var(--floor-micro))",
                         fontWeight:
                           700,
                         lineHeight:
@@ -933,7 +933,7 @@ function Expedition() {
                         color:
                           CYAN,
                         fontSize:
-                          "9px",
+                          "max(9px, var(--floor-micro))",
                         lineHeight:
                           1.1,
                       }}
@@ -952,9 +952,9 @@ function Expedition() {
                 margin:
                   "8px 1px 0",
                 color:
-                  "rgba(255,255,255,0.62)",
+                  "var(--day-soft, rgba(255,255,255,0.62))",
                 fontSize:
-                  "9px",
+                  "max(9px, var(--floor-micro))",
                 lineHeight:
                   1.35,
               }}
@@ -980,7 +980,7 @@ function Expedition() {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", color: CYAN, fontSize: "13px" }}
+                  style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", color: CYAN, fontSize: "max(13px, var(--floor-secondary))" }}
                 >
                   {tx("Ver programación en {{platform}}", { platform })}
                 </a>

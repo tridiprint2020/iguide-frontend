@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {resolve,sep,extname,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createGroupService} from "./groups.mjs";
+import {hasPrivateDetails} from "./privacy.mjs";
 import {resolveIntent} from "./hospes.mjs";
 
 const here=dirname(fileURLToPath(import.meta.url));
@@ -18,7 +19,7 @@ function parseFeedback(body){
      !["error","dato","idea"].includes(kind)||!["es","en"].includes(language)||
      typeof version!=="string"||!/^2\.0-[a-z0-9.-]{1,30}$/.test(version)||
      typeof message!=="string"||message.trim().length<3||message.length>700||
-     /\/grupo\/?#|[a-f0-9]{64}|[-+]?\d{1,3}\.\d{4,}\s*[, ]\s*[-+]?\d{1,3}\.\d{4,}/i.test(message)) return null;
+     hasPrivateDetails(message)) return null;
   return {id,kind,version,screen,language,message:message.trim(),at:new Date().toISOString()};
 }
 export function localPilot({base=resolve(here,"../dist-piloto"),data=resolve(here,"../datos-privados"),
@@ -63,9 +64,16 @@ export function localPilot({base=resolve(here,"../dist-piloto"),data=resolve(her
           const item=parseFeedback(body);
           if(!item)return json(400,{message:"invalid"});
           await mkdir(data,{recursive:true,mode:0o700});
+          const file=resolve(data,"reporte-"+item.id+".json");
           try {
-            await appendFile(resolve(data,"reporte-"+item.id+".json"),JSON.stringify(item,null,2)+"\n",{flag:"wx",mode:0o600});
-          }catch(err){if(err.code!=="EEXIST")throw err;}
+            await appendFile(file,JSON.stringify(item,null,2)+"\n",{flag:"wx",mode:0o600});
+          } catch(err){
+            if(err.code!=="EEXIST")throw err;
+            const previous=JSON.parse(await readFile(file,"utf8"));
+            if(Object.keys(item).some(key=>key!=="at" && item[key]!==previous[key])){
+              return json(409,{message:"different"});
+            }
+          }
           return json(201,{received:true,id:item.id});
         }
         if(url.pathname==="/api/hospes"){

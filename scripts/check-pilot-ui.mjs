@@ -49,6 +49,7 @@ try{
  }
  globalThis.location=new URL('http://127.0.0.1:4178/grupo/?mision=res-0001');
  const panel=(await read('components/pilot/Panel.tsx')).default;
+ const notice=(await read('pages/LocalPrivacy.tsx')).default;
  const ask=(await read('components/hospes/AskHospes.tsx')).default;
  const together=(await read('pages/ExploreTogether.tsx')).default;
  const album=(await read('pages/MemoryCardsPage.tsx')).default;
@@ -57,10 +58,16 @@ try{
    const fb=render(panel,'/grupo/#'+'b'.repeat(64));
    assert(fb.includes(lang==='es'?'Sugerencias y quejas':'Feedback &amp; complaints'));
    assert(!fb.includes('b'.repeat(64)));
+   assert(fb.includes('href="/privacidad"'));
+   const privacy=render(notice,'/privacidad');
+   assert(privacy.includes('datos-privados')&&privacy.includes('Open-Meteo'));
+   assert(privacy.includes(lang==='es'?'Aviso de privacidad':'Privacy notice'));
+   assert(!privacy.includes('mailto:'));
    const plan=render(together,'/grupo/');
+   assert(plan.includes('href="/privacidad"'));
    assert(plan.includes('París')&&plan.includes('Imaginarte')&&plan.includes('kiya'));
    assert(render(ask,'/hospes').includes(lang==='es'?'Guía local':'Local guide'));
    assert(render(album,'/memory-cards').includes('Memory Cards'));
-   console.log(lang,'OK · formulario sin claves, invitación, consulta de Hospes y álbum');
+   console.log(lang,'OK · aviso de privacidad local, formulario sin claves, invitación, consulta de Hospes y álbum');
  }
 } finally {await vite.close()}

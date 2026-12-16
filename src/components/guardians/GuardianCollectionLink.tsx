@@ -18,7 +18,9 @@ export default function GuardianCollectionLink({ experienceId }: { experienceId?
         <strong>{guardian
           ? tx("{{name}} en tu colección", { name: tx(guardian.name) })
           : tx("Mis coleccionables")}</strong>
-        <span>{tx("{{count}} coleccionables obtenidos", { count: collected })}</span>
+        <span>{collected === 1
+          ? tx("1 coleccionable obtenido")
+          : tx("{{count}} coleccionables obtenidos", { count: collected })}</span>
       </span>
       <ArrowRight size={20} aria-hidden="true" />
     </Link>

@@ -38,7 +38,8 @@ import {
 import LocalityIndexCard from "../components/profile/LocalityIndexCard";
 import GuardianCollectionLink from "../components/guardians/GuardianCollectionLink";
 
-import logoIG from "../assets/branding/logo-dark-bg.png";
+import SkinToggle from "../components/SkinToggle";
+import BrandLogo from "../components/BrandLogo";
 
 import {
   Theme,
@@ -264,7 +265,7 @@ function Profile() {
           "16px 14px 40px",
 
         background:
-          "radial-gradient(circle at 50% 0%, rgba(59,130,246,0.10), transparent 32%), #0D0E13",
+          "var(--day-background, radial-gradient(circle at 50% 0%, rgba(59,130,246,0.10), transparent 32%), #0D0E13)",
 
         color:
           Theme.Colors.text,
@@ -280,7 +281,7 @@ function Profile() {
         }}
       >
         {/* CABECERA */}
-        <header
+        <header className="profile-top"
           style={{
             display: "flex",
 
@@ -315,14 +316,14 @@ function Profile() {
                 "12px",
 
               border:
-                "1px solid rgba(255,255,255,0.10)",
+                "1px solid var(--line, rgba(255,255,255,0.10))",
 
               background:
-                "rgba(255,255,255,0.06)",
+                "var(--day-inset, rgba(255,255,255,0.06))",
 
-              color: "#FFFFFF",
+              color: "var(--c-text)",
 
-              fontSize: "12px",
+              fontSize: "max(12px, var(--floor-secondary))",
 
               fontWeight: 750,
 
@@ -337,8 +338,8 @@ function Profile() {
             {tx("Inicio")}
           </button>
 
-          <img
-            src={logoIG}
+          <SkinToggle />
+          <BrandLogo
             alt="I.GUIDE"
             style={{
               width: "68px",
@@ -368,13 +369,13 @@ function Profile() {
             borderRadius: "22px",
 
             background:
-              "linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.035))",
+              "var(--day-surface, linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.035)))",
 
             border:
-              "1px solid rgba(255,255,255,0.08)",
+              "1px solid var(--line, rgba(255,255,255,0.08))",
 
             boxShadow:
-              "0 16px 35px rgba(0,0,0,0.22)",
+              "var(--day-shadow, 0 16px 35px rgba(0,0,0,0.22))",
           }}
         >
           <div
@@ -396,12 +397,12 @@ function Profile() {
               borderRadius: "22px",
 
               background:
-                "linear-gradient(145deg, #FF00FF, #C60073)",
+                "var(--day-action, linear-gradient(145deg, #FF00FF, #C60073))",
 
               color: "#FFFFFF",
 
               boxShadow:
-                "0 10px 28px rgba(255,0,122,0.30)",
+                "var(--day-shadow, 0 10px 28px rgba(255,0,122,0.30))",
             }}
           >
             <UserRound
@@ -426,7 +427,7 @@ function Profile() {
                 color:
                   Theme.Colors.primary,
 
-                fontSize: "9px",
+                fontSize: "max(9px, var(--floor-micro))",
 
                 fontWeight: 850,
 
@@ -440,11 +441,11 @@ function Profile() {
               {tx("Pasaporte local")}
             </span>
 
-            <h1
+            <h1 className="guide-title"
               style={{
                 margin: 0,
 
-                color: "#FFFFFF",
+                color: "var(--c-text)",
 
                 fontFamily:
                   Theme.Typography.title,
@@ -469,7 +470,7 @@ function Profile() {
                 color:
                   Theme.Colors.textSoft,
 
-                fontSize: "12px",
+                fontSize: "max(12px, var(--floor-secondary))",
               }}
             >
               {tx("Nivel")} {profile.level} ·{" "}
@@ -485,9 +486,9 @@ function Profile() {
             padding: "16px",
             borderRadius: "20px",
             border:
-              "1px solid rgba(66,232,245,0.20)",
+              "1px solid var(--cool-line, rgba(66,232,245,0.20))",
             background:
-              "linear-gradient(145deg, rgba(66,232,245,0.09), rgba(255,255,255,0.035))",
+              "var(--cool-wash, linear-gradient(145deg, rgba(66,232,245,0.09), rgba(255,255,255,0.035)))",
             textAlign: "left",
           }}
         >
@@ -508,10 +509,10 @@ function Profile() {
                 placeItems: "center",
                 borderRadius: "14px",
                 border:
-                  "1px solid rgba(66,232,245,0.26)",
+                  "1px solid var(--cool-line, rgba(66,232,245,0.26))",
                 background:
-                  "rgba(66,232,245,0.09)",
-                color: "#42E8F5",
+                  "var(--cool-wash, rgba(66,232,245,0.09))",
+                color: "var(--link, #42E8F5)",
               }}
             >
               <House size={21} />
@@ -521,7 +522,7 @@ function Profile() {
               <h2
                 style={{
                   margin: 0,
-                  color: "#FFFFFF",
+                  color: "var(--c-text)",
                   fontSize: "15px",
                 }}
               >
@@ -533,7 +534,7 @@ function Profile() {
                   margin: "3px 0 0",
                   color:
                     Theme.Colors.textSoft,
-                  fontSize: "10px",
+                  fontSize: "max(10px, var(--floor-micro))",
                   lineHeight: 1.4,
                 }}
               >
@@ -564,12 +565,12 @@ function Profile() {
                 border: "none",
                 borderRadius: "12px",
                 background: returnPoint
-                  ? "rgba(255,255,255,0.08)"
-                  : "#42E8F5",
+                  ? "var(--day-inset, rgba(255,255,255,0.08))"
+                  : "var(--day-mint, #42E8F5)",
                 color: returnPoint
-                  ? "#FFFFFF"
+                  ? "var(--c-text)"
                   : "#061013",
-                fontSize: "10px",
+                fontSize: "max(10px, var(--floor-micro))",
                 fontWeight: 850,
                 cursor: savingReturnPoint
                   ? "wait"
@@ -608,7 +609,7 @@ function Profile() {
                       "center",
                     gap: "5px",
                     border: "none",
-                    background: "#FF20CE",
+                    background: "var(--day-pink, #FF20CE)",
                     color: "#FFFFFF",
                   }}
                 >
@@ -625,8 +626,8 @@ function Profile() {
               style={{
                 margin: "9px 0 0",
                 color:
-                  "rgba(255,255,255,0.70)",
-                fontSize: "10px",
+                  "var(--day-soft, rgba(255,255,255,0.70))",
+                fontSize: "max(10px, var(--floor-micro))",
               }}
             >
               {returnPointFeedback}
@@ -649,13 +650,13 @@ function Profile() {
             borderRadius: "18px",
             border:
               sensoryFeedbackEnabled
-                ? "1px solid rgba(255,61,232,0.25)"
-                : "1px solid rgba(255,255,255,0.08)",
+                ? "1px solid var(--tinted-line, rgba(255,61,232,0.25))"
+                : "1px solid var(--line, rgba(255,255,255,0.08))",
             background:
               sensoryFeedbackEnabled
-                ? "linear-gradient(145deg, rgba(255,61,232,0.09), rgba(66,232,245,0.05))"
-                : "rgba(255,255,255,0.035)",
-            color: "#FFFFFF",
+                ? "var(--cool-wash, linear-gradient(145deg, rgba(255,61,232,0.09), rgba(66,232,245,0.05)))"
+                : "var(--day-inset, rgba(255,255,255,0.035))",
+            color: "var(--c-text)",
             textAlign: "left",
             cursor: "pointer",
           }}
@@ -671,12 +672,12 @@ function Profile() {
               borderRadius: "13px",
               color:
                 sensoryFeedbackEnabled
-                  ? "#42E8F5"
-                  : "rgba(255,255,255,0.48)",
+                  ? "var(--link, #42E8F5)"
+                  : "var(--day-soft, rgba(255,255,255,0.48))",
               background:
                 sensoryFeedbackEnabled
-                  ? "rgba(66,232,245,0.09)"
-                  : "rgba(255,255,255,0.05)",
+                  ? "var(--cool-wash, rgba(66,232,245,0.09))"
+                  : "var(--day-inset, rgba(255,255,255,0.05))",
             }}
           >
             {sensoryFeedbackEnabled ? (
@@ -695,7 +696,7 @@ function Profile() {
             <strong
               style={{
                 display: "block",
-                fontSize: "13px",
+                fontSize: "max(13px, var(--floor-secondary))",
               }}
             >
               {tx("Sonidos y vibración")}
@@ -707,7 +708,7 @@ function Profile() {
                 marginTop: "3px",
                 color:
                   Theme.Colors.textSoft,
-                fontSize: "10px",
+                fontSize: "max(10px, var(--floor-micro))",
                 lineHeight: 1.35,
               }}
             >
@@ -719,9 +720,9 @@ function Profile() {
             style={{
               color:
                 sensoryFeedbackEnabled
-                  ? "#FF3DE8"
-                  : "rgba(255,255,255,0.42)",
-              fontSize: "10px",
+                  ? "var(--card-title)"
+                  : "var(--day-soft, rgba(255,255,255,0.42))",
+              fontSize: "max(10px, var(--floor-micro))",
               letterSpacing: "0.05em",
               textTransform: "uppercase",
             }}
@@ -756,7 +757,7 @@ function Profile() {
               Theme.Colors.surface,
 
             border:
-              "1px solid rgba(255,255,255,0.07)",
+              "1px solid var(--line, rgba(255,255,255,0.07))",
           }}
         >
           <div
@@ -792,9 +793,9 @@ function Profile() {
 
               <span
                 style={{
-                  color: "#FFFFFF",
+                  color: "var(--c-text)",
 
-                  fontSize: "13px",
+                  fontSize: "max(13px, var(--floor-secondary))",
 
                   fontWeight: 800,
                 }}
@@ -808,7 +809,7 @@ function Profile() {
                 color:
                   Theme.Colors.primary,
 
-                fontSize: "12px",
+                fontSize: "max(12px, var(--floor-secondary))",
               }}
             >
               {tx("Nivel")} {profile.level}
@@ -826,7 +827,7 @@ function Profile() {
               borderRadius: "999px",
 
               background:
-                "rgba(255,255,255,0.08)",
+                "var(--day-inset, rgba(255,255,255,0.08))",
             }}
           >
             <div
@@ -862,7 +863,7 @@ function Profile() {
               color:
                 Theme.Colors.textSoft,
 
-              fontSize: "10px",
+              fontSize: "max(10px, var(--floor-micro))",
             }}
           >
             <span>
@@ -876,7 +877,7 @@ function Profile() {
         </section>
 
         {/* ESTADÍSTICAS */}
-        <section
+        <section className="profile-stats"
           style={{
             display: "grid",
 
@@ -927,10 +928,10 @@ function Profile() {
             borderRadius: "20px",
 
             background:
-              "linear-gradient(145deg, rgba(255,0,255,0.10), rgba(255,255,255,0.035))",
+              "var(--day-surface, linear-gradient(145deg, rgba(255,0,255,0.10), rgba(255,255,255,0.035)))",
 
             border:
-              "1px solid rgba(255,0,255,0.20)",
+              "1px solid var(--tinted-line, rgba(255,0,255,0.20))",
 
             textAlign: "center",
           }}
@@ -948,7 +949,7 @@ function Profile() {
               margin:
                 "9px 0 5px",
 
-              color: "#FFFFFF",
+              color: "var(--c-text)",
 
               fontSize: "17px",
             }}
@@ -964,7 +965,7 @@ function Profile() {
               color:
                 Theme.Colors.textSoft,
 
-              fontSize: "11px",
+              fontSize: "max(11px, var(--floor-secondary))",
 
               lineHeight: 1.5,
             }}
@@ -987,18 +988,18 @@ function Profile() {
               borderRadius: "13px",
 
               background:
-                "linear-gradient(145deg, #FF00FF, #E0008A)",
+                "var(--day-action, linear-gradient(145deg, #FF00FF, #E0008A))",
 
               color: "#FFFFFF",
 
-              fontSize: "12px",
+              fontSize: "max(12px, var(--floor-secondary))",
 
               fontWeight: 850,
 
               cursor: "pointer",
 
               boxShadow:
-                "0 9px 24px rgba(255,0,122,0.26)",
+                "var(--day-shadow, 0 9px 24px rgba(255,0,122,0.26))",
             }}
           >
             {tx("Explorar nuevas misiones")} →
@@ -1016,11 +1017,11 @@ const returnPointButtonStyle = {
   minHeight: "42px",
   borderRadius: "12px",
   border:
-    "1px solid rgba(66,232,245,0.22)",
+    "1px solid var(--cool-line, rgba(66,232,245,0.22))",
   background:
-    "rgba(66,232,245,0.06)",
-  color: "#42E8F5",
-  fontSize: "10px",
+    "var(--cool-wash, rgba(66,232,245,0.06))",
+  color: "var(--link, #42E8F5)",
+  fontSize: "max(10px, var(--floor-micro))",
   fontWeight: 850,
   cursor: "pointer",
 } as const;
@@ -1053,10 +1054,10 @@ function StatCard({
           Theme.Colors.surface,
 
         border:
-          "1px solid rgba(255,255,255,0.07)",
+          "1px solid var(--line, rgba(255,255,255,0.07))",
 
         boxShadow:
-          "0 12px 26px rgba(0,0,0,0.17)",
+          "var(--day-shadow, 0 12px 26px rgba(0,0,0,0.17))",
       }}
     >
       <Icon
@@ -1073,7 +1074,7 @@ function StatCard({
 
           marginTop: "11px",
 
-          color: "#FFFFFF",
+          color: "var(--c-text)",
 
           fontSize: "22px",
         }}
@@ -1087,9 +1088,9 @@ function StatCard({
 
           marginTop: "2px",
 
-          color: "#FFFFFF",
+          color: "var(--c-text)",
 
-          fontSize: "11px",
+          fontSize: "max(11px, var(--floor-secondary))",
 
           fontWeight: 750,
         }}
@@ -1106,7 +1107,7 @@ function StatCard({
           color:
             Theme.Colors.textSoft,
 
-          fontSize: "9px",
+          fontSize: "max(9px, var(--floor-micro))",
         }}
       >
         {detail}

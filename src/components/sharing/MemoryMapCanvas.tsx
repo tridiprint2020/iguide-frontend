@@ -17,9 +17,7 @@ import {
 
 import "leaflet/dist/leaflet.css";
 
-import {
-  Theme,
-} from "../../styles/theme";
+import { ColorValues } from "../../styles/colors";
 
 import type {
   TimelineItem,
@@ -318,7 +316,7 @@ function MemoryMapCanvas({
               positions={segment}
               pathOptions={{
                 color:
-                  Theme.Colors.primary,
+                  ColorValues.primary,
 
                 weight:
                   isGlass
@@ -360,7 +358,7 @@ function MemoryMapCanvas({
                   : 3,
 
               fillColor:
-                Theme.Colors.primary,
+                ColorValues.primary,
 
               fillOpacity: 1,
             }}
@@ -428,7 +426,7 @@ function MemoryMapCanvas({
               fillColor:
                 isAbandoned
                   ? "#FF8A00"
-                  : Theme.Colors.primary,
+                  : ColorValues.primary,
 
               fillOpacity: 1,
             }}
@@ -492,7 +490,7 @@ function MemoryMapCanvas({
               "999px",
 
             backgroundColor:
-              Theme.Colors.primary,
+              ColorValues.primary,
           }}
         />
 

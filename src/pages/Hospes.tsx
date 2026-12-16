@@ -34,8 +34,8 @@ function HospesHelp() {
         style={{
           display: "block", width: "100%", boxSizing: "border-box",
           margin: "8px 0 16px", padding: "14px 12px",
-          border: "1px solid #68CADA", borderRadius: "12px",
-          fontSize: "16px", colorScheme: "dark",
+          border: "1px solid var(--cool-line, #68CADA)", borderRadius: "12px",
+          fontSize: "16px", colorScheme: "var(--scheme, dark)",
           background: Theme.Colors.surface, color: Theme.Colors.text,
         }}
       />
@@ -55,7 +55,7 @@ function HospesHelp() {
           <summary style={{ padding: "14px 0", cursor: "pointer", fontWeight: 600 }}>
             {tx(question)}
           </summary>
-          <p style={{ margin: 0, paddingBottom: "16px", color: "#D6D6E5", lineHeight: 1.55 }}>
+          <p style={{ margin: 0, paddingBottom: "16px", color: "var(--day-soft, #D6D6E5)", lineHeight: 1.55 }}>
             {tx(answer)}
           </p>
         </details>
@@ -64,7 +64,7 @@ function HospesHelp() {
         <button
           type="button"
           onClick={() => setQuery("")}
-          style={{ minHeight: "44px", color: "#70EBFF", background: "transparent" }}
+          style={{ minHeight: "44px", color: "var(--link, #70EBFF)", background: "transparent" }}
         >
           {tx("Ver todas las preguntas")}
         </button>
@@ -120,7 +120,7 @@ export default function Hospes() {
     >
       <Link
         to="/"
-        style={{ display: "flex", alignItems: "center", minHeight: "44px", color: "#70EBFF" }}
+        style={{ display: "flex", alignItems: "center", minHeight: "44px", color: "var(--link, #70EBFF)" }}
       >
         ← {tx("Ir al inicio")}
       </Link>
@@ -150,7 +150,7 @@ export default function Hospes() {
         style={{
           marginBottom: Theme.Space.md,
           color: Theme.Colors.textSoft,
-          fontSize: "12px",
+          fontSize: "max(12px, var(--floor-secondary))",
         }}
       >
         {isLoading
@@ -168,7 +168,7 @@ export default function Hospes() {
           }}
           style={{
             marginBottom: Theme.Space.md,
-            border: "1px solid rgba(255,255,255,0.12)",
+            border: "1px solid var(--line, rgba(255,255,255,0.12))",
             borderRadius: "10px",
             padding: "8px 12px",
             background: "transparent",
@@ -193,7 +193,7 @@ export default function Hospes() {
         {contextualMessage && (
           <div
             style={{
-              background: "#ffffff10",
+              background: "var(--day-inset, #ffffff10)",
               padding: "14px",
               borderRadius: Theme.Radius.medium,
             }}
@@ -227,9 +227,9 @@ export default function Hospes() {
             to="/itinerario"
             style={{
               padding: "14px 22px",
-              border: "1px solid rgba(255,255,255,0.24)",
+              border: "1px solid var(--line, rgba(255,255,255,0.24))",
               borderRadius: Theme.Radius.medium,
-              color: "white",
+              color: Theme.Colors.text,
               fontWeight: 600,
               textDecoration: "none",
             }}

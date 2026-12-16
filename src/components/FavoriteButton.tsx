@@ -158,21 +158,21 @@ function FavoriteButton({
             ? `1px solid ${Theme.Colors.primary}`
             : surface === "light"
               ? "1px solid rgba(19,19,26,0.13)"
-              : "1px solid rgba(255,255,255,0.12)",
+              : "1px solid var(--line, rgba(255,255,255,0.12))",
 
         backgroundColor:
           selected
-            ? "rgba(255,0,122,0.16)"
+            ? "var(--pink-wash, rgba(255,0,122,0.16))"
             : surface === "light"
               ? "rgba(19,19,26,0.04)"
-              : "rgba(255,255,255,0.05)",
+              : "var(--day-inset, rgba(255,255,255,0.05))",
 
         color:
           selected
             ? Theme.Colors.primary
             : surface === "light"
               ? "#565766"
-              : "#FFFFFF",
+              : "var(--c-text)",
 
         display:
           "inline-flex",
@@ -189,7 +189,7 @@ function FavoriteButton({
           "pointer",
 
         fontSize:
-          "13px",
+          "max(13px, var(--floor-secondary))",
 
         fontWeight:
           700,

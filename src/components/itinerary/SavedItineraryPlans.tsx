@@ -80,17 +80,17 @@ export function SavedItineraryPlans({
         padding: "14px",
         borderRadius: "18px",
         background:
-          "rgba(255,255,255,0.035)",
+          "var(--day-inset, rgba(255,255,255,0.035))",
         border:
-          "1px solid rgba(255,255,255,0.08)",
+          "1px solid var(--line, rgba(255,255,255,0.08))",
       }}
     >
       <strong
         style={{
           display: "block",
           marginBottom: "10px",
-          color: "#FFFFFF",
-          fontSize: "13px",
+          color: "var(--c-text)",
+          fontSize: "max(13px, var(--floor-secondary))",
         }}
       >
         {tx("Mis planes")}
@@ -115,9 +115,9 @@ export function SavedItineraryPlans({
               padding: "9px 10px",
               borderRadius: "12px",
               background:
-                "rgba(57,231,255,0.045)",
+                "var(--cool-wash, rgba(57,231,255,0.045))",
               border:
-                "1px solid rgba(57,231,255,0.1)",
+                "1px solid var(--cool-line, rgba(57,231,255,0.1))",
             }}
           >
             <div style={{ minWidth: 0 }}>
@@ -125,8 +125,8 @@ export function SavedItineraryPlans({
                 style={{
                   display: "block",
                   overflow: "hidden",
-                  color: "#FFFFFF",
-                  fontSize: "11px",
+                  color: "var(--c-text)",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
                 }}
@@ -142,8 +142,8 @@ export function SavedItineraryPlans({
                   display: "block",
                   marginTop: "3px",
                   color:
-                    "rgba(255,255,255,0.5)",
-                  fontSize: "9px",
+                    "var(--day-soft, rgba(255,255,255,0.5))",
+                  fontSize: "max(9px, var(--floor-micro))",
                 }}
               >
                 {tx("{{count}} paradas", {
@@ -165,10 +165,10 @@ export function SavedItineraryPlans({
                 placeItems: "center",
                 borderRadius: "10px",
                 border:
-                  "1px solid rgba(57,231,255,0.2)",
+                  "1px solid var(--cool-line, rgba(57,231,255,0.2))",
                 background:
-                  "rgba(57,231,255,0.09)",
-                color: "#39E7FF",
+                  "var(--cool-wash, rgba(57,231,255,0.09))",
+                color: "var(--link, #39E7FF)",
                 cursor: "pointer",
               }}
             >
@@ -190,10 +190,10 @@ export function SavedItineraryPlans({
                 placeItems: "center",
                 borderRadius: "10px",
                 border:
-                  "1px solid rgba(255,101,220,0.18)",
+                  "1px solid var(--tinted-line, rgba(255,101,220,0.18))",
                 background:
-                  "rgba(255,0,200,0.07)",
-                color: "#FF65DC",
+                  "var(--pink-wash, rgba(255,0,200,0.07))",
+                color: "var(--day-pink, #FF65DC)",
                 cursor: "pointer",
               }}
             >

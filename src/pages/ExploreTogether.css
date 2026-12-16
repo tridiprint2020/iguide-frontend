@@ -36,3 +36,14 @@
 .together .go-map {height:300px;border-radius:16px;color:#101620}
 .together .go-map a {color:#193757}
 .together :focus-visible {outline:3px solid #54f1d7;outline-offset:3px}
+
+[data-skin="claro"] .together { color-scheme: light; background: var(--c-background); color: var(--c-text); }
+[data-skin="claro"] .together :is(h1,h2,.go-stop a:first-child) { color: var(--c-text); }
+[data-skin="claro"] .together :is(p,.go-note) { color: var(--day-soft); }
+[data-skin="claro"] .together :is(a,summary,.go-kicker,footer span) { color: var(--link); }
+[data-skin="claro"] .together :is(button,.go-button,input,select,textarea,.go-card) { background: white; border-color: var(--c-border-medium); color: var(--c-text); }
+[data-skin="claro"] .together .go-main { color: white; background: var(--day-action); }
+[data-skin="claro"] .together :is(.go-time,li b) { color: var(--day-pink); }
+[data-skin="claro"] .together :is(footer,.go-stop) { border-color: var(--line); }
+[data-skin="claro"] .together [role=alert] { color: var(--day-danger); background: var(--day-alert); }
+[data-skin="claro"] .together :focus-visible { outline-color: var(--link); }

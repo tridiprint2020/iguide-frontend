@@ -61,7 +61,7 @@ import {
   tx,
 } from "../i18n";
 
-const CYAN_ACCENT = "#39E7FF";
+const CYAN_ACCENT = "var(--link, #39E7FF)";
 
 function Explorer() {
   const [
@@ -249,9 +249,9 @@ const hospesBannerMessage:
             borderRadius: "24px",
             padding: "18px",
             background:
-              "linear-gradient(135deg, rgba(255,0,200,0.16), rgba(0,20,40,0.78))",
-            border: "1px solid rgba(255,0,200,0.28)",
-            boxShadow: "0 18px 40px rgba(0,0,0,0.28)",
+              "var(--day-surface, linear-gradient(135deg, rgba(255,0,200,0.16), rgba(0,20,40,0.78)))",
+            border: "1px solid var(--tinted-line, rgba(255,0,200,0.28))",
+            boxShadow: "var(--day-shadow, 0 18px 40px rgba(0,0,0,0.28))",
             display: "flex",
             flexDirection: "column",
             gap: "12px",
@@ -274,9 +274,9 @@ const hospesBannerMessage:
                 alignItems: "center",
                 justifyContent: "center",
                 background:
-                  "linear-gradient(180deg, rgba(255,0,200,0.22), rgba(255,0,200,0.08))",
-                border: "1px solid rgba(255,0,200,0.35)",
-                boxShadow: "0 0 24px rgba(255,0,200,0.35)",
+                  "var(--pink-wash, linear-gradient(180deg, rgba(255,0,200,0.22), rgba(255,0,200,0.08)))",
+                border: "1px solid var(--tinted-line, rgba(255,0,200,0.35))",
+                boxShadow: "var(--day-shadow, 0 0 24px rgba(255,0,200,0.35))",
                 flexShrink: 0,
               }}
             >
@@ -287,11 +287,11 @@ const hospesBannerMessage:
               <p
                 style={{
                   margin: "0 0 4px 0",
-                  fontSize: "12px",
+                  fontSize: "max(12px, var(--floor-secondary))",
                   fontWeight: 800,
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "#FF00C8",
+                  color: "var(--day-pink, #FF00C8)",
                 }}
               >
                 {tx("HOSPES · EXPLORA CERCA DE TI")}
@@ -302,7 +302,7 @@ const hospesBannerMessage:
                   margin: 0,
                   fontSize: "14px",
                   lineHeight: 1.45,
-                  color: "#FFFFFF",
+                  color: "var(--c-text)",
                 }}
               >
                 {hospesBannerMessage.message}
@@ -321,11 +321,11 @@ const hospesBannerMessage:
             padding: "13px 15px",
             borderRadius: "19px",
             background:
-              "linear-gradient(145deg, rgba(22,22,39,0.98), rgba(13,14,28,0.98))",
+              "var(--day-surface, linear-gradient(145deg, rgba(22,22,39,0.98), rgba(13,14,28,0.98)))",
             border:
-              "1px solid rgba(57,231,255,0.16)",
+              "1px solid var(--cool-line, rgba(57,231,255,0.16))",
             boxShadow:
-              "0 14px 32px rgba(0,0,0,0.24)",
+              "var(--day-shadow, 0 14px 32px rgba(0,0,0,0.24))",
           }}
         >
           <div
@@ -342,7 +342,7 @@ const hospesBannerMessage:
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
-                color: "#FFFFFF",
+                color: "var(--c-text)",
                 fontSize: "19px",
               }}
             >
@@ -355,12 +355,12 @@ const hospesBannerMessage:
                 padding: "6px 10px",
                 borderRadius: "999px",
                 background:
-                  "linear-gradient(135deg, #FF00C8, #B500FF)",
+                  "var(--day-action, linear-gradient(135deg, #FF00C8, #B500FF))",
                 color: "#FFFFFF",
-                fontSize: "11px",
+                fontSize: "max(11px, var(--floor-secondary))",
                 fontWeight: 850,
                 boxShadow:
-                  "0 0 18px rgba(255,0,200,0.24)",
+                  "var(--day-shadow, 0 0 18px rgba(255,0,200,0.24))",
               }}
             >
               {tx("NIVEL {{level}}", {
@@ -376,8 +376,8 @@ const hospesBannerMessage:
                 "repeat(3, minmax(0, 1fr))",
               gap: "8px",
               marginTop: "10px",
-              color: "rgba(255,255,255,0.58)",
-              fontSize: "9px",
+              color: "var(--day-soft, rgba(255,255,255,0.58))",
+              fontSize: "max(9px, var(--floor-micro))",
               textTransform: "uppercase",
               letterSpacing: "0.05em",
             }}
@@ -386,8 +386,8 @@ const hospesBannerMessage:
               XP{" "}
               <strong
                 style={{
-                  color: "#FFFFFF",
-                  fontSize: "13px",
+                  color: "var(--c-text)",
+                  fontSize: "max(13px, var(--floor-secondary))",
                 }}
               >
                 {user.experience}
@@ -399,7 +399,7 @@ const hospesBannerMessage:
               <strong
                 style={{
                   color: CYAN_ACCENT,
-                  fontSize: "13px",
+                  fontSize: "max(13px, var(--floor-secondary))",
                 }}
               >
                 {progressPercent}%
@@ -410,8 +410,8 @@ const hospesBannerMessage:
               {tx("Lugares")}{" "}
               <strong
                 style={{
-                  color: "#FFFFFF",
-                  fontSize: "13px",
+                  color: "var(--c-text)",
+                  fontSize: "max(13px, var(--floor-secondary))",
                 }}
               >
                 {visitedCount}/{totalActiveExperiences}
@@ -426,7 +426,7 @@ const hospesBannerMessage:
               overflow: "hidden",
               borderRadius: "999px",
               background:
-                "rgba(255,255,255,0.08)",
+                "var(--day-inset, rgba(255,255,255,0.08))",
             }}
           >
             <div
@@ -436,7 +436,7 @@ const hospesBannerMessage:
                 borderRadius: "999px",
                 background: `linear-gradient(90deg, ${CYAN_ACCENT}, #00BFFF)`,
                 boxShadow:
-                  `0 0 14px ${CYAN_ACCENT}`,
+                  `var(--day-shadow, 0 0 14px ${CYAN_ACCENT})`,
               }}
             />
           </div>
@@ -460,12 +460,12 @@ const hospesBannerMessage:
               minHeight: "54px",
               border: "none",
               borderRadius: "18px",
-              background: "linear-gradient(135deg, #FF00C8, #D100FF)",
+              background: "var(--day-action, linear-gradient(135deg, #FF00C8, #D100FF))",
               color: "#FFFFFF",
               fontSize: "16px",
               fontWeight: 800,
               cursor: "pointer",
-              boxShadow: "0 12px 32px rgba(255,0,200,0.30)",
+              boxShadow: "var(--day-shadow, 0 12px 32px rgba(255,0,200,0.30))",
             }}
           >
             {tx("Sorpréndeme")} →
@@ -481,15 +481,15 @@ const hospesBannerMessage:
             borderRadius: "18px",
 
             background:
-              "linear-gradient(145deg, rgba(255,0,255,0.13), #151515 62%)",
+              "var(--day-surface, linear-gradient(145deg, rgba(255,0,255,0.13), #151515 62%))",
 
             border:
-              "1px solid rgba(255,0,255,0.23)",
+              "1px solid var(--tinted-line, rgba(255,0,255,0.23))",
 
             boxShadow:
-              "0 14px 30px rgba(0,0,0,0.22)",
+              "var(--day-shadow, 0 14px 30px rgba(0,0,0,0.22))",
 
-            color: "#FFFFFF",
+            color: "var(--c-text)",
           }}
         >
           <div
@@ -523,10 +523,10 @@ const hospesBannerMessage:
                   "14px",
 
                 background:
-                  "rgba(255,0,255,0.15)",
+                  "var(--pink-wash, rgba(255,0,255,0.15))",
 
                 border:
-                  "1px solid rgba(255,0,255,0.25)",
+                  "1px solid var(--tinted-line, rgba(255,0,255,0.25))",
 
                 fontSize: "21px",
               }}
@@ -559,10 +559,10 @@ const hospesBannerMessage:
                     "0 0 14px",
 
                   color:
-                    "rgba(255,255,255,0.70)",
+                    "var(--day-soft, rgba(255,255,255,0.70))",
 
                   fontSize:
-                    "12px",
+                    "max(12px, var(--floor-secondary))",
 
                   lineHeight: 1.5,
                 }}

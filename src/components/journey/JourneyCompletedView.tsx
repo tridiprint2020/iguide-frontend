@@ -43,7 +43,7 @@ import {
 } from "../../engine/memoryPhotoEditor";
 
 import MemoryCard from "../MemoryCard";
-const ShareArrival = import.meta.env.MODE === "piloto" ? lazy(() => import("./ShareArrival")) : null;
+const ShareArrival = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./ShareArrival")) : null;
 import GuardianCollectionLink from "../guardians/GuardianCollectionLink";
 import ShareDrawer from "../sharing/ShareDrawer";
 import PhotoCropEditor from "../sharing/PhotoCropEditor";

@@ -46,7 +46,7 @@ function ActionCard({ action }: { action: QuickAction }) {
     "--exit-x": `${x * (reverse ? -100 : 100)}%`,
     "--exit-y": `${y * (reverse ? -100 : 100)}%`,
   } as CSSProperties;
-  return <article className="home-action" style={style} aria-label={action.title}
+  return <article className="home-action" data-direction={action.direction} style={style} aria-label={action.title}
     onKeyDown={(event) => {
       const offsets: Record<string, number[]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
       const offset = offsets[event.key];
@@ -96,7 +96,7 @@ function ActionCard({ action }: { action: QuickAction }) {
 }
 function CardFace({ page, isDestination, entering = false }: { page: Slide; isDestination: boolean; entering?: boolean }) {
   const [failed, setFailed] = useState<string>();
-  return <button type="button" className={`home-action__face${entering ? " home-action__face--entering" : ""}`} onClick={page.onClick}
+  return <button type="button" data-place={isDestination} className={`home-action__face${entering ? " home-action__face--entering" : ""}`} onClick={page.onClick}
     aria-label={isDestination ? `${page.actionLabel ?? tx("Iniciar misión")}: ${page.title}` : page.title}>
     {page.image && failed !== page.image && <img className="home-action__image" src={page.image} alt="" draggable={false} onError={() => setFailed(page.image)} />}
     <span className="home-action__shade" />

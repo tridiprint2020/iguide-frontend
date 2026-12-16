@@ -54,3 +54,37 @@ test("Servidor privado · la cuota de IA requiere consentimiento y sobrevive a r
  for(const consent of [false,true,true])assert.deepEqual(await (await post("hospes",{question:"Hola",consent})).json(),{intent:null});
  assert.equal(attempts,1);
 });
+
+test("Privacidad · rechaza datos de contacto, coordenadas e invitaciones antes de escribir", async t=>{
+  const {post,data}=await pilot(t);
+  const report={id:crypto.randomUUID(),version:"2.0-qa",language:"es",kind:"idea",screen:"inicio"};
+  for(const message of ["prueba@example.test", "correo＠ejemplo.test", "987654321", "+51 987 654 321",
+    "Llamar al (064) 123-456", "99\u200b9 555 111", "1234567", "Llego a -12.0531, -75.2010",
+    "coordenadas -12,05310 -75,20102", "/grupo/#"+newKey(), newKey(), "https://example.test/visita"]) {
+    const res=await post("sugerencia",{...report,message});
+    assert.equal(res.status,400);
+    assert.deepEqual(await res.json(),{message:"invalid"});
+  }
+  assert.deepEqual(await readdir(data),[]);
+  const valid={...report,message:"A las 12:15 fui a París. Quisiera un museo a las 15:00."};
+  assert.equal((await post("sugerencia",valid)).status,201);
+  assert.equal((await readdir(data)).length,1);
+});
+
+test("Sugerencias · una misma clave con texto diferente no confirma otro mensaje", async t=>{
+  const {post,data}=await pilot(t);
+  const report={id:crypto.randomUUID(),version:"2.0-qa",language:"en",kind:"idea",screen:"privacidad",message:"Please make this larger."};
+  assert.equal((await post("sugerencia",report)).status,201);
+  assert.equal((await post("sugerencia",{...report,message:"New content"})).status,409);
+  assert.equal(JSON.parse(await readFile(join(data,"reporte-"+report.id+".json"),"utf8")).message,report.message);
+});
+
+test("Hospes · un número con separadores no consume cuota ni sale del servidor",async t=>{
+  let calls=0;
+  const {post,data}=await pilot(t,{env:{OPENAI_API_KEY:"prueba",HOSPES_MODEL:"prueba",HOSPES_MONTHLY_CALLS:"1"},
+    aiRequest:async()=>{calls++;return Response.json({status:"failed"});}});
+  const res=await post("hospes",{question:"Mi número es +51 987 654 321",consent:true});
+  assert.deepEqual(await res.json(),{intent:null});
+  assert.equal(calls,0);
+  assert.deepEqual(await readdir(data),[]);
+});

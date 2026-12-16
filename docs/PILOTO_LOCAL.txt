@@ -1,0 +1,66 @@
+I.GUIDE 2.0  /  HUANCAYO
+Prueba privada · versión {REVISION} · 15 de diciembre de 2026
+
+CÓMO ABRIR LA GUÍA EN WINDOWS
+
+1. Cierra la prueba anterior con Ctrl+C y extrae este ZIP en otra carpeta.
+   Conserva la carpeta anterior si quieres guardar sus reportes.
+2. Con Node.js 24 instalado, haz doble clic en INICIAR.cmd.
+3. Mantén abierta la ventana de comandos mientras pruebas.
+   Si el navegador no se abre, visita http://127.0.0.1:4178/
+4. Puedes usar el nombre Explorador y tocar «Ahora no» en el punto de regreso.
+
+El paquete ya está compilado. No hay que instalar dependencias de la app.
+En otra plataforma con Node.js 24, abre una terminal en la carpeta y ejecuta
+node server/local.mjs
+Para terminar, presiona Ctrl+C en la ventana de comandos.
+Las funciones de mapas y pronóstico necesitan Internet.
+
+COMPRUEBA LOS CAMBIOS DE ESTA REVISIÓN
+[ ] Comprueba que aparece la versión {REVISION} en Inicio.
+[ ] Abre «Aviso de privacidad» en el pie y desde «Sugerencias y quejas».
+[ ] Escribe prueba@example.test en el formulario. Debe bloquear el guardado.
+    Prueba también con 123 456 789. Borra el texto antes de continuar.
+[ ] Escribe «Me gustaría una letra más grande». Debe permitir guardarlo.
+[ ] Abre el mapa e Imaginarte. Los lugares sin foto no deben mostrar errores.
+[ ] Visita http://127.0.0.1:4178/journey sin misión. Debes volver al inicio.
+
+PRUEBA DE HOSPES
+
+Abre Hospes desde el signo de pregunta. Escribe
+«Está lloviendo. Quiero almorzar y visitar un museo».
+
+Toca «Preparar mi plan». Verifica los intereses, elige un día, de 12 a 17 h,
+selecciona «Caminando» y arma el plan. La guía usa la previsión disponible
+para esa fecha. Escribir que llueve no modifica el pronóstico.
+Si no cabe una visita cultural, verifica que Hospes explique qué falta.
+Si aparece Imaginarte, revisa el horario publicado en su ficha.
+
+OTRAS PRUEBAS CORTAS
+
+[ ] En Favoritos, marca y desmarca dos reacciones. El lugar debe conservarse.
+[ ] En Inicio cambia de Claro a Oscuro. Recarga y comprueba tu preferencia.
+[ ] Abre Mis coleccionables. Amplía el mate burilado y el telar wanka.
+    Los stickers están en vista previa. Los Guardianes reconocen misiones.
+[ ] Toca Sugerencias y quejas. Envía un texto de prueba, sin datos personales.
+    Busca un archivo reporte-….json en datos-privados y ábrelo con Bloc de notas.
+    Solo se guarda en tu equipo. No lo recibirán tus clientes ni el equipo técnico.
+[ ] En Grupos elige un punto de encuentro, un destino distinto y una hora futura
+    de Perú. Copia la invitación y ábrela en una ventana de incógnito de la misma
+    computadora. Únete antes de la hora acordada y verifica que aparezcan dos.
+    No cierres el servidor. Al reiniciarlo se pierden los grupos, no las quejas.
+
+QUÉ QUEDA PARA LA CALLE
+
+La dirección local solo funciona en esta computadora. No la envíes por WhatsApp.
+El faro experimental se abre durante una misión con GPS. No lo uses como única
+referencia. El equipo necesita cámara y orientación compatibles. Falta probar
+la llegada a la puerta, la reapertura de la tarjeta y el grupo en dos celulares.
+Los lugares con 20 m requieren que distancia y margen de error quepan en esos
+20 m. Otros destinos conservan el radio de su ficha.
+
+La IA externa está apagada. Hospes usa el catálogo, reglas y respuestas locales.
+El modo claro incluye letra ampliada. Se respeta tu elección anterior.
+Esta copia funciona para pruebas internas en una computadora. Falta confirmar
+los datos del responsable y el canal de atención para un piloto con clientes.
+La aplicación pública y sus datos siguen separados de esta prueba.

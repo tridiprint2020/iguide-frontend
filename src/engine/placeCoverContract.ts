@@ -48,21 +48,12 @@ export function publicCoverUrl(projectUrl: string, path: string): string {
   return `${projectUrl}/storage/v1/object/public/${PLACE_COVER_BUCKET}/${path}`;
 }
 
-const INCORPORATED_PHOTOS: Record<string, string> = {
-  "detras-de-la-catedral": "/images/restaurants/detras-de-la-catedral.jpg",
-  "el-olimpico": "/images/restaurants/el-olimpico.jpg",
-  bicho: "/images/cafes/bicho.jpg",
-  "cerrito-libertad": "/images/expeditions/cerrito.jpg",
-  "torre-torre": "/images/expeditions/torretorre.jpg",
-  huaytapallana: "/images/expeditions/huaytapallana.jpg",
-  "hotel-unu": "/images/hotels/hotel-unu.jpg",
-};
-
 export type PlaceWithImage = {
   experienceId: string; slug: string; image: string; coverImage: string;
 };
 
 export function incorporatedPlaceCover(place: PlaceWithImage): string | undefined {
-  return INCORPORATED_PHOTOS[place.slug] ||
-    [place.image, place.coverImage].find(value => value && !/logo|placeholder/i.test(value));
+  return [place.image, place.coverImage].find(value =>
+    value && !/logo|placeholder|^(?:[a-z]:[\\/]|file:)/i.test(value)
+  );
 }

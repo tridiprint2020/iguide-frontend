@@ -13,6 +13,26 @@
       content="No visites. Pertenece. Vive Huancayo como un local."
     />
     <meta name="theme-color" content="#080910" />
+    <style>
+      html { background: #0b0b12 }
+      html[data-skin="claro"] { background: #f8f7f9 }
+    </style>
+    <script>
+      // Se decide antes de cargar React. Solo este piloto estrena el tema claro.
+      (() => {
+        let skin = "%MODE%" === "piloto" ? "claro" : "oscuro";
+        try {
+          const chosen = localStorage.getItem("iguide-skin");
+          if (chosen === "claro" || chosen === "oscuro") skin = chosen;
+          else {
+            const legacy = localStorage.getItem("iguide.apariencia");
+            if (legacy === "light" || legacy === "dark") skin = legacy === "light" ? "claro" : "oscuro";
+          }
+        } catch { /* El selector también funciona sin guardar la preferencia. */ }
+        document.documentElement.dataset.skin = skin;
+        if (skin === "claro") document.querySelector('meta[name="theme-color"]').content = "#F8F7F9";
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta
       property="og:title"

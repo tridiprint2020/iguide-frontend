@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Compass, Users, Send, Copy, RefreshCw } from "lucide-react";
+import { Compass, Users, Send, Copy, RefreshCw, ExternalLink } from "lucide-react";
 import { catalog } from "../data/catalog";
 import { placeCode,placeForCode } from "../engine/memoryPlaceLink";
 import { alias,canSchedule,defaultMeeting,forget,invitePath,isStop,newKey,organizerInvite,outingCall,
@@ -10,7 +10,7 @@ import { clearTrackingCache, loadTrack } from "../engine/trackingEngine";
 import type { Outing } from "../engine/outings";
 import type { Experience } from "../types/experience";
 import i18n,{getAppLanguage} from "../i18n";
-import logo from "../assets/branding/logo-dark-bg.png";
+import BrandLogo from "../components/BrandLogo";
 import "./ExploreTogether.css";
 
 const codeOf=(p:Experience)=>placeCode(p.experienceId);
@@ -46,6 +46,7 @@ function Disclosure(){
       "Anyone with the link can see the plan and join. Members see animals and numbers. Send the link only to friends. Each browser keeps its own key. Clearing site data removes your control.")}</p>
     <p>{tr("Para coordinar guardamos misión, encuentro, hora, símbolos, confirmaciones de llegada y claves protegidas. El enlace vence seis horas después de la cita o al reiniciar el servidor. Puedes salir antes de la hora acordada y se borrará tu participación. Si quien organiza cancela, se elimina el grupo. Esta función no solicita contactos, fotos ni ubicación en vivo.",
       "We store the plan, meeting, time, symbols, arrival confirmations and hashed keys. Access ends six hours after the meeting or when the server restarts. Leaving before departure removes your entry. Cancellation deletes the group. This feature does not request contacts, photos or live location.")}</p>
+    <a className="go-link" href="/privacidad" target="_blank" rel="noopener noreferrer">{tr("Aviso de privacidad","Privacy notice")} <ExternalLink size={15} aria-hidden /></a>
   </details>;
 }
 function Plan(){
@@ -93,7 +94,7 @@ function Plan(){
       <label>{tr("Fecha y hora de encuentro en Perú","Meeting date and time in Peru")}<input type="datetime-local" required value={time} min={peruInput(now)} max={peruInput(now+7*86400000)} onChange={e=>setTime(e.target.value)}/></label>
       <SymbolChoice symbol={symbol} choose={setSymbol}/>
       <p className="go-note">{tr("Hasta 12 personas, dentro de los próximos 7 días. Revisa el horario del destino. Crear el grupo no hace una reserva ni inicia la misión.","Up to 12 people within 7 days. Check opening hours. Creating the group won’t book a visit or start your mission.")}</p>
-      {destination&&<a className="go-link" href={placePath(placeForCode(destination)!)} target="_blank" rel="noreferrer">{tr("Consultar la ficha","Check the destination")} ↗</a>}
+      {destination&&<a className="go-link" href={placePath(placeForCode(destination)!)} target="_blank" rel="noreferrer">{tr("Consultar la ficha","Check the destination")} <ExternalLink size={15} aria-hidden /></a>}
       <Disclosure/>
       <button className="go-main" type="submit"><Users size={20}/>{busy?tr("Creando…","Creating…"):tr("Crear grupo y obtener enlace","Create group and get link")}</button>
     </fieldset></form>
@@ -205,7 +206,7 @@ export default function ExploreTogether(){
   const id=location.hash.slice(1);
   return <main className="together"><div className="go-inner">
     <p className="go-note">{tr("Prueba privada · Los grupos se guardan en este servidor hasta que venza la cita o se reinicie. La lista se cierra a la hora de salida.","Private test · Groups last until they expire or the server restarts. Membership closes at departure.")}</p>
-    <header><a href="/"><img src={logo} alt="I.GUIDE"/></a><button onClick={()=>void i18n.changeLanguage(en?"es":"en")}>{en?"Español":"English"}</button></header>
+    <header><a href="/"><BrandLogo alt="I.GUIDE"/></a><button onClick={()=>void i18n.changeLanguage(en?"es":"en")}>{en?"Español":"English"}</button></header>
     {!id?<Plan/>:validKey(id)?<Invitation key={id} id={id}/>:<p role="alert">{tr("Enlace de invitación incompleto.","Incomplete invitation link.")}</p>}
     <footer><a className="go-link" href="/">{tr("Ir a la guía","Open the guide")} →</a><span>HUANCAYO · I.GUIDE</span></footer>
   </div></main>;

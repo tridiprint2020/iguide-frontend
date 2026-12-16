@@ -1,7 +1,8 @@
 import {useRef,useState} from "react";
-import {MessageCircle, Moon, Sun, Users, X} from "lucide-react";
+import {ExternalLink, MessageCircle, Users, X} from "lucide-react";
 import {Link, useLocation} from "react-router-dom";
 import {getAppLanguage} from "../../i18n";
+import {hasPrivateDetails} from "../../../server/privacy.mjs";
 import "./pilot.css";
 
 const labels: Record<string,[string,string]> = {
@@ -14,13 +15,26 @@ const labels: Record<string,[string,string]> = {
 const version="2.0-"+(import.meta.env.VITE_PILOT_REVISION||"local");
 
 export default function Panel({home=false}:{home?:boolean}){
+  if (import.meta.env.VITE_PILOT_WEB !== "1") return <DesktopPanel home={home}/>;
+  const en = getAppLanguage() === "en";
+  return <div className={home ? "pilot-bar" : "pilot-footer"}>
+    <div className="pilot-brand">
+      <span>I.GUIDE 2.0</span>
+      <span>{en ? "Private test" : "Prueba privada"} · {version.slice(4)}</span>
+    </div>
+    {home && <div className="pilot-bar-row">
+      <Link to="/memory-cards">{en ? "My memories" : "Mis recuerdos"}</Link>
+    </div>}
+  </div>;
+}
+
+function DesktopPanel({home}:{home:boolean}){
   const {pathname}=useLocation();
   const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;
   const route=pathname.split("/")[1]||"inicio";
   const screen=Object.hasOwn(labels,route)?route:"otra";
   const dialog=useRef<HTMLDialogElement>(null);
-  const [light,setLight]=useState(()=>document.documentElement.dataset?.guide==="light");
   const [kind,setKind]=useState("idea"), [message,setMessage]=useState("");
   const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied">("draft");
   const id=useRef("");
@@ -31,12 +45,8 @@ export default function Panel({home=false}:{home?:boolean}){
   const summary=header+"\n"+kinds.find(k=>k[0]===kind)?.[1]+"\n"+message.trim();
   const email=String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
   const phone=String(import.meta.env.VITE_FEEDBACK_PHONE||"");
-  const acceptable=message.trim().length>=3 && !/\/grupo\/?#|[a-f0-9]{64}|[-+]?\d{1,3}\.\d{4,}\s*[, ]\s*[-+]?\d{1,3}\.\d{4,}/i.test(message);
-  function theme(){
-    const mode=light?"dark":"light";
-    setLight(!light);document.documentElement.dataset.guide=mode;
-    try{localStorage.setItem("iguide.apariencia",mode)}catch{/* solo esta sesión */}
-  }
+  const privateDetails=hasPrivateDetails(message);
+  const acceptable=message.trim().length>=3 && message.length<=700 && !privateDetails;
   async function save(){
     if(busy||sent||!acceptable)return;
     setStatus("busy");
@@ -60,9 +70,6 @@ export default function Panel({home=false}:{home?:boolean}){
       <div className="pilot-bar-row">
         {home&&<Link to="/grupo/"><Users aria-hidden size={17}/>{tr("Grupos","Groups")}</Link>}
         {feedback}
-        {home&&<button type="button" aria-pressed={light} aria-label={tr("Usar diseño claro","Use light theme")} onClick={theme}>
-          {light?<Moon aria-hidden size={17}/>:<Sun aria-hidden size={17}/>}{light?tr("Oscuro","Dark"):tr("Claro","Light")}
-        </button>}
       </div>
     </div>
     <dialog ref={dialog} className="pilot-dialog" aria-labelledby="report-title">
@@ -79,12 +86,13 @@ export default function Panel({home=false}:{home?:boolean}){
           </select>
         </label>
         <label>{tr("Tu mensaje","Your message")}
-          <textarea rows={4} required minLength={3} maxLength={700} disabled={busy} value={message}
+          <textarea aria-invalid={privateDetails} aria-describedby={privateDetails?"feedback-warning":"feedback-hint"} rows={4} required minLength={3} maxLength={700} disabled={busy} value={message}
             placeholder={tr("Cuéntanos qué pasó y qué esperabas.","What happened and what did you expect?")}
             onChange={e=>{setMessage(e.target.value);changed()}} />
         </label>
-        <p className="pilot-hint">{tr("Revisa antes de guardar. Se incluirán la versión, la pantalla y el idioma. Evita datos personales, ubicaciones y enlaces de grupo.","Review before saving. Version, screen and language are included. Omit personal information, locations and group links.")} · {message.length}/700</p>
-        {message.length>=3&&!acceptable&&<p role="alert">{tr("Revisa el mensaje y quita ubicaciones o enlaces de grupo.","Check your message and remove locations or group links.")}</p>}
+        <p id="feedback-hint" className="pilot-hint">{tr("Tu mensaje se guardará en esta computadora con la versión, pantalla, idioma y hora. Evita datos personales.","Your message stays on this computer with the version, screen, language and time. Leave out personal details.")} · {message.length}/700</p>
+        <a className="pilot-privacy" href="/privacidad" target="_blank" rel="noopener noreferrer">{tr("Aviso de privacidad","Privacy notice")} <ExternalLink size={15} aria-hidden /></a>
+        {privateDetails&&<p id="feedback-warning" role="alert">{tr("Quita correos, teléfonos, números largos, coordenadas y enlaces antes de guardar.","Remove email addresses, phone numbers, long numbers, coordinates and links before saving.")}</p>}
         <button className="pilot-shortcut" type="submit" disabled={!acceptable||busy}>{busy?tr("Guardando…","Saving…"):tr("Guardar en esta computadora","Save on this computer")}</button>
         {acceptable&&<div className="pilot-bar-row">
           <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(summary);setStatus("copied")}catch{setStatus("failed")}}}>{tr("Copiar","Copy")}</button>

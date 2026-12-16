@@ -24,12 +24,19 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
   const intro=frustrated?tr("Entiendo la molestia. Vamos a revisarlo. ","I understand how frustrating that is. Let’s take another look. "):"";
   const say=(message:string,path?:string,action?:string)=>({message:intro+message,path,action});
   const faq=(id:string)=>findHospesHelp("").find(t=>t.id===id);
-  if(topic==="privacy"||/\b(amiga|amigo|friend|track them)\b/.test(q) && /ubicacion|localiz|location|rastre/.test(q))
+  const locationPrivacy = topic === "privacy" ||
+    (/\b(amiga|amigo|friend|track them)\b/.test(q) && /ubicacion|localiz|location|rastre/.test(q));
+  const group = topic === "group" || /\b(grupos?|groups?|por todos|for everyone|de tres|of three)\b/.test(q);
+  if (import.meta.env.VITE_PILOT_WEB === "1" && (locationPrivacy || group)) {
+    return say(tr("En esta prueba solo puedes hacer una misión individual. No se comparte tu ubicación con otros viajeros.",
+      "This test supports individual missions only. Your location is not shared with other travelers."));
+  }
+  if (locationPrivacy)
     return say(tr("Cada viajero decide si comparte su ubicación. En Grupos solo puedes ver quién confirmó su llegada.","Each traveler decides whether to share their location. Groups only shows who checked in."));
   if(topic==="booking" || /\b(reserva\w*|book|booking|reservation)\b/.test(q))return say(tx(faq("booking")!.answer));
   if(/\b(gan[eoa]|premio|llegue|reward|earn|arrived)\b/.test(q) && /gps|metros|\d+ m\b/.test(q))
     return say(tr("El GPS necesita que la distancia y su margen de error quepan dentro del radio del destino. Solo tu misión puede confirmar la llegada.","The distance plus the GPS margin of error must fit inside the destination radius. Only your mission can confirm arrival."));
-  if(topic==="group" || /\b(grupo|group|por todos|for everyone|de tres|of three)\b/.test(q))
+  if (import.meta.env.VITE_PILOT_WEB !== "1" && group)
     return say(tr("Cada persona informa su propia llegada después de que el GPS la confirme. El grupo termina cuando llegan todos, con al menos dos participantes.","Each person checks in after GPS confirms their own arrival. The group needs at least two people and finishes when everyone arrives."),"/grupo/",tr("Ver grupos","View groups"));
   if(/\b(permiso|permission|gps|location off|ubicacion)\b/.test(q))return say(tr("Sin una ubicación actual no puedo calcular tu distancia. ","Without a current location I cannot calculate your distance. ")+tx(faq("gps")!.answer));
   if (/\b(olvida|ignore)\b/.test(q) && /horario|schedule/.test(q))

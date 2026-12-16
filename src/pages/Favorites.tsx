@@ -40,7 +40,7 @@ import type {
 import ExperienceCard from "../components/ExperienceCard";
 import Sidebar from "../components/Sidebar";
 
-import logoIG from "../assets/branding/logo-dark-bg.png";
+import BrandLogo from "../components/BrandLogo";
 
 import {
   Theme,
@@ -258,7 +258,7 @@ function Favorites() {
       style={{
         minHeight: "100vh",
         background:
-          "radial-gradient(circle at 52% 0%, rgba(255,0,255,0.12), transparent 30%), radial-gradient(circle at 100% 28%, rgba(0,230,255,0.08), transparent 24%), #0D0E13",
+          "var(--day-background, radial-gradient(circle at 52% 0%, rgba(255,0,255,0.12), transparent 30%), radial-gradient(circle at 100% 28%, rgba(0,230,255,0.08), transparent 24%), #0D0E13)",
         color: Theme.Colors.text,
       }}
     >
@@ -303,11 +303,11 @@ function Favorites() {
                 padding: "8px 13px",
                 borderRadius: "12px",
                 border:
-                  "1px solid rgba(255,255,255,0.10)",
+                  "1px solid var(--line, rgba(255,255,255,0.10))",
                 background:
-                  "rgba(255,255,255,0.06)",
-                color: "#FFFFFF",
-                fontSize: "12px",
+                  "var(--day-inset, rgba(255,255,255,0.06))",
+                color: "var(--c-text)",
+                fontSize: "max(12px, var(--floor-secondary))",
                 fontWeight: 750,
                 cursor: "pointer",
               }}
@@ -319,8 +319,7 @@ function Favorites() {
             {tx("Inicio")}
             </button>
 
-            <img
-              src={logoIG}
+            <BrandLogo
               alt="I.GUIDE"
               style={{
                 width: "68px",
@@ -332,7 +331,7 @@ function Favorites() {
           </header>
 
           {/* IDENTIDAD DE LA COLECCIÓN */}
-          <section
+          <section className="saved-heading"
             style={{
               position: "relative",
               overflow: "hidden",
@@ -340,11 +339,11 @@ function Favorites() {
               padding: "18px",
               borderRadius: "22px",
               background:
-                "linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.035))",
+                "var(--day-surface, linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.035)))",
               border:
-                "1px solid rgba(255,255,255,0.08)",
+                "1px solid var(--line, rgba(255,255,255,0.08))",
               boxShadow:
-                "0 16px 35px rgba(0,0,0,0.22)",
+                "var(--day-shadow, 0 16px 35px rgba(0,0,0,0.22))",
             }}
           >
             <div
@@ -357,7 +356,7 @@ function Favorites() {
                 top: "-75px",
                 borderRadius: "50%",
                 background:
-                  "rgba(255,0,255,0.12)",
+                  "var(--pink-wash, rgba(255,0,255,0.12))",
                 filter: "blur(4px)",
               }}
             />
@@ -381,10 +380,10 @@ function Favorites() {
                   justifyContent: "center",
                   borderRadius: "22px",
                   background:
-                    "linear-gradient(145deg, #FF00FF, #C60073)",
+                    "var(--day-action, linear-gradient(145deg, #FF00FF, #C60073))",
                   color: "#FFFFFF",
                   boxShadow:
-                    "0 10px 28px rgba(255,0,122,0.30)",
+                    "var(--day-shadow, 0 10px 28px rgba(255,0,122,0.30))",
                 }}
               >
                 <Heart
@@ -405,7 +404,7 @@ function Favorites() {
                     marginBottom: "4px",
                     color:
                       Theme.Colors.primary,
-                    fontSize: "9px",
+                    fontSize: "max(9px, var(--floor-micro))",
                     fontWeight: 850,
                     letterSpacing: "0.12em",
                     textTransform: "uppercase",
@@ -414,10 +413,10 @@ function Favorites() {
                   {tx("Tu mapa emocional")}
                 </span>
 
-                <h1
+                <h1 className="guide-title"
                   style={{
                     margin: 0,
-                    color: "#FFFFFF",
+                    color: "var(--c-text)",
                     fontFamily:
                       Theme.Typography.title,
                     fontSize:
@@ -433,7 +432,7 @@ function Favorites() {
                     margin: "7px 0 0",
                     color:
                       Theme.Colors.textSoft,
-                    fontSize: "12px",
+                    fontSize: "max(12px, var(--floor-secondary))",
                     lineHeight: 1.45,
                   }}
                 >
@@ -444,7 +443,7 @@ function Favorites() {
           </section>
 
           {/* RESUMEN VISUAL */}
-          <section
+          <section className="saved-stats"
             style={{
               display: "grid",
               gridTemplateColumns:
@@ -512,10 +511,10 @@ function Favorites() {
                       Theme.Radius.pill,
                     border: active
                       ? `1px solid ${Theme.Colors.primary}`
-                      : "1px solid rgba(255,255,255,0.10)",
+                      : "1px solid var(--line, rgba(255,255,255,0.10))",
                     background: active
-                      ? "linear-gradient(145deg, rgba(255,0,255,0.18), rgba(21,22,35,0.98))"
-                      : "rgba(255,255,255,0.045)",
+                      ? "var(--pink-wash, linear-gradient(145deg, rgba(255,0,255,0.18), rgba(21,22,35,0.98)))"
+                      : "var(--day-inset, rgba(255,255,255,0.045))",
                     color: active
                       ? Theme.Colors.primary
                       : Theme.Colors.text,
@@ -536,9 +535,9 @@ function Favorites() {
                       justifyContent: "center",
                       borderRadius: "999px",
                       background:
-                        "rgba(255,255,255,0.08)",
+                        "var(--day-inset, rgba(255,255,255,0.08))",
                       color: "inherit",
-                      fontSize: "9px",
+                      fontSize: "max(9px, var(--floor-micro))",
                     }}
                   >
                     {count}
@@ -593,11 +592,11 @@ function Favorites() {
                         overflow: "hidden",
                         borderRadius: "22px",
                         background:
-                          "linear-gradient(145deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025))",
+                          "var(--day-surface, linear-gradient(145deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025)))",
                         border:
-                          "1px solid rgba(255,255,255,0.08)",
+                          "1px solid var(--line, rgba(255,255,255,0.08))",
                         boxShadow:
-                          "0 16px 32px rgba(0,0,0,0.20)",
+                          "var(--day-shadow, 0 16px 32px rgba(0,0,0,0.20))",
                       }}
                     >
                       <div
@@ -617,9 +616,9 @@ function Favorites() {
                           padding:
                             "13px 14px 14px",
                           borderTop:
-                            "1px solid rgba(255,255,255,0.07)",
+                            "1px solid var(--line, rgba(255,255,255,0.07))",
                           background:
-                            "rgba(8,9,16,0.42)",
+                            "var(--day-inset, rgba(8,9,16,0.42))",
                         }}
                       >
                         <div
@@ -637,8 +636,8 @@ function Favorites() {
                               display: "flex",
                               alignItems: "center",
                               gap: "7px",
-                              color: "#FFFFFF",
-                              fontSize: "12px",
+                              color: "var(--c-text)",
+                              fontSize: "max(12px, var(--floor-secondary))",
                               fontWeight: 800,
                             }}
                           >
@@ -655,7 +654,7 @@ function Favorites() {
                             style={{
                               color:
                                 Theme.Colors.primary,
-                              fontSize: "11px",
+                              fontSize: "max(11px, var(--floor-secondary))",
                               fontWeight: 850,
                             }}
                           >
@@ -663,7 +662,7 @@ function Favorites() {
                           </span>
                         </div>
 
-                        <div
+                        <div className="saved-reactions"
                           style={{
                             display: "grid",
                             gridTemplateColumns:
@@ -702,15 +701,15 @@ function Favorites() {
                                     borderRadius: "13px",
                                     border: active
                                       ? `1px solid ${Theme.Colors.primary}`
-                                      : "1px solid rgba(255,255,255,0.09)",
+                                      : "1px solid var(--line, rgba(255,255,255,0.09))",
                                     background: active
-                                      ? "linear-gradient(145deg, rgba(255,0,255,0.18), rgba(20,21,34,0.98))"
-                                      : "rgba(255,255,255,0.035)",
+                                      ? "var(--pink-wash, linear-gradient(145deg, rgba(255,0,255,0.18), rgba(20,21,34,0.98)))"
+                                      : "var(--day-inset, rgba(255,255,255,0.035))",
                                     color: active
                                       ? Theme.Colors.primary
                                       : Theme.Colors.text,
                                     cursor: "pointer",
-                                    fontSize: "10px",
+                                    fontSize: "max(10px, var(--floor-micro))",
                                     fontWeight: 750,
                                   }}
                                 >
@@ -756,13 +755,13 @@ function Favorites() {
                               border: "none",
                               borderRadius: "13px",
                               background:
-                                "linear-gradient(145deg, #FF00FF, #E0008A)",
+                                "var(--day-action, linear-gradient(145deg, #FF00FF, #E0008A))",
                               color: "#FFFFFF",
-                              fontSize: "11px",
+                              fontSize: "max(11px, var(--floor-secondary))",
                               fontWeight: 850,
                               cursor: "pointer",
                               boxShadow:
-                                "0 8px 22px rgba(255,0,122,0.22)",
+                                "var(--day-shadow, 0 8px 22px rgba(255,0,122,0.22))",
                             }}
                           >
                             {tx("Vivir esta misión")}
@@ -788,9 +787,9 @@ function Favorites() {
                               justifyContent: "center",
                               borderRadius: "13px",
                               border:
-                                "1px solid rgba(255,255,255,0.09)",
+                                "1px solid var(--line, rgba(255,255,255,0.09))",
                               background:
-                                "rgba(255,255,255,0.04)",
+                                "var(--day-inset, rgba(255,255,255,0.04))",
                               color:
                                 Theme.Colors.textSoft,
                               cursor: "pointer",
@@ -817,21 +816,21 @@ function Favorites() {
                 padding: "17px",
                 borderRadius: "20px",
                 background:
-                  "linear-gradient(145deg, rgba(0,230,255,0.08), rgba(255,255,255,0.03))",
+                  "var(--cool-wash, linear-gradient(145deg, rgba(0,230,255,0.08), rgba(255,255,255,0.03)))",
                 border:
-                  "1px solid rgba(0,230,255,0.16)",
+                  "1px solid var(--cool-line, rgba(0,230,255,0.16))",
                 textAlign: "center",
               }}
             >
               <Compass
                 size={23}
-                color="#00E6FF"
+                color="var(--link, #00E6FF)"
               />
 
               <h2
                 style={{
                   margin: "8px 0 5px",
-                  color: "#FFFFFF",
+                  color: "var(--c-text)",
                   fontSize: "16px",
                 }}
               >
@@ -843,7 +842,7 @@ function Favorites() {
                   margin: "0 0 13px",
                   color:
                     Theme.Colors.textSoft,
-                  fontSize: "11px",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   lineHeight: 1.5,
                 }}
               >
@@ -861,9 +860,9 @@ function Favorites() {
                   border: "none",
                   borderRadius: "13px",
                   background:
-                    "rgba(0,230,255,0.12)",
-                  color: "#00E6FF",
-                  fontSize: "11px",
+                    "var(--cool-wash, rgba(0,230,255,0.12))",
+                  color: "var(--link, #00E6FF)",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   fontWeight: 850,
                   cursor: "pointer",
                 }}
@@ -902,7 +901,7 @@ function CollectionStat({
         borderRadius: "17px",
         background: Theme.Colors.surface,
         border:
-          "1px solid rgba(255,255,255,0.07)",
+          "1px solid var(--line, rgba(255,255,255,0.07))",
         textAlign: "center",
       }}
     >
@@ -919,7 +918,7 @@ function CollectionStat({
         style={{
           display: "block",
           marginTop: "7px",
-          color: "#FFFFFF",
+          color: "var(--c-text)",
           fontSize: "19px",
         }}
       >
@@ -931,7 +930,7 @@ function CollectionStat({
           display: "block",
           marginTop: "2px",
           color: Theme.Colors.textSoft,
-          fontSize: "9px",
+          fontSize: "max(9px, var(--floor-micro))",
           fontWeight: 700,
         }}
       >
@@ -960,12 +959,12 @@ function EmptyCollection({
         padding: "30px 20px",
         borderRadius: "22px",
         background:
-          "linear-gradient(145deg, rgba(255,0,255,0.08), rgba(255,255,255,0.035))",
+          "var(--day-surface, linear-gradient(145deg, rgba(255,0,255,0.08), rgba(255,255,255,0.035)))",
         border:
-          "1px solid rgba(255,0,255,0.15)",
+          "1px solid var(--tinted-line, rgba(255,0,255,0.15))",
         textAlign: "center",
         boxShadow:
-          "0 16px 34px rgba(0,0,0,0.18)",
+          "var(--day-shadow, 0 16px 34px rgba(0,0,0,0.18))",
       }}
     >
       <div
@@ -979,10 +978,10 @@ function EmptyCollection({
           justifyContent: "center",
           borderRadius: "20px",
           background:
-            "linear-gradient(145deg, #FF00FF, #C60073)",
+            "var(--day-action, linear-gradient(145deg, #FF00FF, #C60073))",
           color: "#FFFFFF",
           boxShadow:
-            "0 10px 28px rgba(255,0,122,0.25)",
+            "var(--day-shadow, 0 10px 28px rgba(255,0,122,0.25))",
         }}
       >
         <Heart
@@ -994,7 +993,7 @@ function EmptyCollection({
       <h2
         style={{
           margin: "0 0 7px",
-          color: "#FFFFFF",
+          color: "var(--c-text)",
           fontSize: "18px",
         }}
       >
@@ -1006,7 +1005,7 @@ function EmptyCollection({
           maxWidth: "360px",
           margin: "0 auto 15px",
           color: Theme.Colors.textSoft,
-          fontSize: "11px",
+          fontSize: "max(11px, var(--floor-secondary))",
           lineHeight: 1.55,
         }}
       >
@@ -1022,13 +1021,13 @@ function EmptyCollection({
           border: "none",
           borderRadius: "13px",
           background:
-            "linear-gradient(145deg, #FF00FF, #E0008A)",
+            "var(--day-action, linear-gradient(145deg, #FF00FF, #E0008A))",
           color: "#FFFFFF",
-          fontSize: "12px",
+          fontSize: "max(12px, var(--floor-secondary))",
           fontWeight: 850,
           cursor: "pointer",
           boxShadow:
-            "0 9px 24px rgba(255,0,122,0.24)",
+            "var(--day-shadow, 0 9px 24px rgba(255,0,122,0.24))",
         }}
       >
         {actionLabel} →

@@ -75,21 +75,21 @@ function ForecastDayCard({
   return (
     <article
       style={{
-        minWidth: "132px",
+        minWidth: 0,
         padding: "12px 10px",
         borderRadius: "17px",
         border:
-          "1px solid rgba(255,255,255,0.09)",
+          "1px solid var(--line, rgba(255,255,255,0.09))",
         background:
-          "linear-gradient(160deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025))",
+          "var(--day-surface, linear-gradient(160deg, rgba(255,255,255,0.065), rgba(255,255,255,0.025)))",
       }}
     >
       <strong
         style={{
           display: "block",
           marginBottom: "9px",
-          color: "#FFFFFF",
-          fontSize: "11px",
+          color: "var(--c-text)",
+          fontSize: "max(11px, var(--floor-secondary))",
           textTransform: "capitalize",
         }}
       >
@@ -106,11 +106,11 @@ function ForecastDayCard({
           const statusColor =
             period.decision.action ===
             "recommended"
-              ? "#7EF7C9"
+              ? "var(--day-green, #7EF7C9)"
               : period.decision.action ===
                   "adapted"
-                ? "#FFD166"
-                : "rgba(255,255,255,0.56)";
+                ? "var(--day-amber, #FFD166)"
+                : "var(--day-soft, rgba(255,255,255,0.56))";
 
           return (
             <button
@@ -144,9 +144,9 @@ function ForecastDayCard({
                 padding: "6px 7px",
                 borderRadius: "11px",
                 border:
-                  "1px solid rgba(66,232,245,0.08)",
+                  "1px solid var(--cool-line, rgba(66,232,245,0.08))",
                 background:
-                  "rgba(4,6,15,0.48)",
+                  "var(--day-inset, rgba(4,6,15,0.48))",
                 font: "inherit",
                 textAlign: "left",
                 cursor: "pointer",
@@ -157,8 +157,8 @@ function ForecastDayCard({
                   style={{
                     display: "block",
                     color:
-                      "rgba(255,255,255,0.52)",
-                    fontSize: "8px",
+                      "var(--day-soft, rgba(255,255,255,0.52))",
+                    fontSize: "max(8px, var(--floor-micro))",
                     fontWeight: 800,
                     letterSpacing: "0.04em",
                     textTransform: "uppercase",
@@ -172,7 +172,7 @@ function ForecastDayCard({
                   style={{
                     display: "block",
                     marginTop: "2px",
-                    color: "#FFFFFF",
+                    color: "var(--c-text)",
                     fontSize: "14px",
                   }}
                 >
@@ -183,7 +183,7 @@ function ForecastDayCard({
                     display: "block",
                     marginTop: "3px",
                     color: statusColor,
-                    fontSize: "7px",
+                    fontSize: "max(7px, var(--floor-micro))",
                     fontWeight: 750,
                     lineHeight: 1.2,
                   }}
@@ -309,7 +309,7 @@ export default function HomeWeeklyWeatherDialog({
         padding:
           "max(16px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom))",
         overflowY: "auto",
-        background: "rgba(2,3,10,0.86)",
+        background: "var(--scrim, rgba(2,3,10,0.86))",
         backdropFilter: "blur(14px)",
       }}
     >
@@ -318,17 +318,18 @@ export default function HomeWeeklyWeatherDialog({
           event.stopPropagation()
         }
         style={{
+          boxSizing: "border-box", minWidth: 0,
           width: "min(100%, 1040px)",
           maxHeight: "min(88vh, 720px)",
-          overflow: "hidden",
+          overflow: "auto",
           borderRadius: "24px",
           border:
-            "1px solid rgba(66,232,245,0.24)",
+            "1px solid var(--cool-line, rgba(66,232,245,0.24))",
           background:
-            "radial-gradient(circle at 90% 5%, rgba(66,232,245,0.13), transparent 28%), radial-gradient(circle at 8% 95%, rgba(255,61,232,0.13), transparent 28%), #0D0F19",
+            "var(--day-surface, radial-gradient(circle at 90% 5%, rgba(66,232,245,0.13), transparent 28%), radial-gradient(circle at 8% 95%, rgba(255,61,232,0.13), transparent 28%), #0D0F19)",
           boxShadow:
-            "0 28px 90px rgba(0,0,0,0.68)",
-          color: "#FFFFFF",
+            "var(--day-shadow, 0 28px 90px rgba(0,0,0,0.68))",
+          color: "var(--c-text)",
         }}
       >
         <header
@@ -346,8 +347,8 @@ export default function HomeWeeklyWeatherDialog({
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
-                color: "#42E8F5",
-                fontSize: "9px",
+                color: "var(--link, #42E8F5)",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 900,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -370,8 +371,8 @@ export default function HomeWeeklyWeatherDialog({
               style={{
                 margin: "6px 0 0",
                 color:
-                  "rgba(255,255,255,0.58)",
-                fontSize: "10px",
+                  "var(--day-soft, rgba(255,255,255,0.58))",
+                fontSize: "max(10px, var(--floor-micro))",
               }}
             >
               {tx(
@@ -385,17 +386,17 @@ export default function HomeWeeklyWeatherDialog({
             onClick={onClose}
             aria-label={tx("Cerrar")}
             style={{
-              width: "38px",
+              width: "44px",
               height: "38px",
               flex: "0 0 auto",
               display: "grid",
               placeItems: "center",
               borderRadius: "50%",
               border:
-                "1px solid rgba(255,255,255,0.13)",
+                "1px solid var(--line, rgba(255,255,255,0.13))",
               background:
-                "rgba(255,255,255,0.055)",
-              color: "#FFFFFF",
+                "var(--day-inset, rgba(255,255,255,0.055))",
+              color: "var(--c-text)",
               cursor: "pointer",
             }}
           >
@@ -417,8 +418,8 @@ export default function HomeWeeklyWeatherDialog({
               style={{
                 margin: "18px 0",
                 color:
-                  "rgba(255,255,255,0.68)",
-                fontSize: "12px",
+                  "var(--day-soft, rgba(255,255,255,0.68))",
+                fontSize: "max(12px, var(--floor-secondary))",
               }}
             >
               {tx("Consultando el clima...")}
@@ -440,8 +441,8 @@ export default function HomeWeeklyWeatherDialog({
                 style={{
                   margin: 0,
                   color:
-                    "rgba(255,255,255,0.70)",
-                  fontSize: "12px",
+                    "var(--day-soft, rgba(255,255,255,0.70))",
+                  fontSize: "max(12px, var(--floor-secondary))",
                 }}
               >
                 {tx(
@@ -458,11 +459,11 @@ export default function HomeWeeklyWeatherDialog({
                   padding: "0 13px",
                   borderRadius: "11px",
                   border:
-                    "1px solid rgba(66,232,245,0.28)",
+                    "1px solid var(--cool-line, rgba(66,232,245,0.28))",
                   background:
-                    "rgba(66,232,245,0.08)",
-                  color: "#FFFFFF",
-                  fontSize: "11px",
+                    "var(--cool-wash, rgba(66,232,245,0.08))",
+                  color: "var(--c-text)",
+                  fontSize: "max(11px, var(--floor-secondary))",
                   fontWeight: 800,
                   cursor: "pointer",
                 }}
@@ -477,7 +478,7 @@ export default function HomeWeeklyWeatherDialog({
               style={{
                 display: "grid",
                 gridTemplateColumns:
-                  "repeat(7, minmax(132px, 1fr))",
+                  "repeat(7, minmax(max(132px, var(--forecast-width, 132px)), 1fr))",
                 gap: "8px",
                 overflowX: "auto",
                 paddingBottom: "6px",

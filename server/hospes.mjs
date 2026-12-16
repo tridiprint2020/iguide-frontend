@@ -1,3 +1,5 @@
+import {hasPrivateDetails} from "./privacy.mjs";
+
 // El proveedor solo clasifica el texto. Los hechos y horarios salen de la app.
 export const topics = ["suggestions","gps","mission","weather","transport","sharing",
   "favorites","booking","group","privacy","hours","plan","unknown"];
@@ -17,7 +19,7 @@ export function safeIntent(value) {
 }
 export async function resolveIntent(text,{key,model,reserve,send=fetch}) {
   if (!key || !model || typeof text!=="string" || !text.trim() || text.length>320 ||
-    /https?:|@|\d{7}|[-+]?\d{1,3}\.\d{4,}/i.test(text) || !reserve()) return null;
+    hasPrivateDetails(text) || !reserve()) return null;
   try {
     const response=await send("https://api.openai.com/v1/responses",{
       method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},

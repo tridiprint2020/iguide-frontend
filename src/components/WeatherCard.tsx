@@ -1,3 +1,4 @@
+import { fs } from "../styles/typeScale";
 import {
   Cloud,
   CloudDrizzle,
@@ -144,10 +145,8 @@ function WeatherCard({
         minWidth: "82px",
 
         textAlign: "right",
-        left: "-10px",
         position: "relative",
         zIndex: 1,
-        top: "-40px",
         cursor: "pointer",
         padding: 0,
         border: 0,
@@ -171,7 +170,7 @@ function WeatherCard({
     >
       <h2
         style={{
-          color: "#FF00FF",
+          color: "var(--weather-temp)",
 
           margin: 0,
 
@@ -193,7 +192,7 @@ function WeatherCard({
 
           gap: "7px",
 
-          color: "#FFFFFF",
+          color: "var(--c-text)",
 
           margin: "5px 0 0",
 
@@ -201,7 +200,7 @@ function WeatherCard({
             ? 1
             : 0.85,
 
-          fontSize: "12px",
+          fontSize: fs(12, "secondary"),
         }}
       >
         <NeonIcon
@@ -213,9 +212,9 @@ function WeatherCard({
 
         <span
           style={{
-            color: "#FFFFFF",
+            color: "var(--c-text)",
 
-            fontSize: "12px",
+            fontSize: fs(12, "secondary"),
 
             fontWeight: 650,
           }}

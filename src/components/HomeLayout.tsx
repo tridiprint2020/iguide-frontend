@@ -1,3 +1,4 @@
+import "./home/HomeTheme.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { getCategorySlides } from "./home/categorySlides";
 import { isVerifiedHuarique } from "../engine/huariqueEngine";
@@ -47,9 +48,6 @@ import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
 import GuardianCollectionLink from "./guardians/GuardianCollectionLink";
 
-import {
-  Theme,
-} from "../styles/theme";
 
 import {
   tx,
@@ -396,23 +394,7 @@ function HomeLayout() {
   ];
 
   return (
-    <div
-      style={{
-        display: "flex",
-
-        flexDirection:
-          "column",
-
-        gap: "12px",
-
-        width: "100%",
-
-        minWidth: 0,
-
-        paddingBottom:
-          Theme.Space.xl,
-      }}
-    >
+    <div className="guide-dashboard">
       <Hero
         weather={
           liveWeather
