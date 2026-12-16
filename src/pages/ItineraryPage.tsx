@@ -1,3 +1,4 @@
+import "./ItineraryControls.css";
 import { getMatchedExplicitIntents } from "../engine/experienceIntentEngine";
 import { useAppBack } from "../hooks/useAppBack";
 import PageHeader from "../components/ui/PageHeader";
@@ -8,13 +9,14 @@ import {
 } from "react";
 
 import {
+  Link,
   useNavigate,
 } from "react-router-dom";
 
 import {
   Calendar,
   Clock,
-  Route,
+  CircleHelp,
   Sparkles,
 } from "lucide-react";
 
@@ -517,12 +519,13 @@ function ItineraryPage() {
     [forecast, selectedDate]
   );
 
-  const canBuildPlan =
-    selectedDate !== null &&
-    selectedHour !== null &&
-    selectedEndMinutes !== null &&
-    selectedEndMinutes > selectedHour * 60 &&
-    wants.length > 0;
+  const requiredStep = !selectedDate ? tx("Elige un día para comenzar.")
+    : selectedHour === null ? tx("Elige una hora de inicio.")
+    : selectedEndMinutes === null || selectedEndMinutes <= selectedHour * 60
+      ? tx("Elige una hora de fin posterior al inicio.")
+    : !wants.length ? tx("Elige al menos un interés.")
+    : null;
+  const canBuildPlan = requiredStep === null;
 
   function getCurrentSnapshot() {
     if (!plan || wants.length === 0) {
@@ -1392,8 +1395,9 @@ function ItineraryPage() {
           </>
         )}
 
-        {/* BOTÓN PRINCIPAL */}
-        <button
+        <div className="plan-next">
+          {requiredStep && <p role="status">{requiredStep}</p>}
+          {selectedDate && <button
           type="button"
           disabled={!canBuildPlan}
           onClick={handleBuildPlan}
@@ -1427,8 +1431,10 @@ function ItineraryPage() {
               verticalAlign: "-3px",
             }}
           />
-          {tx("Hospes, arma mi plan")}
-        </button>
+          {tx("Crear mi itinerario")}
+        </button>}
+          <Link to="/hospes"><CircleHelp size={18} aria-hidden />{tx("¿Tienes dudas? Pregunta a Hospes")}</Link>
+        </div>
 
         {/* RESULTADO EXPLICABLE */}
         {plan && (
@@ -1462,52 +1468,8 @@ function ItineraryPage() {
           </>
         )}
 
-        {/* CTA HOSPES */}
-        <section
-          style={{
-            padding: "16px",
-            borderRadius: "16px",
-            background:
-              "var(--pink-wash, rgba(255,0,200,0.06))",
-            border:
-              "1px solid var(--tinted-line, rgba(255,0,200,0.18))",
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "6px",
-              marginBottom: "8px",
-              color: "var(--day-soft, rgba(255,255,255,0.7))",
-              fontSize: "max(12px, var(--floor-secondary))",
-            }}
-          >
-            <Route size={14} strokeWidth={2.2} />
-            {tx("¿Necesitas algo más específico?")}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/hospes")}
-            style={{
-              width: "100%",
-              minHeight: "42px",
-              border: "none",
-              borderRadius: "12px",
-              backgroundColor:
-                Theme.Colors.primary,
-              color: "#FFFFFF",
-              fontWeight: 800,
-              fontSize: "max(12px, var(--floor-secondary))",
-              cursor: "pointer",
-            }}
-          >
-            {tx("Preguntar a Hospes")} →
-          </button>
-        </section>
+        {import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" &&
+          <Link className="plan-group" to="/grupo/">{tx("Misiones en grupo")} →</Link>}
       </div>
     </main>
   );

@@ -20,7 +20,7 @@
 @media (max-width:345px) {
   .guide-welcome .skin-toggle button { padding-inline: 7px; }
 }
-[data-skin="claro"] .guide-dashboard { max-width: 1120px; margin: 0 auto; }
+.guide-dashboard { max-width: 1120px; margin: 0 auto; }
 [data-skin="claro"] .guide-welcome { padding: 72px 4px 2px; display: block; }
 [data-skin="claro"] .welcome-copy h1 { font-family: var(--sans); font-weight: 500; font-size: clamp(19px,2.4vw,26px); letter-spacing: -.04em; }
 [data-skin="claro"] .welcome-copy h1 span { font-size: clamp(34px,5vw,54px); line-height: 1.1; letter-spacing: -.05em; }
@@ -40,10 +40,10 @@
 [data-skin="claro"] .nori-compass { filter: none; }
 [data-skin="claro"] .nori-compass__ring { fill: #0a1e3a; stroke: #17838c; }
 [data-skin="claro"] .hospes-heading a { color: var(--link); }
-[data-skin="claro"] .guide-dashboard > .pilot-bar { order: 5; }
+.guide-dashboard > .pilot-bar { order: 5; }
 .hospes-expand { display: none; }
 @media(max-width:979px) {
-  [data-skin="claro"] .guide-dashboard > .guardian-entry { order: 4; }
+  .guide-dashboard > .guardian-entry { order: 4; }
 }
 @media(max-width:600px) {
   [data-skin="claro"] .hospes-copy[data-folded="true"] {
@@ -67,19 +67,26 @@
   [data-skin="claro"] .welcome-copy h1 span { font-size: 30px; }
 }
 @media(min-width:760px) {
-  [data-skin="claro"] .guide-dashboard { padding: 12px 20px 30px; box-sizing: border-box; gap: 18px; }
-  [data-skin="claro"] .guide-welcome { padding-top: 78px; }
+  .guide-dashboard { padding: 12px 20px 30px; box-sizing: border-box; gap: 18px; }
+  .guide-welcome { padding-top: 78px; }
   [data-skin="claro"] .guide-welcome :is(.weather-card,.weather-pending) { top: 90px; }
 }
 @media(min-width:980px) {
-  [data-skin="claro"] .guide-dashboard { display: grid; grid-template-columns: minmax(350px,.82fr) minmax(0,1.18fr); grid-template-rows: auto auto auto 1fr; gap: 18px 32px; }
-  [data-skin="claro"] .guide-dashboard > .home-actions { grid-area: 1/2/4/3; }
-  [data-skin="claro"] .guide-dashboard > .pilot-bar { grid-column: 1/-1; }
-  [data-skin="claro"] .guide-welcome .skin-toggle { left: 0; right: auto; }
+  .guide-dashboard { display: grid; grid-template-columns: minmax(350px,.82fr) minmax(0,1.18fr); grid-template-rows: auto auto auto 1fr; gap: 18px 32px; }
+  .guide-dashboard > .home-actions { grid-area: 1/2/4/3; }
+  .guide-dashboard > .pilot-bar { grid-column: 1/-1; }
+  .guide-welcome { padding-left: 4px; padding-right: 4px; display: block }
+  .guide-welcome .skin-toggle { left: 0; right: auto; }
+  .guide-welcome :is(.weather-card,.weather-pending) { position:absolute !important;top:0;right:4px;left:auto }
+  .guide-dashboard > .home-actions { grid-auto-rows: 1fr; gap:clamp(10px,1.3vw,18px) }
+  [data-skin="oscuro"] .guide-dashboard .home-action { height:auto; min-height:315px }
+  .guide-dashboard .welcome-tagline { white-space: normal }
+  .guide-dashboard .welcome-copy h1 { font-size:clamp(19px,2.4vw,26px) }
+  .guide-dashboard .welcome-copy h1 span { font-size:clamp(34px,5vw,54px);line-height:1.1 }
   [data-skin="claro"] .guide-welcome :is(.weather-card,.weather-pending) { top: 0; }
   [data-skin="claro"] .welcome-greeting { padding-right: 0; }
-  [data-skin="claro"] .hospes-message-grid { text-align: left; }
+  .hospes-message-grid { text-align: left; }
 }
 @media(min-width:980px) and (max-width:1260px) {
-  [data-skin="claro"] .guide-dashboard { padding-left: 48px; }
+  .guide-dashboard { padding-left: 48px; }
 }

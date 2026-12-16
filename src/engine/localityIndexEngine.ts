@@ -59,7 +59,7 @@ const LOCALITY_TIERS: LocalityTier[] = [
   },
   {
     id: "honorary",
-    label: "Wanka Honorario",
+    label: "Local de corazón",
     minimumLevel: 8,
     minimumXp: XP_PER_LEVEL * 7,
   },

@@ -9,14 +9,14 @@ const files = await readdir(root, {recursive: true});
 const scripts = files.filter(path => path.endsWith(".js"));
 const output = (await Promise.all(scripts.map(path => readFile(new URL(path, root), "utf8")))).join("\n");
 
-for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "Guardians", "CollectibleViewer"]) {
+for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "WebFeedback", "Guardians", "CollectibleViewer"]) {
   assert(scripts.some(file => file.includes(name + "-")), "Falta " + name);
   assert(!index.includes("/" + name + "-"), "Se debe cargar bajo demanda " + name);
 }
-for (const name of ["ExploreTogether-", "ShareArrival-", "MerchantPhotos-", "datos-privados", ".env", ".map", ".mjs"]) {
+for (const name of ["ExploreTogether-", "ShareArrival-", "MerchantPhotos-", "PilotStudio-", "datos-privados", ".env", ".map", ".mjs"]) {
   assert(!files.some(path => path.includes(name)), "Recurso inesperado " + name);
 }
-for (const value of ["/api/", "/grupo/", "api.openai.com", "supabase.co", "/_vercel/insights", "datos-privados"]) {
+for (const value of ["iguide.draft.", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", "/_vercel/insights", "datos-privados"]) {
   assert(!output.includes(value), "Servicio inesperado " + value);
 }
 assert(output.includes("Prueba privada") && output.includes("Private test"));

@@ -5,16 +5,11 @@ import {getAppLanguage} from "../../i18n";
 import {hasPrivateDetails} from "../../../server/privacy.mjs";
 import "./pilot.css";
 
-const labels: Record<string,[string,string]> = {
-  inicio:["Inicio","Home"],perfil:["Perfil","Profile"],explorer:["Explorar","Explore"],mapa:["Mapa","Map"],
-  favoritos:["Favoritos","Favorites"],guardianes:["Colección","Collection"],itinerario:["Itinerario","Itinerary"],
-  hospes:["Hospes","Hospes"],expedition:["Ficha del lugar","Listing"],journey:["Misión","Mission"],
-  grupo:["Grupos","Groups"],"memory-cards":["Recuerdos","Memories"],ar:["Cámara AR","AR camera"],
-  privacidad:["Privacidad","Privacy"],otra:["Otra pantalla","Other screen"],
-};
+import { reportScreen, screenKey } from "./reportScreen";
 const version="2.0-"+(import.meta.env.VITE_PILOT_REVISION||"local");
 
 export default function Panel({home=false}:{home?:boolean}){
+  const {pathname} = useLocation();
   if (import.meta.env.VITE_PILOT_WEB !== "1") return <DesktopPanel home={home}/>;
   const en = getAppLanguage() === "en";
   return <div className={home ? "pilot-bar" : "pilot-footer"}>
@@ -22,9 +17,15 @@ export default function Panel({home=false}:{home?:boolean}){
       <span>I.GUIDE 2.0</span>
       <span>{en ? "Private test" : "Prueba privada"} · {version.slice(4)}</span>
     </div>
-    {home && <div className="pilot-bar-row">
-      <Link to="/memory-cards">{en ? "My memories" : "Mis recuerdos"}</Link>
-    </div>}
+    <div className="pilot-bar-row">
+      {home && <Link to="/memory-cards">{en ? "My memories" : "Mis recuerdos"}</Link>}
+      <Link to="/comentarios" state={{screen:screenKey(pathname.split("/")[1]||"inicio")}}>
+        <MessageCircle size={17} aria-hidden />{en ? "Feedback & complaints" : "Sugerencias y quejas"}
+      </Link>
+      {home && <details className="group-info"><summary>{en?"Group missions":"Misiones en grupo"}</summary>
+        {en?"Available in the local computer pilot only. This link is for individual missions.":"Por ahora, solo en la prueba local para computadora. Este enlace permite misiones individuales."}
+      </details>}
+    </div>
   </div>;
 }
 
@@ -33,7 +34,7 @@ function DesktopPanel({home}:{home:boolean}){
   const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;
   const route=pathname.split("/")[1]||"inicio";
-  const screen=Object.hasOwn(labels,route)?route:"otra";
+  const screen=screenKey(route);
   const dialog=useRef<HTMLDialogElement>(null);
   const [kind,setKind]=useState("idea"), [message,setMessage]=useState("");
   const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied">("draft");
@@ -41,7 +42,7 @@ function DesktopPanel({home}:{home:boolean}){
   const sent=status==="saved";
   const busy=status==="busy";
   const kinds=[["error",tr("Algo falló","Something broke")],["dato",tr("Dato incorrecto","Wrong information")],["idea",tr("Tengo una idea","An idea")]];
-  const header="I.GUIDE "+version+" · "+labels[screen][en?1:0]+" · "+lang.toUpperCase();
+  const header="I.GUIDE "+version+" · "+reportScreen(screen,en)+" · "+lang.toUpperCase();
   const summary=header+"\n"+kinds.find(k=>k[0]===kind)?.[1]+"\n"+message.trim();
   const email=String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
   const phone=String(import.meta.env.VITE_FEEDBACK_PHONE||"");
@@ -68,7 +69,9 @@ function DesktopPanel({home}:{home:boolean}){
     <div className={home?"pilot-bar":"pilot-footer"}>
       <div className="pilot-brand"><span>I.GUIDE 2.0</span><span>{tr("Piloto","Pilot")} · {version.slice(4)}</span></div>
       <div className="pilot-bar-row">
-        {home&&<Link to="/grupo/"><Users aria-hidden size={17}/>{tr("Grupos","Groups")}</Link>}
+        {home&&<Link to="/grupo/"><Users aria-hidden size={17}/>{tr("Misiones en grupo","Group missions")}</Link>}
+        {home&&<Link to="/memory-cards">{tr("Mis recuerdos","My memories")}</Link>}
+        {home&&<Link to="/admin/piloto">{tr("Administrar prueba","Manage pilot")}</Link>}
         {feedback}
       </div>
     </div>

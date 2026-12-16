@@ -435,14 +435,13 @@ function HomeLayout() {
         }
       />
 
-      {PilotBar && <Suspense fallback={null}><PilotBar home /></Suspense>}
-      <GuardianCollectionLink />
-
       <QuickActionsGrid
         actions={
           quickActions
         }
       />
+      <GuardianCollectionLink />
+      {PilotBar && <Suspense fallback={null}><PilotBar home /></Suspense>}
     </div>
   );
 }

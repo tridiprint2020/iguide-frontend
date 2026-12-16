@@ -1,0 +1,51 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {applyDraft,parseSpot,readDraft,saveDraft,validateDraft} from "../src/engine/pilotDraft.ts";
+import {arrivalRadius,getMissionArrivalPoint} from "../src/engine/missionArrival.ts";
+import {reportScreen} from "../src/components/pilot/reportScreen.ts";
+import {getLocalityProgress} from "../src/engine/localityIndexEngine.ts";
+
+test("El nivel final sirve en todas las ciudades y conserva el umbral de XP",()=>{
+  assert.equal(getLocalityProgress({experience:2099}).currentTier.id,"neighbor");
+  const progress=getLocalityProgress({experience:2100});
+  assert.equal(progress.currentTier.id,"honorary");
+  assert.equal(progress.currentTier.label,"Local de corazón");
+  assert.equal(progress.remainingXp,0);
+});
+
+test("Las sugerencias solo incluyen el nombre de una pantalla conocida",()=>{
+  assert.equal(reportScreen("expedition",false),"Ficha del lugar");
+  assert.equal(reportScreen("perfil",true),"Profile");
+  for(const value of ["__proto__","/grupo/#secreto","constructor","?user=abc"])assert.equal(reportScreen(value,false),"Otra pantalla");
+});
+
+test("El selector admite coma decimal y rechaza coordenadas vacías o imposibles",()=>{
+  assert.deepEqual(parseSpot(" -12,055 "," -75.19 "),{latitude:-12.055,longitude:-75.19});
+  for(const [lat,lng] of [["","0"],[" ", "1"],["-90.02","10"],["0","181"],["12","3e3"],["0","NaN"]])
+    assert.equal(parseSpot(lat,lng),null);
+  assert.throws(()=>validateDraft({pin:{latitude:21,longitude:-181}}));
+});
+
+test("Una posición de prueba mueve el mapa y el destino sin alterar radio, políticas ni original",()=>{
+  const original={experienceId:"EXP-0004",latitude:-12,longitude:-75,arrivalLatitude:-12.11,arrivalLongitude:-75.22,
+    certificationRadiusMeters:80,advancePlanning:{departureUntil:"06:30"}};
+  const pin={latitude:-12.049,longitude:-75.198};
+  const draft=validateDraft({pin,certificationRadiusMeters:900,experienceId:"otro",advancePlanning:null,isActive:true});
+  const changed=applyDraft(Object.freeze(original),draft);
+  assert.deepEqual(getMissionArrivalPoint(changed),pin);
+  assert.equal(changed.latitude,pin.latitude);
+  assert.equal(changed.longitude,pin.longitude);
+  assert.equal(arrivalRadius(changed),80);
+  assert.equal(changed.advancePlanning,original.advancePlanning);
+  assert.equal(changed.experienceId,original.experienceId);
+  assert.equal(original.latitude,-12);
+});
+
+test("Un borrador descarta enlaces como fotos, condiciones vacías y campos no admitidos",()=>{
+  for (const photo of ["https://example.invalid/a.jpg","data:image/svg+xml;base64,YQ==","x".repeat(690000)])
+    assert.throws(()=>validateDraft({photo}));
+  assert.throws(()=>validateDraft({promotion:{gift:"regalo",condition:" "}}));
+  assert.deepEqual(validateDraft({address:" Jr. Loreto ",id:"otro",rating:5}),{address:"Jr. Loreto"});
+  assert.equal(readDraft("RES-0003"),undefined);
+  assert.throws(()=>saveDraft("RES-0003",null));
+});

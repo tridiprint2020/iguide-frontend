@@ -11,11 +11,11 @@ export default function LocalPrivacy() {
         <PageHeader />
         <h1>{tr("Aviso de privacidad", "Privacy notice")}</h1>
         {import.meta.env.VITE_PILOT_WEB === "1" ? (
-          <p>{tr("Esta prueba privada de I.GUIDE está alojada en Vercel. Vercel verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos y el envío de sugerencias están desactivados.",
-            "Vercel hosts this private I.GUIDE test. Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations and feedback submission are disabled.")}</p>
+          <p>{tr("Esta prueba privada de I.GUIDE está alojada en Vercel. Vercel verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides copiarlo o compartirlo, incluye tu texto, la versión, la pantalla y el idioma. Tú eliges la aplicación y el destinatario.",
+            "Vercel hosts this private I.GUIDE test. Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, version, screen and language. You choose the app and recipient.")}</p>
         ) : <>
-        <p>{tr("Piloto privado de I.GUIDE en esta computadora. Usa un apodo y datos de prueba.",
-          "Private I.GUIDE pilot on this computer. Use a nickname and sample data.")}</p>
+        <p>{tr("Piloto privado de I.GUIDE en esta computadora. Usa un apodo y datos de prueba. Los borradores de administración se guardan en este navegador y se pueden quitar desde el editor.",
+          "Private I.GUIDE pilot on this computer. Use a nickname and sample data. Editor drafts are kept in this browser and can be removed in the editor.")}</p>
         <section>
           <h2>{tr("Sugerencias y quejas", "Feedback and complaints")}</h2>
           <p>{tr("Al guardar, el servidor de esta computadora crea un archivo en la carpeta datos-privados. Incluye el mensaje, un identificador, el tipo de reporte, la versión, la pantalla, el idioma y la hora. La aplicación no adjunta tu ubicación ni fotos.",

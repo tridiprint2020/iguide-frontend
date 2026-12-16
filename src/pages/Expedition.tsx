@@ -1,3 +1,4 @@
+import { readDraft } from "../engine/pilotDraft";
 import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
@@ -242,6 +243,8 @@ function Expedition() {
         }
       : null;
 
+  const localDraft = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1"
+    ? readDraft(expedition.experienceId) : undefined;
   const previewOnly = import.meta.env.MODE === "piloto" && expedition.type === "expedition" &&
     expedition.advancePlanning && !isSameExperience ? figureForMission(expedition.experienceId) : undefined;
 
@@ -665,6 +668,16 @@ function Expedition() {
           )}
 
           <PlaceCoverImage place={expedition} matchPublishedFrame style={{ margin: "12px 0" }} />
+
+          {localDraft && <aside className="pilot-draft-notice">
+            <small>Borrador de esta PC · {localDraft.promotion ? "Publicidad de ejemplo" : "Vista privada"}</small>
+            {localDraft.address && <p>{localDraft.address}</p>}
+            {localDraft.promotion && <>
+              <strong>{localDraft.promotion.gift}</strong>
+              <p>{localDraft.promotion.condition} · Sin valor de canje.</p>
+            </>}
+            <a href={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>Editar borrador →</a>
+          </aside>}
 
           {huarique && (
             <aside

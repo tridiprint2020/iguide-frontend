@@ -14,6 +14,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+const Studio = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(()=>import("./pages/PilotStudio")) : null;
+const WebFeedback = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB === "1" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
 const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
 const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
 const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
@@ -129,6 +131,8 @@ function App() {
 
       <Suspense fallback={<p role="status" style={{ padding: 24, color: "var(--c-text)" }}>{t("Cargando…")}</p>}>
       <Routes>
+        {Studio && <Route path="/admin/piloto" element={<Studio/>}/>}
+        {WebFeedback && <Route path="/comentarios" element={<WebFeedback/>}/>}
         {FieldAR && <Route path="/ar" element={inMission ? <FieldAR/> : <Navigate to="/" replace/>} />}
         {Album && <Route path="/memory-cards" element={<Album/>} />}
         {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
@@ -198,7 +202,7 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {PilotPanel && pathname !== "/" && !pathname.startsWith("/ar") &&
+      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto)\/?$/.test(pathname) &&
         <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
       {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (
         <footer className="privacy-footer">

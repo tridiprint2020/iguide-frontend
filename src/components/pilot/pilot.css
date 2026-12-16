@@ -40,3 +40,15 @@
 .pilot-dialog .pilot-privacy { gap:6px; color:var(--accent); display:inline-flex; align-items:center; min-height:44px; font-weight:650; }
 .pilot-dialog [role=alert] { padding:10px; border-left:4px solid var(--accent); font-weight:650; }
 [data-skin="claro"] .pilot-dialog :is(.pilot-hint,.pilot-privacy) { font-size:14px; }
+.web-report { min-height:88dvh; padding:30px 12px }
+.web-report .pilot-dialog { box-sizing:border-box; width:100%; max-width:520px; margin:0 auto; max-height:none }
+.web-report .pilot-dialog a {display:inline-block; color:var(--accent); padding:8px 0}
+.web-report .pilot-shortcut { display:flex; gap:8px; align-items:center;justify-content:center}
+.web-report .pilot-dialog textarea { font-size:16px }
+.pilot-bar-row {align-items:center}
+.pilot-bar-row .group-info { position:relative;max-width:270px; font-size:13px;color:var(--sub)}
+.group-info summary{cursor:pointer;padding:11px;font-weight:700}
+.pilot-draft-notice { display:grid; gap:6px; padding:15px;margin:15px 0;background:var(--pink-wash,#2b1238);border:1px solid var(--c-border-medium);border-radius:16px;color:var(--c-text) }
+.pilot-draft-notice small { color:var(--nav-magenta); font-weight:700 }
+.pilot-draft-notice p { margin:0; font-size:14px }
+.pilot-draft-notice a {color:var(--nav-cyan);font-weight:650}

@@ -33,7 +33,7 @@ export default function LocalityIndexCard({
       ? progress.remainingMissions === 1
         ? tx("Te falta 1 misión para convertirte en {{tier}}.", { tier: tx(progress.nextTier.label) })
         : tx("Te faltan {{count}} misiones para convertirte en {{tier}}.", { count: progress.remainingMissions, tier: tx(progress.nextTier.label) })
-      : tx("Ya alcanzaste el máximo Índice de Localidad de Huancayo.");
+      : tx("Ya alcanzaste el máximo nivel de pertenencia.");
 
   return (
     <section
@@ -209,7 +209,7 @@ export default function LocalityIndexCard({
         }}
       >
         <span>{tx("Visitante")}</span>
-        <span>{tx("Wanka Honorario")}</span>
+        <span>{tx(tiers[tiers.length - 1].label)}</span>
       </div>
 
       {/* TIERS */}

@@ -16,6 +16,37 @@ node server/local.mjs
 Para terminar, presiona Ctrl+C en la ventana de comandos.
 Las funciones de mapas y pronóstico necesitan Internet.
 
+DÓNDE ESTÁ CADA FUNCIÓN
+
+En Inicio baja hasta la barra de I.GUIDE 2.0. Allí encontrarás Misiones en
+grupo, Mis recuerdos, Administrar prueba y Sugerencias y quejas. Al abrir
+la ficha de un local también aparece «Invitar a mi grupo». El acceso de
+Itinerario abre el formulario para escoger un único destino de grupo.
+
+En la computadora, Inicio conserva dos columnas en ambos colores desde
+980 píxeles de ancho. En pantallas pequeñas los bloques van uno debajo del otro.
+En Itinerario, toca un día del pronóstico o del calendario. Elige las horas
+y tus intereses para habilitar «Crear mi itinerario». La pregunta de ayuda
+abre Hospes. «Local de corazón» es el último nivel del perfil.
+
+PRUEBA INTERNA CON LALOS
+
+1. En «Administrar prueba» aparece Lalo’s. Baja hasta el ejemplo de canje.
+2. Pulsa «Simular llegada del visitante» y «Simular compra y canje en caja».
+   DEMO-01 solo sirve para explicar la idea. No es un cupón comercial.
+3. Para ver el anuncio marca «Mostrar publicidad de ejemplo en la ficha local»
+   y toca «Probar en esta PC». Regresa con «Editar borrador».
+4. Para probar un guardián elige el destino con su nombre, toca el mapa o
+   escribe la latitud y longitud. Sube una foto propia si lo deseas.
+   «Exportar borrador» descarga un JSON con tus cambios y la foto si la hay.
+5. «Probar en esta PC» cambia la ficha, el mapa y el destino de la misión
+   solo en este navegador. Termina la misión activa antes de cambiar un pin.
+   «Restaurar ficha original» quita el borrador de ese lugar tras confirmar.
+
+Usa un perfil de navegador exclusivo para esta prueba. Quien abra ese perfil
+puede cambiar los ejemplos o ver los borradores. La vista de administración
+no aparece en la versión web. Las visitas de prueba no tienen valor comercial.
+
 PRUEBA LA COLECCIÓN EN MOVIMIENTO
 
 1. Abre «Mis coleccionables» y toca «Ver en AR» debajo de Atoq.
@@ -66,11 +97,11 @@ OTRAS PRUEBAS CORTAS
 [ ] En Favoritos, marca y desmarca dos reacciones. El lugar debe conservarse.
 [ ] En Inicio cambia de Claro a Oscuro. Recarga y comprueba tu preferencia.
 [ ] Abre Mis coleccionables. Amplía el mate burilado y el telar wanka.
-    Los stickers están en vista previa. Los Guardianes reconocen misiones.
+    Las dos fichas de los stickers deben conducir a sus respectivos talleres.
 [ ] Toca Sugerencias y quejas. Envía un texto de prueba, sin datos personales.
     Busca un archivo reporte-….json en datos-privados y ábrelo con Bloc de notas.
     Solo se guarda en tu equipo. No lo recibirán tus clientes ni el equipo técnico.
-[ ] En Grupos elige un punto de encuentro, un destino distinto y una hora futura
+[ ] En Misiones en grupo elige un punto de encuentro, un destino distinto y una hora futura
     de Perú. Copia la invitación y ábrela en una ventana de incógnito de la misma
     computadora. Únete antes de la hora acordada y verifica que aparezcan dos.
     No cierres el servidor. Al reiniciarlo se pierden los grupos, no las quejas.
