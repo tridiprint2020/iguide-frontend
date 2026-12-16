@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {applyDraft,parseSpot,readDraft,saveDraft,validateDraft} from "../src/engine/pilotDraft.ts";
+import {applyDraft,assertPhotoRoom,otherPhotoDrafts,parseSpot,readDraft,saveDraft,validateDraft} from "../src/engine/pilotDraft.ts";
 import {arrivalRadius,getMissionArrivalPoint} from "../src/engine/missionArrival.ts";
 import {reportScreen} from "../src/components/pilot/reportScreen.ts";
 import {getLocalityProgress} from "../src/engine/localityIndexEngine.ts";
@@ -48,4 +48,17 @@ test("Un borrador descarta enlaces como fotos, condiciones vacías y campos no a
   assert.deepEqual(validateDraft({address:" Jr. Loreto ",id:"otro",rating:5}),{address:"Jr. Loreto"});
   assert.equal(readDraft("RES-0003"),undefined);
   assert.throws(()=>saveDraft("RES-0003",null));
+});
+
+test("Los borradores con foto tienen tope para no llenar el espacio de misiones y recuerdos",()=>{
+  const photo="data:image/jpeg;base64,YQ==";
+  const fake=entries=>({length:entries.length,key:i=>entries[i]?.[0]??null,getItem:n=>entries.find(e=>e[0]===n)?.[1]??null});
+  const withPhoto=id=>["iguide.draft."+id,JSON.stringify({photo})];
+  const two=fake([withPhoto("A"),withPhoto("B"),["iguide.draft.C",JSON.stringify({address:"Jr. Ica"})],["otra.clave",photo]]);
+  assert.deepEqual(otherPhotoDrafts("C",two),["A","B"]);
+  assert.throws(()=>assertPhotoRoom("C",{photo},two),/2 lugares/);
+  assert.doesNotThrow(()=>assertPhotoRoom("A",{photo},two));
+  assert.doesNotThrow(()=>assertPhotoRoom("C",{address:"Jr. Ica"},two));
+  assert.doesNotThrow(()=>assertPhotoRoom("C",null,two));
+  assert.doesNotThrow(()=>assertPhotoRoom("C",{photo},fake([withPhoto("A")])));
 });

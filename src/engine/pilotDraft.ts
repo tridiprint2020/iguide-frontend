@@ -48,7 +48,28 @@ export function applyDraft(place: Experience, draft: PlaceDraft): Experience {
   };
 }
 
-function key(id:string) { return "iguide.draft."+id }
+const PREFIX="iguide.draft.";
+function key(id:string) { return PREFIX+id }
+
+// Las fotos de prueba comparten espacio con las misiones y los recuerdos.
+// Con este tope, los borradores nunca ocupan más de ~1,4 MB del navegador.
+export const MAX_DRAFT_PHOTOS=2;
+type DraftStorage=Pick<Storage,"length"|"key"|"getItem">;
+
+export function otherPhotoDrafts(id:string,storage:DraftStorage): string[] {
+  const ids:string[]=[];
+  for (let i=0;i<storage.length;i++) {
+    const name=storage.key(i);
+    if (!name?.startsWith(PREFIX) || name===key(id)) continue;
+    if (storage.getItem(name)?.includes('"photo":"data:image/')) ids.push(name.slice(PREFIX.length));
+  }
+  return ids;
+}
+
+export function assertPhotoRoom(id:string,draft:PlaceDraft|null,storage:DraftStorage) {
+  if (draft?.photo && otherPhotoDrafts(id,storage).length>=MAX_DRAFT_PHOTOS)
+    throw Error("Solo puedes probar fotos en "+MAX_DRAFT_PHOTOS+" lugares a la vez. Exporta y restaura otro lugar, o quita esta foto.");
+}
 
 export function readDraft(id:string): PlaceDraft | undefined {
   if (import.meta.env?.MODE!=="piloto" || import.meta.env?.VITE_PILOT_WEB==="1")return;
@@ -61,6 +82,7 @@ export function readDraft(id:string): PlaceDraft | undefined {
 export function saveDraft(id:string,draft:PlaceDraft|null) {
   if(import.meta.env?.MODE!=="piloto"||import.meta.env?.VITE_PILOT_WEB==="1")throw Error("Edición local desactivada.");
   if(localStorage.getItem("iguide_active_journey"))throw Error("Termina la misión activa antes de aplicar cambios.");
+  assertPhotoRoom(id,draft,localStorage);
   if (draft) localStorage.setItem(key(id),JSON.stringify(validateDraft(draft)));
   else localStorage.removeItem(key(id));
 }
