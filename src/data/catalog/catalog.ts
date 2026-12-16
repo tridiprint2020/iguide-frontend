@@ -1,3 +1,4 @@
+import { stickerWorkshops } from "../experiences/crafts/stickerWorkshops";
 import type { Experience } from "../../types/experience";
 
 import { expeditions } from "../experiences/expeditions/expeditions";
@@ -134,6 +135,7 @@ const baseCatalog: Experience[] = [
     ...events,
     ...crafts,
     ...foodRoutes,
+    ...(import.meta.env?.MODE === "piloto" ? stickerWorkshops : []),
 ];
 
 export const catalog: Experience[] =

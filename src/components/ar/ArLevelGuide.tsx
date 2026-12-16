@@ -15,9 +15,10 @@ export function ArLevelGuide({ session, hasPlace }: { session: ArSensorSnapshot;
     else if (!level) instruction = "Endereza el teléfono hasta juntar las líneas.";
     else instruction = "A nivel. Mantén la mira en ese mismo punto.";
   }
+  const calibrating = level && session.phase === "locating";
   const gps = session.measuredAccuracyMeters;
   let gpsText = tx("Esperando ubicación GPS.");
-  if (gps !== null) gpsText = gps > AR_REQUIRED_ACCURACY_METERS
+  if (gps !== null) gpsText = !session.stableGpsSamples && gps > AR_REQUIRED_ACCURACY_METERS
     ? tx("Precisión actual ±{{accuracy}} m. Para los lugares reales se necesita ±{{required}} m o mejor.", { accuracy: Math.round(gps), required: AR_REQUIRED_ACCURACY_METERS })
     : tx("Lecturas GPS válidas: {{count}} de {{required}}.", { count: session.stableGpsSamples, required: AR_REQUIRED_STABLE_GPS_SAMPLES });
   const offset = Math.max(-48, Math.min(48, (tilt?.pitch ?? 0) * 2));
@@ -28,8 +29,14 @@ export function ArLevelGuide({ session, hasPlace }: { session: ArSensorSnapshot;
       {tilt && <div className="ar-level-bearing" style={{ transform: 'translateY(' + offset + 'px) rotate(' + (tilt.roll ?? 0) + 'deg)' }} />}
     </div>
     <div className="ar-level-info">
-      <h1>{tx("Apunta al horizonte")}</h1>
-      <p role="status">{tx(instruction)}</p>
+      <h1>{tx(calibrating ? "Calibrando la vista AR" : "Apunta al horizonte")}</h1>
+      <p role="status">{tx(calibrating
+        ? "Ya está a nivel. Mantén el celular quieto unos segundos mientras ubicamos tu destino."
+        : instruction)}</p>
+      {calibrating && <div className="ar-fix" aria-hidden="true">
+        {Array.from({length: AR_REQUIRED_STABLE_GPS_SAMPLES}, (_, i) =>
+          <span key={i} className={i < session.stableGpsSamples ? "is-fixed" : ""} />)}
+      </div>}
       <small>{session.phase === "requesting" ? tx("Esperando permisos de la cámara y los sensores.") :
         (session.stableHeadingReady && !session.orientationStale ? tx("Rumbo listo.") : tx("Esperando brújula.")) + " " + gpsText}</small>
       {hasPlace && <Link to="/mapa" className="ar-help-link">{tx("Ver mapa mientras se obtiene la señal")}</Link>}

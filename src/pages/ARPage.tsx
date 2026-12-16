@@ -1,3 +1,4 @@
+import { figureForMission, nearbyFigure } from "../engine/arCollection";
 import { getMissionArrivalPoint } from "../engine/missionArrival";
 import {
   useEffect,
@@ -19,6 +20,7 @@ import {
   Link,
   useNavigate,
   useSearchParams,
+  useLocation,
 } from "react-router-dom";
 
 import {
@@ -101,6 +103,7 @@ const MISSION_DIRECTION_THRESHOLD_DEGREES =
   24;
 
 function ARPage() {
+  const location = useLocation();
   const [params] = useSearchParams();
   const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1";
   const horizonDiagnostics = params.get("arDebug") === "1";
@@ -231,9 +234,13 @@ function ARPage() {
   const fieldGpsMode = fieldDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS
     ? getArParisGpsMode(fieldDistance, measuredAccuracyMeters) : "map";
   const showBeacon = !fieldTarget || fieldGpsMode === "beacon";
+  const collectible = figureForMission(activeMissionId ?? undefined);
+  const encounter = activeMissionId && showBeacon && graphicsAvailable && !session.orientationStale &&
+    !alignmentOpen && !draft && fieldDistance !== null
+      ? nearbyFigure(activeMissionId,fieldDistance,measuredAccuracyMeters) : undefined;
   const scenePlacements = useMemo(() => showBeacon ? placements : [], [showBeacon, placements]);
   const compassGuide = showBeacon ? getArCompassGuide(activeMission, session, now, graphicsAvailable) : null;
-  const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
+  const useCompassGuide = !!compassGuide && phase === "ready" && (!graphicsAvailable || !missionVisible);
 
   const orientationAge = session.orientationReceivedAtMs === null ? Infinity : now - session.orientationReceivedAtMs;
   const approximateTurn = fieldGpsMode === "approximate" && fieldTarget && measuredCoordinates &&
@@ -541,6 +548,7 @@ function ARPage() {
         <ArPinScene
           ref={sceneRef}
           placements={scenePlacements}
+          figureId={encounter?.id}
           markerStates={markerStates}
           selectedExperienceId={
             selectedExperienceId
@@ -633,7 +641,7 @@ function ARPage() {
         <button
           type="button"
           aria-label={tx("Volver")}
-          onClick={() => navigate(-1)}
+          onClick={() => location.state?.fromMission ? navigate("/journey", {replace: true}) : navigate(-1)}
           style={{
             width: "42px",
             height: "42px",
@@ -851,7 +859,7 @@ function ARPage() {
         </div>
       )}
 
-      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
+      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && !isStarting && (
         <div className="ar-compass-guide">
           <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
             <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>
@@ -866,8 +874,8 @@ function ARPage() {
           </div>
         </div>
       )}
-      {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
-      {(phase === "locating" || sessionReady) && !measuringLevel && !alignmentOpen && !draft &&
+      {isStarting && !measuringLevel && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {sessionReady && !alignmentOpen && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
       {!isStarting && !sessionReady && !measuringLevel && (
@@ -939,10 +947,11 @@ function ARPage() {
               }}
             >
               {tx(
-                "El faro marca el destino de tu misión. Sigue la flecha hasta ver su nombre y distancia. Puedes guardar esta vista con Capturar AR."
+                "Apunta al horizonte. Mantén el celular quieto unos segundos mientras se calibran el GPS y la brújula. Luego sigue la flecha y usa Capturar AR para guardar un recuerdo."
               )}
             </p>
 
+            {collectible && <p className="ar-encounter">{tx("Al acercarte aparecerá {{name}}. El GPS confirma la llegada.", {name: tx(collectible.name)})}</p>}
             {errorMessage && (
               <p
                 role="alert"
@@ -1226,6 +1235,7 @@ function ARPage() {
               "0 2px 6px rgba(0,0,0,0.9)",
           }}
         >
+          {encounter && missionVisible && <strong className="ar-encounter">{tx(encounter.name)}</strong>}
           {tx(
             "Detente para mirar la pantalla. El faro te orienta y el GPS confirma tu llegada."
           )}

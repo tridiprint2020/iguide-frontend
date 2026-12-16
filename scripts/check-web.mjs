@@ -9,7 +9,7 @@ const files = await readdir(root, {recursive: true});
 const scripts = files.filter(path => path.endsWith(".js"));
 const output = (await Promise.all(scripts.map(path => readFile(new URL(path, root), "utf8")))).join("\n");
 
-for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "Guardians"]) {
+for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "Guardians", "CollectibleViewer"]) {
   assert(scripts.some(file => file.includes(name + "-")), "Falta " + name);
   assert(!index.includes("/" + name + "-"), "Se debe cargar bajo demanda " + name);
 }

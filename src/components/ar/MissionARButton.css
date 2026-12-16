@@ -1,0 +1,36 @@
+.place-with-ar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: clamp(8px,3vw,18px);
+}
+.place-with-ar h1 { min-width: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.place-with-ar .mission-ar {
+  appearance: none; position: relative; isolation: isolate; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 13px; min-height: 50px;
+  font: inherit; font-size: 15px; line-height: 1.2; font-weight: 800;
+  letter-spacing: -.015em; color: white; white-space: nowrap; cursor: pointer;
+  border-radius: 17px; border: 1.5px solid #ffc3f6;
+  background: linear-gradient(120deg, #ba006a 0%, #c00092 50%, #7b23c3);
+  box-shadow: inset 0 1px 3px #fff3, 0 5px 19px #e500983b;
+}
+.mission-ar:focus-visible { outline: 3px solid #28e3ff; outline-offset: 3px }
+.mission-ar:active { filter: brightness(.9) }
+.mission-ar:disabled { background: #443550; border-color: #bda4d4; cursor: wait; box-shadow: none }
+.mission-ar__lens { display: grid; place-items: center; position: relative; color: #fff }
+.mission-ar__lens svg + svg { position: absolute; right: -3px; top: -3px; color: #9bfaff; fill: currentColor }
+.mission-ar__lens::before { content: ""; width: 10px; height: 3px; border-radius: 4px;
+  background: #affff8; position: absolute; box-shadow: 0 0 7px #66fff7 }
+@media (prefers-reduced-motion: no-preference) {
+  .mission-ar:enabled .mission-ar__lens::before { animation: ar-focus 1.6s ease-in-out 3 }
+}
+@keyframes ar-focus { 0%,100% {transform: translateY(0)} 25% {transform: translateY(-6px)} 75% {transform: translateY(6px)} }
+@media(max-width: 420px) {
+  .place-with-ar .mission-ar { gap: 5px; font-size: 14px; padding: 9px 10px }
+  .place-with-ar h1 {font-size: clamp(1.42rem,7vw,1.88rem) !important}
+}
+@media(max-width: 340px) {
+  .place-with-ar .mission-ar { flex-direction: column; font-size: 13px; padding: 7px 10px }
+}

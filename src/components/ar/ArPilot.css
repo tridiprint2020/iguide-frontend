@@ -230,3 +230,9 @@
 .ar-compass-guide.is-waiting { z-index: 16; }
 .ar-compass-guide.is-waiting .ar-compass-label { top: 38%; }
 .ar-compass-guide.is-waiting .ar-compass-beam { height: 38%; }
+.ar-level-info { max-height: 36dvh; overflow: auto; pointer-events: auto }
+.ar-fix { display: flex; gap: 5px; width: 88px; margin: 11px auto }
+.ar-fix span { flex: 1; height: 4px; border-radius: 9px; background: #454968 }
+.ar-fix .is-fixed { background: #73ede7 }
+@media (max-height:520px) { .ar-level-info {max-height: 43dvh} }
+.ar-encounter { display:block; color:#8af7eb; background:#0c172be6; font-size:14px; line-height:1.4; border-radius:14px; padding:8px 12px; margin:0 auto 9px; width:fit-content; max-width:100%; box-sizing:border-box }

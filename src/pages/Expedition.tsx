@@ -1,3 +1,6 @@
+import SeeCollectible from "../components/guardians/SeeCollectible";
+import { figureForMission } from "../engine/arCollection";
+import MissionARButton from "../components/ar/MissionARButton";
 import { placeCode } from "../engine/memoryPlaceLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
@@ -150,6 +153,7 @@ function Expedition() {
   const {
     journey,
     startWalking,
+    resumeWalking,
   } = useJourney();
 
   const expedition =
@@ -238,11 +242,12 @@ function Expedition() {
         }
       : null;
 
+  const previewOnly = import.meta.env.MODE === "piloto" && expedition.type === "expedition" &&
+    expedition.advancePlanning && !isSameExperience ? figureForMission(expedition.experienceId) : undefined;
+
   const isTrackingActive =
     isSameExperience &&
-    journey.state !== "IDLE" &&
-    journey.state !==
-      "COMPLETED";
+    (journey.state === "WALKING" || journey.state === "CAMERA_OPEN" || journey.state === "POINT_SAVED");
 
   const hospesMessage =
     getHospesMessage({
@@ -478,7 +483,16 @@ function Expedition() {
       : []),
   ];
 
-  function handleStart() {
+  function handleAR() {
+    if (!isTrackingActive) {
+      handleStart(true);
+      return;
+    }
+    if (journey.state !== "WALKING") resumeWalking();
+    navigate("/ar");
+  }
+
+  function handleStart(withAR = false) {
   if (!expedition) {
     return;
   }
@@ -499,7 +513,7 @@ function Expedition() {
     );
 
   if (missionStarted) {
-    navigate("/journey");
+    navigate("/journey", withAR ? { state: { startAR: confirmedExpedition.experienceId } } : undefined);
   }
 }
 
@@ -602,6 +616,7 @@ function Expedition() {
             )}
           </div>
 
+          <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" : undefined}>
           <h1 className="guide-title"
             style={{
               margin: 0,
@@ -617,6 +632,14 @@ function Expedition() {
           >
             {expedition.title}
           </h1>
+            {previewOnly ? (
+              <SeeCollectible id={previewOnly.id} name={previewOnly.name} place={expedition.title}/>
+            ) : import.meta.env.MODE === "piloto" && expedition.isActive && (
+              <MissionARButton place={expedition.title} start={!isTrackingActive}
+                waiting={journey.state === "WALKING" && !journey.startedAt}
+                onClick={handleAR} />
+            )}
+          </div>
 
           {import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" && expedition.city === "Huancayo" && expedition.isActive && (
             <button type="button" className="pilot-shortcut" onClick={() =>
@@ -764,7 +787,7 @@ function Expedition() {
                     navigate(
                       "/journey"
                     )
-                : handleStart
+                : () => handleStart()
             }
             style={{
               width: "100%",

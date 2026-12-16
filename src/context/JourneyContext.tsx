@@ -498,6 +498,10 @@ export function JourneyProvider({
     const experienceId =
       activeExperience.experienceId;
 
+    // La cámara puede terminar de codificar después de salir o cambiar de ruta.
+    if (item.arCapture && loadTrack(experienceId)?.startedAt !== journey.startedAt) {
+      throw new Error("ar-session-changed");
+    }
     addMemoryToTrack(experienceId, {
       lat: item.lat,
       lng: item.lng,
@@ -516,6 +520,13 @@ export function JourneyProvider({
         experienceId
       ) {
         return previous;
+      }
+
+      // AR guarda sobre el visor activo. Pasar a POINT_SAVED pararía el GPS de
+      // llegada. Si el GPS ya cerró la misión, conservar también ese resultado.
+      if (item.arCapture) {
+        if (previous.startedAt !== journey.startedAt) return previous;
+        return { ...previous, timeline: updatedTrack?.timeline ?? previous.timeline };
       }
 
       return {

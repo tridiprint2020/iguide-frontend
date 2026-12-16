@@ -13,13 +13,14 @@ export interface CollectibleSticker {
   place: string;
   venue: string;
   sourceUrl: string;
-  /** Assigned once the place and its mission have been verified in the catalogue. */
+  /** El piloto usa los pines de los talleres. El catálogo general espera la revisión de campo. */
   experienceId?: string;
 }
 
 export const collectibleStickers: readonly CollectibleSticker[] = [
   {
     id: "mate-burilado",
+    experienceId: import.meta.env?.MODE === "piloto" ? "CRA-0003" : undefined,
     collectionId: "mantaro",
     name: "Mate burilado",
     image: "/images/collectibles/mate-burilado.webp",
@@ -29,6 +30,7 @@ export const collectibleStickers: readonly CollectibleSticker[] = [
   },
   {
     id: "telar-wanka",
+    experienceId: import.meta.env?.MODE === "piloto" ? "CRA-0004" : undefined,
     collectionId: "mantaro",
     name: "Telar wanka",
     image: "/images/collectibles/telar-wanka.webp",

@@ -1,3 +1,5 @@
+import MissionARButton from "../ar/MissionARButton";
+import { Navigate, useLocation } from "react-router-dom";
 import {
   useMemo,
   useState,
@@ -99,6 +101,7 @@ function formatDistance(
 }
 
 export function WalkingView() {
+  const location = useLocation();
   const navigate =
     useNavigate();
 
@@ -292,6 +295,12 @@ export function WalkingView() {
     );
   }
 
+  // Solo la ficha que inició esta misma misión puede abrir el visor tras el primer GPS.
+  if (import.meta.env.MODE === "piloto" && journey.state === "WALKING" && journey.startedAt &&
+      location.state?.startAR === journey.experience?.experienceId && journey.experience) {
+    return <Navigate to="/ar" replace state={{ fromMission: true }} />;
+  }
+
   function handleAbandon() {
     const confirmed =
       window.confirm(
@@ -471,6 +480,7 @@ export function WalkingView() {
               {tx("Explorando")}
             </p>
 
+            <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" : undefined}>
             <h1
               style={{
                 margin: "7px 0 0",
@@ -484,6 +494,10 @@ export function WalkingView() {
                 ?.title ??
                 tx("Destino")}
             </h1>
+              {import.meta.env.MODE === "piloto" && journey.experience &&
+                <MissionARButton place={journey.experience.title} waiting={!journey.startedAt}
+                  onClick={() => navigate("/ar")} />}
+            </div>
 
             <p
               style={{
@@ -668,11 +682,6 @@ export function WalkingView() {
             />
           </section>
 
-          {import.meta.env.MODE === "piloto" && journey.startedAt && (
-            <button type="button" style={secondaryButtonStyle} onClick={() => navigate("/ar")}>
-              {tx("Abrir AR · orientación experimental")}
-            </button>
-          )}
           <button
             type="button"
             onClick={handleShareRoute}

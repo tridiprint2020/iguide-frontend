@@ -1,5 +1,5 @@
 I.GUIDE 2.0  /  HUANCAYO
-Prueba privada · versión {REVISION} · 15 de diciembre de 2026
+Prueba privada · versión {REVISION} · 16 de diciembre de 2026
 
 CÓMO ABRIR LA GUÍA EN WINDOWS
 
@@ -16,7 +16,32 @@ node server/local.mjs
 Para terminar, presiona Ctrl+C en la ventana de comandos.
 Las funciones de mapas y pronóstico necesitan Internet.
 
-COMPRUEBA LOS CAMBIOS DE ESTA REVISIÓN
+PRUEBA LA COLECCIÓN EN MOVIMIENTO
+
+1. Abre «Mis coleccionables» y toca «Ver en AR» debajo de Atoq.
+2. Usa las flechas para conocer a los cuatro guardianes y los dos stickers.
+   Arrastra la figura para girarla. Con el botón de pausa puedes detenerla.
+3. Toca «Ver con mi cámara» solo si quieres ver la figura en tu entorno.
+   Al cerrar el visor se apaga la cámara. Mirar las figuras no otorga premios.
+4. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
+   «Iniciar AR» junto al nombre inicia la misión con las reglas de siempre.
+
+EN LA PRUEBA DE CAMPO CON UN TELÉFONO COMPATIBLE Y UNA VISTA HTTPS
+Detente y apunta al horizonte. Mantén el teléfono quieto unos segundos.
+Las barras avanzan con las lecturas del GPS. El tiempo varía según la señal.
+Al acercarte y enfocar el faro aparece la figura de esa misión. La distancia
+más el margen de error debe ser de 150 m o menos, con rumbo y señal suficientes.
+«Capturar AR» guarda la foto. Para ganar el premio debes llegar con GPS válido.
+Los talleres usan un radio de 20 m y los cuatro guardianes conservan 80 m.
+Para Huaytapallana siguen vigentes la planificación y las condiciones de salida.
+Comprueba la tarjeta en «Mis recuerdos» y el premio en «Mis coleccionables».
+
+Los pines de los talleres son referencias de mapas aún por verificar en campo.
+Mate burilado · La Casa de los Mates Burilados, Jr. Loreto 190, Cochas Chico.
+Otra ficha indica 196. Confirma el número en la entrada antes de invitar a clientes.
+Telar wanka · Inka Roca, Jr. Huancayo 640, Hualhuas.
+
+COMPRUEBA LAS DEMÁS FUNCIONES
 [ ] Comprueba que aparece la versión {REVISION} en Inicio.
 [ ] Abre «Aviso de privacidad» en el pie y desde «Sugerencias y quejas».
 [ ] Escribe prueba@example.test en el formulario. Debe bloquear el guardado.

@@ -1,3 +1,5 @@
+import { ENCOUNTER_DISTANCE } from "../../engine/arCollection";
+import { figureStage, type FigureStage } from "../../engine/figures/stage";
 import { tx } from "../../i18n";
 import {
   forwardRef,
@@ -43,6 +45,7 @@ import type {
 } from "../../engine/placeMarkerVisualEngine";
 
 type ArPinSceneProps = {
+  figureId?: string;
   placements: ArScenePlacement[];
   markerStates: ReadonlyMap<
     string,
@@ -100,6 +103,7 @@ export const ArPinScene =
   >(function ArPinScene(
     {
       placements,
+      figureId,
       markerStates,
       selectedExperienceId,
       viewQuaternion,
@@ -164,6 +168,17 @@ export const ArPinScene =
       useRef<
         Map<string, HTMLButtonElement>
       >(new Map());
+
+    const figure = useRef<FigureStage | null>(null);
+    useLayoutEffect(() => {
+      if (!figureId) return;
+      const current = figureStage(figureId);
+      figure.current = current;
+      return () => {
+        current.dispose();
+        figure.current = null;
+      };
+    }, [figureId]);
 
     const missionLabelSizeRef = useRef({ width: 0, height: 0 });
 
@@ -470,6 +485,7 @@ export const ArPinScene =
 
         captureLabels.clear();
         let missionVisible = false;
+        let figureX = 0, figureY = 0, diameter = 0;
 
         models.forEach(
           (model, experienceId) => {
@@ -543,7 +559,21 @@ export const ArPinScene =
             label.style.transform =
               `translate3d(${x}px, ${y}px, 0) translate(-50%, -100%)`;
 
-            if (model.state === "mission") missionVisible = true;
+            if (model.state === "mission") {
+              missionVisible = true;
+              if (figure.current) {
+                // El rótulo ya está proyectado en el haz. Si el destino sale del campo
+                // de visión, también lo hace su figura. No interviene en la brújula.
+                const above = y - missionLabelSizeRef.current.height;
+                const size = Math.min(viewport.width * .33, viewport.height * .215,
+                  136 - Math.min(ENCOUNTER_DISTANCE,model.placement.distanceMeters)*.27);
+                const fitsAbove = above > 82 + size;
+                const available = fitsAbove ? above - 82 : viewport.height - y - 80;
+                diameter = Math.min(size, available);
+                figureX = x;
+                figureY = fitsAbove ? above - diameter/2 - 7 : y + diameter/2 + 12;
+              }
+            }
             captureLabels.set(
               experienceId,
               {
@@ -574,6 +604,15 @@ export const ArPinScene =
           onMissionVisibility?.(missionVisible);
         }
         renderer.render(scene, camera);
+        if (figure.current && diameter > 30) {
+          const auto = renderer.autoClear;
+          renderer.autoClear = false;
+          try {
+            renderer.clearDepth();
+            figure.current.draw(renderer,viewport.width,viewport.height,
+              figureX,figureY,diameter,elapsed,reducedMotion);
+          } finally { renderer.autoClear = auto; }
+        }
       };
 
       renderFrameRef.current = renderScene;

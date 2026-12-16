@@ -1,3 +1,4 @@
+import SeeCollectible from "../components/guardians/SeeCollectible";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Compass, LockKeyhole, Maximize2, MapPin } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -64,6 +65,7 @@ export default function Guardians() {
                 <div className="guardian-art"><GuardianEmblem id={guardian.id} /></div>
                 <h3>{tx(guardian.name)}</h3>
                 <p className="guardian-place">{experience ? tx(experience.title) : tx("Misión en preparación")}</p>
+                <SeeCollectible id={guardian.id} name={guardian.name} />
                 {available ? (
                   <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
                     {tx(guardian.collected ? "Volver al lugar" : "Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
@@ -82,8 +84,8 @@ export default function Guardians() {
             {stickers.map((sticker) => {
               const experience = sticker.experienceId ? getExperienceById(sticker.experienceId) : undefined;
               return (
-                <li key={sticker.id} className="sticker-card">
-                  <span className="guardian-status">{tx(sticker.collected ? "Coleccionado" : experience ? "Por descubrir" : "En preparación")}</span>
+                <li key={sticker.id} className={sticker.collected ? "sticker-card sticker-card--collected" : "sticker-card"}>
+                  <span className="guardian-status">{sticker.collected && <Check size={14} aria-hidden="true" />}{tx(sticker.collected ? "Coleccionado" : experience ? "Por descubrir" : "En preparación")}</span>
                   <button type="button" className="sticker-art" onClick={() => setSelectedSticker(sticker)}
                     aria-label={tx("Ampliar sticker {{name}}", { name: tx(sticker.name) })}>
                     <img src={sticker.image} alt={tx(sticker.name)} width="640" height="640" loading="lazy" />
@@ -92,9 +94,10 @@ export default function Guardians() {
                   <h3>{tx(sticker.name)}</h3>
                   <p className="sticker-venue">{sticker.venue}</p>
                   <p className="guardian-place">{sticker.place}</p>
+                  <SeeCollectible id={sticker.id} name={sticker.name}/>
                   {experience && experience.isActive !== false && (
                     <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
-                      {tx("Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
+                      {tx(sticker.collected ? "Volver al lugar" : "Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
                   )}
                 </li>
@@ -109,8 +112,10 @@ export default function Guardians() {
         </section>}
 
         {collection.length > 0 && <section className="guardians-how">
-          <h2>{tx("Cada aventura deja un guardián")}</h2>
-          <p>{tx("Abre la ficha de un lugar, inicia su misión y completa la llegada validada por la app. Su guardián se sumará a tu colección.")}</p>
+          <h2>{tx(import.meta.env.MODE === "piloto" ? "Cómo conseguirlos" : "Cada aventura deja un guardián")}</h2>
+          <p>{tx(import.meta.env.MODE === "piloto"
+            ? "Ver en AR te deja ensayar en casa. Para conseguir un guardián o un sticker, inicia su misión y deja que el GPS confirme tu llegada."
+            : "Abre la ficha de un lugar, inicia su misión y completa la llegada validada por la app. Su guardián se sumará a tu colección.")}</p>
           <p>{tx("Las misiones que ya completaste también cuentan. Tu colección se guarda en este navegador y dispositivo.")}</p>
           <Link to="/perfil">{tx("Ver mi progreso")} <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </section>}
