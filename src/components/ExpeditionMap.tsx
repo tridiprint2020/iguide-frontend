@@ -44,7 +44,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import UserLocationLayer from "./maps/UserLocationLayer";
 import { getAppLanguage, tx } from "../i18n";
@@ -97,7 +97,7 @@ function ExpeditionMap({
     activeTimeline.length > 0
       ? getJourneyStats(
           activeTimeline,
-          activeStartedAt ?? Date.now()
+          activeStartedAt ?? activeTimeline[0].timestamp
         )
       : {
           totalPhotos: 0,

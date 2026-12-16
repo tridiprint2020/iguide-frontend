@@ -1,3 +1,4 @@
+import { getMatchedExplicitIntents } from "../engine/experienceIntentEngine";
 import { useAppBack } from "../hooks/useAppBack";
 import PageHeader from "../components/ui/PageHeader";
 import {
@@ -103,6 +104,27 @@ const WANT_OPTIONS: {
   { value: "nightlife", label: "Vida nocturna" },
   { value: "surprise", label: "Sorpréndeme" },
 ];
+
+function InterestSummary({plan, wants}: {plan: ItineraryPlan; wants: string[]}) {
+  const requested = WANT_OPTIONS.filter(o => o.value !== "surprise" && wants.includes(o.value));
+  if (requested.length < 2) return null;
+  const covered = new Set<string>(plan.stops.flatMap(s => getMatchedExplicitIntents(s.experience, wants)));
+  const missing = requested.filter(o => !covered.has(o.value)).map(o => tx(o.label));
+  return (
+    <aside role="status" style={{padding: 15, marginBottom: 16, lineHeight: 1.55,
+      borderLeft: "3px solid #42E8F5", background: "rgba(66,232,245,.09)", borderRadius: 10}}>
+      {missing.length
+        ? tx("Quedó pendiente {{interests}}. No encontré una opción compatible con tu plan. ¿Probamos otra hora o cambiamos el día?", { interests: missing.join(", ") })
+        : plan.stops.map(s => (
+          <div key={s.experience.experienceId}>
+            <strong>{s.experience.title}</strong>{" · "}
+            {requested.filter(o => getMatchedExplicitIntents(s.experience, [o.value]).length)
+              .map(o => tx(o.label)).join(" + ")}
+          </div>
+        ))}
+    </aside>
+  );
+}
 
 const TRANSPORT_OPTIONS: {
   value: "walking" | "transport" | "taxi";
@@ -365,7 +387,9 @@ function ItineraryPage() {
   const [wants, setWants] =
     useState<string[]>(
       initialShared.snapshot
-        ?.preferences.priorities ?? []
+        ?.preferences.priorities ?? WANT_OPTIONS.filter(o =>
+          o.value !== "surprise" && new URLSearchParams(window.location.search).get("intereses")?.split(",").includes(o.value)
+        ).map(o => o.value)
     );
 
   const [showFullMonth, setShowFullMonth] =
@@ -1406,6 +1430,7 @@ function ItineraryPage() {
         {/* RESULTADO EXPLICABLE */}
         {plan && (
           <>
+            <InterestSummary plan={plan} wants={wants} />
             <ItineraryPlanResult
               plan={plan}
               onStart={(slug) =>

@@ -13,7 +13,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 import type {
   TimelineItem,
 } from "../../types/tracking/tracking";

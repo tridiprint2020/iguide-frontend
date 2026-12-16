@@ -36,7 +36,7 @@ function Hero({
     tx("Explorador");
 
   return (
-    <section
+    <section className="guide-welcome"
       style={{
         display: "grid",
 

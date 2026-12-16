@@ -388,6 +388,22 @@ export function setFavoriteReaction(
   experienceId: string,
   reaction: FavoriteReaction
 ): UserProfile {
+  return updateFavoriteReaction(experienceId, reaction, "add");
+}
+
+/** Segundo toque: quita solo esa valoración, nunca el lugar guardado. */
+export function toggleFavoriteReaction(
+  experienceId: string,
+  reaction: Exclude<FavoriteReaction, "saved">
+): UserProfile {
+  return updateFavoriteReaction(experienceId, reaction, "toggle");
+}
+
+function updateFavoriteReaction(
+  experienceId: string,
+  reaction: FavoriteReaction,
+  mode: "add" | "toggle"
+): UserProfile {
   const profile =
     loadUserProfile();
 
@@ -402,11 +418,23 @@ export function setFavoriteReaction(
     );
 
   if (existing) {
-    const reactions =
-      getFavoriteReactions(existing).filter(
-        (storedReaction) =>
-          storedReaction !== "saved"
-      );
+    const current = getFavoriteReactions(existing);
+    const removing = mode === "toggle" && current.includes(reaction);
+    const reactions: FavoriteReaction[] = current.filter(
+      (item) => item !== "saved" && !(removing && item === reaction)
+    );
+    if (!removing && !reactions.includes(reaction)) {
+      reactions.push(reaction);
+    }
+    if (reactions.length === 0) reactions.push("saved");
+
+    // Mantener el campo singular de los perfiles anteriores en sincronía.
+    let primary = reaction;
+    if (removing) {
+      primary = reactions.includes(existing.reaction)
+        ? existing.reaction
+        : reactions[reactions.length - 1];
+    }
 
     profile.favorites =
       profile.favorites.map(
@@ -415,13 +443,8 @@ export function setFavoriteReaction(
           experienceId
             ? {
                 ...favorite,
-                reaction,
-                reactions: Array.from(
-                  new Set([
-                    ...reactions,
-                    reaction,
-                  ])
-                ),
+                reaction: primary,
+                reactions,
                 updatedAt: now,
               }
             : favorite

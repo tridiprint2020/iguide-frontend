@@ -1,6 +1,7 @@
 import {
   deletePhoto,
-  loadPhotoBlob,
+  loadEditablePhoto,
+  isStoredPhotoReference,
   storePhotoBlob,
 } from "./mediaStorage";
 import {
@@ -9,6 +10,7 @@ import {
 } from "./photoProcessing";
 import {
   updateMemoryPhoto,
+  isTrackPhotoInUse,
 } from "./trackingEngine";
 import type {
   ExpeditionTrack,
@@ -18,24 +20,27 @@ import { tx } from "../i18n";
 export async function replaceMemoryPhotoBlob(
   experienceId: string,
   memoryId: string,
-  previousPhotoReference: string,
-  nextPhotoBlob: Blob
+  previousPhotoReference: string | undefined,
+  nextPhotoBlob: Blob,
+  sessionId?: string,
+  replacesOriginal = false
 ): Promise<ExpeditionTrack> {
   const nextReference = await storePhotoBlob(nextPhotoBlob);
-  const updatedTrack = updateMemoryPhoto(
-    experienceId,
-    memoryId,
-    nextReference
-  );
-
-  if (!updatedTrack) {
+  let updated: ExpeditionTrack | null;
+  try {
+    updated = updateMemoryPhoto(experienceId, memoryId, nextReference, {
+      sessionId, expectedPhoto: previousPhotoReference, replacesOriginal,
+    });
+    if (!updated) throw new Error(tx("El recuerdo cambió. Vuelve a abrirlo para editar su foto."));
+  } catch (error) {
     await deletePhoto(nextReference).catch(() => undefined);
-    throw new Error(tx("No se pudo actualizar la fotografía."));
+    throw error;
   }
 
-  await deletePhoto(previousPhotoReference).catch(() => undefined);
-
-  return updatedTrack;
+  if (previousPhotoReference && isStoredPhotoReference(previousPhotoReference) && !isTrackPhotoInUse(previousPhotoReference)) {
+    await deletePhoto(previousPhotoReference).catch(() => undefined);
+  }
+  return updated;
 }
 
 export async function transformMemoryPhoto(
@@ -44,7 +49,7 @@ export async function transformMemoryPhoto(
   photoReference: string,
   transformation: PhotoTransformation
 ): Promise<ExpeditionTrack> {
-  const originalBlob = await loadPhotoBlob(photoReference);
+  const originalBlob = await loadEditablePhoto(photoReference);
 
   if (!originalBlob) {
     throw new Error(tx("No se encontró la fotografía guardada."));

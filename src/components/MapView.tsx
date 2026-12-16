@@ -54,7 +54,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   Theme,
@@ -242,7 +242,7 @@ function MapInstanceBinder({
 
   useEffect(() => {
     mapRef.current = map;
-  }, [map]);
+  }, [map, mapRef]);
 
   return null;
 }
@@ -354,7 +354,11 @@ function MapView({ track }: Props) {
             experience.experienceId
           );
 
-        for (const persistedTrack of storedSessions) {
+        // Preferir la muestra de la misión activa si es más reciente que la copia guardada.
+        for (const stored of storedSessions) {
+          const persistedTrack = track?.experienceId === experience.experienceId &&
+            track.sessionId === stored.sessionId && track.timeline.length > stored.timeline.length
+            ? track : stored;
           const routeSegments =
             getTimelineRouteSegments(
               persistedTrack.timeline

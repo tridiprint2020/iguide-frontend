@@ -7,6 +7,7 @@ import {
 } from "react-i18next";
 
 import en from "./en";
+import pilotEn from "./pilotEn";
 
 export type AppLanguage =
   | "es"
@@ -41,7 +42,7 @@ void i18n
         translation: {},
       },
       en: {
-        translation: en,
+        translation: import.meta.env?.MODE === "piloto" ? { ...en, ...pilotEn } : en,
       },
     },
     lng: initialLanguage,

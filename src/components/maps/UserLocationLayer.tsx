@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -232,10 +233,10 @@ export default function UserLocationLayer({
     [userLocationLabel]
   );
 
-  function centerOnUser(
+  const centerOnUser = useCallback((
     nextPosition: UserPosition,
     animate: boolean
-  ) {
+  ) => {
     const bounds = L.latLng(
       nextPosition.lat,
       nextPosition.lng
@@ -252,7 +253,7 @@ export default function UserLocationLayer({
     window.requestAnimationFrame(
       () => map.invalidateSize()
     );
-  }
+  }, [map, maxZoom, safeRadiusMeters]);
 
   useEffect(() => {
     installUserLocationStyles();
@@ -311,7 +312,7 @@ export default function UserLocationLayer({
     return () => {
       control.remove();
     };
-  }, [map, maxZoom, safeRadiusMeters, locateTitle, centerLocationLabel]);
+  }, [map, centerOnUser, locateTitle, centerLocationLabel]);
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -454,7 +455,7 @@ export default function UserLocationLayer({
         );
       }
     };
-  }, [map, maxZoom, safeRadiusMeters]);
+  }, [centerOnUser]);
 
   if (!position) {
     return null;

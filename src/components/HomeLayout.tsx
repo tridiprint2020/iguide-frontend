@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getCategorySlides } from "./home/categorySlides";
 import { isVerifiedHuarique } from "../engine/huariqueEngine";
 import { getHaversineDistanceKm } from "../engine/itineraryTravelEngine";
@@ -35,15 +35,17 @@ import {
 
 import {
   useWeather,
-} from "../context/WeatherContext";
+} from "../context/useWeather";
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import Hero from "./Hero";
+const PilotBar = import.meta.env.MODE === "piloto" ? lazy(() => import("./pilot/Panel")) : null;
 import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
+import GuardianCollectionLink from "./guardians/GuardianCollectionLink";
 
 import {
   Theme,
@@ -421,6 +423,7 @@ function HomeLayout() {
       />
 
       <HospesBanner
+        showHelp
         message={
           hospesMessage
         }
@@ -449,6 +452,9 @@ function HomeLayout() {
           )
         }
       />
+
+      {PilotBar && <Suspense fallback={null}><PilotBar home /></Suspense>}
+      <GuardianCollectionLink />
 
       <QuickActionsGrid
         actions={

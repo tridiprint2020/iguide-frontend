@@ -137,6 +137,17 @@ export async function loadPhotoBlob(
   return stored?.blob ?? null;
 }
 
+/** Includes photos embedded by earlier versions and object URLs of unsaved edits. */
+export async function loadEditablePhoto(reference: string): Promise<Blob | null> {
+  if (isStoredPhotoReference(reference)) return loadPhotoBlob(reference);
+  const url = new URL(reference, document.baseURI);
+  if (!["https:", "http:", "blob:"].includes(url.protocol) && !reference.startsWith("data:image/")) return null;
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const blob = await response.blob();
+  return blob.type.startsWith("image/") ? blob : null;
+}
+
 export async function deletePhoto(
   reference: string
 ): Promise<void> {

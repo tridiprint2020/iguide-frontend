@@ -87,7 +87,7 @@ function Home() {
   }
 
   return (
-    <div
+    <div className="guide-home"
       style={{
         position:
           "relative",

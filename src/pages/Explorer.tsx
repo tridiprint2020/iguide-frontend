@@ -32,11 +32,11 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   useWeather,
-} from "../context/WeatherContext";
+} from "../context/useWeather";
 
 import ExplorerCatalog from "../components/ExplorerCatalog";
 

@@ -1,10 +1,12 @@
 import {
+  Images, Users,
   Binoculars,
   Heart,
   House,
   Map,
   CalendarDays,
   UserRound,
+  Sparkles,
 } from "lucide-react";
 
 import type {
@@ -69,7 +71,17 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     icon: UserRound,
     label: "Perfil",
   },
+  {
+    to: "/guardianes",
+    icon: Sparkles,
+    label: "Coleccionables",
+  },
 ];
+
+if (import.meta.env.MODE === "piloto") {
+  NAVIGATION_ITEMS.push({to:"/memory-cards", label:"Memory Cards", icon:Images});
+  NAVIGATION_ITEMS.push({to:"/grupo/", label:"Grupos", icon:Users});
+}
 
 function Sidebar() {
   const location = useLocation();
@@ -87,7 +99,7 @@ function Sidebar() {
         width: "64px",
         zIndex: 1000,
         boxSizing: "border-box",
-        overflow: "hidden",
+        overflowX: "hidden", overflowY: "auto", scrollbarWidth:"none",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",

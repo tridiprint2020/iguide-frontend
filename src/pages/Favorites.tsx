@@ -28,7 +28,7 @@ import {
   getFavoriteReactions,
   loadUserProfile,
   removeFavorite,
-  setFavoriteReaction,
+  toggleFavoriteReaction,
 } from "../data/user";
 
 import type {
@@ -104,7 +104,9 @@ const FILTERS: Array<{
   },
 ];
 
-const REACTION_OPTIONS: FavoriteReaction[] = [
+type Rating = Exclude<FavoriteReaction, "saved">;
+
+const REACTION_OPTIONS: Rating[] = [
   "recommended",
   "loved",
   "must_try",
@@ -222,10 +224,10 @@ function Favorites() {
 
   function updateReaction(
     experienceId: string,
-    reaction: FavoriteReaction
+    reaction: Rating
   ) {
     const updated =
-      setFavoriteReaction(
+      toggleFavoriteReaction(
         experienceId,
         reaction
       );
@@ -435,7 +437,7 @@ function Favorites() {
                     lineHeight: 1.45,
                   }}
                 >
-                  {tx("Lugares que quieres vivir, recomendar o repetir.")}
+                  {tx("Puedes elegir varias reacciones. Toca una activa para quitarla sin borrar el lugar.")}
                 </p>
               </div>
             </div>
@@ -685,6 +687,8 @@ function Favorites() {
                                 <button
                                   key={reaction}
                                   type="button"
+                                  aria-pressed={active}
+                                  aria-label={tx(option.label)}
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     updateReaction(
@@ -717,7 +721,7 @@ function Favorites() {
                                       fontSize: "16px",
                                     }}
                                   >
-                                    {option.icon}
+                                    {active ? "✓ " : ""}{option.icon}
                                   </span>
 
                                   {tx(option.label)}

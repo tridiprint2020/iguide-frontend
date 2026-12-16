@@ -13,7 +13,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 import { tx } from "../../i18n";
 
 export default function ActiveJourneyBubble() {

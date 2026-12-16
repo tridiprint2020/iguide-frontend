@@ -9,7 +9,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 
 import {
   getJourneyStats,
@@ -198,12 +198,7 @@ export function WalkingView() {
           )
         );
 
-  const manualArrivalRadius =
-    journey.experience
-      ?.manualCertificationRadiusMeters ??
-    journey.experience
-      ?.certificationRadiusMeters ??
-    25;
+  const manualArrivalRadius = journey.experience?.certificationRadiusMeters ?? 20;
 
   const canConfirmArrival =
     journey.startedAt !== null &&
@@ -369,7 +364,7 @@ export function WalkingView() {
     }
   }
 
-  function WalkingUI() {
+  function renderWalkingUI() {
     return (
       <div
         style={{
@@ -610,7 +605,7 @@ export function WalkingView() {
                   lineHeight: 1.4,
                 }}
               >
-                {tx("Si el pin comercial está desplazado, confirma tu llegada con la ubicación GPS actual.")}
+                {tx("Si ya llegaste, puedes solicitar otra lectura de tu GPS.")}
               </span>
 
               <button
@@ -673,6 +668,11 @@ export function WalkingView() {
             />
           </section>
 
+          {import.meta.env.MODE === "piloto" && journey.startedAt && (
+            <button type="button" style={secondaryButtonStyle} onClick={() => navigate("/ar")}>
+              {tx("Abrir AR · orientación experimental")}
+            </button>
+          )}
           <button
             type="button"
             onClick={handleShareRoute}
@@ -743,7 +743,7 @@ export function WalkingView() {
 
   switch (journey.screen) {
     case "walking":
-      return <WalkingUI />;
+      return renderWalkingUI();
 
     case "camera":
       return <CameraView />;

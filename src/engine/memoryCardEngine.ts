@@ -40,6 +40,12 @@ function getUserNote(
   return item.note?.trim() ?? "";
 }
 
+export function isArMemoryCardPhoto(data: Pick<MemoryCardData, "photo" | "waypoints">): boolean {
+  return Boolean(data.photo && data.waypoints?.some(item =>
+    item.type === "memory" && item.arCapture === true && item.photo === data.photo
+  ));
+}
+
 export const MemoryCardEngine = {
   build(
     experience: Experience,

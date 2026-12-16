@@ -14,6 +14,10 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
+const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
+const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
+const ExploreTogether = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const ItineraryPage = lazy(() => import("./pages/ItineraryPage"));
@@ -21,6 +25,7 @@ const Hospes = lazy(() => import("./pages/Hospes"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
+const Guardians = lazy(() => import("./pages/Guardians"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyNotice = lazy(() => import("./pages/PrivacyNotice"));
 import {
@@ -33,7 +38,7 @@ import ActiveJourneyBubble from "./components/journey/ActiveJourneyBubble";
 
 import {
   useJourney,
-} from "./context/JourneyContext";
+} from "./context/useJourney";
 import { useLoadPublicPlaceCovers } from "./hooks/usePlaceCover";
 import { privacyContact } from "./data/privacyContact";
 const MerchantPhotos = lazy(() => import("./pages/MerchantPhotos"));
@@ -99,7 +104,7 @@ function JourneyUiCoordinator() {
 
   const showGlobalBubble =
     hasActiveJourney &&
-    !isJourneyRoute;
+    !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar";
 
   return showGlobalBubble
     ? <ActiveJourneyBubble />
@@ -109,6 +114,8 @@ function JourneyUiCoordinator() {
 function App() {
   useLoadPublicPlaceCovers();
   const { pathname } = useLocation();
+  const { journey } = useJourney();
+  const inMission = Boolean(journey.experience && journey.startedAt && ["WALKING","CAMERA_OPEN","POINT_SAVED"].includes(journey.state));
   /*
    * La suscripción global vuelve a renderizar todas las rutas
    * cuando el usuario cambia entre español e inglés.
@@ -121,7 +128,11 @@ function App() {
 
       <Suspense fallback={<p role="status" style={{ padding: 24, color: "white" }}>{t("Cargando…")}</p>}>
       <Routes>
+        {FieldAR && <Route path="/ar" element={inMission ? <FieldAR/> : <Navigate to="/" replace/>} />}
+        {Album && <Route path="/memory-cards" element={<Album/>} />}
+        {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
         <Route path="/admin/locales" element={<MerchantPhotos />} />
+        <Route path="/guardianes" element={<Guardians />} />
         <Route path="/privacidad" element={privacyContact ? <PrivacyNotice /> : <NotFound />} />
         <Route
           path="/"
@@ -185,6 +196,8 @@ function App() {
         />
       </Routes>
       </Suspense>
+      {PilotPanel && pathname !== "/" && !pathname.startsWith("/ar") &&
+        <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
       {privacyContact && pathname !== "/privacidad" && (
         <footer className="privacy-footer">
           <Link to="/privacidad">{t("Aviso de privacidad")}</Link>

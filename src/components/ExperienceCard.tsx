@@ -24,7 +24,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import FavoriteButton from "./FavoriteButton";
 import PlaceCoverImage from "./places/PlaceCoverImage";

@@ -2,6 +2,7 @@ import {
   ArrowRight,
   TrendingUp,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import type {
   HospesMessage,
@@ -29,6 +30,7 @@ type Props = {
   message: HospesMessage;
 
   onAction?: () => void;
+  showHelp?: boolean;
 
   progress?: ProgressData;
 
@@ -51,6 +53,7 @@ function clamp(
 export default function HospesBanner({
   message,
   onAction,
+  showHelp = false,
   progress,
   onProgressClick,
   noriState = "idle",
@@ -176,6 +179,10 @@ export default function HospesBanner({
           <div
             style={{
               marginBottom: "7px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "6px",
 
               color: "#FF3DE8",
 
@@ -191,7 +198,28 @@ export default function HospesBanner({
                 "0 0 12px rgba(255,61,232,0.32)",
             }}
           >
-            {message.title}
+            <span>{message.title}</span>
+            {showHelp && (
+              <Link
+                to="/hospes"
+                aria-label={tx("Ayuda de Hospes")}
+                title={tx("Ayuda de Hospes")}
+                style={{
+                  flex: "0 0 44px",
+                  height: "44px",
+                  display: "grid",
+                  placeItems: "center",
+                  color: "#70EBFF",
+                  borderRadius: "50%",
+                  background: "rgba(0,230,255,0.09)",
+                  boxShadow: "inset 0 0 0 1px rgba(0,230,255,0.35)",
+                  fontSize: "21px",
+                  textDecoration: "none",
+                }}
+              >
+                <span aria-hidden="true">?</span>
+              </Link>
+            )}
           </div>
 
           <div

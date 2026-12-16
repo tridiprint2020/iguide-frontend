@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test:itinerary": "node --experimental-strip-types --test tests/*.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:ar": "node --experimental-strip-types --test scripts/test-ar-*.mjs",
+    "build:pilot": "tsc -b && vite build --mode piloto --outDir dist-piloto",
+    "start:pilot": "node server/local.mjs",
+    "test": "npm run test:itinerary && npm run test:ar"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -20,7 +24,8 @@
     "react-dom": "^19.2.7",
     "react-i18next": "^17.0.11",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,6 +33,7 @@
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.185.4",
     "@vitejs/plugin-react": "^6.0.3",
     "eslint": "^10.6.0",
     "eslint-plugin-react-hooks": "^7.1.1",

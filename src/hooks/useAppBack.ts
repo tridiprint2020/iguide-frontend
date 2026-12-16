@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useJourney } from "../context/JourneyContext";
+import { useJourney } from "../context/useJourney";
 import { getDetailReturnPath } from "../engine/navigationPolicy";
 export function useAppBack() {
   const location = useLocation();

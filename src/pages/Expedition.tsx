@@ -1,3 +1,4 @@
+import { placeCode } from "../engine/memoryPlaceLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
@@ -39,7 +40,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   loadTrack,
@@ -226,31 +227,14 @@ function Expedition() {
       : null;
 
   const currentTrack =
-    isSameExperience
+    isSameExperience && journey.startedAt !== null
       ? {
           experienceId:
             expedition.experienceId,
-          sessionId:
-            persistedTrack
-              ?.sessionId ??
-            String(
-              journey.startedAt ??
-                Date.now()
-            ),
-          startedAt:
-            journey.startedAt ??
-            Date.now(),
-          timeline:
-            journey.timeline,
-          ...(journey.state ===
-          "COMPLETED"
-            ? {
-                completedAt:
-                  persistedTrack
-                    ?.completedAt ??
-                  Date.now(),
-              }
-            : {}),
+          sessionId: persistedTrack?.sessionId ?? String(journey.startedAt),
+          startedAt: journey.startedAt,
+          timeline: journey.timeline,
+          completedAt: persistedTrack?.completedAt,
         }
       : null;
 
@@ -634,6 +618,12 @@ function Expedition() {
             {expedition.title}
           </h1>
 
+          {import.meta.env.MODE === "piloto" && expedition.city === "Huancayo" && expedition.isActive && (
+            <button type="button" className="pilot-shortcut" onClick={() =>
+              navigate("/grupo/?mision=" + encodeURIComponent(placeCode(expedition.experienceId)))}>
+              {tx("Invitar a mi grupo")}
+            </button>
+          )}
           {expedition.description && (
             <p
               style={{

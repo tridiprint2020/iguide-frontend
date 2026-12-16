@@ -1,7 +1,7 @@
+import { JourneyContext } from "./useJourney";
 import {
-  createContext,
-  useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
@@ -20,6 +20,7 @@ import {
   addAbortPoint,
   addMemoryToTrack,
   canCompleteJourney,
+  MEMORY_PHOTO_CHANGED,
   certifyArrivalAtPosition,
   completeTrack,
   createStartPoint,
@@ -30,21 +31,8 @@ import {
 import { locationTracker } from "../engine/locationTracker";
 import { sensoryFeedbackEngine } from "../engine/sensoryFeedbackEngine";
 import { tx } from "../i18n";
-import { useWeather } from "./WeatherContext";
+import { useWeather } from "./useWeather";
 import { authorizeMissionStart } from "../engine/missionStartPolicy";
-
-interface JourneyContextType {
-  journey: ActiveJourney;
-  startWalking: (experience: Experience) => boolean;
-  pauseJourney: () => void;
-  abandonJourney: () => void;
-  resetToHome: () => void;
-  openCamera: () => void;
-  savePoint: (item: TimelineItem) => void;
-  resumeWalking: () => void;
-  confirmArrival: () => Promise<CompletionResult>;
-  completeJourney: () => void;
-}
 
 const defaultJourney: ActiveJourney = {
   state: "IDLE",
@@ -82,9 +70,6 @@ function restoreActiveJourney(): ActiveJourney {
     timeline: track.timeline,
   };
 }
-
-const JourneyContext =
-  createContext<JourneyContextType | undefined>(undefined);
 
 export function JourneyProvider({
   children,
@@ -126,10 +111,10 @@ export function JourneyProvider({
   /**
    * Enciende el seguimiento continuo para una experiencia ya creada.
    */
-  function activateLiveTracking(
+  const activateLiveTracking = useEffectEvent((
     experience: Experience,
     startsNewSegment = false
-  ) {
+  ) => {
     locationTracker.stop();
 
     locationTracker.start(
@@ -144,7 +129,7 @@ export function JourneyProvider({
         startsNewSegment,
       }
     );
-  }
+  });
 
   /**
    * Reanuda el GPS después de:
@@ -244,8 +229,7 @@ export function JourneyProvider({
     locationTracker.stop();
   };
 }, [
-  journey.experience
-    ?.experienceId,
+  journey.experience,
   journey.startedAt,
   journey.state,
 ]);
@@ -276,7 +260,7 @@ export function JourneyProvider({
   const targetExperienceId =
     experience.experienceId;
 
-  let activeExperienceId =
+  const activeExperienceId =
     localStorage.getItem(
       ACTIVE_JOURNEY_KEY
     );
@@ -313,8 +297,6 @@ export function JourneyProvider({
       ACTIVE_JOURNEY_KEY
     );
 
-    activeExperienceId =
-      null;
   }
 
   /*
@@ -494,6 +476,17 @@ export function JourneyProvider({
   /**
    * Guarda una foto o nota como recuerdo persistente.
    */
+  useEffect(() => {
+    function onPhotoChanged(event: Event) {
+      const track = (event as CustomEvent<import("../types/tracking/tracking").ExpeditionTrack>).detail;
+      if (loadTrack(track.experienceId)?.sessionId !== track.sessionId) return;
+      setJourney(prev => prev.experience?.experienceId === track.experienceId &&
+        prev.startedAt === track.startedAt ? { ...prev, timeline: track.timeline } : prev);
+    }
+    window.addEventListener(MEMORY_PHOTO_CHANGED, onPhotoChanged);
+    return () => window.removeEventListener(MEMORY_PHOTO_CHANGED, onPhotoChanged);
+  }, []);
+
   function savePoint(item: TimelineItem) {
     const activeExperience =
       journey.experience;
@@ -510,6 +503,7 @@ export function JourneyProvider({
       lng: item.lng,
       note: item.note,
       photo: item.photo,
+      arCapture: item.arCapture,
     });
 
     const updatedTrack =
@@ -734,10 +728,7 @@ function confirmArrival(): Promise<CompletionResult> {
             certifyArrivalAtPosition(
               activeExperience
                 .experienceId,
-              position.coords
-                .latitude,
-              position.coords
-                .longitude
+              position
             );
 
           if (result.success) {
@@ -763,7 +754,7 @@ function confirmArrival(): Promise<CompletionResult> {
         {
           enableHighAccuracy:
             true,
-          maximumAge: 3000,
+          maximumAge: 0,
           timeout: 15000,
         }
       );
@@ -880,16 +871,4 @@ function confirmArrival(): Promise<CompletionResult> {
       {children}
     </JourneyContext.Provider>
   );
-}
-
-export function useJourney() {
-  const context = useContext(JourneyContext);
-
-  if (!context) {
-    throw new Error(
-      "useJourney debe utilizarse dentro de JourneyProvider"
-    );
-  }
-
-  return context;
 }

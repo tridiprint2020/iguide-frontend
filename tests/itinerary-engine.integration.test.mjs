@@ -1444,3 +1444,29 @@ test("Salesiano sin horario confirmado queda informativo y no declara entrada gr
   assert.equal(plan.stops.length, 0);
   assert.equal(plan.exclusions[0].explanation.reasonCode, "schedule-unverified");
 });
+
+function rainyLunch(date, places, endMinutes = 17 * 60) {
+  return buildItineraryPlan({ profile, location: {latitude:-12.067,longitude:-75.209},
+    answers: { selectedDate:date, selectedHour:12, endMinutes, priorities:["gastronomy","culture"], transport:"walking" } },
+    {experiences:places,forecast:{...forecast,date,periods:undefined,condition:"rain",precipitationProbability:70}});
+}
+test("PLAN · si caben un almuerzo y una visita cultural, invertir el catálogo conserva ambos", () => {
+  const byId = id => catalog.find(p=>p.experienceId===id);
+  const lunch=byId("RES-0001"), cafe=byId("CAF-0001");
+  const museum={...byId("MUS-0001"), title:"Museo de prueba", experienceId:"MUS-TEST", environment:"indoor",openingHours:"09:00-17:00"};
+  for (const list of [[lunch,cafe,museum], [lunch,museum,cafe], [cafe,museum,lunch]]) {
+    const plan = rainyLunch("2026-12-13",list);
+    assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001","MUS-TEST"]);
+    assert.ok(plan.stops[0].endMinutes + plan.stops[1].travelMinutes <= plan.stops[1].startMinutes);
+  }
+  const short=rainyLunch("2026-12-13",[lunch,cafe,museum],13*60+15);
+  assert.equal(short.stops.length,1);
+  assert.ok(short.stops[0].endMinutes <= 13*60+15);
+});
+test("PLAN · domingo de lluvia sin cultura disponible no se rellena con dos comidas",()=>{
+  const plan=rainyLunch("2026-12-13",catalog);
+  assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001"]);
+  for(const id of ["MUS-0001","MUS-0002","CAF-0103"])assert.ok(plan.exclusions.some(e=>e.experienceId===id));
+  const monday=rainyLunch("2026-12-14",catalog);
+  assert.deepEqual(monday.stops.map(s=>s.experience.experienceId),["RES-0001","CAF-0103"]);
+});
