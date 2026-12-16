@@ -670,13 +670,13 @@ function Expedition() {
           <PlaceCoverImage place={expedition} matchPublishedFrame style={{ margin: "12px 0" }} />
 
           {localDraft && <aside className="pilot-draft-notice">
-            <small>Borrador de esta PC · {localDraft.promotion ? "Publicidad de ejemplo" : "Vista privada"}</small>
+            <small>{tx("Borrador de esta PC")} · {localDraft.promotion ? tx("Publicidad de ejemplo") : tx("Vista privada")}</small>
             {localDraft.address && <p>{localDraft.address}</p>}
             {localDraft.promotion && <>
               <strong>{localDraft.promotion.gift}</strong>
-              <p>{localDraft.promotion.condition} · Sin valor de canje.</p>
+              <p>{localDraft.promotion.condition} · {tx("Sin valor de canje.")}</p>
             </>}
-            <a href={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>Editar borrador →</a>
+            <a href={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>{tx("Editar borrador")} →</a>
           </aside>}
 
           {huarique && (
