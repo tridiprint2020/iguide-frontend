@@ -662,7 +662,6 @@ const en: Record<string, string> = {
   "Editar borrador": "Edit draft",
   "Iniciar": "Start",
   "Reemplazar": "Replace",
-  "¿Necesitas algo más específico?": "Do you need something more specific?",
   "Preguntar a Hospes": "Ask Hospes",
   "Restaurante": "Restaurant",
   "Museo": "Museum",
