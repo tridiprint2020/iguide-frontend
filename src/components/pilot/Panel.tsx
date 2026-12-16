@@ -19,7 +19,7 @@ export default function Panel({home=false}:{home?:boolean}){
     </div>
     <div className="pilot-bar-row">
       {home && <Link to="/memory-cards">{en ? "My memories" : "Mis recuerdos"}</Link>}
-      <Link to="/comentarios" state={{screen:screenKey(pathname.split("/")[1]||"inicio")}}>
+      <Link to={"/comentarios?pantalla="+screenKey(pathname.split("/")[1]||"inicio")}>
         <MessageCircle size={17} aria-hidden />{en ? "Feedback & complaints" : "Sugerencias y quejas"}
       </Link>
       {home && <details className="group-info"><summary>{en?"Group missions":"Misiones en grupo"}</summary>

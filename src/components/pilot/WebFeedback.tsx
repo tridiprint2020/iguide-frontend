@@ -9,8 +9,10 @@ import "./pilot.css";
 export default function WebFeedback(){
   const en = getAppLanguage()==="en";
   const tr=(es:string,english:string)=>en?english:es;
-  const route=useLocation().state?.screen;
-  const from=reportScreen(typeof route==="string" ? route : "", en);
+  // La pantalla viaja en la dirección para que una recarga no la pierda.
+  // reportScreen solo acepta nombres conocidos; cualquier otro valor es «Otra pantalla».
+  const route=new URLSearchParams(useLocation().search).get("pantalla")??"";
+  const from=reportScreen(route, en);
   const [kind,choose]=useState("error");
   const [message,write]=useState("");
   const [result,setResult]=useState("");
