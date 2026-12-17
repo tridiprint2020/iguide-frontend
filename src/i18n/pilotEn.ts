@@ -26,6 +26,7 @@ const pilotEn: Record<string,string> = {
   "Reducir figura": "Make figure smaller",
   "Agrandar figura": "Make figure larger",
   "Tamaño de la figura": "Figure size",
+  "Foto completa": "Full photo",
   "Descargar foto": "Download photo",
   "Elegir foto": "Choose photo",
   "Tomar foto": "Take photo",
