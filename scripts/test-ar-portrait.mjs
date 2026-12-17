@@ -110,14 +110,14 @@ test("Toda Foto AR lleva el logo de I.GUIDE en la esquina contraria a la figura"
   const brand = { image: logo, width: 520, height: 305 };
   log.length = 0;
   await composePortrait(frame, figure, initialPose, brand); // figura a la derecha
-  // lado corto 1080 · logo 281×165 · relleno 22 · margen 32 · pastilla 325×209
+  // lado corto 1080 · logo 216×127 · relleno 17 · margen 32 · pastilla 250×161
   assert.deepEqual(log.slice(2), [
-    ["save"], ["style","rgba(20,20,20,.42)"], ["round",32,1199,325,209,33], ["fill"],
-    ["draw",logo,54,1221,281,165], ["restore"],
+    ["save"], ["style","rgba(20,20,20,.42)"], ["round",32,1247,250,161,25.5], ["fill"],
+    ["draw",logo,49,1264,216,127], ["restore"],
   ]);
   log.length = 0;
   await composePortrait(frame, figure, { x:.2, y:.7, size:.4 }, brand); // figura a la izquierda
-  assert.deepEqual(log.find(c=>c[0]==="draw"&&c[1]===logo), ["draw",logo,745,1221,281,165]);
+  assert.deepEqual(log.find(c=>c[0]==="draw"&&c[1]===logo), ["draw",logo,815,1264,216,127]);
   log.length = 0;
   await composePortrait(frame, figure, initialPose); // sin imagen de marca, la foto se guarda igual
   assert.equal(log.some(c=>c[0]==="save"), false);

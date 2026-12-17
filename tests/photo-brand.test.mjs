@@ -9,7 +9,7 @@ test("La marca mide lo mismo en vertical, horizontal y cuadrada, y nunca sale de
     for (const side of ["left","right"]) {
       const {box,logo}=brandRect(w,h,brand,side);
       const short=Math.min(w,h);
-      assert.equal(logo.width,Math.round(short*.26));
+      assert.equal(logo.width,Math.round(short*.20));
       assert.ok(box.x>=0 && box.y>=0 && box.x+box.width<=w && box.y+box.height<=h,`${w}x${h} ${side}`);
       assert.ok(Math.abs(logo.width/logo.height-520/305)<.02);
     }

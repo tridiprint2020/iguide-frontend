@@ -5,7 +5,7 @@ export type Brand = { image: CanvasImageSource; width: number; height: number };
 type Ctx = Pick<CanvasRenderingContext2D, "save" | "restore" | "fillStyle" | "beginPath" | "fill" | "drawImage" | "fillRect"> &
   Partial<Pick<CanvasRenderingContext2D, "roundRect">>;
 
-export const brandShare = .26;   // ancho del logo / lado corto de la foto
+export const brandShare = .20;   // ancho del logo / lado corto de la foto
 export const brandPad = .08;     // relleno de la pastilla / ancho del logo
 export const brandMargin = .03;  // distancia al borde / lado corto
 export const brandRadius = 1.5;  // radio / relleno
