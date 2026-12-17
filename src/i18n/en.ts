@@ -4,6 +4,7 @@
  * allowing the whole interface to share one central dictionary.
  */
 const en: Record<string, string> = {
+  "Sugerencias y quejas": "Feedback and complaints",
   "Guardianes": "Guardians",
   "Coleccionables": "Collectibles",
   "Mis coleccionables": "My collectibles",

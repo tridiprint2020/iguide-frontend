@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import {
+  Link,
   useNavigate,
   useParams,
 } from "react-router-dom";
@@ -676,7 +677,8 @@ function Expedition() {
               <strong>{localDraft.promotion.gift}</strong>
               <p>{localDraft.promotion.condition} · {tx("Sin valor de canje.")}</p>
             </>}
-            <a href={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>{tx("Editar borrador")} →</a>
+            <Link to={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>{tx("Editar borrador")} →</Link>
+            <Link to="/admin/piloto">{tx("Sugerencias y quejas")} →</Link>
           </aside>}
 
           {huarique && (

@@ -8,7 +8,7 @@ import {arrivalRadius,getMissionArrivalPoint} from "../engine/missionArrival";
 import {figureForMission} from "../engine/arCollection";
 import {assertPhotoInput,incorporatedPlaceCover} from "../engine/placeCoverContract";
 import {compressPhotoFile} from "../engine/photoProcessing";
-import {parseSpot,readDraft,saveDraft,validateDraft,type PlaceDraft,type Spot} from "../engine/pilotDraft";
+import {editableHours,parseSpot,readDraft,saveDraft,validateDraft,type PlaceDraft,type Spot} from "../engine/pilotDraft";
 import type {Experience} from "../types/experience/experience";
 import Inbox from "../components/pilot/Inbox";
 import {downloadJson, Locked, normalize, owner, remember, sessionToken, shortCode} from "../components/pilot/owner";
@@ -56,13 +56,17 @@ function Editor({place}:{place:Experience}) {
   const source=originalPlace(id)!;
   const base=getMissionArrivalPoint(source);
   const [previous]=useState(()=>readDraft(id));
+  const [title,setTitle]=useState(previous?.title??source.title);
+  const [description,setDescription]=useState(previous?.description??source.description);
+  const originalHours=editableHours(source);
+  const [hours,setHours]=useState(()=>editableHours(place));
   const [lat,setLat]=useState(()=>format(previous?.pin?.latitude??base.latitude));
   const [lng,setLng]=useState(()=>format(previous?.pin?.longitude??base.longitude));
   const [address,setAddress]=useState(previous?.address??source.address??"");
   const [photo,setPhoto]=useState(previous?.photo);
   const [rights,setRights]=useState(Boolean(previous?.photo));
-  const [gift,setGift]=useState(previous?.promotion?.gift??(id==="RES-0003"?"Una bebida de la casa":""));
-  const [condition,setCondition]=useState(previous?.promotion?.condition??(id==="RES-0003"?"Con la compra de una pizza familiar":""));
+  const [gift,setGift]=useState(previous?.promotion?.gift??"");
+  const [condition,setCondition]=useState(previous?.promotion?.condition??"");
   const [showAd,setShowAd]=useState(Boolean(previous?.promotion));
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
@@ -82,6 +86,9 @@ function Editor({place}:{place:Experience}) {
     if (photo&&!rights)throw Error("Confirma el permiso para usar la foto.");
     const moved=lat!==format(base.latitude)||lng!==format(base.longitude);
     const draft=validateDraft({
+      title:title!==source.title?title:undefined,
+      description:description!==source.description?description:undefined,
+      hours:JSON.stringify(hours)!==JSON.stringify(originalHours)?hours:undefined,
       pin:moved?pin:undefined,
       address:address.trim()!==source.address && address.trim()?address.trim():undefined,
       photo,
@@ -117,16 +124,35 @@ function Editor({place}:{place:Experience}) {
   }
   function download(){
     try{
-      const data={id,title:place.title,version:import.meta.env.VITE_PILOT_REVISION,status:"borrador",changes:asDraft()};
-      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-      const link=document.createElement("a");link.download="IGUIDE_"+id+"_borrador.json";link.href=url;link.click();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      const data={id,title:source.title,version:revision,status:"borrador",changes:asDraft()};
+      downloadJson(id+"_borrador",data);
       setNotice("Archivo preparado. Consérvalo para revisar los cambios antes de publicarlos.");
       setError("");
     }catch(e){fail(e)}
   }
 
   return <form onSubmit={e=>{e.preventDefault();apply()}} onChange={()=>{setNotice("");setError("");confirm(false)}}>
+    <section className="studio-details">
+      <h2><Store/> Datos de la ficha</h2>
+      <p>Prueba cambios en este navegador. Para revisarlos antes de publicarlos, usa «Exportar borrador».</p>
+      <div className="studio-grid">
+        <div>
+          <label>Nombre del lugar<input name="title" maxLength={100} required value={title} onChange={e=>setTitle(e.target.value)}/></label>
+        <label>Dirección de referencia<input name="address" value={address} maxLength={130} placeholder="Calle, número y distrito" onChange={e=>setAddress(e.target.value)}/></label>
+        </div>
+        <label>Descripción<textarea name="description" rows={4} value={description} maxLength={600} onChange={e=>setDescription(e.target.value)}/></label>
+      </div>
+      {hours.length>0&&<details className="studio-hours">
+        <summary>Horarios · {hours.map(h=>h.opensAt+"–"+h.closesAt).join(" / ")}</summary>
+        <p>Se conservan los días de atención. Un cierre anterior a la apertura corresponde al día siguiente.</p>
+        {hours.map(({label,opensAt,closesAt},i)=><div className="studio-shift" key={label+i}>
+          <strong>{label}</strong>
+          <label>Abre<input type="time" required value={opensAt} onChange={e=>setHours(hours.map((h,k)=>i===k?{...h,opensAt:e.target.value}:h))}/></label>
+          <label>Cierra<input type="time" required value={closesAt} onChange={e=>setHours(hours.map((h,k)=>i===k?{...h,closesAt:e.target.value}:h))}/></label>
+        </div>)}
+        <button className="subtle" type="button" onClick={()=>setHours(originalHours)}>Recuperar horarios originales</button>
+      </details>}
+    </section>
     <div className="studio-grid">
       <section>
         <h2><MapPin/> {figure?"Punto de "+figure.name:"Punto de llegada"}</h2>
@@ -141,12 +167,13 @@ function Editor({place}:{place:Experience}) {
           <label>Longitud<input value={lng} maxLength={22} onChange={e=>setLng(e.target.value)}/></label>
         </div>
         <button type="button" className="subtle" onClick={()=>setPin(base)}><RotateCcw size={15}/> Recuperar punto original</button>
-        <label>Dirección de referencia<input value={address} maxLength={130} placeholder="Calle, número y distrito" onChange={e=>setAddress(e.target.value)}/></label>
+
         {figure&&<p>Comprueba el lugar en persona. El GPS no puede fijar la figura en una pared o un objeto exacto.</p>}
       </section>
       <section>
         <h2><ImagePlus/> Portada</h2>
         {image?<img src={image} alt={"Portada de "+place.title}/>:<div className="studio-blank"><Store size={34}/>Añade una foto del local</div>}
+        <p>Solo dos fichas con fotos de prueba a la vez. Exporta tus cambios antes de restaurar la ficha.</p>
         <label>Foto JPG, PNG o WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.target.value=""}}/></label>
         {photo && <>
           <label className="toggle"><input type="checkbox" checked={rights} onChange={e=>setRights(e.target.checked)}/>Tengo permiso para usar esta foto.</label>
@@ -154,6 +181,7 @@ function Editor({place}:{place:Experience}) {
         </>}
         {commercial && <>
           <h2><Gift/> Beneficio para visitantes</h2>
+          <button type="button" className="subtle" onClick={()=>{setGift("Una bebida de la casa");setCondition("Con la compra de un plato principal")}}>Usar ejemplo de canje</button>
           <label>Premio<input maxLength={130} placeholder="Ejemplo, una bebida" value={gift} onChange={e=>setGift(e.target.value)}/></label>
           <label>Condición<input maxLength={130} placeholder="Ejemplo, con un almuerzo" value={condition} onChange={e=>setCondition(e.target.value)}/></label>
           <label className="toggle"><input type="checkbox" checked={showAd} onChange={e=>setShowAd(e.target.checked)}/>Mostrar publicidad de ejemplo en la ficha local</label>

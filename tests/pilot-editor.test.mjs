@@ -62,3 +62,24 @@ test("Los borradores con foto tienen tope para no llenar el espacio de misiones 
   assert.doesNotThrow(()=>assertPhotoRoom("C",null,two));
   assert.doesNotThrow(()=>assertPhotoRoom("C",{photo},fake([withPhoto("A")])));
 });
+
+test("Se corrigen textos y horas de un local conservando sus turnos, días y restricciones",()=>{
+  const source={title:"Original",type:"cafe",description:"Texto",slug:"cafe",weeklySchedule:{days:[1,2],opensAt:"08:00",closesAt:"16:00",
+    closedOnHolidays:true,additionalPeriods:[{days:[5],opensAt:"09:00",closesAt:"18:00"}]}};
+  const draft=validateDraft({title:" Nuevo ",description:" Nuevo texto ",slug:"otro",
+    hours:[{opensAt:"07:45",closesAt:"16:15",days:[0],closedOnHolidays:false},{opensAt:"08:30",closesAt:"17:30"}]});
+  const copy=applyDraft(source,draft);
+  assert.equal(copy.title,"Nuevo");assert.equal(copy.description,"Nuevo texto");assert.equal(copy.slug,"cafe");
+  assert.deepEqual(copy.weeklySchedule,{days:[1,2],opensAt:"07:45",closesAt:"16:15",closedOnHolidays:true,
+    additionalPeriods:[{days:[5],opensAt:"08:30",closesAt:"17:30"}]});
+  assert.equal(source.weeklySchedule.additionalPeriods[0].opensAt,"09:00");
+  const local={type:"restaurant",openingHours:"09:00-21:00"};
+  assert.equal(applyDraft(local,validateDraft({hours:[{opensAt:"10:00",closesAt:"00:00"}]})).openingHours,"10:00-00:00");
+  assert.equal(applyDraft(local,draft).openingHours,local.openingHours);
+  assert.equal(applyDraft({...local,type:"expedition"},draft).openingHours,local.openingHours);
+});
+test("El editor filtra textos vacíos, horas imposibles e intentos de cambiar políticas",()=>{
+  for(const data of [{title:" "},{title:"a".repeat(101)},{description:" "},{description:"a".repeat(601)},
+    {hours:[]},{hours:[{opensAt:"25:90",closesAt:"18:00"}]},{hours:[{opensAt:"11:00",closesAt:"11:00"}]}])assert.throws(()=>validateDraft(data));
+  assert.deepEqual(validateDraft({slug:"otro",operationalVerification:{},weeklySchedule:{},type:"bar",title:"  Local  "}),{title:"Local"});
+});

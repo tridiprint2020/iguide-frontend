@@ -1,7 +1,29 @@
 import type { Experience } from "../types/experience/experience";
 
 export type Spot = { latitude: number; longitude: number };
+export type Hours={opensAt:string;closesAt:string};
+const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const cleanTime=(v:string)=>v==="24:00"?"00:00":v;
+export function editableHours(place:Experience) {
+  if(!["restaurant","cafe","bar","nightclub","craft","hotel","museum"].includes(place.type))return [];
+  const weekly="weeklySchedule" in place && place.weeklySchedule;
+  if(weekly){
+    const names=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+    return [weekly,...(weekly.additionalPeriods??[])].map(p=>({
+      label:p.days.map(d=>names[d]).join(" · "),opensAt:p.opensAt,closesAt:cleanTime(p.closesAt)
+    }));
+  }
+  if("openingHours" in place && typeof place.openingHours==="string"){
+    const [opensAt,close]=place.openingHours.split("-");
+    const closesAt=cleanTime(close);
+    if(clock.test(opensAt)&&clock.test(closesAt))return [{label:"Horario habitual",opensAt,closesAt}];
+  }
+  return [];
+}
 export type PlaceDraft = {
+  title?:string;
+  description?:string;
+  hours?:Hours[];
   pin?: Spot;
   photo?: string;
   address?: string;
@@ -30,6 +52,23 @@ export function validateDraft(value: unknown): PlaceDraft {
        !/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(source.photo)) throw Error("La foto no es válida o pesa demasiado.");
     draft.photo=source.photo;
   }
+  if(source.hours!==undefined){
+    if(!Array.isArray(source.hours)||source.hours.length<1||source.hours.length>7)throw Error("Revisa los turnos.");
+    draft.hours=source.hours.map(h=>{
+      if(!h||typeof h.opensAt!=="string"||typeof h.closesAt!=="string"||
+        !clock.test(h.opensAt)||!clock.test(h.closesAt)||h.opensAt===h.closesAt)
+        throw Error("Revisa la apertura y el cierre de cada turno.");
+      return {opensAt:h.opensAt,closesAt:h.closesAt};
+    });
+  }
+  if(source.title!==undefined){
+    if(typeof source.title!=="string"||!source.title.trim()||source.title.length>100)throw Error("Escribe un nombre de hasta 100 caracteres.");
+    draft.title=source.title.trim();
+  }
+  if(source.description!==undefined){
+    if(typeof source.description!=="string"||!source.description.trim()||source.description.length>600)throw Error("Escribe una descripción de hasta 600 caracteres.");
+    draft.description=source.description.trim();
+  }
   const field=(s:string)=>{
     if(typeof s!=="string"||!s.trim()||s.length>130)throw Error("Completa el texto con un máximo de 130 caracteres.");
     return s.trim();
@@ -41,7 +80,14 @@ export function validateDraft(value: unknown): PlaceDraft {
 
 export function applyDraft(place: Experience, draft: PlaceDraft): Experience {
   const pin=draft.pin;
-  return {...place,
+  const hours=draft.hours;
+  const schedule=hours&&hours.length===editableHours(place).length&&hours.length?
+    "weeklySchedule" in place && place.weeklySchedule?
+      {weeklySchedule:{...place.weeklySchedule,...hours[0],additionalPeriods:place.weeklySchedule.additionalPeriods?.map((p,i)=>({...p,...hours[i+1]}))}}:
+      {openingHours:hours[0].opensAt+"-"+hours[0].closesAt}:{};
+  return {...place,...schedule,
+    ...(draft.title?{title:draft.title}:{}),
+    ...(draft.description?{description:draft.description}:{}),
     ...(pin ? {...pin, arrivalLatitude:pin.latitude, arrivalLongitude:pin.longitude} : {}),
     ...(draft.address ? {address:draft.address} : {}),
     ...(draft.photo ? {image:draft.photo, coverImage:draft.photo} : {}),

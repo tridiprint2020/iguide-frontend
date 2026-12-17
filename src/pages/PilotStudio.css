@@ -81,3 +81,10 @@
   .studio-tabs button{gap:6px;padding:9px 5px;font-size:14px}
   .studio-tabs svg {display:none}
 }
+.studio-details .studio-grid{margin:4px 0 12px}
+.studio-hours summary{cursor:pointer;min-height:44px;align-content:center;color:var(--nav-cyan);font-weight:700}
+.studio-shift{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 155px 155px;align-items:center;padding-bottom:12px}
+.studio-shift label{margin:0}
+.studio-details input[type=time]{min-width:0}
+.studio-details textarea{margin-bottom:0}
+@media(max-width:600px){.studio-shift{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-shift strong{grid-column:1/-1}}
