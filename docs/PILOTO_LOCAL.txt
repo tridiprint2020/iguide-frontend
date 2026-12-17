@@ -46,6 +46,31 @@ informe se admite una sola vez. Los casos nuevos están arriba. «Actualizar»
 recoge nuevos avisos de esta instalación. Busca por nombre, versión o código.
 Si recibes la misma consulta dos veces, busca su código antes de editar.
 
+CÓMO SABER QUÉ FUNCIONÓ EN LA PRUEBA
+
+1. Antes de explorar, el visitante puede activar «Contar mi prueba» en
+   Inicio → ¿Qué puedo probar? El conteo está apagado al empezar.
+2. Al terminar, pulsa «Mi prueba» o «Opinar» → «Mi prueba». Elige su
+   función favorita y la facilidad de uso. Escribir un comentario es opcional.
+   Solo si marca «Incluir mi actividad y lugares» se añaden al mensaje
+   las funciones y códigos de las fichas, inicios y llegadas registrados.
+   WhatsApp muestra su número al enviar. El informe puede revelar destinos.
+3. Pega el mensaje recibido en Sugerencias. En «Resultados» elige la
+   versión. El primer lugar de la tabla se ordena por llegadas compartidas.
+   Una vista de la ficha o un inicio sin llegada quedan en columnas separadas.
+   Una misma prueba suma una vez por lugar y etapa, con un máximo de diez
+   lugares por etapa. Son informes voluntarios que pueden editarse en el chat.
+   No permiten verificar personas, ventas ni premios.
+4. Si hay comentarios, abre «Qué revisar primero» para llegar a los casos
+   pendientes por pantalla. Los informes sin texto van solo a Resultados.
+   «Exportar totales» genera un JSON con los conteos y lugares, sin mensajes,
+   nombres de participantes, coordenadas, recorridos ni códigos de informe.
+5. El conteo se guarda solo en la sesión de esa pestaña y versión. Al acabar,
+   pulsa «Detener y borrar» en Inicio. Esto no borra los informes enviados.
+   Para otra prueba, vuelve a activar el conteo. Evita reutilizar una sesión
+   entre participantes. Si el mensaje cambia con el mismo código de prueba
+   la bandeja conserva la primera copia.
+
 «Exportar pendientes» reúne los mensajes abiertos para la revisión técnica.
 «Locales y destinos» reúne las fichas. Busca por nombre, dirección, código o
 guardián. Prueba los cambios, marca «Solo editadas» y «Exportar cambios».
