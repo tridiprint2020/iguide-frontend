@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {Circle,CircleMarker,MapContainer,TileLayer,useMap,useMapEvents} from "react-leaflet";
-import {ArrowLeft, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store} from "lucide-react";
+import {ArrowLeft, Lock, KeyRound, MessageSquareText, Pencil, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store} from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import {catalog,originalPlace} from "../data/catalog";
 import {arrivalRadius,getMissionArrivalPoint} from "../engine/missionArrival";
@@ -10,6 +10,9 @@ import {assertPhotoInput,incorporatedPlaceCover} from "../engine/placeCoverContr
 import {compressPhotoFile} from "../engine/photoProcessing";
 import {parseSpot,readDraft,saveDraft,validateDraft,type PlaceDraft,type Spot} from "../engine/pilotDraft";
 import type {Experience} from "../types/experience/experience";
+import Inbox from "../components/pilot/Inbox";
+import {downloadJson, Locked, normalize, owner, remember, sessionToken, shortCode} from "../components/pilot/owner";
+import type {Ticket} from "../components/pilot/reportScreen";
 import "./PilotStudio.css";
 
 const venues=[...catalog].sort((a,b)=>a.title.localeCompare(b.title,"es"));
@@ -170,17 +173,128 @@ function Editor({place}:{place:Experience}) {
   </form>;
 }
 
+const revision=import.meta.env.VITE_PILOT_REVISION;
+const records=()=>venues.map(p=>({place:p,changes:readDraft(p.experienceId),figure:figureForMission(p.experienceId)?.name}));
+
+function Places({select}:{select:(id:string)=>void}){
+  const [query,search]=useState("");
+  const [onlyDrafts,filter]=useState(false);
+  const [rows]=useState(records);
+  const drafts=rows.filter(r=>r.changes);
+  const visible=rows.filter(({place,figure,changes})=>
+    (!onlyDrafts||changes)&&normalize([place.title,place.address,place.experienceId,place.city,figure].join(" ")).includes(normalize(query)));
+  function exportAll(){
+    downloadJson("cambios_"+revision,{revision,status:"borradores locales",lugares:drafts.map(({place,changes})=>({
+      id:place.experienceId,original:originalPlace(place.experienceId)?.title,changes
+    }))});
+  }
+  return <div className="studio-places">
+    <p>Elige la ficha, prueba el cambio y exporta tus borradores para revisión. Permanecen en este navegador y la web sigue igual.</p>
+    <div className="studio-tools">
+      <input type="search" placeholder="Nombre, guardián o dirección" aria-label="Buscar local" value={query} onChange={e=>search(e.target.value)}/>
+      <label className="toggle"><input type="checkbox" checked={onlyDrafts} onChange={e=>filter(e.target.checked)}/>Solo editadas ({drafts.length})</label>
+      <button type="button" className="subtle" disabled={!drafts.length} onClick={exportAll}><Download size={16}/>Exportar cambios</button>
+    </div>
+    <p>{visible.length} fichas · {drafts.filter(r=>r.changes?.photo).length} de 2 fotos de prueba en uso</p>
+    <div className="studio-list">
+      {visible.map(({place:p,changes,figure})=><button className="subtle" type="button" key={p.experienceId} onClick={()=>select(p.experienceId)}>
+        <div><strong>{display(p.title)}</strong>{changes&&<small> · Editada</small>}<span>{[p.city,figure,p.experienceId].filter(Boolean).join(" · ")}</span></div>
+        <Pencil size={17}/>
+      </button>)}
+    </div>
+    {visible.length===0&&<p>Cambia la búsqueda o desmarca «Solo editadas».</p>}
+  </div>;
+}
+
+type Queue={items:Ticket[];skipped:number};
+type Desk={token:string;queue:Queue};
+
 export default function PilotStudio(){
-  const selected=new URLSearchParams(location.search).get("lugar")??"RES-0003";
-  const [id,select]=useState(selected);
-  const active=venues.find(p=>p.experienceId===id)??venues[0];
+  const [entry]=useState(()=>new URLSearchParams(location.search).get("lugar"));
+  const [activeId,select]=useState(entry);
+  const active=venues.find(p=>p.experienceId===activeId);
+  const [source,setSource]=useState<Ticket>();
+  const [places,tab]=useState(!!active);
+  const [error,showError]=useState("");
+  const [desk,setDesk]=useState<Desk>();
+  const [pin,setPin]=useState("");
+  const [busy,setBusy]=useState(()=>!!sessionToken());
+  function clear(){
+    remember("");setDesk(undefined);setPin("");showError("");setSource(undefined);select(null);tab(false);
+  }
+  function problem(e:unknown){
+    if(e instanceof Locked)clear();
+    showError(e instanceof Error?e.message:e?"Inténtalo otra vez.":"");
+  }
+  useEffect(()=>{
+    const token=sessionToken();
+    if(!token)return;
+    let live=true;
+    owner.list(token).then(queue=>{if(live)setDesk({token,queue})})
+      .catch(e=>{if(live){remember("");showError(e instanceof Error?e.message:"Vuelve a iniciar sesión.")}}).finally(()=>{if(live)setBusy(false)});
+    return ()=>{live=false};
+  },[]);
+  async function enter(){
+    if(busy||pin.length!==6)return;
+    setBusy(true);showError("");
+    try{
+      const token=await owner.login(pin);
+      const queue=await owner.list(token);
+      remember(token);setDesk({token,queue});
+    }catch(e){showError(e instanceof Error?e.message:"Revisa el código.")}finally{setBusy(false);setPin("")}
+  }
+  const token=desk?.token;
+  function lock(){
+    clear();
+    if(token)void owner.logout(token).catch(()=>{});
+  }
+  function screen(local:boolean){
+    tab(local);select(null);setSource(undefined);showError("");
+    window.scrollTo(0,0);
+  }
+  function edit(id:string,ticket?:Ticket){
+    select(id);setSource(ticket);showError("");window.scrollTo(0,0);
+  }
+  const pending=desk?.queue.items.filter(t=>t.phase!=="done").length;
   return <main className="pilot-studio">
-    <header><Link to="/"><ArrowLeft size={18}/> Inicio</Link><b>I.GUIDE · SOLO EN ESTA PC</b></header>
-    <h1>Administrar prueba</h1>
-    <p>Los cambios quedan en este navegador. Usa «Probar en esta PC» para verlos o «Exportar borrador» para guardarlos en un archivo antes de cambiar de lugar.</p>
-    <label>Local o destino<select value={active.experienceId} onChange={e=>select(e.target.value)}>
-      {venues.map(p=><option key={p.experienceId} value={p.experienceId}>{display(p.title)}{figureForMission(p.experienceId)?" · "+figureForMission(p.experienceId)?.name:""}{readDraft(p.experienceId)?" · editado":""}</option>)}
-    </select></label>
-    <Editor key={active.experienceId} place={active}/>
+    <header><Link to="/"><ArrowLeft size={18}/> Inicio</Link><b>I.GUIDE · SOLO EN ESTA PC · {revision}</b>
+      {desk&&<button className="subtle" type="button" onClick={lock}><Lock size={16}/>Bloquear</button>}
+    </header>
+    {!desk?<section className="studio-login">
+      <KeyRound size={28}/>
+      <h1>Administrar prueba</h1>
+      <p>Revisa sugerencias y corrige fichas en esta computadora. Busca el código de seis cifras en la ventana de INICIAR.cmd.</p>
+      <form onSubmit={e=>{e.preventDefault();void enter()}} autoComplete="off">
+        <label>Código privado<input type="password" autoComplete="off" inputMode="numeric" required maxLength={6} value={pin}
+          onChange={e=>setPin(e.target.value.replace(/\D/g,""))} placeholder="••••••"/></label>
+        {error&&<p role="alert">{error}</p>}
+        <button type="submit" disabled={busy||pin.length!==6}>{busy?"Comprobando…":"Entrar"}</button>
+      </form>
+      <p>El código cambia al reiniciar. Bloquea el panel antes de prestar tu PC.</p>
+    </section>:<>
+      <h1>{active?display(active.title):"Administrar prueba"}</h1>
+      {active?<div>
+        <div className="studio-tools">
+          <button type="button" className="subtle" onClick={()=>screen(places)}><ArrowLeft size={16}/>{places?"Locales y destinos":"Sugerencias"}</button>
+          <span>{active.experienceId} · Borrador local</span>
+        </div>
+        {source&&<section className="studio-origin"><strong>#IG-{shortCode(source.id)}</strong> · {source.message}</section>}
+        <Editor key={active.experienceId} place={active}/>
+      </div>:<>
+        <nav className="studio-tabs" aria-label="Administrar">
+          <button type="button" aria-pressed={!places} onClick={()=>screen(false)}><MessageSquareText size={19}/>Sugerencias {pending?("("+pending+")"):""}</button>
+          <button type="button" aria-pressed={places} onClick={()=>screen(true)}><Store size={19}/>Locales y destinos</button>
+        </nav>
+        {places?<Places select={edit}/>:<>
+          <p>Corrige la ficha y comprueba el resultado antes de marcar el caso como resuelto.</p>
+          {desk.queue.skipped>0&&<p role="alert">Archivos sin leer en datos-privados · {desk.queue.skipped}. Conserva una copia para revisarlos.</p>}
+          <Inbox token={desk.token} items={desk.queue.items} error={error} onError={problem}
+            reload={async()=>{const queue=await owner.list(desk.token);setDesk(old=>old?.token===desk.token?{...old,queue}:old)}}
+            update={changed=>setDesk(old=>old?.token===desk.token?{...old,queue:{...old.queue,
+              items:old.queue.items.map(t=>t.id===changed.id?changed:t)}}:old)}
+            edit={t=>{if(t.place)edit(t.place,t)}}/>
+        </>}
+      </>}
+    </>}
   </main>;
 }

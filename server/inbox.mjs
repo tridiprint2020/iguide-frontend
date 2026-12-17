@@ -23,7 +23,7 @@ export function cleanReport(body) {
 
 // Solo escucha en la aplicación local. La ventana de inicio muestra un código por ejecución.
 export function inbox(data, pin, clock) {
-  const token = randomUUID();
+  let token = randomUUID();
   let failures = 0, retryAt = 0;
   const path = id => resolve(data,"reporte-"+id+".json");
   const now = () => new Date(clock()).toISOString();
@@ -64,6 +64,7 @@ export function inbox(data, pin, clock) {
       return [200,{token}];
     }
     if(authorization!=="Bearer "+token)return denied;
+    if(body.action==="logout"){token=randomUUID();return [200,{locked:true}];}
     if(body.action==="list"){
       let files;
       try {files=await readdir(data)}catch(e){if(e.code!=="ENOENT")throw e;files=[];}

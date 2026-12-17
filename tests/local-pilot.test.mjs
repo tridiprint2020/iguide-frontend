@@ -112,6 +112,8 @@ test("Solo el dueño puede leer, clasificar e importar reportes. La ficha se con
   assert.equal(items.find(i=>i.id===other.id).imported,true);
   const saved=items.find(i=>i.id===report.id);
   assert.equal(saved.phase,"working");assert.equal(saved.place,"CAF-0103");
+  assert.equal((await owner({action:"logout"})).status,200);
+  assert.equal((await owner({action:"list"})).status,403);
   assert.equal((await fetch(origin+"/datos-privados/reporte-"+report.id+".json")).status,404);
 });
 
