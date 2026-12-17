@@ -8,15 +8,15 @@ import "./pilot.css";
 
 const Feedback=lazy(()=>import("./WebFeedback"));
 
-export default function FeedbackButton({place,variant="short"}:{
-  place?:string; variant?:"short"|"side"|"long"|"camera"
+export default function FeedbackButton({place,variant="short",photo=false}:{
+  place?:string; photo?:boolean; variant?:"short"|"side"|"long"|"camera"
 }) {
   const {pathname}=useLocation();
   const dialog=useRef<HTMLDialogElement>(null);
   const [opened,setOpened]=useState(false);
   const en=getAppLanguage()==="en";
   const title=en?"Feedback & complaints":"Sugerencias y quejas";
-  const screen=screenKey(pathname.split("/")[1]||"inicio");
+  const screen=photo?"ar":screenKey(pathname.split("/")[1]||"inicio");
 
   return <>
     <button type="button" aria-label={title} title={title} aria-haspopup="dialog"

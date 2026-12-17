@@ -69,3 +69,6 @@ dialog.gp {
   .gp-controls p {font-size:12px}
   .gp-sides button,.gp-finish button {font-size:13px}
 }
+.gp-heading .pilot-opinion span {display:none}
+.gp .gp-actions button.opinion-camera {grid-column:3;justify-self:center;flex-direction:column;gap:3px;padding:4px 7px;min-width:52px;min-height:48px;border-radius:13px;font-size:12px}
+.gp-actions .opinion-camera span{display:inline}

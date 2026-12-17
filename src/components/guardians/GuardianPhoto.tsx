@@ -6,6 +6,8 @@ import {
   composePortrait, fitPose, freezePhoto, gesture, initialPose, maxSize, minSize, movePose, readPortraitFile,
 } from "../../engine/guardianPhoto";
 import { tx } from "../../i18n";
+import FeedbackButton from "../pilot/FeedbackButton";
+import {figures} from "../../engine/arCollection";
 import PortraitFigure from "./PortraitFigure";
 import { usePortraitCamera } from "./usePortraitCamera";
 import "./GuardianPhoto.css";
@@ -126,6 +128,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     finally { setBusy(false); }
   }
 
+  const opinion=<FeedbackButton photo variant="camera" place={figures.find(f=>f.id===id)?.experienceId}/>;
   const error = graphics === false ? tx("El navegador no pudo dibujar la figura 3D.") :
     ended ? tx(shot ? "La cámara se cerró. Aún puedes guardar tu foto." : "La cámara se cerró. Vuelve a la misión.") :
     !shot && state === "error" ? tx("Cámara no disponible") : "";
@@ -135,6 +138,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
       <div className="gp-heading">
         <button type="button" aria-label={tx("Volver")} disabled={busy} onClick={close}><ArrowLeft/></button>
         <div><span>I.GUIDE AR</span><h2>{title}</h2></div>
+        {shot&&opinion}
         {!mission && !shot && <button type="button" disabled={busy}
           onClick={() => { setFeedback(""); restart(true); }}
           aria-label={tx("Cambiar cámara")}><SwitchCamera/></button>}
@@ -192,6 +196,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
             onClick={() => restart()}><RotateCcw size={19}/>{tx("Reintentar")}</button> :
           <button type="button" className="gp-shutter" aria-label={tx("Tomar foto")} disabled={!canShoot}
             onClick={shoot}><Camera size={28}/></button>}
+          {opinion}
         </div>}
       </div>
     </div>

@@ -13,12 +13,16 @@ const email=web?"":String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
 const phone=web?"":String(import.meta.env.VITE_FEEDBACK_PHONE||"");
 const icons={error:MessageCircleWarning,dato:MapPin,idea:Lightbulb};
 
+function bySlug(slug:string){
+  try{return getExperienceBySlug(decodeURIComponent(slug))}catch{return undefined}
+}
+
 export default function WebFeedback({screen,place,close}:{screen?:string;place?:string;close?:()=>void}) {
   const {pathname,search}=useLocation();
   const route=new URLSearchParams(search);
   const key=screenKey(screen??route.get("pantalla")??"");
   const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
-  const listing=slug?getExperienceBySlug(slug):getExperienceById(place??(!screen?route.get("lugar"):"")??"");
+  const listing=place?getExperienceById(place):slug?bySlug(slug):getExperienceById(!screen?route.get("lugar")??"":"");
   const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;
   const [kind,choose]=useState<Kind>("error");
