@@ -14,7 +14,7 @@ for (const file of await readdir("dist-piloto",{recursive:true,withFileTypes:tru
   const path=join(file.parentPath,file.name);
   entries.set(relative(".",path).split(sep).join("/"),await readFile(path));
 }
-for(const path of ["server/local.mjs","server/groups.mjs","server/hospes.mjs","server/privacy.mjs","scripts/check-package.mjs"]){
+for(const path of ["server/local.mjs","server/inbox.mjs","server/groups.mjs","server/hospes.mjs","server/privacy.mjs","scripts/check-package.mjs"]){
   entries.set(path,await readFile(path));
 }
 assert([...entries].some(([name,data])=>name.endsWith(".js")&&data.includes(revision)),"Vuelve a compilar el piloto desde este commit");

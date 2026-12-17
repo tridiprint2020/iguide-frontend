@@ -1,30 +1,21 @@
 import {createServer} from "node:http";
-import {readFile,appendFile,mkdir} from "node:fs/promises";
+import {readFile} from "node:fs/promises";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {resolve,sep,extname,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createGroupService} from "./groups.mjs";
-import {hasPrivateDetails} from "./privacy.mjs";
+import {randomInt} from "node:crypto";
+import {inbox} from "./inbox.mjs";
 import {resolveIntent} from "./hospes.mjs";
 
 const here=dirname(fileURLToPath(import.meta.url));
 const MIME={".js":"text/javascript",".html":"text/html",".css":"text/css",".json":"application/json",
   ".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".png":"image/png",".svg":"image/svg+xml",
   ".ico":"image/x-icon",".woff2":"font/woff2",".woff":"font/woff",".avif":"image/avif"};
-const screens=["inicio","perfil","explorer","mapa","favoritos","guardianes","itinerario","hospes","expedition",
-  "journey","grupo","memory-cards","ar","privacidad","otra"];
-function parseFeedback(body){
-  const {id,kind,version,screen,language,message}=body;
-  if(typeof id!=="string"||!/^[a-f0-9-]{36}$/.test(id)||!screens.includes(screen)||
-     !["error","dato","idea"].includes(kind)||!["es","en"].includes(language)||
-     typeof version!=="string"||!/^2\.0-[a-z0-9.-]{1,30}$/.test(version)||
-     typeof message!=="string"||message.trim().length<3||message.length>700||
-     hasPrivateDetails(message)) return null;
-  return {id,kind,version,screen,language,message:message.trim(),at:new Date().toISOString()};
-}
 export function localPilot({base=resolve(here,"../dist-piloto"),data=resolve(here,"../datos-privados"),
-  env=process.env,clock=Date.now,aiRequest}={}){
+  env=process.env,clock=Date.now,aiRequest,ownerPin}={}){
   const group=createGroupService(clock);
+  const reports=inbox(data,ownerPin,clock);
   const limit=Number(env.HOSPES_MONTHLY_CALLS);
   const configured=Boolean(env.OPENAI_API_KEY && env.HOSPES_MODEL && Number.isSafeInteger(limit) && limit>0);
   let burst=0, start=clock();
@@ -60,22 +51,8 @@ export function localPilot({base=resolve(here,"../dist-piloto"),data=resolve(her
         const body=JSON.parse(raw);
         if(!body||typeof body!=="object")return json(400,{message:"invalid"});
         if(url.pathname==="/api/grupo")return json(200,group(body));
-        if(url.pathname==="/api/sugerencia"){
-          const item=parseFeedback(body);
-          if(!item)return json(400,{message:"invalid"});
-          await mkdir(data,{recursive:true,mode:0o700});
-          const file=resolve(data,"reporte-"+item.id+".json");
-          try {
-            await appendFile(file,JSON.stringify(item,null,2)+"\n",{flag:"wx",mode:0o600});
-          } catch(err){
-            if(err.code!=="EEXIST")throw err;
-            const previous=JSON.parse(await readFile(file,"utf8"));
-            if(Object.keys(item).some(key=>key!=="at" && item[key]!==previous[key])){
-              return json(409,{message:"different"});
-            }
-          }
-          return json(201,{received:true,id:item.id});
-        }
+        if(url.pathname==="/api/sugerencia")return json(...await reports.receive(body));
+        if(url.pathname==="/api/gestion")return json(...await reports.admin(body,req.headers.authorization));
         if(url.pathname==="/api/hospes"){
           const intent=configured && body.consent===true ? await resolveIntent(body.question,{
             key:env.OPENAI_API_KEY,model:env.HOSPES_MODEL,reserve,send:aiRequest}) : null;
@@ -103,10 +80,12 @@ export function localPilot({base=resolve(here,"../dist-piloto"),data=resolve(her
 }
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const app=localPilot();
+  const ownerPin=String(randomInt(100000,1000000));
+  const app=localPilot({ownerPin});
   app.on("error",()=>{console.error("No se pudo abrir el puerto local 4178. Cierra la otra copia e inténtalo de nuevo.");process.exitCode=1;});
   app.listen(4178,"127.0.0.1",async()=>{
     console.log("I.GUIDE 2.0 · Piloto privado\nhttp://127.0.0.1:4178\nPara cerrar pulsa Ctrl+C.");
+    console.log("\nAdministrar prueba  |  Codigo privado de esta sesion   "+ownerPin+"\nNo compartas este codigo ni cierres esta ventana.\n");
     if(process.argv.includes("--abrir") && process.platform==="win32"){
       const {spawn}=await import("node:child_process");
       spawn("rundll32.exe",["url.dll,FileProtocolHandler","http://127.0.0.1:4178/"],{stdio:"ignore"}).on("error",()=>{});

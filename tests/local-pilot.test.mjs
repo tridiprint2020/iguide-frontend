@@ -88,3 +88,40 @@ test("Hospes · un número con separadores no consume cuota ni sale del servidor
   assert.equal(calls,0);
   assert.deepEqual(await readdir(data),[]);
 });
+
+test("Solo el dueño puede leer, clasificar e importar reportes. La ficha se conserva al reintentar",async t=>{
+  const {post,origin,data}=await pilot(t,{ownerPin:"812341"});
+  const report={id:crypto.randomUUID(),version:"2.0-abc",language:"es",kind:"dato",screen:"expedition",message:"El horario cambió",place:"CAF-0103"};
+  assert.equal((await post("sugerencia",report)).status,201);
+  assert.equal((await post("sugerencia",{...report,place:"RES-0003"})).status,409);
+  assert.equal((await post("sugerencia",{...report,place:"../../../datos"})).status,400);
+  assert.equal((await post("gestion",{action:"list"})).status,403);
+  assert.equal((await post("gestion",{action:"login",pin:"malo"})).status,403);
+  const login=await (await post("gestion",{action:"login",pin:"812341"})).json();
+  const owner=(b)=>fetch(origin+"/api/gestion",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",Authorization:"Bearer "+login.token},body:JSON.stringify(b)});
+  assert.equal((await owner({action:"phase",id:report.id,phase:"desconocido"})).status,400);
+  assert.equal((await owner({action:"phase",id:"../../test",phase:"done"})).status,400);
+  assert.equal((await owner({action:"phase",id:report.id,phase:"working"})).status,200);
+  assert.equal((await post("sugerencia",report)).status,200);
+  const other={...report,id:crypto.randomUUID(),message:"Probar con café"};
+  assert.equal((await owner({action:"import",report:{...other,message:"a@b"}})).status,400);
+  assert.equal((await owner({action:"import",report:other})).status,201);
+  await writeFile(join(data,"reporte-"+crypto.randomUUID()+".json"),"archivo dañado");
+  const {items,skipped}=await (await owner({action:"list"})).json();
+  assert.equal(skipped,1);assert.equal(items.length,2);
+  assert.equal(items.find(i=>i.id===other.id).imported,true);
+  const saved=items.find(i=>i.id===report.id);
+  assert.equal(saved.phase,"working");assert.equal(saved.place,"CAF-0103");
+  assert.equal((await fetch(origin+"/datos-privados/reporte-"+report.id+".json")).status,404);
+});
+
+test("El código de administración se limita y queda desactivado en el servidor sin dueño",async t=>{
+  let now=2000;
+  const {post}=await pilot(t,{ownerPin:"123456",clock:()=>now});
+  for(let i=0;i<5;i++)assert.equal((await post("gestion",{action:"login",pin:"0"})).status,403);
+  assert.equal((await post("gestion",{action:"login",pin:"123456"})).status,429);
+  now+=61000;
+  assert.equal((await post("gestion",{action:"login",pin:"123456"})).status,200);
+  const second=await pilot(t);
+  assert.equal((await second.post("gestion",{action:"login"})).status,403);
+});
