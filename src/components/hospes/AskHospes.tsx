@@ -1,3 +1,4 @@
+import { noteTrial } from "../../engine/trial.ts";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {getAppLanguage} from "../../i18n";
@@ -27,6 +28,7 @@ export default function AskHospes(){
     : ["Ferias los jueves", "Semana Santa en Tarma", "¿Qué significa yapa?"];
   async function ask(){
     if(busy||!text.trim())return;
+    noteTrial("hospes");
     const guide=askRegion(text,en);
     if (guide) { refresh(n=>n+1);setAnswer({...guide,assisted:false}); return; }
     setBusy(true);
@@ -50,6 +52,7 @@ export default function AskHospes(){
       <small>{en?"Local guide · AI disabled":"Guía local · IA desactivada"}</small>}
     <button type="submit" className="pilot-shortcut" disabled={busy||!text.trim()}>{busy?(en?"Checking…":"Consultando…"):(en?"Ask Hospes":"Consultar a Hospes")}</button>
     <div className="local-prompts">{examples.map(example=><button key={example} type="button" disabled={busy} onClick={()=>{
+      noteTrial("hospes");
       const reply=askRegion(example,en);
       refresh(n=>n+1);setText(example);setAnswer(reply?{...reply,assisted:false}:null);
     }}>{example}</button>)}

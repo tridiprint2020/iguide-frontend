@@ -1,3 +1,4 @@
+import { noteTrial } from "../engine/trial.ts";
 import { readDraft } from "../engine/pilotDraft";
 import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
@@ -6,7 +7,7 @@ import { placeCode } from "../engine/memoryPlaceLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
-  useState,
+  useState, useEffect,
 } from "react";
 
 import {
@@ -163,6 +164,10 @@ function Expedition() {
       (experience) =>
         experience.slug === slug
     ) ?? null;
+
+  useEffect(()=>{
+    if(import.meta.env.MODE==="piloto" && expedition)noteTrial("views",expedition.experienceId);
+  },[expedition]);
 
   const [
     shareOpen,

@@ -1,3 +1,4 @@
+import { noteTrial } from "../../engine/trial.ts";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowLeft, Camera, Check, Download, ImagePlus, Minus, Plus, RotateCcw, SwitchCamera,
@@ -124,6 +125,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
         download(photo, id);
         setFeedback(tx("Descarga iniciada. Busca la foto en Descargas."));
       }
+      noteTrial("photo");
     } catch { setFeedback(tx("No se pudo guardar. Tu foto sigue aquí. Vuelve a intentarlo.")); }
     finally { setBusy(false); }
   }

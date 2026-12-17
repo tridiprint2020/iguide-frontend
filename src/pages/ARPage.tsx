@@ -1,3 +1,4 @@
+import { noteTrial } from "../engine/trial.ts";
 import { canPose } from "../engine/photoAccess";
 import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import FeedbackButton from "../components/pilot/FeedbackButton";
@@ -399,6 +400,10 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           )
     );
   }
+
+  useEffect(()=>{
+    if (missionVisible && graphicsAvailable && showBeacon && activeMissionId) noteTrial("beacon");
+  },[missionVisible, graphicsAvailable, showBeacon, activeMissionId]);
 
   function openPortrait() {
     if (photoLocked || !encounter || !missionVisible || !cameraStream || isCapturing) return;

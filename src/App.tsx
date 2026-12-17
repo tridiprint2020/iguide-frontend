@@ -1,3 +1,4 @@
+import { noteTrial } from "./engine/trial.ts";
 import {
   useEffect,
   useState,
@@ -121,6 +122,11 @@ function JourneyUiCoordinator() {
 function App() {
   useLoadPublicPlaceCovers();
   const { pathname } = useLocation();
+  useEffect(()=>{
+    if(import.meta.env.MODE!=="piloto")return;
+    if(pathname==="/mapa")noteTrial("map");
+    if(pathname==="/itinerario")noteTrial("plan");
+  },[pathname]);
   const { journey } = useJourney();
   const [portrait, setPortrait] = useState<FieldPortrait | null>(null);
   const inMission = Boolean(journey.experience && journey.startedAt && ["WALKING","CAMERA_OPEN","POINT_SAVED"].includes(journey.state));

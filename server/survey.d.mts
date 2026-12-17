@@ -1,0 +1,10 @@
+type Pair = [string, string];
+export const features: Pair[], choices: Pair[], ease: Pair[];
+export type Stage = "views"|"starts"|"arrivals";
+export type Activity = Record<Stage, string[]> & {used:number[]};
+export type Survey = {favorite:number; difficulty:number; activity:Activity|null; comment:string};
+export const stages: Stage[];
+export const limit: number;
+export function validActivity(a:unknown): a is Activity;
+export function formatSurvey(response:Survey,en:boolean):string;
+export function parseSurvey(message:string,en:boolean):Survey|null;

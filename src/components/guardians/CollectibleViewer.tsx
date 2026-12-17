@@ -1,3 +1,4 @@
+import { noteTrial } from "../../engine/trial.ts";
 import { canPose } from "../../engine/photoAccess";
 import { useEffect, useRef, useState } from "react";
 import { Camera,ChevronLeft,ChevronRight,MoveHorizontal,Pause,Play,X } from "lucide-react";
@@ -52,6 +53,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     const gpu=renderer.current, surface=canvas.current;
     if(camera || !gpu || !surface || !graphics) return;
     const stage=figureStage(item.id);
+    noteTrial("figures");
     turn.current=0;
     let time=0, previous=performance.now(), frame=0, w=0,h=0, lastTurn=NaN;
     const measure=()=>{

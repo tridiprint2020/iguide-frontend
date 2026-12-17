@@ -1,3 +1,4 @@
+import { noteTrial } from "../engine/trial.ts";
 import { assessMissionArrival, isCurrentArrivalFix, arrivalRadius } from "./missionArrival";
 import { catalog } from "../data/catalog";
 
@@ -639,6 +640,7 @@ export function createStartPoint(experienceId: string, lat: number, lng: number)
 
   track.timeline.push(createTimelineItem(id, "start", lat, lng, now));
   saveTrack(track);
+  if(import.meta.env?.MODE==="piloto")noteTrial("starts",experienceId);
   return track;
 }
 
@@ -889,6 +891,7 @@ export function completeTrack(
   if (!canCompleteJourney(experienceId).success) return null;
   track.completedAt = Date.now();
   saveTrack(track);
+  if(import.meta.env?.MODE==="piloto")noteTrial("arrivals",experienceId);
 
   return track;
 }
