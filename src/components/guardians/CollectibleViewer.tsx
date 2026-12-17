@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera,ChevronLeft,ChevronRight,MoveHorizontal,Pause,Play,X } from "lucide-react";
 import { WebGLRenderer } from "three";
 import { figureStage } from "../../engine/figures/stage";
+import { releaseRenderer } from "../../engine/figures/releaseRenderer";
 import GuardianPhoto from "./GuardianPhoto";
 import { useCollectibleCollection } from "../../hooks/useCollectibleCollection";
 import { getExperienceById } from "../../repository/catalogRepository";
@@ -39,7 +40,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     return ()=>{
       cancelAnimationFrame(failedFrame);
       surface.removeEventListener("webglcontextlost",failed);
-      renderer.current?.dispose();
+      releaseRenderer(renderer.current, surface);
       renderer.current=null;
       panel.close();
     };

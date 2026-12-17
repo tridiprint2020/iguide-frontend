@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { WebGLRenderer } from "three";
 import { figureStage } from "../../engine/figures/stage";
+import { releaseRenderer } from "../../engine/figures/releaseRenderer";
 import { figureScale, fitPose, type Pose } from "../../engine/guardianPhoto";
 
 type Props = {
@@ -43,7 +44,7 @@ export default function PortraitFigure({ id, surface, pose, ratio, paused, onRea
       cancelAnimationFrame(frame);
       canvas.removeEventListener("webglcontextlost", failed);
       stage.dispose();
-      gpu?.dispose();
+      releaseRenderer(gpu, canvas);
     };
   }, [id, surface, onReady]);
 
