@@ -16,11 +16,13 @@ for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "W
 for (const name of ["ExploreTogether-", "ShareArrival-", "MerchantPhotos-", "PilotStudio-", "datos-privados", ".env", ".map", ".mjs"]) {
   assert(!files.some(path => path.includes(name)), "Recurso inesperado " + name);
 }
-for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", "/_vercel/insights", "datos-privados"]) {
+for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destinos por llegadas", "Exportar totales", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", "/_vercel/insights", "datos-privados"]) {
   assert(!output.includes(value), "Servicio inesperado " + value);
 }
 assert(output.includes("Prueba privada") && output.includes("Private test"));
 const business=process.env.IGUIDE_PILOT_WHATSAPP?.trim().replace(/^\+/,"");
+if(process.env.VERCEL_GIT_COMMIT_REF==="piloto")assert(business,"La rama piloto necesita el contacto de WhatsApp limitado a esa vista previa.");
+assert(output.includes("Contar mi prueba")&&output.includes("My trial"),"Falta la prueba voluntaria");
 if(business)assert(output.includes(business)&&output.includes("https://wa.me/"),"Comprueba el canal de sugerencias");
 const sha = process.env.VERCEL_GIT_COMMIT_SHA;
 if (sha) assert(output.includes("2.0-" + sha.slice(0, 8)), "Revisión incorrecta");
