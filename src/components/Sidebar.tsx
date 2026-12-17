@@ -1,3 +1,4 @@
+import FeedbackButton from "./pilot/FeedbackButton";
 import {
   Images, Users,
   Binoculars,
@@ -109,6 +110,7 @@ function Sidebar({ inert = false }: { inert?: boolean }) {
         boxShadow: "var(--sidebar-shadow)",
       }}
     >
+      {import.meta.env.MODE==="piloto" && <FeedbackButton variant="side"/>}
       <nav className="sidebar-links">
         {NAVIGATION_ITEMS.map((item) => {
           const Icon = item.icon;

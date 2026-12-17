@@ -1,3 +1,4 @@
+import FeedbackButton from "../components/pilot/FeedbackButton";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { Theme } from "../styles/theme";
@@ -118,6 +119,7 @@ export default function Hospes() {
         padding: "16px clamp(16px, 5vw, 32px) 56px",
       }}
     >
+      {import.meta.env.MODE==="piloto" && <div style={{float:"right"}}><FeedbackButton/></div>}
       <Link
         to="/"
         style={{ display: "flex", alignItems: "center", minHeight: "44px", color: "var(--link, #70EBFF)" }}

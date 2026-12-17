@@ -11,3 +11,50 @@ export function screenKey(route:string) {
 export function reportScreen(route:string,en:boolean) {
   return labels[screenKey(route)][en?1:0];
 }
+
+export const kinds = {
+  error: ["Algo falló", "Something broke"],
+  dato: ["Dato incorrecto", "Wrong information"],
+  idea: ["Tengo una idea", "An idea"],
+} as const;
+export type Kind = keyof typeof kinds;
+export type Report = {
+  id: string; version: string; language: "es"|"en"; kind: Kind; screen: string;
+  place?: string; message: string;
+};
+export type Ticket = Report & { at:string; phase:"new"|"working"|"done"; imported?:boolean };
+export const phases = { new:"Nuevos", working:"En revisión", done:"Resueltos" };
+
+export function reportLabel(version:string,screen:string,en:boolean) {
+  return "I.GUIDE "+version+" · "+reportScreen(screen,en)+" · "+(en?"EN":"ES");
+}
+export function reportText(item: Report, name?:string) {
+  const en=item.language==="en";
+  return [
+    reportLabel(item.version,item.screen,en),
+    [kinds[item.kind][en?1:0],item.place,name?.replaceAll("`","’")].filter(Boolean).join(" · "),
+    item.message.trim(),
+    "#IG-"+item.id.slice(0,8).toUpperCase(),
+  ].join("\n");
+}
+
+// El texto copiado por el visitante se puede pegar una sola vez en la bandeja local.
+export async function parseReportText(raw:string):Promise<Report> {
+  const [header,detail,...lines]=raw.trim().replaceAll("\r","").split("\n");
+  const m=/^I\.GUIDE (2\.0-[a-z0-9.-]{1,30}) · (.+) · (ES|EN)$/.exec(header);
+  const language=m?.[3]==="EN"?"en":"es";
+  const i=language==="en"?1:0;
+  const screen=Object.keys(labels).find(k=>labels[k][i]===m?.[2]);
+  const [caption,place]=detail?.split(" · ")??[];
+  const kind=(Object.keys(kinds) as Kind[]).find(k=>kinds[k][i]===caption);
+  const receipt=lines.at(-1)?.trim();
+  const code=receipt&&/^#IG-[A-F0-9]{8}$/.test(receipt)?lines.pop()!.trim():"";
+  const message=lines.join("\n").trim();
+  if(!m||!screen||!kind||message.length<3||message.length>700||
+    (place!==undefined&&!/^[A-Z]{3}-\d{4}$/.test(place))) throw Error("Formato desconocido");
+  const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(
+    JSON.stringify([m[1],language,kind,screen,place,message,code])));
+  const hex=Array.from(new Uint8Array(hash).slice(0,16),b=>b.toString(16).padStart(2,"0")).join("");
+  const id=[code?code.slice(4).toLowerCase():hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+  return {id,version:m[1],language,kind,screen,message,...(place?{place}:{})};
+}

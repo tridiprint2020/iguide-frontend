@@ -52,3 +52,55 @@
 .pilot-draft-notice small { color:var(--nav-magenta); font-weight:700 }
 .pilot-draft-notice p { margin:0; font-size:14px }
 .pilot-draft-notice a {color:var(--nav-cyan);font-weight:650}
+
+button.pilot-opinion,.page-header button.pilot-opinion,.pilot-bar-row button.pilot-opinion,
+[data-skin="claro"] button.pilot-opinion {
+  display:inline-flex;flex:none;gap:5px;justify-content:center;align-items:center;min-height:44px;
+  padding:8px 11px;border-radius:13px;border:1px solid #ff9fd363;cursor:pointer;pointer-events:auto;
+  color:white;background:linear-gradient(120deg,#bf0d75,#9e066a);font:750 14px/1.15 var(--sans,system-ui);
+}
+button.pilot-opinion.opinion-side,[data-skin="claro"] button.pilot-opinion.opinion-side {
+  width:54px;min-height:50px;font-size:10px;padding:6px 0;flex-direction:column;gap:3px;margin:0 auto 7px;display:flex;
+}
+.guide-sidebar:has(.opinion-side) nav {height:calc(100% - 57px)}
+button.pilot-opinion.opinion-camera {padding:7px;min-width:44px}
+.pilot-dialog:has(.report-form) {margin:auto;padding:20px;max-height:93dvh;overscroll-behavior:contain}
+body:has(dialog.pilot-dialog[open]){overflow:hidden}
+.pilot-dialog .pilot-x{background:transparent;min-width:38px;min-height:38px;height:38px}
+.report-form h2 {font-size:clamp(19px,5.5vw,23px);letter-spacing:-.03em}
+.report-form .pilot-hint{margin:6px 0 10px;line-height:1.4}
+.report-place,.report-meta,.report-form .pilot-shortcut,.report-copy{display:flex;align-items:center;gap:7px}
+.report-place{color:var(--accent);overflow-wrap:anywhere}
+.report-kinds {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;clear:both;margin:16px 0}
+.report-kinds button,.report-copy{border:1px solid var(--hair);background:var(--input);color:var(--ink);font:650 13px/1.23 var(--sans,system-ui);
+ cursor:pointer;display:flex;gap:7px;justify-content:center;align-items:center;min-height:48px;border-radius:12px}
+.report-kinds button{flex-direction:column;padding:10px 4px}
+.report-kinds button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--action) 12%,var(--paper));box-shadow:inset 0 0 0 1px var(--accent)}
+.report-copy{width:100%;background:transparent}
+.report-form .pilot-shortcut {justify-content:center;font-size:15px;min-height:50px}
+.report-form textarea {margin-bottom:0;line-height:1.35}
+.report-meta{justify-content:space-between;color:var(--sub);font-size:13px}
+.report-meta a,.pilot-privacy-link,.test-guide a{color:var(--accent);font-weight:680;display:inline-flex;align-items:center;min-height:34px}
+.report-form [role="status"]{color:var(--accent);text-align:center;font-weight:650}
+.report-saved{padding-top:20px}
+.report-saved strong{display:block;margin-bottom:15px}
+.report-saved h3{margin:6px 0}
+.pilot-privacy-link {font-size:13px}
+.pilot-bar .test-guide{flex:1 0 60%;border-top:1px solid var(--hair);padding-top:4px;min-width:min(100%,292px)}
+.test-guide summary{cursor:pointer;min-height:42px;align-content:center;font-weight:700}
+.test-guide ol{margin:0;padding:0 0 0 21px}
+.test-guide li{margin-bottom:10px}.test-guide a{display:flex}
+.guide-dashboard .pilot-bar:has(.test-guide) {padding:15px}
+.pilot-bar-row .opinion-long {grid-column:1/-1}
+@media (max-width:530px) {
+  .page-header:has(.pilot-opinion) img,.profile-top:has(.pilot-opinion) img {display:none!important}
+  .page-header:has(.pilot-opinion) {gap:5px}
+  .page-header:has(.pilot-opinion) .page-header__right {gap:4px}
+  .page-header:has(.pilot-opinion) button {padding:7px}
+  .profile-top:has(.pilot-opinion) {flex-wrap:wrap}
+  .pilot-dialog:has(.report-form) {padding:14px}
+}
+@media(max-width:380px){
+  .page-header button.pilot-opinion svg,.opinion-camera span{display:none}
+  .pilot-bar .pilot-bar-row{grid-template-columns:1fr}
+}

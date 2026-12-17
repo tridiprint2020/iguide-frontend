@@ -1,3 +1,4 @@
+import FeedbackButton from "../pilot/FeedbackButton";
 import MissionARButton from "../ar/MissionARButton";
 import { Navigate, useLocation } from "react-router-dom";
 import {
@@ -418,6 +419,7 @@ export function WalkingView() {
           >
             ← {tx("Inicio")}
           </button>
+          {import.meta.env.MODE==="piloto" && <FeedbackButton place={journey.experience?.experienceId}/>}
 
           <span
             style={{

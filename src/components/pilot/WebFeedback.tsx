@@ -1,65 +1,121 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Check, Copy, Share2 } from "lucide-react";
+import { CheckCircle2, Copy, Lightbulb, MapPin, MessageCircleWarning, Send, Share2 } from "lucide-react";
 import { hasPrivateDetails } from "../../../server/privacy.mjs";
 import { getAppLanguage } from "../../i18n";
-import { reportScreen } from "./reportScreen";
+import { getExperienceById, getExperienceBySlug } from "../../repository/catalogRepository";
+import { kinds, reportLabel, reportText, screenKey, type Kind, type Report } from "./reportScreen";
 import "./pilot.css";
 
-export default function WebFeedback(){
-  const en = getAppLanguage()==="en";
+const web=import.meta.env.VITE_PILOT_WEB==="1";
+const version="2.0-"+(import.meta.env.VITE_PILOT_REVISION||"local");
+const email=web?"":String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
+const phone=web?"":String(import.meta.env.VITE_FEEDBACK_PHONE||"");
+const icons={error:MessageCircleWarning,dato:MapPin,idea:Lightbulb};
+
+export default function WebFeedback({screen,place,close}:{screen?:string;place?:string;close?:()=>void}) {
+  const {pathname,search}=useLocation();
+  const route=new URLSearchParams(search);
+  const key=screenKey(screen??route.get("pantalla")??"");
+  const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
+  const listing=slug?getExperienceBySlug(slug):getExperienceById(place??(!screen?route.get("lugar"):"")??"");
+  const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;
-  // La pantalla viaja en la dirección para que una recarga no la pierda.
-  // reportScreen solo acepta nombres conocidos; cualquier otro valor es «Otra pantalla».
-  const route=new URLSearchParams(useLocation().search).get("pantalla")??"";
-  const from=reportScreen(route, en);
-  const [kind,choose]=useState("error");
+  const [kind,choose]=useState<Kind>("error");
   const [message,write]=useState("");
-  const [result,setResult]=useState("");
-  const [manual,setManual]=useState(false);
-  const fields=[["error",tr("Algo falló","Something broke")],["dato",tr("Dato incorrecto","Wrong information")],["idea",tr("Tengo una idea","An idea")]];
+  const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied"|"shared"|"manual">("draft");
+  const [manual,setManual]=useState("");
+  const [receipt,setReceipt]=useState("");
+  const [id,setId]=useState(()=>crypto.randomUUID());
   const invalid=hasPrivateDetails(message);
-  const ready=!invalid && message.trim().length>=3 && message.length<=700;
-  const label="I.GUIDE 2.0-"+import.meta.env.VITE_PILOT_REVISION+" · "+from+" · "+(en?"EN":"ES");
-  const summary=label+"\n"+fields.find(([id])=>id===kind)?.[1]+"\n"+message.trim();
-  function reset(){setResult("");setManual(false)}
+  const busy=status==="busy";
+  const ready=!invalid && message.trim().length>=3 && message.length<=700 && !busy;
+  const label=reportLabel(version,key,en);
+  const name=listing?.title.replaceAll("`","’");
+  const isAr=key==="ar"||key==="guardianes"||key==="memory-cards";
+  const hint=isAr?tr("¿Qué pasó con la cámara, la figura o la foto?","What happened with your camera, figure or photo?"):
+    key==="hospes"?tr("¿Qué preguntaste y qué respuesta esperabas?","What did you ask and what did you expect?"):
+    kind==="idea"?tr("¿Qué te gustaría poder hacer?","What would you like to do?"):
+    kind==="dato"?tr("¿Qué dato debemos corregir?","Which detail should we correct?"):
+    tr("¿Qué intentabas hacer y qué pasó?","What did you try and what happened?");
+  function changed(){setId(crypto.randomUUID()); setStatus("draft");setManual("");}
+  function report():Report{
+    return {id,kind,version,language:lang,message:message.trim(),screen:key,
+      ...(listing?{place:listing.experienceId}:{})};
+  }
   async function share(native:boolean) {
     if(!ready)return;
-    reset();
+    const summary=reportText(report(),name);
+    setManual("");setStatus("busy");
     try {
-      if(native){
-        await navigator.share({text:summary});
-        setResult(tr("Se cerró el menú de compartir.","The share menu closed."));
-      } else {
-        await navigator.clipboard.writeText(summary);
-        setResult(tr("Copiado. Pégalo en el chat de quien te invitó.","Copied. Paste it in your conversation with the tester."));
-      }
-    } catch(error) {
-      if(error instanceof Error && error.name==="AbortError")return;
-      setManual(true);
+      if(native){await navigator.share({text:summary});setStatus("shared");}
+      else {await navigator.clipboard.writeText(summary);setStatus("copied");}
+    } catch(e) {
+      if(e instanceof Error && e.name==="AbortError"){setStatus("draft");return;}
+      setManual(summary);setStatus("manual");
     }
   }
-  return <main className="web-report">
-    <form className="pilot-dialog" onSubmit={e=>{e.preventDefault();void share(false)}}>
-      <Link to="/">{tr("Volver al inicio","Back home")}</Link>
-      <h2>{tr("Sugerencias y quejas","Feedback and complaints")}</h2>
-      <p className="pilot-hint">{label}</p>
-      <label>{tr("¿Qué quieres contar?","What would you like to share?")}
-        <select value={kind} onChange={e=>{choose(e.target.value);reset()}}>
-          {fields.map(([id,text])=><option key={id} value={id}>{text}</option>)}
-        </select>
-      </label>
+  async function save(){
+    if(web||!ready)return;
+    setStatus("busy");
+    try {
+      const data=report();
+      const res=await fetch("/api/sugerencia",{method:"POST",headers:{"Content-Type":"application/json"},
+        referrerPolicy:"no-referrer",credentials:"omit",signal:AbortSignal.timeout(8000),body:JSON.stringify(data)});
+      const reply=await res.json();
+      if(!res.ok||reply.received!==true||reply.id!==data.id)throw Error();
+      setReceipt(data.id.slice(0,8).toUpperCase());setStatus("saved");
+    }catch{setStatus("failed")}
+  }
+  const native=typeof navigator.share==="function";
+  const form=<form className={close?"report-form":"pilot-dialog report-form"}
+    onSubmit={e=>{e.preventDefault();if(web)void share(native);else void save()}}>
+    {!close&&<Link to="/">{tr("Volver al inicio","Back home")}</Link>}
+    <h2>{tr("Sugerencias y quejas","Feedback and complaints")}</h2>
+    <p className="pilot-hint">{label}</p>
+    {name&&<strong className="report-place"><MapPin aria-hidden size={16}/>{name}</strong>}
+    {status==="saved"?<div className="report-saved" role="status">
+      <CheckCircle2 size={36}/><h3>{tr("¡Gracias por ayudarnos!","Thanks for your help!")}</h3>
+      <p>{tr("Tu mensaje se guardó en la bandeja de esta PC.","Your message was saved in this computer’s inbox.")}</p>
+      <strong>#{receipt}</strong>
+      {close?<button type="button" className="pilot-shortcut" onClick={close}>{tr("Listo","Done")}</button>:
+        <Link to="/">{tr("Listo","Done")}</Link>}
+    </div>:<>
+      <div className="report-kinds" role="group" aria-label={tr("Tipo de comentario","Feedback type")}>
+        {(Object.keys(kinds) as Kind[]).map(k=>{
+          const Icon=icons[k];
+          return <button type="button" key={k} disabled={busy} aria-pressed={k===kind}
+            onClick={()=>{choose(k);changed()}}><Icon size={19}/>{kinds[k][en?1:0]}</button>;
+        })}
+      </div>
       <label>{tr("Tu mensaje","Your message")}
-        <textarea rows={5} maxLength={700} value={message} aria-invalid={invalid} aria-describedby="report-help"
-          onChange={e=>{write(e.target.value);reset()}} placeholder={tr("¿Qué ocurrió y qué esperabas?","What happened and what did you expect?")}/>
+        <textarea rows={4} maxLength={700} minLength={3} required value={message} aria-invalid={invalid}
+          disabled={busy} aria-describedby="report-help" onChange={e=>{write(e.target.value);changed()}} placeholder={hint}/>
       </label>
-      <p id="report-help" className="pilot-hint">{tr("Omite nombres, teléfonos, enlaces y ubicaciones. Copia el informe o compártelo con quien te invitó. Tú eliges el destinatario. I.GUIDE no lo envía ni lo guarda automáticamente.",
-        "Leave out names, phone numbers, links and locations. Copy or share with the person who invited you. You choose the recipient. I.GUIDE does not send or store it automatically.")}</p>
-      {invalid && <p role="alert">{tr("Quita los datos personales, las coordenadas o los enlaces.","Remove personal details, coordinates or links.")}</p>}
-      <button className="pilot-shortcut" disabled={!ready} type="submit"><Copy size={17}/>{tr("Copiar informe","Copy report")}</button>
-      {typeof navigator.share==="function" && <button type="button" className="pilot-shortcut" disabled={!ready} onClick={()=>void share(true)}><Share2 size={17}/>{tr("Elegir dónde compartir","Choose where to share")}</button>}
-      {result && <p role="status"><Check size={16}/>{result}</p>}
-      {manual && ready && <label>{tr("Selecciona y copia tu informe","Select and copy your report")}<textarea rows={5} readOnly value={summary} onFocus={e=>e.target.select()}/></label>}
-    </form>
-  </main>;
+      <div className="report-meta"><a href="/privacidad" target="_blank" rel="noopener noreferrer">
+        {tr("Aviso de privacidad","Privacy notice")}</a><span>{message.length}/700</span></div>
+      <p id="report-help" className="pilot-hint">
+        {tr("Evita nombres, datos de contacto y ubicaciones. ","Leave out names, contact details and locations. ")}
+        {web?tr("Comparte el informe con quien te invitó. Tú eliges el destinatario.","Share with the person who invited you. You choose the recipient."):
+          tr("Se guarda en esta PC con la pantalla y la versión. No adjuntamos fotos ni GPS.","Saved on this computer with screen and version. No photos or GPS are attached.")}
+      </p>
+      {invalid&&<p role="alert">{tr("Quita teléfonos, correos, enlaces, coordenadas y números largos.","Remove phone numbers, email, links, coordinates and long numbers.")}</p>}
+      <button className="pilot-shortcut" disabled={!ready} type="submit">
+        {web?(native?<Share2 size={18}/>:<Copy size={18}/>):<Send size={18}/>}
+        {busy?tr("Un momento…","One moment…"):web?(native?tr("Compartir informe","Share report"):tr("Copiar informe","Copy report")):
+          tr("Enviar a la bandeja de esta PC","Send to this computer’s inbox")}
+      </button>
+      {((web&&native)||!web)&&<button className="report-copy" type="button" disabled={!ready} onClick={()=>void share(false)}>
+        <Copy size={16}/>{tr("Copiar informe","Copy report")}</button>}
+      {ready&&!web&&<div className="report-channels">
+        {/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]+$/i.test(email)&&<a href={"mailto:"+email+"?subject="+encodeURIComponent(label)+"&body="+encodeURIComponent(reportText(report(),name))}>{tr("Correo","Email")}</a>}
+        {/^[1-9]\d{7,14}$/.test(phone)&&<a target="_blank" rel="noreferrer" href={"https://wa.me/"+phone+"?text="+encodeURIComponent(reportText(report(),name))}>WhatsApp</a>}
+      </div>}
+      {status==="copied"&&<p role="status">{tr("Copiado. Pégalo en el chat de quien te invitó y pulsa Enviar.","Copied. Paste it in your invitation chat and tap Send.")}</p>}
+      {status==="shared"&&<p role="status">{tr("Comprueba el envío en la aplicación que elegiste.","Check that your message was sent in the app you chose.")}</p>}
+      {status==="failed"&&<p role="alert">{tr("No pude confirmar la recepción. Reintenta o copia el informe.","Receipt not confirmed. Retry or copy your report.")}</p>}
+      {manual&&<label>{tr("Selecciona y copia el informe","Select and copy your report")}<textarea rows={5} readOnly value={manual} onFocus={e=>e.target.select()}/></label>}
+    </>}
+  </form>;
+  return close?form:<main className="web-report">{form}</main>;
 }

@@ -17,7 +17,7 @@ import {
 } from "react-router-dom";
 
 const Studio = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(()=>import("./pages/PilotStudio")) : null;
-const WebFeedback = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB === "1" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
+const WebFeedback = import.meta.env.MODE === "piloto" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
 const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
 const Photo = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/guardians/GuardianPhoto")) : null;
 const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
@@ -210,9 +210,9 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto)\/?$/.test(pathname) &&
+      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
         <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
-      {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (
+      {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (!PilotPanel || pathname.startsWith("/admin/")) && (
         <footer className="privacy-footer">
           <Link to="/privacidad">{t("Aviso de privacidad")}</Link>
         </footer>

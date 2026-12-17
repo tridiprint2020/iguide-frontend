@@ -1,3 +1,4 @@
+import FeedbackButton from "../components/pilot/FeedbackButton";
 import {
   useEffect,
   useMemo,
@@ -338,6 +339,7 @@ function Profile() {
             {tx("Inicio")}
           </button>
 
+          {import.meta.env.MODE==="piloto" && <FeedbackButton/>}
           <SkinToggle />
           <BrandLogo
             alt="I.GUIDE"

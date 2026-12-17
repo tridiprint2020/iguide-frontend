@@ -1,3 +1,4 @@
+import FeedbackButton from "../components/pilot/FeedbackButton";
 import type { FieldPortrait } from "../components/guardians/GuardianPhoto";
 import { figureForMission, nearbyFigure } from "../engine/arCollection";
 import { getMissionArrivalPoint } from "../engine/missionArrival";
@@ -694,6 +695,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
             aria-hidden="true"
           />
         </button>
+        <FeedbackButton variant="camera" place={activeMissionId??undefined}/>
 
         <div
           style={{
