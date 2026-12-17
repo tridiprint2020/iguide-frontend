@@ -8,17 +8,20 @@ import assert from "node:assert/strict";
 const revision=execFileSync("git",["rev-parse","--short=8","HEAD"],{encoding:"utf8"}).trim();
 const dest=process.argv[2];
 if (!dest) throw new Error("Indica una carpeta nueva como destino.");
+const visitor=process.argv.includes("--visitante");
+if(visitor)await import("./check-web.mjs");
 const entries=new Map();
 for (const file of await readdir("dist-piloto",{recursive:true,withFileTypes:true})) {
   if(!file.isFile())continue;
   const path=join(file.parentPath,file.name);
   entries.set(relative(".",path).split(sep).join("/"),await readFile(path));
 }
-for(const path of ["server/local.mjs","server/inbox.mjs","server/groups.mjs","server/hospes.mjs","server/privacy.mjs","scripts/check-package.mjs"]){
+for(const path of visitor?["server/visitante.mjs"]:["server/local.mjs","server/inbox.mjs","server/groups.mjs","server/hospes.mjs","server/privacy.mjs","scripts/check-package.mjs"]){
   entries.set(path,await readFile(path));
 }
 assert([...entries].some(([name,data])=>name.endsWith(".js")&&data.includes(revision)),"Vuelve a compilar el piloto desde este commit");
-for(const [name,path] of [["INICIAR.cmd","INICIAR.cmd"],["LEEME.txt","docs/PILOTO_LOCAL.txt"]]){
+if(!visitor)assert([...entries.keys()].some(name=>name.includes("PilotStudio-")),"Vuelve a compilar el piloto local");
+for(const [name,path] of visitor?[["ABRIR.cmd","ABRIR.cmd"],["LEEME.txt","docs/PILOTO_VISITANTE.txt"]]:[["INICIAR.cmd","INICIAR.cmd"],["LEEME.txt","docs/PILOTO_LOCAL.txt"]]){
   const text=(await readFile(path,"utf8")).replaceAll("{REVISION}",revision).replace(/\r?\n/g,"\r\n");
   entries.set(name,Buffer.from((name==="LEEME.txt"?"\uFEFF":"")+text));
 }
