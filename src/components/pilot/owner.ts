@@ -21,6 +21,7 @@ async function request(body:Action,token=""){
   }catch{throw Error("No se pudo conectar. Mantén abierta la ventana de INICIAR.cmd y vuelve a intentarlo.")}
   if(res.status===403)throw new Locked(body.action==="login"?"Código incorrecto. Revisa la ventana de inicio.":"La sesión terminó. Usa el código de la ventana de inicio.");
   if(res.status===429)throw Error("Demasiados intentos. Espera un minuto y vuelve a intentarlo.");
+  if(res.status===409)throw Error("Ya existe un informe distinto con este código. Conservamos el original.");
   if(!res.ok)throw Error(body.action==="import"?"No pude guardar ese informe. Revisa su formato y quita datos personales.":"No pude completar la operación. Actualiza y vuelve a intentarlo.");
   return res;
 }

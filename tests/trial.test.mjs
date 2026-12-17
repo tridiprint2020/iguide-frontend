@@ -35,3 +35,33 @@ test("Cada encuesta conserva su idioma y permite omitir la actividad. No acepta 
     assert.equal(parseSurvey(full,!en),null);
   }
 });
+
+import {randomUUID} from "node:crypto";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {cleanReport,inbox} from "../server/inbox.mjs";
+import {reportText,parseReportText} from "../src/components/pilot/reportScreen.ts";
+
+test("Una misma prueba en PC y WhatsApp se importa una sola vez, sin sustituir el original",async()=>{
+  const data=await mkdtemp(join(tmpdir(),"pruebas-pc-"));
+  try{
+    const box=inbox(data,"123456",Date.now);
+    for(const language of ["es","en"]){
+      const activity={used:[0,1,2,3,4,5,6,7],views:[],starts:[],arrivals:[]};
+      for(const k of ["views","starts","arrivals"])activity[k]=Array.from({length:limit},(_,i)=>"EXP-"+(1000+i));
+      const message=formatSurvey({favorite:1,difficulty:1,activity,comment:"z".repeat(140)},language==="en");
+      const item={id:randomUUID(),version:"2.0-abc123",kind:"prueba",screen:"inicio",language,message};
+      assert.deepEqual(cleanReport(item),item);
+      assert.equal(cleanReport({...item,place:"CAF-0103"}),null);
+      assert.equal(cleanReport({...item,message:"hola"}),null);
+      assert.equal(cleanReport({...item,message:message.replace("zzzzzzz","999999999")}),null);
+      assert.equal((await box.receive(item))[0],201);
+      const copy=await parseReportText(reportText(item));
+      assert.deepEqual(copy,item);
+      assert.equal((await box.receive(copy,true))[0],200);
+      assert.equal((await box.receive({...copy,message:message.replace("zzzz","hola")},true))[0],409);
+      await assert.rejects(parseReportText(reportText(item).split("#IG-")[0]));
+    }
+  }finally{await rm(data,{recursive:true,force:true})}
+});

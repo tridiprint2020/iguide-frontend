@@ -1,3 +1,4 @@
+import {parseSurvey} from "../../../server/survey.mjs";
 const labels: Record<string,[string,string]> = {
   inicio:["Inicio","Home"],perfil:["Perfil","Profile"],explorer:["Explorar","Explore"],mapa:["Mapa","Map"],
   favoritos:["Favoritos","Favorites"],guardianes:["Colección","Collection"],itinerario:["Itinerario","Itinerary"],
@@ -16,6 +17,7 @@ export const kinds = {
   error: ["Algo falló", "Something broke"],
   dato: ["Dato incorrecto", "Wrong information"],
   idea: ["Tengo una idea", "An idea"],
+  prueba: ["Mi prueba","My trial"],
 } as const;
 export type Kind = keyof typeof kinds;
 export type Report = {
@@ -34,7 +36,7 @@ export function reportText(item: Report, name?:string) {
     reportLabel(item.version,item.screen,en),
     [kinds[item.kind][en?1:0],item.place,name?.replaceAll("`","’")].filter(Boolean).join(" · "),
     item.message.trim(),
-    "#IG-"+item.id.slice(0,8).toUpperCase(),
+    "#IG-"+(item.kind==="prueba"?item.id:item.id.slice(0,8)).toUpperCase(),
   ].join("\n");
 }
 
@@ -48,6 +50,14 @@ export async function parseReportText(raw:string):Promise<Report> {
   const [caption,place]=detail?.split(" · ")??[];
   const kind=(Object.keys(kinds) as Kind[]).find(k=>kinds[k][i]===caption);
   const receipt=lines.at(-1)?.trim();
+  if(kind==="prueba"){
+    const id=receipt?.slice(4).toLowerCase();
+    if(!m || screen!=="inicio" || place!==undefined || !receipt?.startsWith("#IG-") ||
+      !id || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id))throw Error("Falta el código de la prueba");
+    const message=lines.slice(0,-1).join("\n").trim();
+    if(!parseSurvey(message,language==="en"))throw Error("Prueba incompleta");
+    return {id,version:m[1],language,kind,screen,message};
+  }
   const code=receipt&&/^#IG-[A-F0-9]{8}$/.test(receipt)?lines.pop()!.trim():"";
   const message=lines.join("\n").trim();
   if(!m||!screen||!kind||message.length<3||message.length>700||

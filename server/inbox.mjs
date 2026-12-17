@@ -1,3 +1,4 @@
+import { parseSurvey } from "./survey.mjs";
 import { randomUUID } from "node:crypto";
 import { lstat, readdir, readFile, rename, writeFile, mkdir, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -13,11 +14,12 @@ export function cleanReport(body) {
   if (!body || typeof body !== "object") return null;
   const {id,kind,version,screen,language,message,place}=body;
   if(!isId(id) || !screens.includes(screen) ||
-     !["error","dato","idea"].includes(kind) || !["es","en"].includes(language) ||
+     !["error","dato","idea","prueba"].includes(kind) || !["es","en"].includes(language) ||
      typeof version!=="string" || !/^2\.0-[a-z0-9.-]{1,30}$/.test(version) ||
      typeof message!=="string" || message.trim().length<3 || message.length>700 ||
      /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(message) || hasPrivateDetails(message) ||
      (place!==undefined && (typeof place!=="string" || !/^[A-Z]{3}-\d{4}$/.test(place)))) return null;
+  if(kind==="prueba" && (place!==undefined || screen!=="inicio" || !parseSurvey(message.trim(),language==="en")))return null;
   return {id,kind,version,screen,language,message:message.trim(),...(place ? {place} : {})};
 }
 

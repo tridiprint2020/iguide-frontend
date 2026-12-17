@@ -1,6 +1,9 @@
+import TrialFields from "./TrialFields";
+import {formatSurvey} from "../../../server/survey.mjs";
+import {readTrial} from "../../engine/trial";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CheckCircle2, Copy, Lightbulb, MapPin, MessageCircle, MessageCircleWarning, Send, Share2 } from "lucide-react";
+import { ClipboardCheck, CheckCircle2, Copy, Lightbulb, MapPin, MessageCircle, MessageCircleWarning, Send, Share2 } from "lucide-react";
 import { hasPrivateDetails } from "../../../server/privacy.mjs";
 import { getAppLanguage } from "../../i18n";
 import { getExperienceById, getExperienceBySlug } from "../../repository/catalogRepository";
@@ -12,29 +15,37 @@ const version="2.0-"+(import.meta.env.VITE_PILOT_REVISION||"local");
 const email=web?"":String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
 const phone=String(import.meta.env.PILOT_WHATSAPP||(!web&&import.meta.env.VITE_FEEDBACK_PHONE)||"");
 const whatsapp=/^[1-9]\d{7,14}$/.test(phone);
-const icons={error:MessageCircleWarning,dato:MapPin,idea:Lightbulb};
+const icons={error:MessageCircleWarning,dato:MapPin,idea:Lightbulb,prueba:ClipboardCheck};
 
 function bySlug(slug:string){
   try{return getExperienceBySlug(decodeURIComponent(slug))}catch{return undefined}
 }
 
-export default function WebFeedback({screen,place,close}:{screen?:string;place?:string;close?:()=>void}) {
+export default function WebFeedback({screen,place,close,initialTrial}:{initialTrial?:boolean;screen?:string;place?:string;close?:()=>void}) {
   const {pathname,search}=useLocation();
   const route=new URLSearchParams(search);
-  const key=screenKey(screen??route.get("pantalla")??"");
+  const [kind,choose]=useState<Kind>(initialTrial?"prueba":"error");
+  const survey=kind==="prueba";
+  const key=survey?"inicio":screenKey(screen??route.get("pantalla")??"");
   const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
-  const listing=place?getExperienceById(place):slug?bySlug(slug):getExperienceById(!screen?route.get("lugar")??"":"");
+  const listing=survey?undefined:place?getExperienceById(place):slug?bySlug(slug):getExperienceById(!screen?route.get("lugar")??"":"");
   const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;
-  const [kind,choose]=useState<Kind>("error");
+  const [trial]=useState(readTrial);
+  const [answers,setAnswers]=useState({favorite:-1,difficulty:-1,include:false});
+  const [comment,writeComment]=useState("");
+  const activity=answers.include&&trial?trial.activity:null;
+  const answered=answers.favorite>=0&&answers.difficulty>=0;
+  const formatted=answered?formatSurvey({...answers,activity,comment},en):"";
   const [message,write]=useState("");
   const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied"|"shared"|"manual"|"whatsapp">("draft");
   const [manual,setManual]=useState("");
   const [receipt,setReceipt]=useState("");
   const [id,setId]=useState(()=>crypto.randomUUID());
-  const invalid=hasPrivateDetails(message);
+  const body=survey?formatted:message.trim();
+  const invalid=hasPrivateDetails(survey?comment:message) || hasPrivateDetails(body);
   const busy=status==="busy";
-  const ready=!invalid && message.trim().length>=3 && message.length<=700 && !busy;
+  const ready=!invalid && body.length>=3 && body.length<=700 && !busy;
   const label=reportLabel(version,key,en);
   const name=listing?.title.replaceAll("`","’");
   const isAr=key==="ar"||key==="guardianes"||key==="memory-cards";
@@ -45,7 +56,7 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
     tr("¿Qué intentabas hacer y qué pasó?","What did you try and what happened?");
   function changed(){setId(crypto.randomUUID()); setStatus("draft");setManual("");}
   function report():Report{
-    return {id,kind,version,language:lang,message:message.trim(),screen:key,
+    return {id:survey&&trial&&activity?trial.id:id,kind,version,language:lang,message:body,screen:key,
       ...(listing?{place:listing.experienceId}:{})};
   }
   async function share(native:boolean) {
@@ -100,21 +111,29 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
         {(Object.keys(kinds) as Kind[]).map(k=>{
           const Icon=icons[k];
           return <button type="button" key={k} disabled={busy} aria-pressed={k===kind}
-            onClick={()=>{choose(k);changed()}}><Icon size={19}/>{kinds[k][en?1:0]}</button>;
+            onClick={()=>{choose(k);setAnswers({...answers,include:false});changed()}}><Icon size={19}/>{kinds[k][en?1:0]}</button>;
         })}
       </div>
-      <label>{tr("Tu mensaje","Your message")}
+      {survey?<><TrialFields en={en} busy={busy} trial={trial} {...answers} change={(k,v)=>{
+        setAnswers({...answers,[k]:k==="include"?Boolean(v):v});changed();
+      }}/>
+        <label>{tr("¿Qué mejorarías? (opcional)","What would you improve? (optional)")}
+          <textarea rows={2} maxLength={140} value={comment} aria-invalid={invalid} disabled={busy}
+            aria-describedby="report-help" onChange={e=>{writeComment(e.target.value);changed()}}/>
+        </label>
+      </>:<label>{tr("Tu mensaje","Your message")}
         <textarea rows={4} maxLength={700} minLength={3} required value={message} aria-invalid={invalid}
           disabled={busy} aria-describedby="report-help" onChange={e=>{write(e.target.value);changed()}} placeholder={hint}/>
-      </label>
+      </label>}
       <div className="report-meta"><a href="/privacidad" target="_blank" rel="noopener noreferrer">
-        {tr("Aviso de privacidad","Privacy notice")}</a><span>{message.length}/700</span></div>
+        {tr("Aviso de privacidad","Privacy notice")}</a><span>{survey?comment.length+"/140":message.length+"/700"}</span></div>
       <p id="report-help" className="pilot-hint">
         {tr("Evita nombres, datos de contacto y ubicaciones. ","Leave out names, contact details and locations. ")}
         {web&&whatsapp?tr("WhatsApp abrirá tu informe para I.GUIDE. Al enviarlo, veremos tu número.","WhatsApp will open your report for I.GUIDE. We will see your number when you send it."):
           web?tr("Comparte el informe con quien te invitó. Tú eliges el destinatario.","Share with the person who invited you. You choose the recipient."):
           tr("Se guarda en esta PC con la pantalla y la versión. No adjuntamos fotos ni GPS.","Saved on this computer with screen and version. No photos or GPS are attached.")}
       </p>
+      {survey&&body.length>700&&<p role="alert">{tr("Acorta el comentario para incluir los lugares.","Shorten the comment to include places.")}</p>}
       {invalid&&<p role="alert">{tr("Quita teléfonos, correos, enlaces, coordenadas y números largos.","Remove phone numbers, email, links, coordinates and long numbers.")}</p>}
       <button className={"pilot-shortcut"+(web&&whatsapp?" report-whatsapp":"")} disabled={!ready} type="submit">
         {web?(whatsapp?<MessageCircle size={20}/>:native?<Share2 size={18}/>:<Copy size={18}/>):<Send size={18}/>}

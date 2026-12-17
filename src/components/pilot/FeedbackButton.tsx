@@ -8,13 +8,13 @@ import { screenKey } from "./reportScreen";
 const Feedback=import.meta.env.MODE==="piloto"?lazy(()=>import("./WebFeedback")):null;
 
 export default function FeedbackButton({place,variant="short",photo=false}:{
-  place?:string; photo?:boolean; variant?:"short"|"side"|"long"|"camera"
+  place?:string; photo?:boolean; variant?:"trial"|"short"|"side"|"long"|"camera"
 }) {
   const {pathname}=useLocation();
   const dialog=useRef<HTMLDialogElement>(null);
   const [opened,setOpened]=useState(false);
   const en=getAppLanguage()==="en";
-  const title=en?"Feedback & complaints":"Sugerencias y quejas";
+  const title=variant==="trial"?(en?"My trial":"Mi prueba"):en?"Feedback & complaints":"Sugerencias y quejas";
   const screen=photo?"ar":screenKey(pathname.split("/")[1]||"inicio");
 
   return <>
@@ -23,13 +23,13 @@ export default function FeedbackButton({place,variant="short",photo=false}:{
         setOpened(true);dialog.current?.showModal();
       }}>
       <MessageCircle size={variant==="side"?21:17} aria-hidden/>
-      <span>{variant==="long"?title:en?"Feedback":"Opinar"}</span>
+      <span>{variant==="long"||variant==="trial"?title:en?"Feedback":"Opinar"}</span>
     </button>
     {typeof document!=="undefined" && document.body && createPortal(
       <dialog ref={dialog} className="pilot-dialog" aria-label={title} onClose={()=>setOpened(false)}>
         <button type="button" className="pilot-x" aria-label={en?"Close":"Cerrar"} onClick={()=>dialog.current?.close()}><X size={18}/></button>
         {opened&&Feedback&&<Suspense fallback={<p>{en?"Loading…":"Cargando…"}</p>}>
-          <Feedback screen={screen} place={place} close={()=>dialog.current?.close()}/>
+          <Feedback initialTrial={variant==="trial"} screen={screen} place={place} close={()=>dialog.current?.close()}/>
         </Suspense>}
       </dialog>,document.body)}
   </>;

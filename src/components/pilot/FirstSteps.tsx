@@ -1,14 +1,31 @@
+import {useState} from "react";
+import {readTrial,startTrial,stopTrial} from "../../engine/trial";
+import FeedbackButton from "./FeedbackButton";
 import {ChevronsRight, Settings2} from "lucide-react";
 import {Link} from "react-router-dom";
 import {getAppLanguage} from "../../i18n";
 
 export default function FirstSteps(){
+  const [counting,setCounting]=useState(()=>!!readTrial());
+  const [failed,setFailed]=useState(false);
+  function toggle(){
+    const ok=counting?stopTrial():startTrial();
+    setFailed(!ok);
+    if(ok)setCounting(!counting);
+  }
   const web=import.meta.env.VITE_PILOT_WEB==="1";
   const en=getAppLanguage()==="en";
   const tr=(es:string,english:string)=>en?english:es;
   return <div className="pilot-start">
     <details className="test-guide">
       <summary>{tr("¿Qué puedo probar?","What can I try?")}</summary>
+      <div className="trial-start">
+        <b>{tr("Ayúdanos a mejorar","Help us improve")}</b>
+        <p>{tr("Si activas el conteo, esta pestaña recordará desde ahora las funciones que uses y hasta 10 lugares por categoría. Podrás revisar y compartir el resumen en «Mi prueba».",
+        "If you start counting, this tab will remember the features you use and up to 10 places per category from now on. Review and share your summary in My trial.")}</p>
+        <button type="button" onClick={toggle}>{counting?tr("Detener y borrar conteo","Stop and erase counts"):tr("Contar mi prueba","Count my activity")}</button>
+        {failed&&<p role="alert">{tr("No se pudo cambiar el conteo en este navegador.","This browser couldn’t change the setting.")}</p>}
+      </div>
       <ol>
         <li><Link to="/guardianes">{tr("Posa con Atoq","Pose with Atoq")} <ChevronsRight size={15}/></Link>
           {tr("Toca «Foto AR», acomoda a Atoq con el dedo y descarga tu recuerdo.","Tap AR photo and move the figure before downloading your photo.")}</li>
@@ -21,6 +38,8 @@ export default function FirstSteps(){
         "Tap “Open I.GUIDE WhatsApp”, then “Send” in the chat. Group missions are tested on the desktop."):tr("Comparte el informe con quien te invitó. Las misiones en grupo están disponibles en la prueba de PC.",
         "Share your report with whoever invited you. Group missions are available in the desktop pilot.")}</p>}
     </details>
+    <FeedbackButton variant="trial"/>
+    {counting&&<button className="trial-stop" type="button" onClick={toggle}>{tr("Conteo activo · Detener y borrar","Counting on · Stop and erase")}</button>}
     {!web&&<Link to="/admin/piloto"><Settings2 size={16}/>{tr("Administrar prueba","Manage pilot")}</Link>}
   </div>;
 }

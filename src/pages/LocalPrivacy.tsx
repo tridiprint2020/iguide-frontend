@@ -31,6 +31,13 @@ export default function LocalPrivacy() {
             "You can leave before the meeting. Arrival is checked using your device’s GPS. The group receives an arrival confirmation without your coordinates.")}</p>
         </section>
         </>}
+        <section>
+          <h2>{tr("Mi prueba y los lugares","My trial and places")}</h2>
+          <p>{tr("El conteo empieza apagado. Al activarlo, esta pestaña guarda un código de prueba, funciones usadas y hasta diez fichas, destinos iniciados y llegadas por categoría. Los lugares se identifican por código y pueden revelar dónde estuviste. El resumen omite coordenadas, rutas, horas de visita, consultas y fotos.",
+            "Activity counting is off by default. If enabled, this tab stores a trial code, features used and up to ten listings, mission starts and arrivals per category. Place codes can reveal where you went. Summaries omit coordinates, routes, visit times, searches and photos.")}</p>
+          <p>{tr("Puedes opinar sin compartir esos datos. Solo se incluyen si marcas la casilla y decides guardar o compartir el informe. I.GUIDE lo usa para comparar las pruebas y mejorar la app. En Inicio puedes detener y borrar el conteo de la pestaña. Esto no borra informes ya enviados.",
+            "You can respond without sharing activity. It is only included if you tick the checkbox and decide to save or share the report. I.GUIDE uses these reports to compare trials and improve the app. Stop and clear the tab’s activity on Home. This does not erase reports you already sent.")}</p>
+        </section>
         {import.meta.env.PILOT_WHATSAPP&&<section>
           <h2>WhatsApp · I.GUIDE</h2>
           <p>{tr("Al abrir WhatsApp, el enlace incluye el texto del informe. Si pulsas Enviar en el chat, I.GUIDE verá tu número y los datos de perfil visibles para el destinatario. Puedes revisar o cancelar el envío. Se aplican las condiciones de WhatsApp.",
