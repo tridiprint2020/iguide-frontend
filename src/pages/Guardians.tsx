@@ -68,7 +68,8 @@ export default function Guardians() {
                 <SeeCollectible id={guardian.id} name={guardian.name} collected={guardian.collected} />
                 {available ? (
                   <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
-                    {tx(guardian.collected ? "Volver al lugar" : "Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
+                    {tx(guardian.collected ? "Volver al lugar" : import.meta.env.MODE!=="piloto" ? "Conocer su misión" :
+                      experience.type==="expedition" && experience.advancePlanning ? "Ver cómo planificar" : "Ir a la misión")} <ArrowUpRight size={16} aria-hidden="true" />
                   </Link>
                 ) : <p className="guardian-unavailable">{tx("Misión temporalmente no disponible")}</p>}
               </li>
@@ -97,7 +98,7 @@ export default function Guardians() {
                   <SeeCollectible id={sticker.id} name={sticker.name} collected={sticker.collected}/>
                   {experience && experience.isActive !== false && (
                     <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
-                      {tx(sticker.collected ? "Volver al lugar" : "Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
+                      {tx(sticker.collected ? "Volver al lugar" : import.meta.env.MODE==="piloto" ? "Ir a la misión" : "Conocer su misión")} <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
                   )}
                 </li>

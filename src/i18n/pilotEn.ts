@@ -13,6 +13,8 @@ const pilotEn: Record<string,string> = {
   "Foto de bienvenida": "Welcome photo",
   "Foto al llegar": "Photo after arrival",
   "{{name}} · Foto al confirmar tu llegada": "{{name}} · Photo after arrival is confirmed",
+  "Ir a la misión": "Go to mission",
+  "Ver cómo planificar": "See how to plan",
   "Foto AR": "AR photo",
   "Foto con {{name}}": "Photo with {{name}}",
   "Cambiar cámara": "Switch camera",

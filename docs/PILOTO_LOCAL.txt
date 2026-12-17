@@ -123,8 +123,9 @@ PRUEBA LA COLECCIÓN EN MOVIMIENTO
 5. Atoq ofrece una foto de bienvenida sin entregar puntos ni sumarse a tu
    colección. Puedes ver todas las figuras en AR. Las demás fotos se abren
    cuando se confirma la llegada a la misión de cada figura.
-6. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
+6. En la tarjeta o el visor, «Ir a la misión» abre la ficha del destino. El botón
    «Iniciar AR» junto al nombre inicia la misión con las reglas de siempre.
+   Para la salida de Cóndor usa «Ver cómo planificar».
 
 EN LA PRUEBA DE CAMPO CON UN TELÉFONO COMPATIBLE Y UNA VISTA HTTPS
 Detente y apunta al horizonte. Mantén el teléfono quieto unos segundos.

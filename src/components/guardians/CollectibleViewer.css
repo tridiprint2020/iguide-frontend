@@ -39,3 +39,15 @@ body:has(.ar-gallery[open]) { overflow:hidden }
   .ar-gallery h2{font-size:23px}
   .ar-gallery footer section{margin-top:12px}
 }
+.ar-gallery footer section {align-items:center;margin-top:10px}
+.ar-gallery__mission {
+ display:flex;justify-content:center;align-items:center;gap:6px;margin:10px auto 0;
+ max-width:360px;min-height:45px;border:1px solid #ff85da;border-radius:28px;
+ background:#ab096f;color:#fff;font-size:15px;font-weight:750;text-decoration:none;
+}
+.ar-gallery__mission:focus-visible {outline:2px solid white;outline-offset:3px}
+@media(max-height:610px){
+ .ar-gallery footer{padding:4px 13px 10px}
+ .ar-gallery footer h2 {margin:4px auto;font-size:21px}
+ .ar-gallery footer section,.ar-gallery__mission {margin-top:6px}
+}

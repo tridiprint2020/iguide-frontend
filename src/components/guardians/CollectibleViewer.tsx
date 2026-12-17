@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { noteTrial } from "../../engine/trial.ts";
 import { canPose } from "../../engine/photoAccess";
 import { useEffect, useRef, useState } from "react";
@@ -120,6 +121,10 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
             <Camera size={19}/>{tx("Foto AR")}
           </button> : <small>{tx("Foto al llegar")}</small>}
         </section>}
+        {place && place.isActive!==false && <Link className="ar-gallery__mission"
+          to={`/expedition/${place.slug}`} onClick={close}>
+          {tx(planned?"Ver cómo planificar":"Ir a la misión")} <ChevronRight size={18} aria-hidden/>
+        </Link>}
       </footer>
     </div>
   </dialog>;
