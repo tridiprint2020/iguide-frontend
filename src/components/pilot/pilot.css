@@ -108,3 +108,8 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
   .page-header button.pilot-opinion svg,.opinion-camera span{display:none}
   .pilot-bar .pilot-bar-row{grid-template-columns:1fr}
 }
+.report-options{display:flex;gap:7px;margin-top:8px}
+.report-options button{flex:1 1 auto}
+.report-form .report-whatsapp {color:#fff!important;background:#087554;border:1px solid #29b68b;min-height:48px}
+.report-form .report-copy:disabled{opacity:.5;cursor:default}
+.report-options svg{flex-shrink:0}

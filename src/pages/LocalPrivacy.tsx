@@ -11,8 +11,8 @@ export default function LocalPrivacy() {
         <PageHeader />
         <h1>{tr("Aviso de privacidad", "Privacy notice")}</h1>
         {import.meta.env.VITE_PILOT_WEB === "1" ? (
-          <p>{tr("Si abres esta prueba privada en Vercel, ese servicio verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides copiarlo o compartirlo, incluye tu texto, categoría, versión, pantalla, idioma, un código y el lugar de la ficha si corresponde. No adjunta fotos ni tu GPS. Tú eliges el destinatario. El equipo puede guardar el informe en su bandeja local para darle seguimiento.",
-            "When you open this private pilot on Vercel, Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, category, version, screen, language, a reference code and any relevant listing. No photos or GPS are attached. You choose the recipient. The team may save the report in its local inbox to follow up.")}</p>
+          <p>{tr("Si abres esta prueba privada en Vercel, ese servicio verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides abrirlo en WhatsApp, copiarlo o compartirlo, incluye tu texto, categoría, versión, pantalla, idioma, un código y el lugar de la ficha si corresponde. No adjunta fotos ni tu GPS. El botón de WhatsApp, cuando está disponible, lleva a I.GUIDE. El equipo puede guardar el informe en su bandeja local para darle seguimiento.",
+            "When you open this private pilot on Vercel, Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, category, version, screen, language, a reference code and any relevant listing. No photos or GPS are attached. The WhatsApp button, when available, opens the I.GUIDE chat. The team may save the report in its local inbox to follow up.")}</p>
         ) : <>
         <p>{tr("Piloto privado de I.GUIDE en esta computadora. Usa un apodo y datos de prueba. Los borradores de administración se guardan en este navegador y se pueden quitar desde el editor.",
           "Private I.GUIDE pilot on this computer. Use a nickname and sample data. Editor drafts are kept in this browser and can be removed in the editor.")}</p>
@@ -31,6 +31,11 @@ export default function LocalPrivacy() {
             "You can leave before the meeting. Arrival is checked using your device’s GPS. The group receives an arrival confirmation without your coordinates.")}</p>
         </section>
         </>}
+        {import.meta.env.PILOT_WHATSAPP&&<section>
+          <h2>WhatsApp · I.GUIDE</h2>
+          <p>{tr("Al abrir WhatsApp, el enlace incluye el texto del informe. Si pulsas Enviar en el chat, I.GUIDE verá tu número y los datos de perfil visibles para el destinatario. Puedes revisar o cancelar el envío. Se aplican las condiciones de WhatsApp.",
+            "Opening WhatsApp puts the report text in the link. When you tap Send in the chat, I.GUIDE will see your number and any profile details visible to the recipient. You may review or cancel. WhatsApp’s terms apply.")}</p>
+        </section>}
         <section>
           <h2>{tr("Permisos y recuerdos", "Permissions and memories")}</h2>
           <p>{tr("El navegador pide permiso para usar la ubicación en recorridos y lugares cercanos, y la cámara para fotos y realidad aumentada. Puedes cambiar los permisos en el navegador. El perfil, favoritos, planes y recorridos se guardan en este navegador. Al borrar los datos del sitio se pierde la información guardada aquí.",

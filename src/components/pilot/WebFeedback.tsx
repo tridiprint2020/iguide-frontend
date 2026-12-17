@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CheckCircle2, Copy, Lightbulb, MapPin, MessageCircleWarning, Send, Share2 } from "lucide-react";
+import { CheckCircle2, Copy, Lightbulb, MapPin, MessageCircle, MessageCircleWarning, Send, Share2 } from "lucide-react";
 import { hasPrivateDetails } from "../../../server/privacy.mjs";
 import { getAppLanguage } from "../../i18n";
 import { getExperienceById, getExperienceBySlug } from "../../repository/catalogRepository";
-import { kinds, reportLabel, reportText, screenKey, type Kind, type Report } from "./reportScreen";
+import { kinds, reportLabel, reportText, screenKey, whatsappReport, type Kind, type Report } from "./reportScreen";
 import "./pilot.css";
 
 const web=import.meta.env.VITE_PILOT_WEB==="1";
 const version="2.0-"+(import.meta.env.VITE_PILOT_REVISION||"local");
 const email=web?"":String(import.meta.env.VITE_FEEDBACK_EMAIL||"");
-const phone=web?"":String(import.meta.env.VITE_FEEDBACK_PHONE||"");
+const phone=String(import.meta.env.PILOT_WHATSAPP||(!web&&import.meta.env.VITE_FEEDBACK_PHONE)||"");
+const whatsapp=/^[1-9]\d{7,14}$/.test(phone);
 const icons={error:MessageCircleWarning,dato:MapPin,idea:Lightbulb};
 
 function bySlug(slug:string){
@@ -27,7 +28,7 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
   const tr=(es:string,english:string)=>en?english:es;
   const [kind,choose]=useState<Kind>("error");
   const [message,write]=useState("");
-  const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied"|"shared"|"manual">("draft");
+  const [status,setStatus]=useState<"draft"|"busy"|"saved"|"failed"|"copied"|"shared"|"manual"|"whatsapp">("draft");
   const [manual,setManual]=useState("");
   const [receipt,setReceipt]=useState("");
   const [id,setId]=useState(()=>crypto.randomUUID());
@@ -59,6 +60,16 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
       setManual(summary);setStatus("manual");
     }
   }
+  function openChat(){
+    if(!ready)return;
+    const link=whatsappReport(phone,report(),name);
+    if(!link)return;
+    setManual("");
+    setStatus("whatsapp");
+    // Sin precarga del enlace. WhatsApp solo recibe el texto tras un toque explícito.
+    try{window.open(link,"_blank","noopener,noreferrer")}
+    catch{setManual(reportText(report(),name));setStatus("manual")}
+  }
   async function save(){
     if(web||!ready)return;
     setStatus("busy");
@@ -73,7 +84,7 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
   }
   const native=typeof navigator.share==="function";
   const form=<form className={close?"report-form":"pilot-dialog report-form"}
-    onSubmit={e=>{e.preventDefault();if(web)void share(native);else void save()}}>
+    onSubmit={e=>{e.preventDefault();if(!web)void save();else if(whatsapp)openChat();else void share(native)}}>
     {!close&&<Link to="/">{tr("Volver al inicio","Back home")}</Link>}
     <h2>{tr("Sugerencias y quejas","Feedback and complaints")}</h2>
     <p className="pilot-hint">{label}</p>
@@ -100,22 +111,28 @@ export default function WebFeedback({screen,place,close}:{screen?:string;place?:
         {tr("Aviso de privacidad","Privacy notice")}</a><span>{message.length}/700</span></div>
       <p id="report-help" className="pilot-hint">
         {tr("Evita nombres, datos de contacto y ubicaciones. ","Leave out names, contact details and locations. ")}
-        {web?tr("Comparte el informe con quien te invitó. Tú eliges el destinatario.","Share with the person who invited you. You choose the recipient."):
+        {web&&whatsapp?tr("WhatsApp abrirá tu informe para I.GUIDE. Al enviarlo, veremos tu número.","WhatsApp will open your report for I.GUIDE. We will see your number when you send it."):
+          web?tr("Comparte el informe con quien te invitó. Tú eliges el destinatario.","Share with the person who invited you. You choose the recipient."):
           tr("Se guarda en esta PC con la pantalla y la versión. No adjuntamos fotos ni GPS.","Saved on this computer with screen and version. No photos or GPS are attached.")}
       </p>
       {invalid&&<p role="alert">{tr("Quita teléfonos, correos, enlaces, coordenadas y números largos.","Remove phone numbers, email, links, coordinates and long numbers.")}</p>}
-      <button className="pilot-shortcut" disabled={!ready} type="submit">
-        {web?(native?<Share2 size={18}/>:<Copy size={18}/>):<Send size={18}/>}
-        {busy?tr("Un momento…","One moment…"):web?(native?tr("Compartir informe","Share report"):tr("Copiar informe","Copy report")):
-          tr("Enviar a la bandeja de esta PC","Send to this computer’s inbox")}
+      <button className={"pilot-shortcut"+(web&&whatsapp?" report-whatsapp":"")} disabled={!ready} type="submit">
+        {web?(whatsapp?<MessageCircle size={20}/>:native?<Share2 size={18}/>:<Copy size={18}/>):<Send size={18}/>}
+        {busy?tr("Un momento…","One moment…"):!web?tr("Enviar a la bandeja de esta PC","Send to this computer’s inbox"):
+          whatsapp?tr("Abrir WhatsApp de I.GUIDE","Open I.GUIDE WhatsApp"):native?tr("Compartir informe","Share report"):tr("Copiar informe","Copy report")}
       </button>
-      {((web&&native)||!web)&&<button className="report-copy" type="button" disabled={!ready} onClick={()=>void share(false)}>
-        <Copy size={16}/>{tr("Copiar informe","Copy report")}</button>}
-      {ready&&!web&&<div className="report-channels">
-        {/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]+$/i.test(email)&&<a href={"mailto:"+email+"?subject="+encodeURIComponent(label)+"&body="+encodeURIComponent(reportText(report(),name))}>{tr("Correo","Email")}</a>}
-        {/^[1-9]\d{7,14}$/.test(phone)&&<a target="_blank" rel="noreferrer" href={"https://wa.me/"+phone+"?text="+encodeURIComponent(reportText(report(),name))}>WhatsApp</a>}
+      {status==="whatsapp"&&<p role="status">{tr("Pulsa Enviar en WhatsApp. Si no se abrió, copia el informe y pégalo en el chat de I.GUIDE.","Tap Send in WhatsApp. If it didn’t open, copy the report and paste it into the I.GUIDE chat.")}</p>}
+      {!web&&whatsapp&&<p className="pilot-hint">{tr("Si usas WhatsApp y pulsas Enviar, I.GUIDE verá tu número.","If you use WhatsApp and tap Send, I.GUIDE will see your number.")}</p>}
+      {!web&&whatsapp&&<button type="button" className="report-copy report-whatsapp" disabled={!ready} onClick={openChat}>
+        <MessageCircle size={17}/>{tr("Abrir WhatsApp de I.GUIDE","Open I.GUIDE WhatsApp")}</button>}
+      {((web&&native)||!web||whatsapp)&&<div className="report-options">
+        <button className="report-copy" type="button" disabled={!ready} onClick={()=>void share(false)}>
+          <Copy size={16}/>{tr("Copiar informe","Copy report")}</button>
+        {web&&whatsapp&&native&&<button className="report-copy report-share" type="button" disabled={!ready} onClick={()=>void share(true)}>
+          <Share2 size={16}/>{tr("Otra app","Other app")}</button>}
       </div>}
-      {status==="copied"&&<p role="status">{tr("Copiado. Pégalo en el chat de quien te invitó y pulsa Enviar.","Copied. Paste it in your invitation chat and tap Send.")}</p>}
+      {ready&&!web&&/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]+$/i.test(email)&&<a href={"mailto:"+email+"?subject="+encodeURIComponent(label)+"&body="+encodeURIComponent(reportText(report(),name))}>{tr("Correo","Email")}</a>}
+      {status==="copied"&&<p role="status">{tr("Copiado. Pégalo en el chat de la prueba y pulsa Enviar.","Copied. Paste it into the test chat and tap Send.")}</p>}
       {status==="shared"&&<p role="status">{tr("Comprueba el envío en la aplicación que elegiste.","Check that your message was sent in the app you chose.")}</p>}
       {status==="failed"&&<p role="alert">{tr("No pude confirmar la recepción. Reintenta o copia el informe.","Receipt not confirmed. Retry or copy your report.")}</p>}
       {manual&&<label>{tr("Selecciona y copia el informe","Select and copy your report")}<textarea rows={5} readOnly value={manual} onFocus={e=>e.target.select()}/></label>}

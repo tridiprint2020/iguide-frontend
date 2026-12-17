@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {reportText,parseReportText,screenKey} from "../src/components/pilot/reportScreen.ts";
+import {reportText,parseReportText,screenKey,whatsappReport} from "../src/components/pilot/reportScreen.ts";
 import {cleanReport} from "../server/inbox.mjs";
 
 const item={id:crypto.randomUUID(),kind:"dato",version:"2.0-abc87213",screen:"expedition",language:"es",place:"CAF-0103",message:"La dirección cambió.\nRevisen el mapa."};
@@ -22,4 +22,19 @@ test("Los informes previos siguen siendo legibles sin confiar en encabezados o d
     await assert.rejects(()=>parseReportText(value));
   assert.equal(cleanReport(await parseReportText(legacy+" 999 888 777")),null);
   assert.equal(screenKey("admin/piloto"),"otra");
+});
+
+test("WhatsApp conserva un solo informe bilingüe sin agregar al enlace otros datos de la sesión",async()=>{
+  const number="15550100100";
+  for(const language of ["es","en"]){
+    const body={...item,language,message:"Café & pan + té 😃\n¿Qué pasó? #1",gps:"oculto",cookie:"privado"};
+    const url=new URL(whatsappReport(number,body,"Café"));
+    assert.equal(url.origin,"https://wa.me");assert.equal(url.pathname,"/"+number);
+    assert.deepEqual([...url.searchParams.keys()],["text"]);assert.equal(url.hash,"");
+    const text=url.searchParams.get("text");
+    assert.equal(text,reportText(body,"Café"));
+    assert.equal((await parseReportText(text)).message,body.message);
+    assert(!text.includes("oculto")&&!text.includes("privado"));
+  }
+  for(const bad of ["","//example.invalid","123?text=abc","55555555#","012345678"])assert.equal(whatsappReport(bad,item),null);
 });

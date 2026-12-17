@@ -1,5 +1,5 @@
 I.GUIDE 2.0  /  HUANCAYO
-Equipo de gestión · versión {REVISION} · 16 de diciembre de 2026
+Equipo de gestión · versión {REVISION} · 17 de diciembre de 2026
 
 Esta es tu copia privada. Conserva esta carpeta y el código de acceso.
 En otra PC de prueba usa la copia de visitante. Evita compartir tu sesión,
@@ -37,13 +37,14 @@ LA PRIMERA PRUEBA EN DOS MINUTOS
 
 CÓMO TRABAJAR CON COMENTARIOS DE OTROS DISPOSITIVOS
 
-En la copia de visitante, quien prueba elige «Compartir informe» o lo copia
-y lo envía por el chat de invitación. Pide que conserve todo el mensaje.
+La copia de visitante abre el WhatsApp de I.GUIDE. El visitante debe
+pulsar Enviar en WhatsApp. La bandeja de la PC no lee tus chats.
+En WhatsApp copia solo el mensaje de I.GUIDE, sin el nombre ni el teléfono.
 En tu PC abre «Sugerencias», «Pegar informe de un celular», pega desde
 I.GUIDE hasta el código final y pulsa «Agregar a mi bandeja». El mismo
 informe se admite una sola vez. Los casos nuevos están arriba. «Actualizar»
 recoge nuevos avisos de esta instalación. Busca por nombre, versión o código.
-Esta versión no conecta automáticamente el celular con tu computadora.
+Si recibes la misma consulta dos veces, busca su código antes de editar.
 
 «Exportar pendientes» reúne los mensajes abiertos para la revisión técnica.
 «Locales y destinos» reúne las fichas. Busca por nombre, dirección, código o

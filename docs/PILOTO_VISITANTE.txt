@@ -19,9 +19,10 @@ En la pantalla que quieras comentar toca «Opinar». Elige el tipo de
 comentario. Cuéntanos qué hiciste y qué te hubiera gustado que pasara.
 Evita nombres, teléfonos y direcciones personales.
 
-Con «Compartir informe», elige el chat de quien te invitó y pulsa Enviar.
-Con «Copiar informe», pégalo en ese chat y envíalo. Conserva el código
-final para que puedan identificar tu mensaje. Copiarlo no lo envía.
+Pulsa «Abrir WhatsApp de I.GUIDE». Revisa el mensaje y pulsa Enviar en
+WhatsApp. Al enviarlo, el equipo verá tu número. Conserva el código final
+para que puedan identificar tu mensaje. Si el chat no se abre, usa
+«Copiar informe» y pégalo en el chat de la prueba. Copiarlo no lo envía.
 Se adjuntan la versión, la pantalla, el idioma y el local si corresponde.
 Tu GPS y las fotografías quedan fuera del informe.
 

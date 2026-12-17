@@ -20,6 +20,8 @@ for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "/admin/
   assert(!output.includes(value), "Servicio inesperado " + value);
 }
 assert(output.includes("Prueba privada") && output.includes("Private test"));
+const business=process.env.IGUIDE_PILOT_WHATSAPP?.trim().replace(/^\+/,"");
+if(business)assert(output.includes(business)&&output.includes("https://wa.me/"),"Comprueba el canal de sugerencias");
 const sha = process.env.VERCEL_GIT_COMMIT_SHA;
 if (sha) assert(output.includes("2.0-" + sha.slice(0, 8)), "Revisión incorrecta");
 console.log("Vista web verificada. Cámara y recuerdos disponibles, sin servicios del equipo local.");

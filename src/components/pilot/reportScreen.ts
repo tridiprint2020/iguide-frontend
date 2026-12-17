@@ -58,3 +58,9 @@ export async function parseReportText(raw:string):Promise<Report> {
   const id=[code?code.slice(4).toLowerCase():hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
   return {id,version:m[1],language,kind,screen,message,...(place?{place}:{})};
 }
+
+export function whatsappReport(phone:string,item:Report,name?:string){
+  if(!/^[1-9]\d{7,14}$/.test(phone))return null;
+  const params=new URLSearchParams({text:reportText(item,name)});
+  return "https://wa.me/"+phone+"?"+params.toString().replaceAll("+","%20");
+}
