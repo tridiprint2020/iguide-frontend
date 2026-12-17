@@ -86,11 +86,15 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .report-saved strong{display:block;margin-bottom:15px}
 .report-saved h3{margin:6px 0}
 .pilot-privacy-link {font-size:13px}
-.pilot-bar .test-guide{flex:1 0 60%;border-top:1px solid var(--hair);padding-top:4px;min-width:min(100%,292px)}
+.pilot-start{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 15px;text-align:left;font-size:14px;line-height:1.45}
+.pilot-start .test-guide{flex:1 1 auto;min-width:min(100%,150px);color:var(--c-text)}
+.pilot-start .test-guide[open]{flex-basis:100%;padding:4px 12px 10px;border-radius:16px;background:var(--c-surface);border:1px solid var(--c-border-medium)}
+.pilot-start>a,.pilot-start .test-guide a,.pilot-start .test-guide summary{color:var(--nav-cyan)}
+.pilot-start>a{display:inline-flex;gap:5px;min-height:42px;align-items:center;text-decoration:none;font-weight:700}
 .test-guide summary{cursor:pointer;min-height:42px;align-content:center;font-weight:700}
 .test-guide ol{margin:0;padding:0 0 0 21px}
 .test-guide li{margin-bottom:10px}.test-guide a{display:flex}
-.guide-dashboard .pilot-bar:has(.test-guide) {padding:15px}
+
 .pilot-bar-row .opinion-long {grid-column:1/-1}
 @media (max-width:530px) {
   .page-header:has(.pilot-opinion) img,.profile-top:has(.pilot-opinion) img {display:none!important}

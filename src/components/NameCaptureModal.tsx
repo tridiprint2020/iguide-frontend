@@ -404,7 +404,7 @@ export function NameCaptureModal({
               event.currentTarget
                 .select()
             }
-            autoComplete="name"
+            autoComplete={import.meta.env.MODE==="piloto"?"off":"name"}
             maxLength={30}
             placeholder={tx("Explorador")}
             style={{
@@ -475,7 +475,7 @@ export function NameCaptureModal({
                 "left",
             }}
           >
-            {tx("Puedes dejar “Explorador” o escribir tu nombre.")}
+            {import.meta.env.MODE==="piloto"?tx("Para probar, usa un apodo o deja el campo vacío."):tx("Puedes dejar “Explorador” o escribir tu nombre.")}
           </p>
 
           <button
@@ -557,7 +557,9 @@ export function NameCaptureModal({
                 1.4,
             }}
           >
-            {tx("Podrás cambiar tu nombre más adelante desde Perfil.")}
+            {import.meta.env.MODE==="piloto"?
+              <a href="/privacidad" target="_blank" rel="noreferrer" style={{color:"var(--nav-cyan)",fontWeight:700}}>{tx("Aviso de privacidad")}</a>
+              :tx("Podrás cambiar tu nombre más adelante desde Perfil.")}
           </p>
         </div>
       </form>

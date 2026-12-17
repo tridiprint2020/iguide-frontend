@@ -1,3 +1,4 @@
+import FirstSteps from "./pilot/FirstSteps";
 import SkinToggle from "./SkinToggle";
 import { fs } from "../styles/typeScale";
 import WeatherCard from "./WeatherCard";
@@ -92,6 +93,7 @@ function Hero({
             }
           </p>
         </div>
+        {import.meta.env.MODE==="piloto"&&<FirstSteps/>}
       </div>
 
       {isWeatherLoading ? (

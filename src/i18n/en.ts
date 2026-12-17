@@ -5,6 +5,7 @@
  */
 const en: Record<string, string> = {
   "Sugerencias y quejas": "Feedback and complaints",
+  "Para probar, usa un apodo o deja el campo vacío.": "Use a nickname for this test or leave the field empty.",
   "Guardianes": "Guardians",
   "Coleccionables": "Collectibles",
   "Mis coleccionables": "My collectibles",
