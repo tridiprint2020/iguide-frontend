@@ -28,11 +28,11 @@ export default function FirstSteps(){
       </div>
       <ol>
         <li><Link to="/guardianes">{tr("Posa con Atoq","Pose with Atoq")} <ChevronsRight size={15}/></Link>
-          {tr("Toca «Foto AR», acomoda a Atoq con el dedo y descarga tu recuerdo.","Tap AR photo and move the figure before downloading your photo.")}</li>
+          {tr("Toca «Foto AR» y mueve a Atoq con el dedo. Para sumarlo a tu colección, toca «Ir a la misión» y completa la visita a Torre Torre.","Tap AR photo and drag Atoq into place. To collect him, tap Go to mission and complete your visit to Torre Torre.")}</li>
         <li><Link to="/hospes">{tr("Pregúntale a Hospes","Ask Hospes")} <ChevronsRight size={15}/></Link>
           {tr("Prueba «¿Qué ferias hay el jueves?».","Try “What fairs are on Thursday?”")}</li>
         <li><Link to="/explorer">{tr("Revisa un local","Check a listing")} <ChevronsRight size={15}/></Link>
-          {tr("Usa «Opinar» en la ficha para contarnos qué cambiarías.","See an error? Tap Feedback on the listing so we know which place to correct.")}</li>
+          {tr("Usa «Opinar» en la ficha para contarnos qué cambiarías.","Tap Feedback on the listing to tell us what you would change.")}</li>
       </ol>
       {web&&<p>{import.meta.env.PILOT_WHATSAPP?tr("Toca «Abrir WhatsApp de I.GUIDE» y después «Enviar» en el chat. Las misiones en grupo se prueban en PC.",
         "Tap “Open I.GUIDE WhatsApp”, then “Send” in the chat. Group missions are tested on the desktop."):tr("Comparte el informe con quien te invitó. Las misiones en grupo están disponibles en la prueba de PC.",
