@@ -23,3 +23,12 @@ test("La ficha de visita aparece primero en Costumbres de Jauja y el carnaval si
   assert.match(askRegion("Plaza de Jauja",false).message,/^Jauja · Plaza de Armas de Jauja\./);
   assert.equal(askRegion("¿Cuándo es el cortamonte en Jauja?",false).guide.kind,"festival");
 });
+
+test("Paca y Tunanmarca abren la ficha de Jauja sin pedir otra localidad",()=>{
+  for (const [q,en] of [["Quiero visitar la laguna de Paca",false],["Visit Tunanmarca",true]]) {
+    const r=askRegion(q,en);
+    assert.equal(r?.guide.town,"jau");
+    assert.match(r.message,/Paca/);
+    assert.match(r.message,/Tunanmarca/);
+  }
+});

@@ -50,7 +50,7 @@ export function entriesFor(s:Selection) {
 
 const aliases: Partial<Record<Town,string[]>> = {
   hyo:["el tambo","del tambo","cochas chico","constitucion","huamanmarca"], mer:["chanchamayo","selva central"],
-  sje:["san jeronimo","tunan"], nah:["entrada a huancavelica","tayacaja"],
+  jau:["laguna de paca","paca","tunanmarca"], sje:["san jeronimo","tunan"], nah:["entrada a huancavelica","tayacaja"],
 };
 const lexicon = regionalGuide.map(r => ({ r, aliases:[r.name[0],...r.tags].map(normalize) }));
 const zone = new Intl.DateTimeFormat("en-US", { timeZone:"America/Lima", year:"numeric", month:"numeric", day:"numeric" });
