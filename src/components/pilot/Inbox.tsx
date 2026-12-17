@@ -1,3 +1,4 @@
+import { inboxBody } from "./results";
 import {useState} from "react";
 import {ClipboardPaste, Download, FilePenLine, Inbox as Tray, RefreshCw} from "lucide-react";
 import {hasPrivateDetails} from "../../../server/privacy.mjs";
@@ -11,11 +12,12 @@ const keys=Object.keys(filters) as (keyof typeof filters)[];
 const date=new Intl.DateTimeFormat("es-PE",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"America/Lima"});
 const listing=(t:Ticket)=>t.place?getExperienceById(t.place):undefined;
 type Props={
-  token:string; items:Ticket[]; reload:()=>Promise<void>; edit:(ticket:Ticket)=>void;
+  focus?:{screen:string;version:string}; clearFocus:()=>void; token:string; items:Ticket[]; reload:()=>Promise<void>; edit:(ticket:Ticket)=>void;
   update:(t:Ticket)=>void; onError:(e:unknown)=>void; error:string;
 };
 
-export default function Inbox({token,items,reload,edit,update,onError,error}:Props){
+export default function Inbox({token,items:all,focus,clearFocus,reload,edit,update,onError,error}:Props){
+  const items=focus?all.filter(t=>t.phase!=="done" && t.screen===focus.screen && (!focus.version||t.version===focus.version)):all;
   const [filter,choose]=useState<keyof typeof filters>("all");
   const [query,search]=useState("");
   const [raw,paste]=useState("");
@@ -24,7 +26,7 @@ export default function Inbox({token,items,reload,edit,update,onError,error}:Pro
   const pending=items.filter(t=>t.phase!=="done");
   const visible=items.filter(t=>{
     if(filter!=="all"&&t.phase!==filter)return false;
-    return normalize([t.message,t.place,listing(t)?.title,reportScreen(t.screen,false),kinds[t.kind][0],
+    return normalize([inboxBody(t),t.place,listing(t)?.title,reportScreen(t.screen,false),kinds[t.kind][0],
         t.version,"#IG-"+shortCode(t.id)].join(" ")).includes(normalize(query));
   });
   async function run(work:()=>Promise<void>){
@@ -37,16 +39,24 @@ export default function Inbox({token,items,reload,edit,update,onError,error}:Pro
     if(hasPrivateDetails(report.message))throw Error("Quita teléfonos, enlaces, correos y coordenadas del mensaje.");
     const created=await owner.add(token,report);
     await reload();
-    paste("");choose("all");search("");
+    paste("");choose("all");search("");clearFocus();
+    if(report.kind==="prueba"){
+      notify((created?"Prueba guardada":"Ya tenías esta prueba")+" · Abre Resultados para ver los totales.");
+      return;
+    }
     notify((created?"Añadido a la bandeja":"Ya estaba en la bandeja")+" · #IG-"+shortCode(report.id));
   }
   function exportOpen(){
     const records=pending.map(t=>({referencia:"#IG-"+shortCode(t.id),estado:names[t.phase],pantalla:reportScreen(t.screen,false),
-      version:t.version,idioma:t.language,tipo:kinds[t.kind][0],lugar:t.place,texto:t.message}));
+      version:t.version,idioma:t.language,tipo:kinds[t.kind][0],lugar:t.place,texto:inboxBody(t)}));
     downloadJson("pendientes_"+new Date().toISOString().slice(0,10),records);
     notify("Revisa el archivo de pendientes antes de compartirlo. Incluye el texto de los mensajes.");
   }
   return <div className="studio-inbox">
+    {focus&&<div className="studio-tools">
+      Pendientes · {reportScreen(focus.screen,false)} · {focus.version||"Todas las versiones"}
+      <button className="subtle" onClick={clearFocus}>Ver toda la bandeja</button>
+    </div>}
     <div className="studio-filters">
       {keys.map(k=><button type="button" key={k} aria-pressed={filter===k} onClick={()=>choose(k)}>
         <b>{k==="all"?items.length:items.filter(t=>t.phase===k).length}</b>{filters[k]}
@@ -59,7 +69,7 @@ export default function Inbox({token,items,reload,edit,update,onError,error}:Pro
     </div>
     <details className="import-box">
       <summary><ClipboardPaste size={19}/>Pegar informe de un celular</summary>
-      <p>Copia el mensaje que recibiste por chat o correo. Empieza en «I.GUIDE» y conserva el código final. Quita nombres y datos privados.</p>
+      <p>Copia el mensaje que recibiste por chat o correo. Empieza en «I.GUIDE» y conserva el código final. Quita nombres y datos privados. «Mi prueba» se suma a Resultados. Si trae un comentario también aparecerá aquí.</p>
       <label>Informe del visitante
         <textarea maxLength={1400} placeholder="I.GUIDE 2.0-…" rows={4} value={raw} onChange={e=>paste(e.target.value)}/>
       </label>
@@ -78,7 +88,7 @@ export default function Inbox({token,items,reload,edit,update,onError,error}:Pro
         <div className="ticket-main">
           <small>{kinds[t.kind][0]} · {reportScreen(t.screen,false)} · {t.language.toUpperCase()}</small>
           {venue&&<h2>{venue.title.replaceAll("`","’")}</h2>}
-          <p>{t.message}</p>
+          <p>{inboxBody(t)}</p>
           <span>#IG-{shortCode(t.id)} · {t.version} · {t.imported?"Importado":"Recibido"} {date.format(Date.parse(t.at))}</span>
         </div>
         <div className="ticket-buttons">

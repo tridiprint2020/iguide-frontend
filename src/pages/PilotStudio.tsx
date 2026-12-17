@@ -1,7 +1,9 @@
+import Insights from "../components/pilot/Insights";
+import {forInbox} from "../components/pilot/results";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {Circle,CircleMarker,MapContainer,TileLayer,useMap,useMapEvents} from "react-leaflet";
-import {ArrowLeft, Lock, KeyRound, MessageSquareText, Pencil, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store} from "lucide-react";
+import {ChartNoAxesColumn, ArrowLeft, Lock, KeyRound, MessageSquareText, Pencil, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store} from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import {catalog,originalPlace} from "../data/catalog";
 import {arrivalRadius,getMissionArrivalPoint} from "../engine/missionArrival";
@@ -242,13 +244,15 @@ export default function PilotStudio(){
   const [activeId,select]=useState(entry);
   const active=venues.find(p=>p.experienceId===activeId);
   const [source,setSource]=useState<Ticket>();
-  const [places,tab]=useState(!!active);
+  const [section,show]=useState<"places"|"results"|"inbox">(active?"places":"inbox");
+  const places=section==="places";
+  const [focus,filter]=useState<{screen:string;version:string}>();
   const [error,showError]=useState("");
   const [desk,setDesk]=useState<Desk>();
   const [pin,setPin]=useState("");
   const [busy,setBusy]=useState(()=>!!sessionToken());
   function clear(){
-    remember("");setDesk(undefined);setPin("");showError("");setSource(undefined);select(null);tab(false);
+    remember("");setDesk(undefined);setPin("");showError("");setSource(undefined);select(null);show("inbox");filter(undefined);
   }
   function problem(e:unknown){
     if(e instanceof Locked)clear();
@@ -276,14 +280,21 @@ export default function PilotStudio(){
     clear();
     if(token)void owner.logout(token).catch(()=>{});
   }
-  function screen(local:boolean){
-    tab(local);select(null);setSource(undefined);showError("");
+  async function refresh(){
+    if(!token)return;
+    const queue=await owner.list(token);
+    setDesk(old=>old?.token===token?{...old,queue}:old);
+  }
+  function screen(next:typeof section){
+    show(next);filter(undefined);select(null);setSource(undefined);showError("");
+    if(next==="results")void refresh().catch(problem);
     window.scrollTo(0,0);
   }
   function edit(id:string,ticket?:Ticket){
     select(id);setSource(ticket);showError("");window.scrollTo(0,0);
   }
-  const pending=desk?.queue.items.filter(t=>t.phase!=="done").length;
+  const cases=desk?.queue.items.filter(forInbox)??[];
+  const pending=cases.filter(t=>t.phase!=="done").length;
   return <main className="pilot-studio">
     <header><Link to="/"><ArrowLeft size={18}/> Inicio</Link><b>I.GUIDE · SOLO EN ESTA PC · {revision}</b>
       {desk&&<button className="subtle" type="button" onClick={lock}><Lock size={16}/>Bloquear</button>}
@@ -303,21 +314,27 @@ export default function PilotStudio(){
       <h1>{active?display(active.title):"Administrar prueba"}</h1>
       {active?<div>
         <div className="studio-tools">
-          <button type="button" className="subtle" onClick={()=>screen(places)}><ArrowLeft size={16}/>{places?"Locales y destinos":"Sugerencias"}</button>
+          <button type="button" className="subtle" onClick={()=>screen(section)}><ArrowLeft size={16}/>{places?"Locales y destinos":"Sugerencias"}</button>
           <span>{active.experienceId} · Borrador local</span>
         </div>
         {source&&<section className="studio-origin"><strong>#IG-{shortCode(source.id)}</strong> · {source.message}</section>}
         <Editor key={active.experienceId} place={active}/>
       </div>:<>
         <nav className="studio-tabs" aria-label="Administrar">
-          <button type="button" aria-pressed={!places} onClick={()=>screen(false)}><MessageSquareText size={19}/>Sugerencias {pending?("("+pending+")"):""}</button>
-          <button type="button" aria-pressed={places} onClick={()=>screen(true)}><Store size={19}/>Locales y destinos</button>
+          <button type="button" aria-pressed={section==="inbox"} onClick={()=>screen("inbox")}><MessageSquareText size={19}/>Sugerencias {pending?("("+pending+")"):""}</button>
+          <button type="button" aria-pressed={places} onClick={()=>screen("places")}><Store size={19}/>Locales y destinos</button>
+          <button type="button" aria-pressed={section==="results"} onClick={()=>screen("results")}><ChartNoAxesColumn size={19}/>Resultados</button>
         </nav>
-        {places?<Places select={edit}/>:<>
+        {places?<Places select={edit}/>:section==="results"?<>
+          {error&&<p role="alert">{error}</p>}
+          {!!desk.queue.skipped&&<p role="alert">Hay {desk.queue.skipped} archivos sin leer. Los totales pueden estar incompletos.</p>}
+          <Insights items={desk.queue.items} refresh={()=>{showError("");void refresh().catch(problem)}}
+            inspect={(screenName,version)=>{screen("inbox");filter({screen:screenName,version})}}/>
+        </>:<>
           <p>Corrige la ficha y comprueba el resultado antes de marcar el caso como resuelto.</p>
           {desk.queue.skipped>0&&<p role="alert">Archivos sin leer en datos-privados · {desk.queue.skipped}. Conserva una copia para revisarlos.</p>}
-          <Inbox token={desk.token} items={desk.queue.items} error={error} onError={problem}
-            reload={async()=>{const queue=await owner.list(desk.token);setDesk(old=>old?.token===desk.token?{...old,queue}:old)}}
+          <Inbox token={desk.token} items={cases} focus={focus} clearFocus={()=>filter(undefined)} error={error} onError={problem}
+            reload={refresh}
             update={changed=>setDesk(old=>old?.token===desk.token?{...old,queue:{...old.queue,
               items:old.queue.items.map(t=>t.id===changed.id?changed:t)}}:old)}
             edit={t=>{if(t.place)edit(t.place,t)}}/>
