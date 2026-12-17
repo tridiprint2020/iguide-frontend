@@ -1,4 +1,7 @@
 const pilotEn: Record<string,string> = {
+  "Precisión GPS": "GPS accuracy",
+  "Anterior": "Previous",
+  "Siguiente": "Next",
   "Solo vista previa. Esta salida requiere planificación previa.": "Preview only. This trip requires advance planning.",
   "Cómo conseguirlos": "How to collect them",
   "Con Foto AR puedes posar en casa y descargar la foto en tu dispositivo. Para conseguir un guardián o un sticker, inicia su misión y deja que el GPS confirme tu llegada.": "With AR photo you can pose at home and download the picture to your device. To collect a guardian or sticker, start its mission and let GPS confirm your arrival.",
