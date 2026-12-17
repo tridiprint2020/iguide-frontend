@@ -1,8 +1,10 @@
 import {
   useEffect,
+  useState,
   lazy,
   Suspense,
 } from "react";
+import type { FieldPortrait } from "./components/guardians/GuardianPhoto";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -17,6 +19,7 @@ import {
 const Studio = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(()=>import("./pages/PilotStudio")) : null;
 const WebFeedback = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB === "1" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
 const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
+const Photo = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/guardians/GuardianPhoto")) : null;
 const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
 const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
 const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
@@ -118,6 +121,7 @@ function App() {
   useLoadPublicPlaceCovers();
   const { pathname } = useLocation();
   const { journey } = useJourney();
+  const [portrait, setPortrait] = useState<FieldPortrait | null>(null);
   const inMission = Boolean(journey.experience && journey.startedAt && ["WALKING","CAMERA_OPEN","POINT_SAVED"].includes(journey.state));
   /*
    * La suscripción global vuelve a renderizar todas las rutas
@@ -128,12 +132,16 @@ function App() {
   return (
     <>
       <JourneyUiCoordinator />
+      {/* La llegada puede cerrar AR mientras se está acomodando una foto ya tomada. */}
+      {portrait && Photo && <Suspense fallback={null}>
+        <Photo {...portrait} close={() => setPortrait(null)}/>
+      </Suspense>}
 
       <Suspense fallback={<p role="status" style={{ padding: 24, color: "var(--c-text)" }}>{t("Cargando…")}</p>}>
       <Routes>
         {Studio && <Route path="/admin/piloto" element={<Studio/>}/>}
         {WebFeedback && <Route path="/comentarios" element={<WebFeedback/>}/>}
-        {FieldAR && <Route path="/ar" element={inMission ? <FieldAR/> : <Navigate to="/" replace/>} />}
+        {FieldAR && <Route path="/ar" element={inMission ? <FieldAR onPortrait={setPortrait}/> : <Navigate to="/" replace/>} />}
         {Album && <Route path="/memory-cards" element={<Album/>} />}
         {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
         {import.meta.env.VITE_PILOT_WEB === "1" && <Route path="/grupo" element={<Navigate to="/" replace />} />}

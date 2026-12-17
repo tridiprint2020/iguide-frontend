@@ -34,6 +34,8 @@ try{
   assert.equal((guardians.match(/<li class="guardian-card /g)||[]).length,4);
   assert.equal((guardians.match(/guardian-card--collected/g)||[]).length,1);
   assert.equal((guardians.match(/<li class="sticker-card"/g)||[]).length,2);
+  assert.equal((guardians.match(/class="figure-photo"/g)||[]).length,6);
+  assert(guardians.includes(lang==="es"?"Foto con Atoq":"Photo with Atoq"));
   const lima=render(Guardians,'/guardianes?coleccion=lima');
   assert(!lima.includes('class="guardian-card '));
   const count=()=>{const html=render(Favorites,'/favoritos');assert(html.includes('Imaginarte'));return (html.match(/aria-pressed="true"/g)??[]).length};

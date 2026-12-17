@@ -114,7 +114,7 @@ export default function Guardians() {
         {collection.length > 0 && <section className="guardians-how">
           <h2>{tx(import.meta.env.MODE === "piloto" ? "Cómo conseguirlos" : "Cada aventura deja un guardián")}</h2>
           <p>{tx(import.meta.env.MODE === "piloto"
-            ? "Ver en AR te deja ensayar en casa. Para conseguir un guardián o un sticker, inicia su misión y deja que el GPS confirme tu llegada."
+            ? "Con Foto AR puedes posar en casa y descargar la foto en tu dispositivo. Para conseguir un guardián o un sticker, inicia su misión y deja que el GPS confirme tu llegada."
             : "Abre la ficha de un lugar, inicia su misión y completa la llegada validada por la app. Su guardián se sumará a tu colección.")}</p>
           <p>{tx("Las misiones que ya completaste también cuentan. Tu colección se guarda en este navegador y dispositivo.")}</p>
           <Link to="/perfil">{tx("Ver mi progreso")} <ArrowUpRight size={15} aria-hidden="true" /></Link>

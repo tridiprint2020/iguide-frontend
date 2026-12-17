@@ -1,3 +1,4 @@
+import type { FieldPortrait } from "../components/guardians/GuardianPhoto";
 import { figureForMission, nearbyFigure } from "../engine/arCollection";
 import { getMissionArrivalPoint } from "../engine/missionArrival";
 import {
@@ -102,7 +103,7 @@ function isJourneyActive(
 const MISSION_DIRECTION_THRESHOLD_DEGREES =
   24;
 
-function ARPage() {
+function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) {
   const location = useLocation();
   const [params] = useSearchParams();
   const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1";
@@ -391,6 +392,37 @@ function ARPage() {
             "Mantén el móvil quieto y espera lecturas recientes de brújula y GPS. Para alinear, sitúate fuera del margen de error GPS del destino."
           )
     );
+  }
+
+  function openPortrait() {
+    if (!encounter || !missionVisible || !cameraStream || isCapturing) return;
+    setCaptureMessage(null);
+    onPortrait({
+      id: encounter.id,
+      name: encounter.name,
+      mission: {
+        stream: cameraStream,
+        atShutter() {
+          // Fijar la ubicación de la toma. Editar la composición no cambia la visita.
+          const position = latestFacade.current.session.coordinates;
+          if (!position) throw Error("ar-location-missing");
+          const timestamp = Date.now();
+          sensoryFeedbackEngine.shutter();
+          return async photo => {
+            const reference = await storePhotoBlob(photo);
+            try {
+              savePoint({ id: crypto.randomUUID(), type: "memory", lat: position.latitude,
+                lng: position.longitude, timestamp, photo: reference, arCapture: true });
+            } catch (error) {
+              await deletePhoto(reference).catch(() => undefined);
+              throw error;
+            }
+            setCaptureMessage(tx("Recuerdo AR guardado en tu MemoryCard."));
+            sensoryFeedbackEngine.memorySaved();
+          };
+        },
+      },
+    });
   }
 
   async function handleArCapture() {
@@ -1235,7 +1267,10 @@ function ARPage() {
               "0 2px 6px rgba(0,0,0,0.9)",
           }}
         >
-          {encounter && missionVisible && <strong className="ar-encounter">{tx(encounter.name)}</strong>}
+          {encounter && missionVisible && <button className="ar-encounter ar-photo" type="button"
+            disabled={isCapturing} onClick={openPortrait} aria-haspopup="dialog">
+            <Camera size={20}/>{tx("Foto con {{name}}", { name: tx(encounter.name) })}
+          </button>}
           {tx(
             "Detente para mirar la pantalla. El faro te orienta y el GPS confirma tu llegada."
           )}

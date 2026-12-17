@@ -68,9 +68,15 @@ PRUEBA LA COLECCIÓN EN MOVIMIENTO
 1. Abre «Mis coleccionables» y toca «Ver en AR» debajo de Atoq.
 2. Usa las flechas para conocer a los cuatro guardianes y los dos stickers.
    Arrastra la figura para girarla. Con el botón de pausa puedes detenerla.
-3. Toca «Ver con mi cámara» solo si quieres ver la figura en tu entorno.
-   Al cerrar el visor se apaga la cámara. Mirar las figuras no otorga premios.
-4. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
+3. Toca «Foto AR» aquí o en la ficha de Atoq. Puedes cambiar de cámara,
+   tomar una foto con el botón redondo o pulsar «Elegir foto» y abrir una
+   imagen de tu equipo. Se admiten archivos JPG, PNG y WebP.
+4. Mueve a Atoq con el dedo o con el ratón. Prueba «Izquierda», «Centro»
+   o «Derecha». Cambia el tamaño con dos dedos, con la barra o con + y −.
+   También puedes acomodarlo después de la toma. «Descargar foto» guarda
+   un JPG en el equipo. En este modo la cámara se apaga al tomar la foto
+   o cerrar el visor. La foto se procesa en el dispositivo y no da premios.
+5. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
    «Iniciar AR» junto al nombre inicia la misión con las reglas de siempre.
 
 EN LA PRUEBA DE CAMPO CON UN TELÉFONO COMPATIBLE Y UNA VISTA HTTPS
@@ -78,7 +84,10 @@ Detente y apunta al horizonte. Mantén el teléfono quieto unos segundos.
 Las barras avanzan con las lecturas del GPS. El tiempo varía según la señal.
 Al acercarte y enfocar el faro aparece la figura de esa misión. La distancia
 más el margen de error debe ser de 150 m o menos, con rumbo y señal suficientes.
-«Capturar AR» guarda la foto. Para ganar el premio debes llegar con GPS válido.
+«Capturar AR» guarda la vista con el faro. Al ver la figura toca «Foto con…»
+para posar. Cuando el encuadre te guste, pulsa «Guardar recuerdo». La foto
+queda en el álbum de este navegador, con el punto de la toma en la misión.
+Para ganar el premio debes llegar con GPS válido.
 Los talleres usan un radio de 20 m y los cuatro guardianes conservan 80 m.
 Para Huaytapallana siguen vigentes la planificación y las condiciones de salida.
 Comprueba la tarjeta en «Mis recuerdos» y el premio en «Mis coleccionables».

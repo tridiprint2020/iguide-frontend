@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera,CameraOff,ChevronLeft,ChevronRight,MoveHorizontal,Pause,Play,X } from "lucide-react";
+import { Camera,ChevronLeft,ChevronRight,MoveHorizontal,Pause,Play,X } from "lucide-react";
 import { WebGLRenderer } from "three";
 import { figureStage } from "../../engine/figures/stage";
-import { requestRearCameraStream, stopArCameraStream } from "../../engine/arSensorEngine";
+import GuardianPhoto from "./GuardianPhoto";
 import { useCollectibleCollection } from "../../hooks/useCollectibleCollection";
 import { getExperienceById } from "../../repository/catalogRepository";
 import { tx } from "../../i18n";
 import "./CollectibleViewer.css";
-
-type CameraState = "off" | "pending" | "live" | "failed";
 
 export default function CollectibleViewer({id,close}: {id:string;close:()=>void}) {
   const {guardians,stickers} = useCollectibleCollection("mantaro");
@@ -18,55 +16,20 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
   const place = item.experienceId && getExperienceById(item.experienceId);
   const planned = place && place.type === "expedition" && place.advancePlanning;
   const dialog = useRef<HTMLDialogElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<WebGLRenderer|null>(null);
   const [graphics,setGraphics] = useState(true);
-  const [camera,setCamera] = useState<CameraState>("off");
-  const cameraRequest = useRef({id:0});
+  const [camera,setCamera] = useState(false);
   const [paused,setPaused] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const frozen = useRef(paused);
   const turn = useRef(0);
   const drag = useRef<number | null>(null);
 
-  function stopCamera() {
-    cameraRequest.current.id++;
-    const target = video.current;
-    if (target) {
-      stopArCameraStream(target.srcObject as MediaStream | null);
-      target.srcObject = null;
-    }
-    setCamera("off");
-  }
-
-  async function toggleCamera() {
-    if (camera==="live" || camera==="pending") { stopCamera(); return; }
-    const ticket = ++cameraRequest.current.id;
-    setCamera("pending");
-    try {
-      const stream = await requestRearCameraStream();
-      if (!video.current || ticket!==cameraRequest.current.id || document.hidden) {
-        stopArCameraStream(stream);
-        return;
-      }
-      video.current.srcObject = stream;
-      await video.current.play();
-      if (ticket===cameraRequest.current.id) setCamera("live");
-    } catch {
-      if (ticket!==cameraRequest.current.id) return;
-      stopCamera();
-      setCamera("failed");
-    }
-  }
-
   useEffect(()=>{
-    const panel=dialog.current!, target=video.current!, surface=canvas.current!;
-    const pending = cameraRequest.current;
+    if (camera) return;
+    const panel=dialog.current!, surface=canvas.current!;
     panel.showModal();
-    const hide=()=>{if(document.hidden)stopCamera()};
-    const failed=()=>{setGraphics(false);stopCamera()};
-    window.addEventListener("pagehide", stopCamera);
-    document.addEventListener("visibilitychange",hide);
+    const failed=()=>setGraphics(false);
     surface.addEventListener("webglcontextlost", failed);
     let failedFrame = 0;
     try {
@@ -75,22 +38,17 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     } catch { failedFrame=requestAnimationFrame(failed); }
     return ()=>{
       cancelAnimationFrame(failedFrame);
-      pending.id++;
-      window.removeEventListener("pagehide",stopCamera);
-      document.removeEventListener("visibilitychange",hide);
       surface.removeEventListener("webglcontextlost",failed);
-      stopArCameraStream(target.srcObject as MediaStream | null);
-      target.srcObject=null;
       renderer.current?.dispose();
       renderer.current=null;
       panel.close();
     };
-  },[]);
+  },[camera]);
 
   useEffect(()=>{ frozen.current=paused; },[paused]);
   useEffect(()=>{
     const gpu=renderer.current, surface=canvas.current;
-    if(!gpu || !surface || !graphics) return;
+    if(camera || !gpu || !surface || !graphics) return;
     const stage=figureStage(item.id);
     turn.current=0;
     let time=0, previous=performance.now(), frame=0, w=0,h=0, lastTurn=NaN;
@@ -115,14 +73,13 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     }
     draw(previous);
     return ()=>{cancelAnimationFrame(frame);observer.disconnect();stage.dispose()};
-  },[item.id,graphics]);
+  },[item.id,graphics,camera]);
 
-  const live=camera==="live";
+  if (camera) return <GuardianPhoto id={item.id} name={item.name} close={()=>setCamera(false)}/>;
   function step(direction:number){setIndex(pos=>(pos+items.length+direction)%items.length)}
   return <dialog className="ar-gallery" ref={dialog} aria-labelledby="figure-title"
     onCancel={e=>{e.preventDefault();close()}}
     onKeyDown={e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)}}>
-    <video ref={video} muted playsInline aria-hidden="true" hidden={!live}/>
     <div className="ar-gallery__view">
       <header>
         <span>I.GUIDE <b>AR</b></span>
@@ -151,14 +108,12 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
             ? "Solo vista previa. Esta salida requiere planificación previa."
             : "Para obtenerlo, completa su misión con GPS.")}</p>}
         </div>
-        {camera==="failed" && <p role="status">{tx("No se pudo abrir la cámara. Puedes seguir girando la figura.")}</p>}
         {graphics && <section>
           <button type="button" onClick={()=>setPaused(p=>!p)} aria-label={tx(paused?"Reanudar animación":"Pausar animación")}>
             {paused?<Play size={20}/>:<Pause size={20}/>}
           </button>
-          <button type="button" className="ar-gallery__camera" onClick={toggleCamera}>
-            {live?<CameraOff size={19}/>:<Camera size={19}/>}
-            {tx(live ? "Apagar cámara" : camera==="pending" ? "Cancelar" : "Ver con mi cámara")}
+          <button type="button" className="ar-gallery__camera" onClick={()=>setCamera(true)}>
+            <Camera size={19}/>{tx("Foto AR")}
           </button>
         </section>}
       </footer>

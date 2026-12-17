@@ -236,3 +236,9 @@
 .ar-fix .is-fixed { background: #73ede7 }
 @media (max-height:520px) { .ar-level-info {max-height: 43dvh} }
 .ar-encounter { display:block; color:#8af7eb; background:#0c172be6; font-size:14px; line-height:1.4; border-radius:14px; padding:8px 12px; margin:0 auto 9px; width:fit-content; max-width:100%; box-sizing:border-box }
+
+button.ar-encounter.ar-photo {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid #ff94d3;background:#ab086a;color:white;cursor:pointer;
+  padding:10px 20px;font-size:16px;font-weight:800;min-height:48px;box-shadow:0 4px 16px #11062888
+}
