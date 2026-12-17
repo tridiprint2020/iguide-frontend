@@ -236,7 +236,7 @@ export const regionalGuide: Entry[] = [
     address: ["Av. Huancavelica · varias cuadras", "Av. Huancavelica · several blocks"],
     question: ["¿En qué pueblo hicieron esta pieza?", "Which town made this piece?"],
     body: ["Recorre los puestos de artesanía y busca tejidos y cerámica. Si lo que quieres es comparar ingredientes, combina el paseo con el Mercado Modelo.", "Browse textiles and ceramics. To compare cooking ingredients, pair the walk with Mercado Modelo."],
-    tags: ["feria dominical", "tejidos", "cerámica", "artesanías", "crafts"],
+    tags: ["feria dominical", "tejidos", "cerámica", "artesanías", "artesanía", "crafts", "craft", "souvenirs"],
     refs: ["dom", "vol"],
   },
   { id: "market-jueves", kind: "market", town: "sap",

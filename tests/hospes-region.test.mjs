@@ -113,3 +113,10 @@ test("Hualhuas muestra los días en conflicto sin confirmar ninguno",()=>{
     assert(entriesFor(a.guide).some(r=>r.id==="market-feriah"));
   }
 });
+
+test("Quien busca artesanía llega a la Feria Dominical y no a un mercado de abastos",()=>{
+  for (const [q,en] of [["¿Dónde compro artesanía en Cochas?",false],["Where can I buy crafts in Huancayo?",true],["quiero souvenirs",false]]) {
+    const r=askRegion(q,en);
+    assert.deepEqual(r?.guide.ids,["market-domingo"],q);
+  }
+});
