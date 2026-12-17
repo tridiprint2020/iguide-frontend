@@ -92,7 +92,8 @@ export function askRegion(input:string, english = false, now=new Date()): {messa
   const day=dayIndex>=0 ? dayIndex : relative ? dt.getUTCDay() : undefined;
   const month=monIndex>=0 ? monIndex+1 : relative ? dt.getUTCMonth()+1 : undefined;
   const namedEvent = events.length>0;
-  const definition=word || /\b(que es|que son|que quiere decir|que lleva|what is|what are|whats in|what goes in)\b/.test(q);
+  const definition=word || /\b(que es|que son|que quiere decir|que lleva|what is|what are|what s in|whats in|what goes in)\b/.test(q) ||
+    /\b(como se (hace|prepara|cocina)|de que esta hech[ao]|que ingredientes (lleva|tiene)|what ingredients (are|go)|how (do you|to) (make|prepare)|how is pachamanca (made|prepared))\b/.test(q);
   const shopping=market || /\b(busco|donde|donde venden|looking for|find|where)\b/.test(q) && !!goods.length;
   // Una palabra que también es producto de mercado («pachamanca») solo se define si lo piden
   // o si la escriben sola; «¿qué papa para pachamanca?» sigue yendo al mercado.
@@ -121,7 +122,7 @@ export function askRegion(input:string, english = false, now=new Date()): {messa
       if(has("tunantada") && !town) ordered.sort((a,b)=>Number(b==="festival-yauyos")-Number(a==="festival-yauyos"));
       guide.ids=ordered;
     }
-  } else if (market || (!plaza && goods.length && !/\b(itinerario|itinerary|lunch|almorzar|restaurante|restaurant|cafeteria|tomar|donde comer|desayunar|comer|eat)\b/.test(q))) {
+  } else if (market || (!plaza && goods.length && !/\b(itinerario|itinerary|lunch|almorzar|restaurante|restaurant|cafeteria|tomar|donde comer|desayunar|comer|se come|comemos|puedo probar|eat|can i try)\b/.test(q))) {
     guide={kind:"market",town};
     if(fairsOnly || (dayIndex>=0 && !goods.length)) {
       guide.day=day;

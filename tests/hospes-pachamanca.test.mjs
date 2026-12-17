@@ -31,3 +31,12 @@ test("Quien quiere comprar o comer pachamanca no recibe la definición",()=>{
   assert.equal(askRegion("¿Dónde comer pachamanca?",false),null);
   assert.equal(askRegion("Where can I eat pachamanca?",true),null);
 });
+
+test("Preparación y composición del plato se distinguen de compra y restaurantes",()=>{
+  for(const [q,en] of [["¿Cómo se prepara la pachamanca?",false],["¿Qué ingredientes lleva la pachamanca?",false],
+    ["What's in pachamanca?",true],["What ingredients are in pachamanca?",true]]) {
+    assert.deepEqual(askRegion(q,en)?.guide.ids,["word-pachamanca"],q);
+  }
+  assert.equal(askRegion("¿Dónde se come pachamanca?",false),null);
+  assert.equal(askRegion("¿Dónde comprar ingredientes para pachamanca?",false)?.guide.kind,"market");
+});

@@ -8,7 +8,7 @@ type Intent = {topic:string; tone:string; interests:string[]};
 export type Answer = {message:string; guide?:Selection; path?:string; action?:string};
 const simplify=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
 const hints:Record<string,RegExp>={
-  gastronomy:/\b(comida|comer|almorzar|almuerzo|cena|gastronomia|desayuno|cafe|cafes|restaurant|lunch|eat|food|dinner)\b/,
+  gastronomy:/\b(comida|comer|se come|comemos|puedo probar pachamanca|can i try pachamanca|almorzar|almuerzo|cena|gastronomia|desayuno|cafe|cafes|restaurant|lunch|eat|food|dinner)\b/,
   culture:/\b(cultura|cultural|museos?|arte|historia|galeria|museum|art|gallery|culture|history)\b/,
   adventure:/\b(aventura|adventure|trekking)\b/,crafts:/\b(artesania|crafts?|artesanias)\b/,
   festivals:/\b(festival|fiestas|festivals)\b/,nightlife:/\b(discoteca|nightlife|bar)\b/,
