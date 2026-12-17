@@ -170,7 +170,11 @@ function HomeLayout() {
   const {
     weather: liveWeather,
     isLoading: weatherLoading,
+    error: weatherError,
   } = useWeather();
+  // Hospes solo comenta el clima con datos reales. El respaldo (nublado, 55 % de lluvia)
+  // sigue protegiendo la elección de misiones, pero no se presenta como observación.
+  const observedWeather = weatherLoading || weatherError ? undefined : liveWeather;
 
   const returnPoint =
     loadReturnPoint();
@@ -218,7 +222,7 @@ function HomeLayout() {
         profile.name,
 
       weather:
-        liveWeather,
+        observedWeather,
 
       suggestedExperience,
     });
