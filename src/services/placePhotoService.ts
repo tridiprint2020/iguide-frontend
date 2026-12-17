@@ -2,7 +2,7 @@ import {
   assertPlaceId, MAX_COVER_BYTES, parsePublishedCovers, PLACE_COVER_BUCKET,
   type PublishedPlaceCover,
 } from "../engine/placeCoverContract";
-import { privacyContact } from "../data/privacyContact";
+import { configuredPrivacyContact } from "../data/privacyContact";
 
 export type PhotoServiceConfig = { url: string; publishableKey: string };
 export type EditorSession = { email: string; expiresAt: number };
@@ -161,7 +161,7 @@ export class PlacePhotoService {
 
 let configuredService: PlacePhotoService | undefined;
 export function getPlacePhotoService(access: "read" | "edit" = "read"): PlacePhotoService | null {
-  if (!privacyContact) return null;
+  if (!configuredPrivacyContact) return null;
   if (access === "edit" && import.meta.env.VITE_PLACE_COVER_EDITOR_ENABLED !== "true") return null;
   const url = import.meta.env.VITE_SUPABASE_URL?.trim();
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();

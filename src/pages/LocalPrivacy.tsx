@@ -66,11 +66,22 @@ export default function LocalPrivacy() {
             "Hospes uses the local catalogue. External AI is off by default. If configured, and only if you tick the consent box, your question is sent to OpenAI to interpret your intent. Avoid personal details.")}</p>
         </section>
         <section>
-          <h2>{tr("Contacto", "Contact")}</h2>
-          {privacyContact ? <p>{privacyContact.controller} · {privacyContact.address} · <a href={"mailto:"+privacyContact.email}>{privacyContact.email}</a></p> :
+          <h2>{tr("Responsable y contacto", "Controller and contact")}</h2>
+          {privacyContact ? <dl>
+            <dt>{tr("Responsable del tratamiento", "Data controller")}</dt><dd>{privacyContact.controller}</dd>
+            <dt>{tr("Domicilio de atención", "Contact address")}</dt><dd>{privacyContact.address}</dd>
+            <dt>{tr("Correo", "Email")}</dt><dd><a href={"mailto:"+privacyContact.email}>{privacyContact.email}</a></dd>
+          </dl> :
             <p>{tr("Este ensayo es de uso interno. Falta confirmar el responsable, su domicilio y el correo de atención antes de invitar a clientes.",
               "This is an internal trial. The controller, address and contact email still need confirmation before customers are invited.")}</p>}
         </section>
+        {privacyContact&&<section>
+          <h2>{tr("Tus derechos", "Your rights")}</h2>
+          <p>{tr("Para pedir acceso, rectificación, cancelación u oposición, o revocar un consentimiento cuando corresponda, escribe al correo del responsable e indica qué derecho quieres ejercer.",
+            "To request access, rectification, cancellation or objection, or to withdraw consent where applicable, email the data controller and say which right you want to exercise.")}</p>
+          <p>{tr("También puedes acudir a la Autoridad Nacional de Protección de Datos Personales de Perú.",
+            "You can also contact Peru's National Authority for Personal Data Protection.")} <a href="https://www.gob.pe/9270" target="_blank" rel="noopener noreferrer">{tr("Consultar los derechos ARCO","Read about your data rights")}</a></p>
+        </section>}
       </article>
     </main>
   );
