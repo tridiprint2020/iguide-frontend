@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -233,6 +234,13 @@ export default function UserLocationLayer({
     [userLocationLabel]
   );
 
+  // Una salida rápida hacia la cámara puede desmontar Leaflet antes del siguiente cuadro.
+  const resizeFrame = useRef<number | null>(null);
+  useLayoutEffect(() => () => {
+    if (resizeFrame.current !== null) window.cancelAnimationFrame(resizeFrame.current);
+    resizeFrame.current = null;
+  }, [map]);
+
   const centerOnUser = useCallback((
     nextPosition: UserPosition,
     animate: boolean
@@ -250,9 +258,11 @@ export default function UserLocationLayer({
       animate,
     });
 
-    window.requestAnimationFrame(
-      () => map.invalidateSize()
-    );
+    if (resizeFrame.current !== null) window.cancelAnimationFrame(resizeFrame.current);
+    resizeFrame.current = window.requestAnimationFrame(() => {
+      resizeFrame.current = null;
+      if (map.getContainer().isConnected) map.invalidateSize();
+    });
   }, [map, maxZoom, safeRadiusMeters]);
 
   useEffect(() => {
