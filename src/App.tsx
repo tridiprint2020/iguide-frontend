@@ -16,6 +16,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+if(import.meta.env.MODE==="piloto")void import("./components/pilot/pilot.css");
 const Studio = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(()=>import("./pages/PilotStudio")) : null;
 const WebFeedback = import.meta.env.MODE === "piloto" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
 const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;

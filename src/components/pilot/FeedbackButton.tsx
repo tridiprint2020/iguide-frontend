@@ -4,9 +4,8 @@ import { useLocation } from "react-router-dom";
 import { MessageCircle, X } from "lucide-react";
 import { getAppLanguage } from "../../i18n";
 import { screenKey } from "./reportScreen";
-import "./pilot.css";
 
-const Feedback=lazy(()=>import("./WebFeedback"));
+const Feedback=import.meta.env.MODE==="piloto"?lazy(()=>import("./WebFeedback")):null;
 
 export default function FeedbackButton({place,variant="short",photo=false}:{
   place?:string; photo?:boolean; variant?:"short"|"side"|"long"|"camera"
@@ -29,7 +28,7 @@ export default function FeedbackButton({place,variant="short",photo=false}:{
     {typeof document!=="undefined" && document.body && createPortal(
       <dialog ref={dialog} className="pilot-dialog" aria-label={title} onClose={()=>setOpened(false)}>
         <button type="button" className="pilot-x" aria-label={en?"Close":"Cerrar"} onClick={()=>dialog.current?.close()}><X size={18}/></button>
-        {opened&&<Suspense fallback={<p>{en?"Loading…":"Cargando…"}</p>}>
+        {opened&&Feedback&&<Suspense fallback={<p>{en?"Loading…":"Cargando…"}</p>}>
           <Feedback screen={screen} place={place} close={()=>dialog.current?.close()}/>
         </Suspense>}
       </dialog>,document.body)}

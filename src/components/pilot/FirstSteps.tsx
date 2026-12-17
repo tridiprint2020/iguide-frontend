@@ -1,7 +1,6 @@
 import {ChevronsRight, Settings2} from "lucide-react";
 import {Link} from "react-router-dom";
 import {getAppLanguage} from "../../i18n";
-import "./pilot.css";
 
 export default function FirstSteps(){
   const web=import.meta.env.VITE_PILOT_WEB==="1";
