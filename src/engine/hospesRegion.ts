@@ -92,10 +92,14 @@ export function askRegion(input:string, english = false, now=new Date()): {messa
   const day=dayIndex>=0 ? dayIndex : relative ? dt.getUTCDay() : undefined;
   const month=monIndex>=0 ? monIndex+1 : relative ? dt.getUTCMonth()+1 : undefined;
   const namedEvent = events.length>0;
-  const definition=word || /\b(que es|que son|que quiere decir|what is|what are)\b/.test(q);
+  const definition=word || /\b(que es|que son|que quiere decir|que lleva|what is|what are|whats in|what goes in)\b/.test(q);
   const shopping=market || /\b(busco|donde|donde venden|looking for|find|where)\b/.test(q) && !!goods.length;
+  // Una palabra que también es producto de mercado («pachamanca») solo se define si lo piden
+  // o si la escriben sola; «¿qué papa para pachamanca?» sigue yendo al mercado.
+  const bareWord=matches.some(x=>x.r.kind==="word" && x.aliases.includes(q));
   const namedWord=words.length>0 && !shopping && !festival &&
-    (!namedEvent || definition || /\b(yapa|walash|wamla|casera|casero)\b/.test(q));
+    (!namedEvent || definition || /\b(yapa|walash|wamla|casera|casero)\b/.test(q)) &&
+    (!goods.length || definition || bareWord);
   const valley = /\b(valle del mantaro|del valle|en el valle|mantaro valley)\b/.test(q);
   const isTown = plaza || (town && (q===normalize(towns[town].name)||cultural || town!=="hyo")) ||
     /\b(pueblos?|towns?|valle del mantaro|ciudades)\b/.test(q) || best("town").length>0 || cultural && /\b(cultura local|tradiciones|costumbres|customs)\b/.test(q);
@@ -117,7 +121,7 @@ export function askRegion(input:string, english = false, now=new Date()): {messa
       if(has("tunantada") && !town) ordered.sort((a,b)=>Number(b==="festival-yauyos")-Number(a==="festival-yauyos"));
       guide.ids=ordered;
     }
-  } else if (market || (!plaza && goods.length && !/\b(itinerario|itinerary|lunch|almorzar|restaurante|restaurant|cafeteria|tomar|donde comer|desayunar)\b/.test(q))) {
+  } else if (market || (!plaza && goods.length && !/\b(itinerario|itinerary|lunch|almorzar|restaurante|restaurant|cafeteria|tomar|donde comer|desayunar|comer|eat)\b/.test(q))) {
     guide={kind:"market",town};
     if(fairsOnly || (dayIndex>=0 && !goods.length)) {
       guide.day=day;
