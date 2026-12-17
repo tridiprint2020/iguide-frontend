@@ -74,3 +74,14 @@ export function whatsappReport(phone:string,item:Report,name?:string){
   const params=new URLSearchParams({text:reportText(item,name)});
   return "https://wa.me/"+phone+"?"+params.toString().replaceAll("+","%20");
 }
+
+// Correo de sugerencias. El asunto lleva el tipo y el código #IG para buscarlos y agruparlos en Gmail.
+export const validEmail=(address:string)=>/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]{2,}$/i.test(address);
+export function reportSubject(item:Report){
+  const en=item.language==="en";
+  return "I.GUIDE · "+kinds[item.kind][en?1:0]+" · #IG-"+(item.kind==="prueba"?item.id:item.id.slice(0,8)).toUpperCase();
+}
+export function mailReport(address:string,item:Report,name?:string){
+  if(!validEmail(address))return null;
+  return "mailto:"+address+"?subject="+encodeURIComponent(reportSubject(item))+"&body="+encodeURIComponent(reportText(item,name));
+}

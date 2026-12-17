@@ -38,6 +38,11 @@ export default function LocalPrivacy() {
           <p>{tr("Puedes opinar sin compartir esos datos. Solo se incluyen si marcas la casilla y decides guardar o compartir el informe. I.GUIDE lo usa para comparar las pruebas y mejorar la app. En Inicio puedes detener y borrar el conteo de la pestaña. Esto no borra informes ya enviados.",
             "You can respond without sharing activity. It is only included if you tick the checkbox and decide to save or share the report. I.GUIDE uses these reports to compare trials and improve the app. Stop and clear the tab’s activity on Home. This does not erase reports you already sent.")}</p>
         </section>
+        {import.meta.env.PILOT_EMAIL&&<section>
+          <h2>{tr("Correo · I.GUIDE","Email · I.GUIDE")}</h2>
+          <p>{tr("Al tocar «Enviar por correo», tu app de correo abre un mensaje para I.GUIDE con el texto del informe. Si lo envías, I.GUIDE recibirá tu dirección de correo y el nombre de tu cuenta. Puedes revisar o cancelar el envío. I.GUIDE usa estos correos solo para corregir y mejorar la app, y puede responderte para avisarte que lo resolvió.",
+            "Tapping Send by email opens a message to I.GUIDE in your email app with the report text. If you send it, I.GUIDE will receive your email address and account name. You may review or cancel. I.GUIDE uses these emails only to fix and improve the app, and may reply to let you know it was resolved.")}</p>
+        </section>}
         {import.meta.env.PILOT_WHATSAPP&&<section>
           <h2>WhatsApp · I.GUIDE</h2>
           <p>{tr("Al abrir WhatsApp, el enlace incluye el texto del informe. Si pulsas Enviar en el chat, I.GUIDE verá tu número y los datos de perfil visibles para el destinatario. Puedes revisar o cancelar el envío. Se aplican las condiciones de WhatsApp.",

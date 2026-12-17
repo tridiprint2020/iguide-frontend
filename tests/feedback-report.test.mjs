@@ -38,3 +38,16 @@ test("WhatsApp conserva un solo informe bilingüe sin agregar al enlace otros da
   }
   for(const bad of ["","//example.invalid","123?text=abc","55555555#","012345678"])assert.equal(whatsappReport(bad,item),null);
 });
+
+test("El correo de sugerencias lleva un asunto buscable y el informe completo",async()=>{
+  const {mailReport,reportSubject,validEmail}=await import("../src/components/pilot/reportScreen.ts");
+  const item={id:"0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d",version:"2.0-ab4a5871",language:"es",kind:"error",screen:"ar",place:"EXP-0001",message:"La foto salió oscura"};
+  assert.equal(reportSubject(item),"I.GUIDE · Algo falló · #IG-0B1C2D3E");
+  assert.equal(reportSubject({...item,language:"en"}),"I.GUIDE · Something broke · #IG-0B1C2D3E");
+  const url=new URL(mailReport("sugerencias@example.com",item,"Torre Torre"));
+  assert.equal(url.protocol,"mailto:");
+  assert.equal(url.pathname,"sugerencias@example.com");
+  assert.equal(url.searchParams.get("subject"),"I.GUIDE · Algo falló · #IG-0B1C2D3E");
+  assert.equal(url.searchParams.get("body"),reportText(item,"Torre Torre"));
+  for(const bad of ["","a@b","a b@c.com","a@b.com?cc=x@y.com","a@b.com#x"]){assert.equal(validEmail(bad),false);assert.equal(mailReport(bad,item),null);}
+});

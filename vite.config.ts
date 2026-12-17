@@ -16,15 +16,18 @@ function revision(){
 }
 export default defineConfig(({mode})=>{
   // Solo el número público elegido para el piloto. La vista web no hereda VITE_*.
-  const env=mode==="piloto"?loadEnv(mode,process.cwd(),"IGUIDE_PILOT_WHATSAPP"):{};
+  const env=mode==="piloto"?loadEnv(mode,process.cwd(),["IGUIDE_PILOT_WHATSAPP","IGUIDE_PILOT_EMAIL"]):{};
   const number=(env.IGUIDE_PILOT_WHATSAPP||"").trim().replace(/^\+/,"");
   if(number&&!/^[1-9]\d{7,14}$/.test(number))throw Error("Revisa IGUIDE_PILOT_WHATSAPP. Usa código de país y número sin espacios.");
+  const email=(env.IGUIDE_PILOT_EMAIL||"").trim();
+  if(email&&!/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]{2,}$/i.test(email))throw Error("Revisa IGUIDE_PILOT_EMAIL. Escribe un solo correo, sin espacios.");
   return {
     plugins:[react()],
     // No heredar credenciales, servicios ni datos de contacto del proyecto.
     envPrefix: web ? [] : "VITE_",
     define: {
       "import.meta.env.PILOT_WHATSAPP": JSON.stringify(number),
+      "import.meta.env.PILOT_EMAIL": JSON.stringify(email),
       "import.meta.env.VITE_PILOT_REVISION": JSON.stringify(revision()),
       "import.meta.env.VITE_PILOT_WEB": JSON.stringify(web ? "1" : "0"),
     },

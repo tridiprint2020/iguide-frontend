@@ -34,7 +34,8 @@ export default function FirstSteps(){
         <li><Link to="/explorer">{tr("Revisa un local","Check a listing")} <ChevronsRight size={15}/></Link>
           {tr("Usa «Opinar» en la ficha para contarnos qué cambiarías.","Tap Feedback on the listing to tell us what you would change.")}</li>
       </ol>
-      {web&&<p>{import.meta.env.PILOT_WHATSAPP?tr("Toca «Abrir WhatsApp de I.GUIDE» y después «Enviar» en el chat. Las misiones en grupo se prueban en PC.",
+      {web&&<p>{import.meta.env.PILOT_EMAIL?tr("En «Opinar», toca «Enviar por correo» y después «Enviar» en tu app de correo. Las misiones en grupo se prueban en PC.",
+        "In Feedback, tap “Send by email”, then “Send” in your email app. Group missions are tested on the desktop."):import.meta.env.PILOT_WHATSAPP?tr("Toca «Abrir WhatsApp de I.GUIDE» y después «Enviar» en el chat. Las misiones en grupo se prueban en PC.",
         "Tap “Open I.GUIDE WhatsApp”, then “Send” in the chat. Group missions are tested on the desktop."):tr("Comparte el informe con quien te invitó. Las misiones en grupo están disponibles en la prueba de PC.",
         "Share your report with whoever invited you. Group missions are available in the desktop pilot.")}</p>}
     </details>
