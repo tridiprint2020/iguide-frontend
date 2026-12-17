@@ -1,3 +1,5 @@
+import { canPose } from "../engine/photoAccess";
+import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import FeedbackButton from "../components/pilot/FeedbackButton";
 import type { FieldPortrait } from "../components/guardians/GuardianPhoto";
 import { figureForMission, nearbyFigure } from "../engine/arCollection";
@@ -237,9 +239,12 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     ? getArParisGpsMode(fieldDistance, measuredAccuracyMeters) : "map";
   const showBeacon = !fieldTarget || fieldGpsMode === "beacon";
   const collectible = figureForMission(activeMissionId ?? undefined);
+  const { guardians, stickers } = useCollectibleCollection("mantaro");
   const encounter = activeMissionId && showBeacon && graphicsAvailable && !session.orientationStale &&
     !alignmentOpen && !draft && fieldDistance !== null
       ? nearbyFigure(activeMissionId,fieldDistance,measuredAccuracyMeters) : undefined;
+  const photoLocked = !!encounter && !canPose(encounter.id,
+    [...guardians, ...stickers].some(item => item.id === encounter.id && item.collected));
   const scenePlacements = useMemo(() => showBeacon ? placements : [], [showBeacon, placements]);
   const compassGuide = showBeacon ? getArCompassGuide(activeMission, session, now, graphicsAvailable) : null;
   const useCompassGuide = !!compassGuide && phase === "ready" && (!graphicsAvailable || !missionVisible);
@@ -396,7 +401,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   }
 
   function openPortrait() {
-    if (!encounter || !missionVisible || !cameraStream || isCapturing) return;
+    if (photoLocked || !encounter || !missionVisible || !cameraStream || isCapturing) return;
     setCaptureMessage(null);
     onPortrait({
       id: encounter.id,
@@ -427,6 +432,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   }
 
   async function handleArCapture() {
+    if (photoLocked) return;
     const video = videoRef.current;
     const scene = sceneRef.current;
 
@@ -807,7 +813,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
             />
           </button>
 
-          {activeMissionId && (
+          {activeMissionId && !photoLocked && (
             <button
               type="button"
               disabled={isCapturing}
@@ -1269,7 +1275,10 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               "0 2px 6px rgba(0,0,0,0.9)",
           }}
         >
-          {encounter && missionVisible && <button className="ar-encounter ar-photo" type="button"
+          {encounter && missionVisible && photoLocked && <span className="ar-encounter">
+            {tx("{{name}} · Foto al confirmar tu llegada", { name: tx(encounter.name) })}
+          </span>}
+          {encounter && missionVisible && !photoLocked && <button className="ar-encounter ar-photo" type="button"
             disabled={isCapturing} onClick={openPortrait} aria-haspopup="dialog">
             <Camera size={20}/>{tx("Foto con {{name}}", { name: tx(encounter.name) })}
           </button>}

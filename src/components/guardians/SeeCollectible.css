@@ -13,3 +13,4 @@
 .guardian-card .figure-actions,.sticker-card .figure-actions {margin-top:auto}
 .figure-photo {background:linear-gradient(110deg,#c6107a,#a60779);color:#fff;border-color:#ff6bc5}
 .guardian-card:has(.see-collectible) .guardian-art { width:100% }
+.figure-access {flex-basis:100%;text-align:center;font-size:.85rem;font-weight:650}

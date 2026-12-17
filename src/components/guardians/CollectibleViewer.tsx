@@ -1,3 +1,4 @@
+import { canPose } from "../../engine/photoAccess";
 import { useEffect, useRef, useState } from "react";
 import { Camera,ChevronLeft,ChevronRight,MoveHorizontal,Pause,Play,X } from "lucide-react";
 import { WebGLRenderer } from "three";
@@ -76,7 +77,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     return ()=>{cancelAnimationFrame(frame);observer.disconnect();stage.dispose()};
   },[item.id,graphics,camera]);
 
-  if (camera) return <GuardianPhoto id={item.id} name={item.name} close={()=>setCamera(false)}/>;
+  if (camera && canPose(item.id, item.collected)) return <GuardianPhoto id={item.id} name={item.name} close={()=>setCamera(false)}/>;
   function step(direction:number){setIndex(pos=>(pos+items.length+direction)%items.length)}
   return <dialog className="ar-gallery" ref={dialog} aria-labelledby="figure-title"
     onCancel={e=>{e.preventDefault();close()}}
@@ -113,9 +114,9 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
           <button type="button" onClick={()=>setPaused(p=>!p)} aria-label={tx(paused?"Reanudar animación":"Pausar animación")}>
             {paused?<Play size={20}/>:<Pause size={20}/>}
           </button>
-          <button type="button" className="ar-gallery__camera" onClick={()=>setCamera(true)}>
+          {canPose(item.id, item.collected) ? <button type="button" className="ar-gallery__camera" onClick={()=>setCamera(true)}>
             <Camera size={19}/>{tx("Foto AR")}
-          </button>
+          </button> : <small>{tx("Foto al llegar")}</small>}
         </section>}
       </footer>
     </div>

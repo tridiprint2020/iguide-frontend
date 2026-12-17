@@ -23,7 +23,21 @@ try{
  const render=(component,route='/')=>renderToStaticMarkup(el(MemoryRouter,{initialEntries:[route]},el(WeatherProvider,null,el(JourneyProvider,null,el(component)))));
  const id='CAF-0103';
  user.saveUserProfile({...user.loadUserProfile(),name:'Ensayo',firstVisit:false,returnPointOnboardingComplete:true});
- user.toggleFavorite(id);user.completeExpedition('EXP-0001',150);
+ user.toggleFavorite(id);
+ const fresh=user.loadUserProfile();
+ for (const lang of ['es','en']) {
+  await i18n.changeLanguage(lang);
+  const welcome=render(Guardians,'/guardianes');
+  assert.equal((welcome.match(/class="figure-photo"/g)||[]).length,1);
+  assert.equal((welcome.match(/class="see-collectible"/g)||[]).length,6);
+  assert(welcome.includes(lang==='es'?'Foto con Atoq':'Photo with Atoq'));
+  assert.equal((welcome.match(/guardian-card--collected/g)||[]).length,0);
+  user.completeExpedition('EXP-0004',150);
+  user.completeExpedition('CRA-0003',150);
+  assert.equal((render(Guardians,'/guardianes').match(/class="figure-photo"/g)||[]).length,3);
+  user.saveUserProfile(fresh);
+ }
+ user.completeExpedition('EXP-0001',150);
  for(const lang of ['es','en']){
   await i18n.changeLanguage(lang);
   const home=render(Home);
@@ -34,7 +48,9 @@ try{
   assert.equal((guardians.match(/<li class="guardian-card /g)||[]).length,4);
   assert.equal((guardians.match(/guardian-card--collected/g)||[]).length,1);
   assert.equal((guardians.match(/<li class="sticker-card"/g)||[]).length,2);
-  assert.equal((guardians.match(/class="figure-photo"/g)||[]).length,6);
+  // Al ganar a Atoq, su botón de bienvenida no se duplica.
+  assert.equal((guardians.match(/class="figure-photo"/g)||[]).length,1);
+  assert.equal((guardians.match(/class="see-collectible"/g)||[]).length,6);
   assert(guardians.includes(lang==="es"?"Foto con Atoq":"Photo with Atoq"));
   const lima=render(Guardians,'/guardianes?coleccion=lima');
   assert(!lima.includes('class="guardian-card '));

@@ -28,7 +28,7 @@ export default function GuardianCollectionLink({ experienceId }: { experienceId?
         </span>
         <ArrowRight size={20} aria-hidden="true" />
       </Link>
-      {reward && <SeeCollectible id={reward.id} name={reward.name}/>}
+      {reward && <SeeCollectible id={reward.id} name={reward.name} collected={reward.collected}/>}
     </>
   );
 }

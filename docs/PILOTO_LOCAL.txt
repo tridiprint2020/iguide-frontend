@@ -120,7 +120,10 @@ PRUEBA LA COLECCIÓN EN MOVIMIENTO
    También puedes acomodarlo después de la toma. «Descargar foto» guarda
    un JPG en el equipo. En este modo la cámara se apaga al tomar la foto
    o cerrar el visor. La foto se procesa en el dispositivo y no da premios.
-5. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
+5. Atoq ofrece una foto de bienvenida sin entregar puntos ni sumarse a tu
+   colección. Puedes ver todas las figuras en AR. Las demás fotos se abren
+   cuando se confirma la llegada a la misión de cada figura.
+6. Al pie de cada ficha, «Conocer su misión» lleva al destino. El botón
    «Iniciar AR» junto al nombre inicia la misión con las reglas de siempre.
 
 EN LA PRUEBA DE CAMPO CON UN TELÉFONO COMPATIBLE Y UNA VISTA HTTPS
@@ -128,7 +131,7 @@ Detente y apunta al horizonte. Mantén el teléfono quieto unos segundos.
 Las barras avanzan con las lecturas del GPS. El tiempo varía según la señal.
 Al acercarte y enfocar el faro aparece la figura de esa misión. La distancia
 más el margen de error debe ser de 150 m o menos, con rumbo y señal suficientes.
-«Capturar AR» guarda la vista con el faro. Al ver la figura toca «Foto con…»
+«Capturar AR» guarda la vista con el faro. Si ya tienes acceso, toca «Foto con…»
 para posar. Cuando el encuadre te guste, pulsa «Guardar recuerdo». La foto
 queda en el álbum de este navegador, con el punto de la toma en la misión.
 Para ganar el premio debes llegar con GPS válido.
