@@ -1,6 +1,7 @@
 import type {
   ArCaptureLabel,
 } from "../components/ar/ArPinScene";
+import { drawBrand, type Brand } from "./photoBrand.ts";
 
 export type CoverCropRect = {
   sourceX: number;
@@ -14,6 +15,7 @@ type CaptureArCompositeOptions = {
   overlayCanvas: HTMLCanvasElement;
   labels: ArCaptureLabel[];
   compassBeamX?: number;
+  brand?: Brand;
 };
 
 const MAX_CAPTURE_EDGE_PIXELS = 1440;
@@ -318,6 +320,7 @@ export async function captureArCompositeBlob({
   overlayCanvas,
   labels,
   compassBeamX,
+  brand,
 }: CaptureArCompositeOptions): Promise<Blob> {
   if (
     video.readyState <
@@ -389,6 +392,7 @@ export async function captureArCompositeBlob({
     output.width,
     output.height
   );
+  drawBrand(context, output.width, output.height, brand);
 
   return canvasToBlob(canvas);
 }

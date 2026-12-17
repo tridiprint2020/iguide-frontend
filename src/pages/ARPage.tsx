@@ -1,4 +1,5 @@
 import { noteTrial } from "../engine/trial.ts";
+import { loadBrand } from "../components/sharing/brandWatermark";
 import { canPose } from "../engine/photoAccess";
 import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import FeedbackButton from "../components/pilot/FeedbackButton";
@@ -401,6 +402,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     );
   }
 
+  useEffect(()=>{ void loadBrand(); },[]);
   useEffect(()=>{
     if (missionVisible && graphicsAvailable && showBeacon && activeMissionId) noteTrial("beacon");
   },[missionVisible, graphicsAvailable, showBeacon, activeMissionId]);
@@ -491,6 +493,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           labels: fallback ? [{ title: journey.experience.title,
             distanceText: formatArDistance(fallback.distance), xRatio: fallback.x, yRatio: 0.50, mission: true }] : capturedLabels,
           compassBeamX: fallback?.x,
+          brand: await loadBrand(),
         });
 
       storedPhotoReference =

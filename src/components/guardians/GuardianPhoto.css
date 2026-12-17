@@ -27,7 +27,10 @@ dialog.gp {
 .gp-frame {
   position:relative;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;
   cursor:grab;background:radial-gradient(ellipse at 58% 42%,#365a6f,#212344 55%,#191323);
+  container-type:inline-size;
 }
+.gp-brand {position:absolute;z-index:2;display:block;line-height:0;pointer-events:none}
+.gp-brand img {display:block;height:auto}
 .gp-frame:active {cursor:grabbing}
 .gp-frame > video,.gp-still canvas {
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;

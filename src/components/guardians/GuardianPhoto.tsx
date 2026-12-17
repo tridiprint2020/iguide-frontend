@@ -11,6 +11,8 @@ import FeedbackButton from "../pilot/FeedbackButton";
 import {figures} from "../../engine/arCollection";
 import PortraitFigure from "./PortraitFigure";
 import { usePortraitCamera } from "./usePortraitCamera";
+import { loadBrand, watermark } from "../sharing/brandWatermark";
+import { brandFill, brandMargin, brandPad, brandRadius, brandShare, brandSideFor } from "../../engine/photoBrand";
 import "./GuardianPhoto.css";
 
 type SaveMemory = (photo: Blob) => Promise<void>;
@@ -21,6 +23,17 @@ export type FieldPortrait = {
 };
 type Props = { id: string; name: string; initialFrame?: HTMLCanvasElement; mission?: FieldPortrait["mission"]; close: () => void };
 type Shot = { frame: HTMLCanvasElement; save?: SaveMemory };
+
+// La misma marca que lleva el JPEG, con las mismas proporciones, para que la foto guardada sea la que se ve.
+function BrandCorner({ ratio, side }: { ratio: number; side: "left" | "right" }) {
+  const short = Math.min(1, 1 / ratio) * 100; // lado corto en cqw del cuadro
+  const logo = short * brandShare, pad = logo * brandPad, margin = short * brandMargin;
+  return <span className="gp-brand" aria-hidden="true" style={{
+    [side]: margin + "cqw", bottom: margin + "cqw", padding: pad + "cqw",
+    borderRadius: pad * brandRadius + "cqw", background: brandFill }}>
+    <img src={watermark} alt="" style={{ width: logo + "cqw" }}/>
+  </span>;
+}
 
 function download(blob: Blob, id: string) {
   const url = URL.createObjectURL(blob);
@@ -53,6 +66,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const canShoot = ready && graphics && !busy;
   const title = tx("Foto con {{name}}", { name: tx(name) });
 
+  useEffect(() => { void loadBrand(); }, []);
   useEffect(() => {
     const panel = dialog.current!;
     panel.showModal();
@@ -117,7 +131,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     if (!shot || busy || !graphics || !figure.current) return;
     setBusy(true);
     try {
-      const photo = await composePortrait(shot.frame, figure.current, current);
+      const photo = await composePortrait(shot.frame, figure.current, current, await loadBrand());
       if (shot.save) {
         await shot.save(photo);
         close();
@@ -157,6 +171,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           <div className="gp-still" ref={image}/>
           <PortraitFigure id={id} surface={figure} pose={pose} ratio={ratio}
             paused={!!shot} onReady={setGraphics}/>
+          <BrandCorner ratio={ratio} side={brandSideFor(current.x)}/>
         </div>
       </div>
       <div className="gp-controls">

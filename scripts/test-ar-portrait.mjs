@@ -65,6 +65,13 @@ function recordedCanvases(t) {
           translate: (...args) => commands.push(["translate", ...args]),
           scale: (...args) => commands.push(["scale", ...args]),
           drawImage: (...args) => commands.push(["draw", ...args]),
+          save: () => commands.push(["save"]),
+          restore: () => commands.push(["restore"]),
+          beginPath: () => {},
+          roundRect: (...args) => commands.push(["round", ...args]),
+          fill: () => commands.push(["fill"]),
+          fillRect: (...args) => commands.push(["rect", ...args]),
+          set fillStyle(v) { commands.push(["style", v]); },
         }; },
         toBlob(callback, type) { callback(new Blob(["jpeg"], {type})); },
       };
@@ -94,4 +101,24 @@ test("El JPEG lleva una copia limpia de la foto y la figura exactamente donde se
     ["draw",frame,0,0],
     ["draw",figure,120,720,720,720],
   ]);
+});
+
+test("Toda Foto AR lleva el logo de I.GUIDE en la esquina contraria a la figura", async t => {
+  const log = recordedCanvases(t);
+  const frame = freezePhoto({ width: 1080, height: 1440 }, 3/4);
+  const figure = {}, logo = {};
+  const brand = { image: logo, width: 520, height: 305 };
+  log.length = 0;
+  await composePortrait(frame, figure, initialPose, brand); // figura a la derecha
+  // lado corto 1080 · logo 281×165 · relleno 22 · margen 32 · pastilla 325×209
+  assert.deepEqual(log.slice(2), [
+    ["save"], ["style","rgba(20,20,20,.42)"], ["round",32,1199,325,209,33], ["fill"],
+    ["draw",logo,54,1221,281,165], ["restore"],
+  ]);
+  log.length = 0;
+  await composePortrait(frame, figure, { x:.2, y:.7, size:.4 }, brand); // figura a la izquierda
+  assert.deepEqual(log.find(c=>c[0]==="draw"&&c[1]===logo), ["draw",logo,745,1221,281,165]);
+  log.length = 0;
+  await composePortrait(frame, figure, initialPose); // sin imagen de marca, la foto se guarda igual
+  assert.equal(log.some(c=>c[0]==="save"), false);
 });

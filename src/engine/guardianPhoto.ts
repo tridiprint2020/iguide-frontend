@@ -1,4 +1,5 @@
 import { getCoverCropRect } from "./arCaptureEngine.ts";
+import { brandSideFor, drawBrand, type Brand } from "./photoBrand.ts";
 
 // El encuadre se expresa en fracciones de la foto, nunca de la ventana del teléfono.
 export type Pose = { x: number; y: number; size: number };
@@ -63,14 +64,15 @@ export async function readPortraitFile(input: File) {
   finally { bitmap.close(); }
 }
 
-// Se exportan solamente las dos capas visibles. Sin controles, etiquetas ni metadatos del original.
-export function composePortrait(frame: HTMLCanvasElement, figure: HTMLCanvasElement, pose: Pose) {
+// Se exportan las dos capas visibles y la marca de I.GUIDE. Sin controles, etiquetas ni metadatos del original.
+export function composePortrait(frame: HTMLCanvasElement, figure: HTMLCanvasElement, pose: Pose, brand?: Brand) {
   const { width, height } = frame;
   const ctx = canvas2d(width, height);
   const fit = fitPose(pose, width/height);
   const side = fit.size * Math.min(width, height);
   ctx.drawImage(frame, 0, 0);
   ctx.drawImage(figure, fit.x * width - side/2, fit.y * height - side/2, side, side);
+  drawBrand(ctx, width, height, brand, brandSideFor(fit.x));
   return new Promise<Blob>((resolve, reject) => ctx.canvas.toBlob(
     blob => blob ? resolve(blob) : reject(Error("jpeg")), "image/jpeg", .93));
 }
