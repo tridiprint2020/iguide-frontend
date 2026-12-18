@@ -1458,6 +1458,14 @@ function ItineraryPage() {
               onReplace={handleReplace}
             />
 
+            {plan.freeTime?.map(span => (
+              <p key={span.startMinutes} className="itinerary-free-time" role="note"
+                style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:14,border:"1px dashed rgba(216,0,151,.45)",fontSize:14,lineHeight:1.45}}>
+                <strong>{tx("Tiempo libre")} {clock(span.startMinutes)}–{clock(span.endMinutes)}.</strong>{" "}
+                {tx("No tengo más lugares confirmados que estén abiertos y encajen con tus intereses en ese horario. Pregunta a Hospes o agrega otro interés.")}
+              </p>
+            ))}
+
             {plan.stops.length > 0 && (
               <ItineraryPlanActions
                 busy={planActionBusy}
@@ -1486,3 +1494,7 @@ function ItineraryPage() {
 }
 
 export default ItineraryPage;
+
+function clock(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}

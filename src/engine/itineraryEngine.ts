@@ -53,6 +53,9 @@ import {
 
 const MAX_STOPS = 5;
 const MINUTES_PER_RECOMMENDED_STOP = 150;
+// Un tiempo libre más largo se rellena con otro lugar compatible o se informa.
+export const FREE_TIME_NOTICE_MINUTES = 120;
+const NOT_FILLERS = new Set(["restaurant", "cafe", "food_route", "bar", "nightclub"]);
 const FULL_DAY_MINUTES = 6 * 60;
 
 export interface ItineraryBuildOptions {
@@ -954,8 +957,45 @@ export function buildItineraryPlan(
       result = schedule([...chosen, ...remaining], limit);
     }
   }
-  const { stops, rejected } = result;
-  exclusions.push(...rejected);
+  // Rellenar tiempos libres largos con lugares que ya pasaron todos los filtros
+  // (interés, horario, clima y seguridad). Cada intento pasa por el mismo validador.
+  const idleSpans = (planned: ItineraryStop[]) => {
+    const spans: { startMinutes: number; endMinutes: number }[] = [];
+    let previous = startMinutes;
+    for (const stop of planned) {
+      const leave = stop.startMinutes - stop.travelMinutes;
+      if (leave > previous) spans.push({ startMinutes: previous, endMinutes: leave });
+      previous = stop.endMinutes;
+    }
+    if (planned.length > 0 && endMinutes > previous) spans.push({ startMinutes: previous, endMinutes });
+    return spans;
+  };
+  const longestIdle = (planned: ItineraryStop[]) =>
+    Math.max(0, ...idleSpans(planned).map(s => s.endMinutes - s.startMinutes));
+  for (let round = 0; round < MAX_STOPS && result.stops.length > 0; round++) {
+    const current = longestIdle(result.stops);
+    if (current < FREE_TIME_NOTICE_MINUTES || result.stops.length >= MAX_STOPS) break;
+    const route = result.stops.map(stop =>
+      candidates.find(c => c.experience.experienceId === stop.experience.experienceId)!);
+    const used = new Set(route.map(c => c.experience.experienceId));
+    let improved: typeof result | null = null;
+    for (const extra of candidates) {
+      // Nunca se rellena con otra comida ni con vida nocturna: solo lugares para visitar.
+      if (used.has(extra.experience.experienceId) || NOT_FILLERS.has(extra.experience.type)) continue;
+      for (let at = 0; at <= route.length && !improved; at++) {
+        const trial = schedule([...route.slice(0, at), extra, ...route.slice(at)], MAX_STOPS);
+        if (trial.stops.length === route.length + 1 && longestIdle(trial.stops) < current)
+          improved = { stops: trial.stops, rejected: result.rejected };
+      }
+      if (improved) break;
+    }
+    if (!improved) break;
+    result = improved;
+  }
+  const { stops } = result;
+  const planned = new Set(stops.map(stop => stop.experience.experienceId));
+  exclusions.push(...result.rejected.filter(e => !planned.has(e.experienceId)));
+  const freeTime = idleSpans(stops).filter(s => s.endMinutes - s.startMinutes >= FREE_TIME_NOTICE_MINUTES);
   return {
     selectedDate: answers.selectedDate,
     selectedHour: answers.selectedHour,
@@ -976,6 +1016,7 @@ export function buildItineraryPlan(
         : null,
     stops,
     exclusions,
+    ...(freeTime.length ? { freeTime } : {}),
   };
 }
 

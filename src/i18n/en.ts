@@ -420,6 +420,8 @@ const en: Record<string, string> = {
   "{{greeting}} Huancayo ya encendió su vida nocturna.": "{{greeting}} Huancayo's nightlife is already glowing.",
   "{{greeting}} Huancayo acaba de comenzar y todavía tenemos todo el día para descubrirlo.": "{{greeting}} Huancayo is just getting started, and we still have the whole day to discover it.",
   "{{greeting}} La ciudad todavía tiene algo preparado para ti.": "{{greeting}} The city still has something prepared for you.",
+  "Tiempo libre": "Free time",
+  "No tengo más lugares confirmados que estén abiertos y encajen con tus intereses en ese horario. Pregunta a Hospes o agrega otro interés.": "I have no more confirmed places that are open and match your interests at that time. Ask Hospes or add another interest.",
   "Está lloviendo en el Valle, así que elegí una experiencia cómoda y protegida.": "It is raining in the Valley, so I chose a comfortable indoor experience.",
   "Se espera lluvia en el Valle en las próximas horas, así que elegí una experiencia cómoda y protegida.": "Rain is expected in the Valley in the next few hours, so I chose a comfortable indoor experience.",
   "Hay llovizna en el Valle, así que elegí una experiencia cómoda y segura.": "There is drizzle in the Valley, so I chose a comfortable and safe experience.",
