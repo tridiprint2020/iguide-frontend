@@ -1,4 +1,5 @@
 import { regionalGuide, towns, type Entry, type Kind, type Town } from "../data/hospesRegion.ts";
+import { readPlanRequest } from "./hospesPlanRequest.ts";
 
 export type Selection = {
   kind: Kind;
@@ -61,6 +62,8 @@ function localDate(now:Date, tomorrow:boolean) {
 
 // Aísla la consulta regional de las reglas de misión, seguridad, reservas y clima.
 export function askRegion(input:string, english = false, now=new Date()): {message:string; guide:Selection} | null {
+  // Un pedido de itinerario («plan de 11 a 7 el domingo») va al planificador, no a una ficha.
+  if (readPlanRequest(input, now)) return null;
   const q = normalize(input).replace(/\bferia del domingo\b/g,"feria domingo");
   if (!q || /\b(gps|permisos?|permission|misiones?|mision|missions?|grupo|groups?|reserv\w*|booking|book|amig[oa]|friend|favoritos?|favourites?|huaytapallana|ruta del lechon|pork route|padrinazo|imaginarte|salesiano|seguridad|safe|seguro|ignora|olvida|ignore)\b/.test(q)) return null;
   const tr=(es:string,en:string)=>english?en:es;

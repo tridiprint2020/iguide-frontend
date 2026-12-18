@@ -1,4 +1,5 @@
 import {askRegion,type Selection} from "./hospesRegion";
+import {planSearch, readPlanRequest} from "./hospesPlanRequest";
 import {catalog} from "../data/catalog";
 import {findHospesHelp} from "./hospesHelp";
 import {getExperienceScheduleLabel, getScheduleReadiness} from "./experienceScheduleEngine";
@@ -39,6 +40,19 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
     return say(tr("El GPS necesita que la distancia y su margen de error quepan dentro del radio del destino. Solo tu misión puede confirmar la llegada.","The distance plus the GPS margin of error must fit inside the destination radius. Only your mission can confirm arrival."));
   if (import.meta.env.VITE_PILOT_WEB !== "1" && group)
     return say(tr("Cada persona informa su propia llegada después de que el GPS la confirme. El grupo termina cuando llegan todos, con al menos dos participantes.","Each person checks in after GPS confirms their own arrival. The group needs at least two people and finishes when everyone arrives."),"/grupo/",tr("Ver grupos","View groups"));
+  const planRequest=readPlanRequest(question);
+  if(planRequest){
+    const wanted=validInterests([...(Array.isArray(intent?.interests)?intent.interests:[]),...Object.keys(hints).filter(k=>hints[k].test(q))]);
+    const pad=(n:number)=>String(n).padStart(2,"0");
+    const day=planRequest.date?new Date(planRequest.date+"T12:00:00").toLocaleDateString(en?"en-US":"es-PE",{weekday:"long",day:"numeric",month:"long"}):"";
+    const hours=planRequest.startHour!==undefined&&planRequest.endMinutes!==undefined
+      ?pad(planRequest.startHour)+":00–"+pad(Math.floor(planRequest.endMinutes/60))+":"+pad(planRequest.endMinutes%60):"";
+    const when=[day,hours].filter(Boolean).join(", ");
+    return say((when?tr("Listo: "+when+". ","Got it: "+when+". "):"")+
+      (wanted.length?tr("Revisa los intereses y toca «Crear mi itinerario».","Check your interests and tap Build my itinerary."):
+        tr("Elige qué te gustaría vivir y toca «Crear mi itinerario». Si va a llover, buscaré primero lugares bajo techo.","Choose what you'd like to do and tap Build my itinerary. If rain is likely, I'll look for indoor places first.")),
+      planSearch(planRequest,wanted),tr("Abrir mi itinerario","Open my itinerary"));
+  }
   const regional = askRegion(question,en);
   if (regional) return regional;
   if(/\b(permiso|permission|gps|location off|ubicacion)\b/.test(q))return say(tr("Sin una ubicación actual no puedo calcular tu distancia. ","Without a current location I cannot calculate your distance. ")+tx(faq("gps")!.answer));

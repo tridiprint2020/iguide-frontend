@@ -83,6 +83,7 @@ import {
   Theme,
 } from "../styles/theme";
 import { getAppLanguage, tx } from "../i18n";
+import { readPlanHandoff } from "../engine/hospesPlanRequest";
 
 const WANT_OPTIONS: {
   value: string;
@@ -365,10 +366,17 @@ function ItineraryPage() {
     []
   );
 
+  // Pedido de Hospes: «itinerario de 11 a 7 el domingo».
+  const initialHospesHandoff = useMemo(
+    () => readPlanHandoff(window.location.search),
+    []
+  );
+
   const [selectedDate, setSelectedDate] =
     useState<string | null>(
       initialShared.plan?.selectedDate ??
         initialWeatherHandoff?.date ??
+        initialHospesHandoff?.date ??
         null
     );
 
@@ -377,6 +385,7 @@ function ItineraryPage() {
       initialShared.plan?.selectedHour ??
         initialWeatherHandoff
           ?.selectedHour ??
+        initialHospesHandoff?.selectedHour ??
         null
     );
 
@@ -384,6 +393,7 @@ function ItineraryPage() {
     useState<number | null>(
       initialShared.plan?.endMinutes ??
         initialWeatherHandoff?.endMinutes ??
+        initialHospesHandoff?.endMinutes ??
         null
     );
 
