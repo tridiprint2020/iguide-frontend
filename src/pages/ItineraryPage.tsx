@@ -83,6 +83,7 @@ import {
   Theme,
 } from "../styles/theme";
 import { getAppLanguage, tx } from "../i18n";
+import { suggestionsFor } from "../data/freeTimeSuggestions";
 import { readPlanHandoff } from "../engine/hospesPlanRequest";
 
 const WANT_OPTIONS: {
@@ -1463,6 +1464,11 @@ function ItineraryPage() {
                 style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:14,border:"1px dashed rgba(216,0,151,.45)",fontSize:14,lineHeight:1.45}}>
                 <strong>{tx("Tiempo libre")} {clock(span.startMinutes)}–{clock(span.endMinutes)}.</strong>{" "}
                 {tx("No tengo más lugares confirmados que estén abiertos y encajen con tus intereses en ese horario. Pregunta a Hospes o agrega otro interés.")}
+                {suggestionsFor(plan.selectedDate, span.startMinutes, span.endMinutes).map(idea => (
+                  <span key={idea.id} style={{display:"block",marginTop:8}}>
+                    {idea.text[getAppLanguage() === "en" ? 1 : 0]}
+                  </span>
+                ))}
               </p>
             ))}
 
