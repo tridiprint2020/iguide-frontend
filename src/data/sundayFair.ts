@@ -8,8 +8,8 @@ export type LatLng = [number, number];
 
 export const sundayFair = {
   name: ["Feria Dominical", "Sunday Fair"] as const,
-  // Inicio: pendiente de las coordenadas del enlace que mandó Chris.
-  start: null as LatLng | null,
+  // Inicio: Huancavelica y Breña. Fin: Huancavelica y Ferrocarril (~1,2 km en línea recta).
+  start: [-12.070869269845307, -75.21436442947997] as LatLng | null,
   end: [-12.080290758619821, -75.2087591156025] as LatLng,
   opensAt: 6 * 60,
   closesAt: 18 * 60,
