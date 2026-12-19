@@ -64,6 +64,7 @@ import MemoryCardModal from "./sharing/MemoryCardModal";
 import ExperienceMapCard from "./maps/ExperienceMapCard";
 import IguideMapPinStyles from "./maps/IguideMapPinStyles";
 import QhapaqNanLayer from "./maps/QhapaqNanLayer";
+import SundayFairLayer from "./maps/SundayFairLayer";
 import UserLocationLayer from "./maps/UserLocationLayer";
 
 import {
@@ -638,6 +639,8 @@ function MapView({ track }: Props) {
   <QhapaqNanLayer
     visible={showQhapaqNan}
   />
+
+  <SundayFairLayer />
 
             {catalog.map((experience) => {
               const isVisited =

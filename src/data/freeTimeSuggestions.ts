@@ -19,8 +19,8 @@ export const freeTimeSuggestions: FreeTimeSuggestion[] = [
     opensAt: 6 * 60,
     closesAt: 18 * 60,
     text: [
-      "Es domingo: la Feria Dominical se arma en la Av. Huancavelica, desde el Jr. Cusco, de 6:00 a 18:00. Tejidos, cerámica y mates burilados; entrada libre. Cuida tus cosas.",
-      "It is Sunday: the Feria Dominical runs along Av. Huancavelica, starting at Jr. Cusco, from 6:00 to 18:00. Textiles, ceramics and carved gourds; free entry. Keep an eye on your belongings.",
+      "Es domingo: la Feria Dominical ocupa la Av. Huancavelica, de Breña hasta Ferrocarril, de 6:00 a 18:00. Tejidos, cerámica y mates burilados; entrada libre. Desde Ferrocarril sigue la feria de fierros viejos y cosas de segunda. Cuida tus cosas.",
+      "It is Sunday: the Feria Dominical fills Av. Huancavelica from Breña to Ferrocarril, 6:00–18:00. Textiles, ceramics and carved gourds; free entry. From Ferrocarril a flea market of old hardware and second-hand goods continues. Keep an eye on your belongings.",
     ],
     source: "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=793",
   },
