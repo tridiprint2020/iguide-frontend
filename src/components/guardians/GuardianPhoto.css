@@ -75,3 +75,8 @@ dialog.gp {
 .gp-heading .pilot-opinion span {display:none}
 .gp .gp-actions button.opinion-camera {grid-column:3;justify-self:center;flex-direction:column;gap:3px;padding:4px 7px;min-width:52px;min-height:48px;border-radius:13px;font-size:12px}
 .gp-actions .opinion-camera span{display:inline}
+.gp button.gp-save.gp-saved {background:#1f7a4d;border-color:#5fd39a;opacity:1}
+.gp-saved-badge {position:absolute;top:4cqw;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.4em;
+  padding:.45em 1em;border-radius:999px;background:rgba(31,122,77,.92);color:#fff;font-weight:800;font-size:clamp(14px,4.2cqw,20px);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:gp-saved-in .25s ease-out}
+@keyframes gp-saved-in {from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}

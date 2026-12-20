@@ -58,6 +58,9 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const [busy, setBusy] = useState(false);
   const [ended, setEnded] = useState(false);
   const [feedback, setFeedback] = useState("");
+  // Una foto guardada no se vuelve a guardar sin cambios: evita copias repetidas sin querer.
+  const [savedFor, setSavedFor] = useState<{ pose: typeof pose; shot: Shot | null } | null>(null);
+  const saved = !!shot && savedFor?.shot === shot && savedFor.pose === pose;
   const [landscape, setLandscape] = useState(() => matchMedia("(orientation: landscape)").matches);
   const {video: videoRef, state, selfie, restart} = usePortraitCamera(mission?.stream, Boolean(shot) || graphics === false);
   const ratio = shot ? shot.frame.width/shot.frame.height : landscape ? 4/3 : 3/4;
@@ -134,10 +137,13 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
       const photo = await composePortrait(shot.frame, figure.current, current, await loadBrand());
       if (shot.save) {
         await shot.save(photo);
-        close();
+        setSavedFor({ pose, shot });
+        setFeedback(tx("Guardada en Mis recuerdos."));
+        window.setTimeout(close, 1400);
       } else {
         download(photo, id);
-        setFeedback(tx("Descarga iniciada. Busca la foto en Descargas."));
+        setSavedFor({ pose, shot });
+        setFeedback(tx("Foto guardada. Está en Descargas y en tu galería."));
       }
       noteTrial("photo");
     } catch { setFeedback(tx("No se pudo guardar. Tu foto sigue aquí. Vuelve a intentarlo.")); }
@@ -172,6 +178,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           <PortraitFigure id={id} surface={figure} pose={pose} ratio={ratio}
             paused={!!shot} onReady={setGraphics}/>
           <BrandCorner ratio={ratio} side={brandSideFor(current.x)}/>
+          {saved && <div className="gp-saved-badge" aria-hidden="true"><Check size={18}/>{tx("Guardada")}</div>}
         </div>
       </div>
       <div className="gp-controls">
@@ -198,9 +205,9 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           <button type="button" disabled={busy || ended} onClick={() => {
             setFeedback(""); setShot(null); restart();
           }}><RotateCcw size={18}/>{tx("Repetir")}</button>
-          <button type="button" className="gp-save" disabled={busy || !graphics} onClick={save}>
-            {mission ? <Check size={21}/> : <Download size={20}/>}
-            {tx(busy ? "Guardando…" : mission ? "Guardar recuerdo" : "Descargar foto")}
+          <button type="button" className={saved ? "gp-save gp-saved" : "gp-save"} disabled={busy || !graphics || saved} onClick={save}>
+            {mission || saved ? <Check size={21}/> : <Download size={20}/>}
+            {tx(saved ? "Guardada" : busy ? "Guardando…" : mission ? "Guardar recuerdo" : "Descargar foto")}
           </button>
         </div> : <div className="gp-actions">
           {!mission && <>
