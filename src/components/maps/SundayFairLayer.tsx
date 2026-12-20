@@ -10,7 +10,7 @@ export default function SundayFairLayer({ now = new Date() }: { now?: Date }) {
   return (
     <Polyline
       positions={line}
-      pathOptions={{ color: "#D80097", weight: 7, opacity: 0.8, lineCap: "round", dashArray: "1 10" }}
+      pathOptions={{ color: "#D80097", weight: 9, opacity: 0.9, lineCap: "round", dashArray: "14 10" }}
     >
       <Tooltip sticky>
         <strong>{sundayFair.name[en]}</strong>

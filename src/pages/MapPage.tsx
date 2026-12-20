@@ -120,6 +120,7 @@ import type {
   MemoryCardData,
 } from "../types/memoryCard";
 import { tx } from "../i18n";
+import SundayFairLayer from "../components/maps/SundayFairLayer";
 
 type TypeFilter = {
   type: ExperienceType;
@@ -1683,6 +1684,8 @@ function MapExplorerPage() {
             maxNativeZoom={19}
             maxZoom={20}
           />
+
+          <SundayFairLayer />
 
           <UserLocationLayer
             initialZoom={18}
