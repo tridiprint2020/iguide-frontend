@@ -23,6 +23,13 @@ test("Hospes solo dice que llueve cuando hay lluvia medida",()=>{
   assert.doesNotMatch(forecast,/Está lloviendo/);
 });
 
+test("La llovizna solo se afirma con agua medida y se atribuye a Huancayo, no a todo el Valle",()=>{
+  assert.match(say({...base,condition:"drizzle",precipitationMm:0.3}),/Hay llovizna en Huancayo/);
+  const forecast=say({...base,condition:"drizzle",precipitationMm:0});
+  assert.match(forecast,/Podría lloviznar en Huancayo/);
+  assert.doesNotMatch(forecast,/Hay llovizna|en el Valle/);
+});
+
 test("Sin datos reales del clima, Hospes no comenta lluvia ni cielo",()=>{
   const none=say(undefined);
   assert.doesNotMatch(none,/lluvi|llovizna|nublado|despejado/i);

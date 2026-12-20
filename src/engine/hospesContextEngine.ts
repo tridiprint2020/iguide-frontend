@@ -286,8 +286,11 @@ export function getHospesMessage(
             break;
 
           case "drizzle":
+            // Mismo criterio que la lluvia: el pronóstico es del centro de Huancayo y solo se afirma con agua medida.
             weatherObservation =
-              ` ${tx("Hay llovizna en el Valle, así que elegí una experiencia cómoda y segura.")}`;
+              (weather.precipitationMm ?? 0) > 0
+                ? ` ${tx("Hay llovizna en Huancayo, así que elegí una experiencia cómoda y segura.")}`
+                : ` ${tx("Podría lloviznar en Huancayo en las próximas horas, así que elegí una experiencia cómoda y segura.")}`;
             break;
 
           case "sunny":
