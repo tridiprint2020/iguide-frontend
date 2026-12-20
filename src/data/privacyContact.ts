@@ -17,3 +17,10 @@ export const configuredPrivacyContact =
 
 // Lo que ven las personas en el aviso: la configuración del despliegue o el responsable oficial.
 export const privacyContact = configuredPrivacyContact ?? official;
+
+// Inscripción ante la ANPD (constancia INS-2026-8414, 20 dic 2026).
+export const dataBankRegistration = {
+  name: ["Quejas y reclamos", "Complaints and claims"] as const,
+  code: "PN-2026-853",
+  date: "20/12/2026",
+};

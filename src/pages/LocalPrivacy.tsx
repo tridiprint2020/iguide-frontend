@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PageHeader from "../components/ui/PageHeader";
-import { privacyContact } from "../data/privacyContact";
+import { privacyContact, dataBankRegistration } from "../data/privacyContact";
 
 export default function LocalPrivacy() {
   const { i18n } = useTranslation();
@@ -71,10 +71,19 @@ export default function LocalPrivacy() {
             <dt>{tr("Responsable del tratamiento", "Data controller")}</dt><dd>{privacyContact.controller}</dd>
             <dt>{tr("Domicilio de atención", "Contact address")}</dt><dd>{privacyContact.address}</dd>
             <dt>{tr("Correo", "Email")}</dt><dd><a href={"mailto:"+privacyContact.email}>{privacyContact.email}</a></dd>
+            <dt>{tr("Banco de datos inscrito", "Registered data bank")}</dt>
+            <dd>{tr(
+              `«${dataBankRegistration.name[0]}», Registro Nacional de Protección de Datos Personales, código ${dataBankRegistration.code} (${dataBankRegistration.date}).`,
+              `“${dataBankRegistration.name[1]}”, Peru's National Personal Data Protection Register, code ${dataBankRegistration.code} (${dataBankRegistration.date}).`)}</dd>
           </dl> :
             <p>{tr("Este ensayo es de uso interno. Falta confirmar el responsable, su domicilio y el correo de atención antes de invitar a clientes.",
               "This is an internal trial. The controller, address and contact email still need confirmation before customers are invited.")}</p>}
         </section>
+        {privacyContact&&<section>
+          <h2>{tr("Dónde se guardan tus mensajes", "Where your messages are kept")}</h2>
+          <p>{tr("Las sugerencias y quejas que envías llegan al correo de Gmail (Google LLC) o a WhatsApp (WhatsApp LLC), cuyos servidores están en Estados Unidos. Para leerlas y resumirlas, I.GUIDE puede usar el asistente de inteligencia artificial Claude (Anthropic PBC, Estados Unidos). No se venden ni se comparten con otros.",
+            "The suggestions and complaints you send arrive at a Gmail account (Google LLC) or WhatsApp (WhatsApp LLC), whose servers are in the United States. To read and summarise them, I.GUIDE may use the Claude AI assistant (Anthropic PBC, United States). They are not sold or shared with anyone else.")}</p>
+        </section>}
         {privacyContact&&<section>
           <h2>{tr("Tus derechos", "Your rights")}</h2>
           <p>{tr("Para pedir acceso, rectificación, cancelación u oposición, o revocar un consentimiento cuando corresponda, escribe al correo del responsable e indica qué derecho quieres ejercer.",

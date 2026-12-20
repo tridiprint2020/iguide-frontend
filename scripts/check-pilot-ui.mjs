@@ -83,6 +83,7 @@ try{
    // Responsable, domicilio y correo de atención visibles (Ley 29733); ningún otro correo.
    assert(privacy.includes('RUC 10400964055')&&privacy.includes('Calle Amazonas 490')&&privacy.includes('mailto:tridiprint2020@gmail.com'));
    assert.equal((privacy.match(/mailto:/g)||[]).length,1);
+   assert(privacy.includes('PN-2026-853'),'aviso sin el código del banco de datos');
    const plan=render(together,'/grupo/');
    assert(plan.includes('href="/privacidad"'));
    assert(plan.includes('París')&&plan.includes('Imaginarte')&&plan.includes('kiya'));
