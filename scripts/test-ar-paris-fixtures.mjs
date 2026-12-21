@@ -206,3 +206,17 @@ test("los límites de 8° y 15° son inclusivos y una lectura inválida va al ma
   assert.equal(getArParisGpsMode(100, accuracyAt(15.01)), "map");
   assert.equal(getArParisGpsMode(100, null), "map");
 });
+
+test("una lectura mala suelta bajo techo no borra el faro (máx. 8 s y mismo sitio)", async () => {
+  const { shouldHoldPreciseFix, AR_PRECISE_FIX_HOLD_MS } = await import("../src/engine/arParisGpsQuality.ts");
+  const dist = geo.calculateArDistanceMeters;
+  // Lectura del 20 dic en el HONOR: ±9.7 m y luego ±36.7 m en el mismo cuarto.
+  const good = { latitude: -12.0662, longitude: -75.2085, accuracyMeters: 9.7 };
+  const bad = { latitude: -12.0663, longitude: -75.2086, accuracyMeters: 36.7 };
+  assert.equal(shouldHoldPreciseFix({ fix: good, at: 1000 }, bad, 1000 + 3000, dist), true);
+  assert.equal(shouldHoldPreciseFix({ fix: good, at: 1000 }, null, 1000 + 3000, dist), true, "sin lectura nueva");
+  assert.equal(shouldHoldPreciseFix({ fix: good, at: 1000 }, bad, 1000 + AR_PRECISE_FIX_HOLD_MS + 1, dist), false, "más de 8 s");
+  const far = { latitude: -12.0700, longitude: -75.2085, accuracyMeters: 20 };
+  assert.equal(shouldHoldPreciseFix({ fix: good, at: 1000 }, far, 2000, dist), false, "se movió ~420 m");
+  assert.equal(shouldHoldPreciseFix(null, bad, 2000, dist), false, "nunca hubo lectura precisa");
+});

@@ -23,7 +23,7 @@ import {
 } from "../engine/arPoseEngine";
 import type { ArCoordinates, ArOrientationSample, ArSensorSnapshot } from "../types/ar";
 import { calculateArBearingDegrees, calculateArDistanceMeters, getSignedAngleDifference, normalizeDegrees } from "../engine/arGeoEngine";
-import { getArParisGpsMode } from "../engine/arParisGpsQuality";
+import { getArParisGpsMode, shouldHoldPreciseFix } from "../engine/arParisGpsQuality";
 import { tx } from "../i18n";
 
 const INITIAL_STATE: ArSensorSnapshot = {
@@ -96,6 +96,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     let coordinates: ArCoordinates | null = null;
     let lastPositionEpoch = -Infinity;
     let parisFixAt: number | null = null;
+    let lastPrecise: { fix: { latitude: number; longitude: number; accuracyMeters: number }; at: number } | null = null;
     let usableGpsAt: number | null = null;
     let gpsCount = 0;
     let needsGpsReanchor = false;
@@ -341,6 +342,18 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
         const preciseForTarget = gpsQualityTarget && raw
           ? getArParisGpsMode(calculateArDistanceMeters(raw, gpsQualityTarget), raw.accuracyMeters) === "beacon"
           : false;
+        if (gpsQualityTarget && preciseForTarget && raw && measuredAt !== null) lastPrecise = { fix: raw, at: measuredAt };
+        if (gpsQualityTarget && !preciseForTarget && measuredAt !== null &&
+            shouldHoldPreciseFix(lastPrecise, raw, measuredAt, calculateArDistanceMeters)) {
+          // Lectura mala suelta: se mantiene el faro con la última lectura precisa (máx. 8 s).
+          parisFixAt = lastPrecise!.at;
+          patch({
+            ...viewState(), coordinates, measuredCoordinates: lastPrecise!.fix,
+            gpsMeasuredAtMs: lastPrecise!.at,
+            measuredAccuracyMeters: lastPrecise!.fix.accuracyMeters,
+          });
+          return;
+        }
         const measured = raw && (raw.accuracyMeters <= AR_REQUIRED_ACCURACY_METERS || preciseForTarget)
           ? raw : null;
         if (gpsQualityTarget) {
