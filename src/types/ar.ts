@@ -1,3 +1,4 @@
+import type { CompassCorrection } from "../engine/arWalkGuide";
 import type {
   Experience,
 } from "./experience";
@@ -70,4 +71,8 @@ export type ArSensorSnapshot = {
   compassMismatchDegrees: number | null;
   /** true cuando el navegador entrega giros relativos (giroscopio). Algunos teléfonos no lo tienen. */
   gyroAvailable: boolean;
+  /** Rumbo de la última caminata recta medida por GPS (grados), o null. */
+  walkCourseDegrees: number | null;
+  /** Corrección de la brújula medida al caminar. */
+  compassCorrection: CompassCorrection | null;
 };

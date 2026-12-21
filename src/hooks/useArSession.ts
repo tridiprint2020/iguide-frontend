@@ -26,6 +26,7 @@ import {
 import type { ArCoordinates, ArOrientationSample, ArSensorSnapshot } from "../types/ar";
 import { calculateArBearingDegrees, calculateArDistanceMeters, getSignedAngleDifference, normalizeDegrees } from "../engine/arGeoEngine";
 import { getArParisGpsMode, shouldHoldPreciseFix } from "../engine/arParisGpsQuality";
+import { addWalkFix, createWalkState, getCompassCorrection } from "../engine/arWalkGuide";
 import { tx } from "../i18n";
 
 const INITIAL_STATE: ArSensorSnapshot = {
@@ -53,6 +54,8 @@ const INITIAL_STATE: ArSensorSnapshot = {
   errorMessage: null,
   compassMismatchDegrees: null,
   gyroAvailable: false,
+  walkCourseDegrees: null,
+  compassCorrection: null,
 };
 
 type TimedPose = { sample: ArOrientationSample; atMs: number };
@@ -117,6 +120,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     let mismatch: CompassMismatchState = { since: null, degrees: null };
     let revision = 0;
     let gyroSeen = false;
+    let walk = createWalkState();
 
     function patch(update: Partial<ArSensorSnapshot>) {
       if (active) setSnapshot(current => ({ ...current, ...update }));
@@ -363,6 +367,15 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           Number.isFinite(longitude) && Math.abs(longitude) <= 180;
         const raw = fresh && measuredAccuracy !== null
           ? { latitude, longitude, accuracyMeters: measuredAccuracy } : null;
+        if (raw && measuredAt !== null) {
+          // «Camina y te guío»: el GPS mide hacia dónde avanzas y cuánto se desvía la brújula.
+          const before = walk;
+          walk = addWalkFix(walk, { ...raw, atMs: measuredAt,
+            compassDegrees: !reference?.alignment && hasAbsoluteReading ? displayHeading : null });
+          if (walk !== before && walk.courseAtMs === measuredAt) {
+            patch({ walkCourseDegrees: walk.courseDegrees, compassCorrection: getCompassCorrection(walk) });
+          }
+        }
         const preciseForTarget = gpsQualityTarget && raw
           ? getArParisGpsMode(calculateArDistanceMeters(raw, gpsQualityTarget), raw.accuracyMeters) === "beacon"
           : false;

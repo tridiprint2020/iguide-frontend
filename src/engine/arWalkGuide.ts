@@ -13,6 +13,8 @@ export const WALK_MIN_STRAIGHTNESS = 0.85;
 export const WALK_MAX_SEGMENT_MS = 30_000;
 /** Distancia a la que el faro reemplaza a la flecha. */
 export const WALK_BEACON_DISTANCE_METERS = 60;
+/** Ya frente al lugar: el faro y el guardián aparecen aunque falte certeza. */
+export const WALK_ARRIVAL_METERS = 25;
 /** Tramos coherentes necesarios para confiar en la corrección de brújula. */
 export const WALK_OFFSET_MIN_SEGMENTS = 3;
 /** Dispersión máxima (grados) entre tramos para dar el faro por confiable. */
@@ -97,9 +99,9 @@ export function getCompassCorrection(state: WalkState): CompassCorrection | null
 export type WalkInstruction = "orient" | "straight" | "left" | "right" | "back";
 
 /** Instrucción de la flecha, relativa a la dirección en que caminas. */
-export function getWalkInstruction(state: WalkState, here: ArCoordinates, target: ArCoordinates): { instruction: WalkInstruction; relativeDegrees: number | null } {
-  if (state.courseDegrees === null) return { instruction: "orient", relativeDegrees: null };
-  const relative = getSignedAngleDifference(calculateArBearingDegrees(here, target), state.courseDegrees);
+export function getWalkInstruction(courseDegrees: number | null, here: ArCoordinates, target: ArCoordinates): { instruction: WalkInstruction; relativeDegrees: number | null } {
+  if (courseDegrees === null) return { instruction: "orient", relativeDegrees: null };
+  const relative = getSignedAngleDifference(calculateArBearingDegrees(here, target), courseDegrees);
   const a = Math.abs(relative);
   const instruction: WalkInstruction = a <= 25 ? "straight" : a >= 135 ? "back" : relative < 0 ? "left" : "right";
   return { instruction, relativeDegrees: relative };

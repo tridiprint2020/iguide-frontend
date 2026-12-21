@@ -44,7 +44,9 @@ import { arFieldDebugEnabled } from "../engine/arDebugFlag";
 import { AR_MAX_GPS_AGE_MS, AR_MAX_ORIENTATION_AGE_MS } from "../engine/arSensorEngine";
 import { getArCompassGuide } from "../engine/arCompassGuide";
 import { ArCompassGuide } from "../components/ar/ArCompassGuide";
-import { formatArDistance } from "../engine/arGeoEngine";
+import { formatArDistance, normalizeDegrees } from "../engine/arGeoEngine";
+import { getWalkInstruction, getWalkStage, WALK_ARRIVAL_METERS } from "../engine/arWalkGuide";
+import { ArWalkArrow } from "../components/ar/ArWalkArrow";
 import { ArLevelGuide } from "../components/ar/ArLevelGuide";
 import { FacadeContribution } from "../components/ar/FacadeContribution";
 import type { FacadeDraft } from "../components/ar/FacadeContribution";
@@ -154,6 +156,11 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     start,
   } = session;
 
+  // «Camina y te guío»: la caminata mide el desvío de la brújula; con certeza se corrige el faro.
+  const correction = session.compassCorrection;
+  const walkOffset = correction?.confident && !session.alignmentSource ? correction.offsetDegrees : 0;
+  const correctedHeading = referenceHeadingDegrees === null ? null : normalizeDegrees(referenceHeadingDegrees + walkOffset);
+
   const videoRef =
     useRef<HTMLVideoElement | null>(null);
 
@@ -187,8 +194,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     useState(false);
 
   const placements = useMemo(() => {
-    if (!referenceCoordinates || referenceHeadingDegrees === null) return [];
-    const anchoredPlacements = getArMissionPlacements(activeMission, referenceCoordinates, referenceHeadingDegrees);
+    if (!referenceCoordinates || correctedHeading === null) return [];
+    const anchoredPlacements = getArMissionPlacements(activeMission, referenceCoordinates, correctedHeading);
 
     if (!measuredCoordinates) {
       return anchoredPlacements;
@@ -207,7 +214,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       activeMission,
       measuredCoordinates,
       referenceCoordinates,
-      referenceHeadingDegrees,
+      correctedHeading,
     ]
   );
 
@@ -215,17 +222,17 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     () =>
       coordinates &&
       referenceCoordinates &&
-      referenceHeadingDegrees !== null
+      correctedHeading !== null
         ? calculateArViewerWorldPosition(
             referenceCoordinates,
             coordinates,
-            referenceHeadingDegrees
+            correctedHeading
           )
         : { x: 0, z: 0 },
     [
       coordinates,
       referenceCoordinates,
-      referenceHeadingDegrees,
+      correctedHeading,
     ]
   );
 
@@ -253,7 +260,11 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   // Comportamiento del hito de París (11 dic): con una lectura reciente el faro se dibuja siempre
   // y se queda en su sitio; si la señal es mala se avisa «dirección aproximada» en vez de esconderlo.
   const hasFreshFieldFix = fieldDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS;
-  const showBeacon = !fieldTarget || hasFreshFieldFix;
+  const walkStage = !fieldTarget || fieldDistance === null || session.alignmentSource || fieldDistance <= WALK_ARRIVAL_METERS
+    ? "beacon" : getWalkStage(fieldDistance, correction);
+  const showBeacon = (!fieldTarget || hasFreshFieldFix) && walkStage === "beacon";
+  const walkGuide = fieldTarget && hasFreshFieldFix && walkStage === "arrow" && measuredCoordinates && fieldDistance !== null
+    ? { ...getWalkInstruction(session.walkCourseDegrees, measuredCoordinates, fieldTarget), distanceMeters: fieldDistance } : null;
   const beaconApproximate = !!fieldTarget && hasFreshFieldFix && fieldGpsMode !== "beacon";
   const collectible = figureForMission(activeMissionId ?? undefined);
   const { guardians, stickers } = useCollectibleCollection("mantaro");
@@ -311,6 +322,9 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       "Ancla→destino: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
       "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
       "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + fieldGpsMode,
+      "Caminata: " + degrees(session.walkCourseDegrees) + " · corrección: " +
+        (correction ? degrees(correction.offsetDegrees) + " (" + correction.segments + " tramos, ±" + correction.spreadDegrees.toFixed(0) + "°" + (correction.confident ? ", segura)" : ")") : "—") +
+        " · etapa: " + walkStage,
       "Brújula vs giroscopio: " + (!session.gyroAvailable ? "sin giroscopio (solo brújula)" : session.compassMismatchDegrees === null ? "coinciden" : degrees(session.compassMismatchDegrees) + " (desviada)"),
     ].join("\n");
   }
@@ -423,6 +437,13 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   useEffect(()=>{
     if (missionVisible && graphicsAvailable && showBeacon && activeMissionId) noteTrial("beacon");
   },[missionVisible, graphicsAvailable, showBeacon, activeMissionId]);
+  // El faro «se enciende»: sonido suave la primera vez que aparece tras caminar.
+  const beaconLitRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!fieldTarget || !showBeacon || !activeMissionId || beaconLitRef.current === activeMissionId) return;
+    beaconLitRef.current = activeMissionId;
+    if (correction?.confident) sensoryFeedbackEngine.missionStart();
+  }, [fieldTarget, showBeacon, activeMissionId, correction?.confident]);
 
   function openPortrait() {
     if (photoLocked || !encounter || !missionVisible || !cameraStream || isCapturing) return;
@@ -924,7 +945,12 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </div>
       )}
 
-      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
+      {walkGuide && fieldTarget && cameraStream && !alignmentOpen && !draft && (
+        <ArWalkArrow instruction={walkGuide.instruction} relativeDegrees={walkGuide.relativeDegrees}
+          title={fieldTarget.title} distanceMeters={walkGuide.distanceMeters}
+          learning={walkGuide.distanceMeters <= 60} />
+      )}
+      {fieldTarget && !showBeacon && !walkGuide && cameraStream && !alignmentOpen && !draft && (
         <div className="ar-compass-guide">
           <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
             <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>

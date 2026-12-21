@@ -87,12 +87,12 @@ test("dar vueltas en el mismo sitio no produce un rumbo falso", () => {
 test("la flecha se orienta respecto de la caminata", () => {
   const start = move(bicho, 42, 350);
   const toward = walkLine(walk.createWalkState(), start, 222, 12);
-  assert.equal(walk.getWalkInstruction(toward.state, toward.at, bicho).instruction, "straight");
+  assert.equal(walk.getWalkInstruction(toward.state.courseDegrees, toward.at, bicho).instruction, "straight");
   const away = walkLine(walk.createWalkState(), start, 42, 12);
-  assert.equal(walk.getWalkInstruction(away.state, away.at, bicho).instruction, "back");
+  assert.equal(walk.getWalkInstruction(away.state.courseDegrees, away.at, bicho).instruction, "back");
   const side = walkLine(walk.createWalkState(), start, 132, 12);
-  assert.equal(walk.getWalkInstruction(side.state, side.at, bicho).instruction, "right");
-  assert.equal(walk.getWalkInstruction(walk.createWalkState(), start, bicho).instruction, "orient");
+  assert.equal(walk.getWalkInstruction(side.state.courseDegrees, side.at, bicho).instruction, "right");
+  assert.equal(walk.getWalkInstruction(null, start, bicho).instruction, "orient");
 });
 
 test("el rumbo se ajusta a la calle de la cuadrícula", () => {
