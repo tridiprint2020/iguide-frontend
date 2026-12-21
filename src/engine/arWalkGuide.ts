@@ -11,14 +11,14 @@ export const WALK_MAX_ACCURACY_METERS = 15;
 export const WALK_MIN_STRAIGHTNESS = 0.85;
 /** Ventana máxima de un tramo. */
 export const WALK_MAX_SEGMENT_MS = 30_000;
-/** Distancia a la que el faro reemplaza a la flecha. */
-export const WALK_BEACON_DISTANCE_METERS = 60;
 /** Ya frente al lugar: el faro y el guardián aparecen aunque falte certeza. */
 export const WALK_ARRIVAL_METERS = 25;
 /** Tramos coherentes necesarios para confiar en la corrección de brújula. */
-export const WALK_OFFSET_MIN_SEGMENTS = 3;
+export const WALK_OFFSET_MIN_SEGMENTS = 2;
 /** Dispersión máxima (grados) entre tramos para dar el faro por confiable. */
-export const WALK_OFFSET_MAX_SPREAD = 12;
+export const WALK_OFFSET_MAX_SPREAD = 15;
+/** Tramos recientes que cuentan (la brújula cambia al avanzar por la ciudad). */
+export const WALK_OFFSET_WINDOW = 5;
 /**
  * Ejes de la cuadrícula del centro de Huancayo, medidos sobre la Av. Huancavelica
  * (Breña → Ferrocarril ≈ 150°). Pendiente de verificar en campo en otras calles.
@@ -85,14 +85,23 @@ export type CompassCorrection = { offsetDegrees: number; spreadDegrees: number; 
 
 /** Cuánto hay que sumar a la brújula para que coincida con la caminata. */
 export function getCompassCorrection(state: WalkState): CompassCorrection | null {
-  if (!state.offsets.length) return null;
-  const mean = getSignedAngleDifference(circularMean(state.offsets), 0);
-  const spread = Math.max(...state.offsets.map(o => Math.abs(getSignedAngleDifference(o, mean))));
+  const recent = state.offsets.slice(-WALK_OFFSET_WINDOW);
+  if (!recent.length) return null;
+  // El grupo más grande de tramos que coinciden (±15°) manda; los raros
+  // (teléfono de lado, un auto al pasar) quedan fuera.
+  let used = [recent[recent.length - 1]];
+  for (const center of recent) {
+    const group = recent.filter(o => Math.abs(getSignedAngleDifference(o, center)) <= WALK_OFFSET_MAX_SPREAD);
+    if (group.length > used.length) used = group;
+  }
+  const mean = getSignedAngleDifference(circularMean(used), 0);
+  const spread = Math.max(...used.map(o => Math.abs(getSignedAngleDifference(o, mean))));
   return {
     offsetDegrees: mean,
     spreadDegrees: spread,
-    segments: state.offsets.length,
-    confident: state.offsets.length >= WALK_OFFSET_MIN_SEGMENTS && spread <= WALK_OFFSET_MAX_SPREAD,
+    segments: used.length,
+    // Mayoría de tramos recientes coherentes dentro de ±15° (abanico de 30°).
+    confident: used.length >= WALK_OFFSET_MIN_SEGMENTS && used.length * 2 > recent.length && spread <= WALK_OFFSET_MAX_SPREAD,
   };
 }
 
@@ -109,7 +118,7 @@ export function getWalkInstruction(courseDegrees: number | null, here: ArCoordin
 
 export type WalkStage = "arrow" | "beacon";
 
-/** El faro solo aparece cerca y con la brújula corregida con certeza. */
-export function getWalkStage(distanceMeters: number, correction: CompassCorrection | null): WalkStage {
-  return distanceMeters <= WALK_BEACON_DISTANCE_METERS && correction?.confident ? "beacon" : "arrow";
+/** El faro aparece apenas la brújula quedó corregida con certeza, a cualquier distancia. */
+export function getWalkStage(_distanceMeters: number, correction: CompassCorrection | null): WalkStage {
+  return correction?.confident ? "beacon" : "arrow";
 }

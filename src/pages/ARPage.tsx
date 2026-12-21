@@ -269,7 +269,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   const showBeacon = (!fieldTarget || hasFreshFieldFix) && walkStage === "beacon";
   const walkGuide = fieldTarget && hasFreshFieldFix && walkStage === "arrow" && measuredCoordinates && fieldDistance !== null
     ? { ...getWalkInstruction(session.walkCourseDegrees, measuredCoordinates, fieldTarget), distanceMeters: fieldDistance } : null;
-  const beaconApproximate = !!fieldTarget && hasFreshFieldFix && fieldGpsMode !== "beacon";
+  const beaconByWalk = !!fieldTarget && showBeacon && !!correction?.confident && !session.alignmentSource && !!fieldDistance && fieldDistance > WALK_ARRIVAL_METERS;
+  const beaconApproximate = !!fieldTarget && hasFreshFieldFix && (fieldGpsMode !== "beacon" || beaconByWalk);
   const collectible = figureForMission(activeMissionId ?? undefined);
   const { guardians, stickers } = useCollectibleCollection("mantaro");
   const encounter = activeMissionId && showBeacon && graphicsAvailable && !session.orientationStale &&
@@ -988,7 +989,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       {walkGuide && fieldTarget && cameraStream && !alignmentOpen && !draft && (
         <ArWalkArrow instruction={walkGuide.instruction} relativeDegrees={walkGuide.relativeDegrees}
           title={fieldTarget.title} distanceMeters={walkGuide.distanceMeters}
-          learning={walkGuide.distanceMeters <= 60} />
+          learning={walkGuide.instruction !== "orient"} />
       )}
       {fieldTarget && !showBeacon && !walkGuide && cameraStream && !alignmentOpen && !draft && (
         <div className="ar-compass-guide">
@@ -1026,7 +1027,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       )}
       {cameraStream && !magnetTipHidden && (
         <div role="note" style={{
-          position: "absolute", left: "12px", right: "12px", bottom: "92px", zIndex: 33,
+          position: "absolute", left: "12px", right: "12px", bottom: walkGuide ? "232px" : "92px", zIndex: 33,
           display: "flex", alignItems: "center", gap: "10px", padding: "10px 10px 10px 14px",
           borderRadius: "16px", background: "rgba(16,19,33,.92)", border: "1px solid rgba(255,212,121,.55)",
         }}>
@@ -1046,7 +1047,9 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           padding: "6px 14px", borderRadius: "999px", background: "rgba(16,19,33,.82)", color: "#ffd479",
           fontSize: "13px", fontWeight: 700, whiteSpace: "nowrap", pointerEvents: "none",
         }}>
-          {tx("Dirección aproximada · señal ±{{m}} m", { m: Math.round(measuredAccuracyMeters ?? 0) })}
+          {beaconByWalk
+            ? tx("Faro aproximado · ±15° · se afina al caminar")
+            : tx("Dirección aproximada · señal ±{{m}} m", { m: Math.round(measuredAccuracyMeters ?? 0) })}
         </div>
       )}
       {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}

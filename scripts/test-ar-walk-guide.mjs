@@ -53,7 +53,7 @@ test("mide el sesgo de la brújula y solo da certeza tras varios tramos coherent
   t += 12000;
   let c = walk.getCompassCorrection(state);
   assert.ok(c && !c.confident, "un tramo no basta");
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 1; i++) {
     ({ state, at } = walkLine(state, at, 240, 12, { bias: 50, startMs: t }));
     t += 12000;
   }
@@ -65,9 +65,9 @@ test("mide el sesgo de la brújula y solo da certeza tras varios tramos coherent
 test("tramos incoherentes (brújula que salta) no dan certeza", () => {
   let state = walk.createWalkState();
   let at = home, t = 0;
-  for (const bias of [10, 60, -30, 40]) {
-    ({ state, at } = walkLine(state, at, 240, 12, { bias, startMs: t }));
-    t += 12000;
+  for (const bias of [10, 60, -30, 40, -70]) {
+    ({ state, at } = walkLine(state, at, 240, 24, { bias, startMs: t }));
+    t += 24000;
   }
   assert.equal(walk.getCompassCorrection(state).confident, false);
 });
@@ -101,11 +101,23 @@ test("el rumbo se ajusta a la calle de la cuadrícula", () => {
   assert.equal(walk.snapToStreet(195), 195);
 });
 
-test("el faro solo aparece cerca y con certeza", () => {
+test("el faro aparece con certeza a cualquier distancia", () => {
   const sure = { offsetDegrees: -50, spreadDegrees: 4, segments: 3, confident: true };
   const unsure = { ...sure, confident: false };
-  assert.equal(walk.getWalkStage(300, sure), "arrow");
+  assert.equal(walk.getWalkStage(300, sure), "beacon");
   assert.equal(walk.getWalkStage(50, unsure), "arrow");
   assert.equal(walk.getWalkStage(50, null), "arrow");
   assert.equal(walk.getWalkStage(50, sure), "beacon");
+});
+
+test("un tramo raro no impide la certeza", () => {
+  let state = walk.createWalkState();
+  let at = home, t = 0;
+  for (const [bias, seconds] of [[50, 24], [95, 10], [50, 24]]) {
+    ({ state, at } = walkLine(state, at, 240, seconds, { bias, startMs: t }));
+    t += seconds * 1000;
+  }
+  const c = walk.getCompassCorrection(state);
+  assert.ok(c.confident, JSON.stringify(c) + " " + JSON.stringify(state.offsets));
+  assert.ok(Math.abs(c.offsetDegrees + 50) <= 4, JSON.stringify(c));
 });

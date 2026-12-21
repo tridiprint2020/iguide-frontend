@@ -110,6 +110,7 @@ const pilotEn: Record<string,string> = {
   "Usar la brújula": "Use compass",
   "Camina unos pasos y te oriento": "Walk a few steps and I'll orient you",
   "Sigue recto": "Keep straight",
+  "Faro aproximado · ±15° · se afina al caminar": "Approximate beacon · ±15° · sharpens as you walk",
   "Por aquí": "Around here",
   "Adelante": "Ahead",
   "A tu derecha": "On your right",
