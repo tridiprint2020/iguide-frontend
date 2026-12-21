@@ -27,6 +27,7 @@ const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/A
 const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
 const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
+const CultureStory = lazy(() => import("./pages/CultureStory"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const ItineraryPage = lazy(() => import("./pages/ItineraryPage"));
 const Hospes = lazy(() => import("./pages/Hospes"));
@@ -174,6 +175,11 @@ function App() {
         <Route
           path="/m/:slug"
           element={<ShortMissionLink />}
+        />
+
+        <Route
+          path="/q/:id"
+          element={<CultureStory />}
         />
 
         <Route
