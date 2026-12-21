@@ -358,7 +358,7 @@ huarique:{
   verified:true,
   reason:"Lo más wanka que puede haber en Huancayo: si no tienes tiempo de ir a Ingenio o Sapallanga por una pachamanca, aquí la pruebas sin salir de la ciudad.",
   signatureDish:"Pachamanca de tres sabores con humitas extra",
-  hospesTip:"Pide humitas extra; las adorarás.",
+  hospesTip:"Pide humitas extra; las adorarás. Este local de Calle Real tiene la mejor decoración y música de la cadena.",
   verifiedAt:"2026-09-05",
   evidenceSource:"Confirmación del Fundador basada en visita personal realizada aproximadamente tres semanas antes del 2026-09-05."
 }
