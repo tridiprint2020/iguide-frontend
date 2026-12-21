@@ -58,21 +58,19 @@ export function buildShareText(
       : tx("{{count}} recuerdos", { count: memoryCount });
 
   const sections = [
-    // «I·GUIDE» con punto medio, como el logo: «I.GUIDE» lo convierte WhatsApp en un enlace (.guide es un dominio).
-    tx("Estoy descubriendo {{title}} en {{city}} con I·GUIDE.", {
+    // «I·GUIDE» con punto medio, como el logo: con punto normal lo convierte WhatsApp en un enlace (.guide es un dominio).
+    tx("Descubrí {{title}} en {{city}} con I·GUIDE.", {
       title: cardData.title,
       city: cardData.city,
     }),
     note
       ? `“${note}”`
       : null,
-    [
-      tx("Recorrido: {{km}} km · {{memories}}", { km: cardData.stats.totalDistanceKm.toFixed(2), memories: memorySummary }),
-      (() => {
-        const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
-        return url ? tx("Vive esta misión: {{url}}", { url }) : null;
-      })(),
-    ].filter(Boolean).join("\n"),
+    tx("Recorrido: {{km}} km · {{memories}}", { km: cardData.stats.totalDistanceKm.toFixed(2), memories: memorySummary }),
+    (() => {
+      const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
+      return url ? tx("¿Te animas? Vive esta misión: {{url}}", { url }) : null;
+    })(),
     tx("No visites. Pertenece. Vive la ciudad como un local."),
     "#IGuide #LiveLikeLocal #FeelTheCity",
   ];

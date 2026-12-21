@@ -21,7 +21,8 @@ test("el texto compartido usa I·GUIDE (no un enlace) y trae el enlace corto a l
     city: "Huancayo", date: "21/12/2026", stats: { totalDistanceKm: 0.1, totalMemories: 1 } }, "https://example.test/");
   assert.match(text, /con I·GUIDE\./);
   assert.doesNotMatch(text, /I\.GUIDE/);
-  assert.ok(text.includes(`Recorrido: 0.10 km · 1 recuerdo\nVive esta misión: https://example.test/m/${place.slug}`), text);
+  assert.ok(text.startsWith("Descubrí "), text);
+  assert.ok(text.includes(`Recorrido: 0.10 km · 1 recuerdo\n\n¿Te animas? Vive esta misión: https://example.test/m/${place.slug}`), text);
 });
 
 test("sin misión conocida no inventa enlace", () => {
