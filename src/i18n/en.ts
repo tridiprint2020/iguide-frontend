@@ -421,6 +421,7 @@ const en: Record<string, string> = {
   "{{greeting}} Huancayo acaba de comenzar y todavía tenemos todo el día para descubrirlo.": "{{greeting}} Huancayo is just getting started, and we still have the whole day to discover it.",
   "{{greeting}} La ciudad todavía tiene algo preparado para ti.": "{{greeting}} The city still has something prepared for you.",
   "Tiempo libre": "Free time",
+  "Dirección aproximada · señal ±{{m}} m": "Approximate direction · signal ±{{m}} m",
   "Abierto las 24 horas": "Open 24 hours",
   "Check-in {{time}}": "Check-in {{time}}",
   "Check-out {{time}}": "Check-out {{time}}",

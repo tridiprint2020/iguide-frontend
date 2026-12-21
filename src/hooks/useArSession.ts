@@ -354,7 +354,9 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           });
           return;
         }
-        const measured = raw && (raw.accuracyMeters <= AR_REQUIRED_ACCURACY_METERS || preciseForTarget)
+        // Con destino de misión se usa toda lectura reciente, como en el hito de París (11 dic):
+        // la calidad decide el aviso «dirección aproximada», no si existe el faro.
+        const measured = raw && (raw.accuracyMeters <= AR_REQUIRED_ACCURACY_METERS || preciseForTarget || Boolean(gpsQualityTarget))
           ? raw : null;
         if (gpsQualityTarget) {
           parisFixAt = raw ? measuredAt : null;

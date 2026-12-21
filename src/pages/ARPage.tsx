@@ -240,7 +240,11 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   const gpsAge = session.gpsMeasuredAtMs === null ? Infinity : now - session.gpsMeasuredAtMs;
   const fieldGpsMode = fieldDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS
     ? getArParisGpsMode(fieldDistance, measuredAccuracyMeters) : "map";
-  const showBeacon = !fieldTarget || fieldGpsMode === "beacon";
+  // Comportamiento del hito de París (11 dic): con una lectura reciente el faro se dibuja siempre
+  // y se queda en su sitio; si la señal es mala se avisa «dirección aproximada» en vez de esconderlo.
+  const hasFreshFieldFix = fieldDistance !== null && gpsAge >= 0 && gpsAge <= AR_MAX_GPS_AGE_MS;
+  const showBeacon = !fieldTarget || hasFreshFieldFix;
+  const beaconApproximate = !!fieldTarget && hasFreshFieldFix && fieldGpsMode !== "beacon";
   const collectible = figureForMission(activeMissionId ?? undefined);
   const { guardians, stickers } = useCollectibleCollection("mantaro");
   const encounter = activeMissionId && showBeacon && graphicsAvailable && !session.orientationStale &&
@@ -922,6 +926,15 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
             <Link to="/mapa">Ver en mapa</Link>
           </div>
+        </div>
+      )}
+      {beaconApproximate && cameraStream && !alignmentOpen && !draft && !isStarting && (
+        <div role="status" style={{
+          position: "absolute", top: "96px", left: "50%", transform: "translateX(-50%)", zIndex: 31,
+          padding: "6px 14px", borderRadius: "999px", background: "rgba(16,19,33,.82)", color: "#ffd479",
+          fontSize: "13px", fontWeight: 700, whiteSpace: "nowrap", pointerEvents: "none",
+        }}>
+          {tx("Dirección aproximada · señal ±{{m}} m", { m: Math.round(measuredAccuracyMeters ?? 0) })}
         </div>
       )}
       {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
