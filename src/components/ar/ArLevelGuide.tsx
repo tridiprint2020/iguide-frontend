@@ -18,8 +18,11 @@ export function ArLevelGuide({ session, hasPlace }: { session: ArSensorSnapshot;
   const calibrating = level && session.phase === "locating";
   const gps = session.measuredAccuracyMeters;
   let gpsText = tx("Esperando ubicación GPS.");
+  // Con misión, el faro se muestra con cualquier lectura reciente (hito de París); sin misión se exige ±25 m.
   if (gps !== null) gpsText = !session.stableGpsSamples && gps > AR_REQUIRED_ACCURACY_METERS
-    ? tx("Precisión actual ±{{accuracy}} m. Para los lugares reales se necesita ±{{required}} m o mejor.", { accuracy: Math.round(gps), required: AR_REQUIRED_ACCURACY_METERS })
+    ? hasPlace
+      ? tx("Precisión actual ±{{accuracy}} m. Con mejor señal, el faro se ubica con más exactitud.", { accuracy: Math.round(gps) })
+      : tx("Precisión actual ±{{accuracy}} m. Para los lugares reales se necesita ±{{required}} m o mejor.", { accuracy: Math.round(gps), required: AR_REQUIRED_ACCURACY_METERS })
     : tx("Lecturas GPS válidas: {{count}} de {{required}}.", { count: session.stableGpsSamples, required: AR_REQUIRED_STABLE_GPS_SAMPLES });
   const offset = Math.max(-48, Math.min(48, (tilt?.pitch ?? 0) * 2));
   return <section className="ar-level-guide" aria-label={tx("Guía de nivelación")}>
