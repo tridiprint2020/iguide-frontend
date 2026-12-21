@@ -1470,3 +1470,14 @@ test("PLAN · domingo de lluvia sin cultura disponible no se rellena con dos com
   const monday=rainyLunch("2026-12-14",catalog);
   assert.deepEqual(monday.stops.map(s=>s.experience.experienceId),["RES-0001","CAF-0103"]);
 });
+
+test("con cielo cubierto Hospes no propone primero cerros ni senderos de barro", () => {
+  const cloudy = { condition: "cloudy", temperature: 18, city: "Huancayo", isHighMountainSafe: true, windSpeedKmh: 5, precipitationProbabilityNext3Hours: 10 };
+  const midday = new Date("2026-09-13T11:00:00-05:00");
+  const clear = getRecommendations({ profile }, { weather: { ...cloudy, condition: "sunny" }, currentDate: midday });
+  const overcast = getRecommendations({ profile }, { weather: cloudy, currentDate: midday });
+  assert.ok(overcast.length > 0);
+  assert.equal(isWetRisky(overcast[0]), false, overcast[0].title);
+  assert.ok(overcast.slice(0, 3).every(item => !isWetRisky(item)), overcast.slice(0, 3).map(i => i.title).join(", "));
+  assert.equal(overcast.length, clear.length, "no se esconden: siguen disponibles");
+});
