@@ -249,7 +249,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     [...guardians, ...stickers].some(item => item.id === encounter.id && item.collected));
   const scenePlacements = useMemo(() => showBeacon ? placements : [], [showBeacon, placements]);
   const compassGuide = showBeacon ? getArCompassGuide(activeMission, session, now, graphicsAvailable) : null;
-  const useCompassGuide = !!compassGuide && phase === "ready" && (!graphicsAvailable || !missionVisible);
+  // Como en el hito de París (11 dic): la brújula guía también mientras el GPS converge.
+  const useCompassGuide = !!compassGuide && (phase === "locating" || !graphicsAvailable || !missionVisible);
 
   const orientationAge = session.orientationReceivedAtMs === null ? Infinity : now - session.orientationReceivedAtMs;
   const approximateTurn = fieldGpsMode === "approximate" && fieldTarget && measuredCoordinates &&
@@ -907,7 +908,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </div>
       )}
 
-      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && !isStarting && (
+      {fieldTarget && !showBeacon && cameraStream && !alignmentOpen && !draft && (
         <div className="ar-compass-guide">
           <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
             <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>
@@ -922,7 +923,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           </div>
         </div>
       )}
-      {isStarting && !measuringLevel && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
       {sessionReady && !alignmentOpen && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
