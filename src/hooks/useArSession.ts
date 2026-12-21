@@ -52,6 +52,7 @@ const INITIAL_STATE: ArSensorSnapshot = {
   cameraStream: null,
   errorMessage: null,
   compassMismatchDegrees: null,
+  gyroAvailable: false,
 };
 
 type TimedPose = { sample: ArOrientationSample; atMs: number };
@@ -115,6 +116,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     let relativePose: (TimedPose & { continuous: boolean }) | null = null;
     let mismatch: CompassMismatchState = { since: null, degrees: null };
     let revision = 0;
+    let gyroSeen = false;
 
     function patch(update: Partial<ArSensorSnapshot>) {
       if (active) setSnapshot(current => ({ ...current, ...update }));
@@ -245,6 +247,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           if (event.type === "deviceorientation") {
             const continuous = relativePose !== null && now - relativePose.atMs <= AR_MAX_ORIENTATION_AGE_MS;
             relativePose = relative ? { sample, atMs: now, continuous } : null;
+            if (relative && !gyroSeen) { gyroSeen = true; patch({ gyroAvailable: true }); }
           }
           // Vigila la brújula: lo que dice ahora contra lo que predice el giroscopio desde el ancla.
           if (relative && reference && !reference.alignment && reference.gyroYaw !== null &&

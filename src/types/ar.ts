@@ -68,4 +68,6 @@ export type ArSensorSnapshot = {
   errorMessage: string | null;
   /** Grados entre la brújula y el giroscopio desde el ancla; null si coinciden. */
   compassMismatchDegrees: number | null;
+  /** true cuando el navegador entrega giros relativos (giroscopio). Algunos teléfonos no lo tienen. */
+  gyroAvailable: boolean;
 };

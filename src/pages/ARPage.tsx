@@ -311,7 +311,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       "Ancla→destino: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
       "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
       "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + fieldGpsMode,
-      "Brújula vs giroscopio: " + (session.compassMismatchDegrees === null ? "coinciden" : degrees(session.compassMismatchDegrees) + " (desviada)"),
+      "Brújula vs giroscopio: " + (!session.gyroAvailable ? "sin giroscopio (solo brújula)" : session.compassMismatchDegrees === null ? "coinciden" : degrees(session.compassMismatchDegrees) + " (desviada)"),
     ].join("\n");
   }
 
