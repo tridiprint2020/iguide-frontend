@@ -39,6 +39,7 @@ export function ArLevelGuide({ session, hasPlace }: { session: ArSensorSnapshot;
       </div>}
       <small>{session.phase === "requesting" ? tx("Esperando permisos de la cámara y los sensores.") :
         (session.stableHeadingReady && !session.orientationStale ? tx("Rumbo listo.") : tx("Esperando brújula.")) + " " + gpsText}</small>
+      <small className="ar-magnet-note">{tx("Brújula: imanes, parlantes, motores o estructuras metálicas cercanas desvían el rumbo. Si el faro no coincide, aléjate un par de metros y dibuja un 8 con el celular.")}</small>
       {hasPlace && <Link to="/mapa" className="ar-help-link">{tx("Ver mapa mientras se obtiene la señal")}</Link>}
     </div>
   </section>;

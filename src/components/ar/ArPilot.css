@@ -242,3 +242,5 @@ button.ar-encounter.ar-photo {
   border:1px solid #ff94d3;background:#ab086a;color:white;cursor:pointer;
   padding:10px 20px;font-size:16px;font-weight:800;min-height:48px;box-shadow:0 4px 16px #11062888
 }
+
+.ar-magnet-note { display: block; margin-top: .55rem; font-size: .72rem; line-height: 1.35; opacity: .62; }
