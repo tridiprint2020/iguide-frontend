@@ -35,7 +35,7 @@ export default function Inbox({token,items:all,focus,clearFocus,reload,edit,upda
     try{await work()}catch(e){onError(e)}finally{setBusy(false)}
   }
   async function add(){
-    const report=await parseReportText(raw).catch(()=>{throw Error("Pega el informe completo desde I.GUIDE, sin la hora ni el nombre del contacto.")});
+    const report=await parseReportText(raw).catch(()=>{throw Error("Pega el informe completo desde I·GUIDE, sin la hora ni el nombre del contacto.")});
     if(hasPrivateDetails(report.message))throw Error("Quita teléfonos, enlaces, correos y coordenadas del mensaje.");
     const created=await owner.add(token,report);
     await reload();
@@ -69,9 +69,9 @@ export default function Inbox({token,items:all,focus,clearFocus,reload,edit,upda
     </div>
     <details className="import-box">
       <summary><ClipboardPaste size={19}/>Pegar informe de un celular</summary>
-      <p>Copia el mensaje que recibiste por chat o correo. Empieza en «I.GUIDE» y conserva el código final. Quita nombres y datos privados. «Mi prueba» se suma a Resultados. Si trae un comentario también aparecerá aquí.</p>
+      <p>Copia el mensaje que recibiste por chat o correo. Empieza en «I·GUIDE» y conserva el código final. Quita nombres y datos privados. «Mi prueba» se suma a Resultados. Si trae un comentario también aparecerá aquí.</p>
       <label>Informe del visitante
-        <textarea maxLength={1400} placeholder="I.GUIDE 2.0-…" rows={4} value={raw} onChange={e=>paste(e.target.value)}/>
+        <textarea maxLength={1400} placeholder="I·GUIDE 2.0-…" rows={4} value={raw} onChange={e=>paste(e.target.value)}/>
       </label>
       <button type="button" disabled={!raw.trim()||busy} onClick={()=>void run(add)}>Agregar a mi bandeja</button>
     </details>

@@ -1,5 +1,5 @@
 /**
- * I.GUIDE - Time Engine
+ * I·GUIDE - Time Engine
  * Control de rangos horarios y ventanas de iluminación natural para el Valle.
  */
 export interface TimeContext {

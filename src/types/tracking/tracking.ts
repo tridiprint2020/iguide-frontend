@@ -3,7 +3,7 @@
  * MIGRACIÓN INCREMENTAL — CORE DEFINITIVO (Constitución v2.0)
  *
  * El timeline[] es la única fuente de verdad y el origen
- * absoluto de todo el recorrido de I.GUIDE.
+ * absoluto de todo el recorrido de I·GUIDE.
  * ============================================================
  */
 

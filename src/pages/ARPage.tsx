@@ -801,7 +801,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               letterSpacing: "0.08em",
             }}
           >
-            I.GUIDE AR
+            I·GUIDE AR
           </strong>
           <span
             style={{

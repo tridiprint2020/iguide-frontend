@@ -342,7 +342,7 @@ function Profile() {
           {import.meta.env.MODE==="piloto" && <FeedbackButton/>}
           <SkinToggle />
           <BrandLogo
-            alt="I.GUIDE"
+            alt="I·GUIDE"
             style={{
               width: "68px",
 

@@ -27,7 +27,7 @@ export default function Guardians() {
       <div className="guardians-content">
         <PageHeader />
         <header className="guardians-intro">
-          <p className="guardians-eyebrow"><Compass size={14} aria-hidden="true" /> I.GUIDE · {tx("Tu colección")}</p>
+          <p className="guardians-eyebrow"><Compass size={14} aria-hidden="true" /> I·GUIDE · {tx("Tu colección")}</p>
           <h1>{tx(selectedCollection.title)}</h1>
           <p>{tx("Lugares que descubres. Recuerdos que coleccionas.")}</p>
           <nav className="collectible-regions" aria-label={tx("Elige tu colección")}>

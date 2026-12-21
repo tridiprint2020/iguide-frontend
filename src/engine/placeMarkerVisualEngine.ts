@@ -120,7 +120,7 @@ export function getExperienceMarkerState(
 }
 
 /**
- * El centro del pin conserva la estrella I.GUIDE. Hoteles usan H para
+ * El centro del pin conserva la estrella I·GUIDE. Hoteles usan H para
  * distinguirse a distancia sin cambiar la semántica cromática.
  */
 export function getExperienceMarkerSymbol(

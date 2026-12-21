@@ -33,10 +33,10 @@ const LISTING_STATUS_LABELS: Record<
   ListingStatus,
   string
 > = {
-  editorial: "Selección I.GUIDE",
+  editorial: "Selección I·GUIDE",
   pilot_partner: "Aliado piloto",
   sponsored: "Patrocinado",
-  access_point: "Punto de acceso I.GUIDE",
+  access_point: "Punto de acceso I·GUIDE",
 };
 
 export function getPlaceCategoryLabel(category: PlaceCategory): string {
@@ -45,7 +45,7 @@ export function getPlaceCategoryLabel(category: PlaceCategory): string {
 
 /**
  * Integridad comercial: sin listingStatus explícito NO se
- * muestra ningún sello. "Selección I.GUIDE" es una curaduría
+ * muestra ningún sello. "Selección I·GUIDE" es una curaduría
  * que se otorga en datos, jamás un default de presentación.
  */
 export function getMemoryCardDescriptor(
@@ -80,7 +80,7 @@ export function getMemoryCardDescriptor(
  * Presentación central de la calificación pública.
  *
  * Los hoteles usan únicamente su clasificación oficial verificada. Si no
- * existe, la línea completa se omite. El resto conserva el Índice I.GUIDE
+ * existe, la línea completa se omite. El resto conserva el Índice I·GUIDE
  * (escala 1.0–10.0) y el estado explícito "Sin calificación".
  */
 export function getListingRatingLabel(
@@ -121,7 +121,7 @@ export function getListingRatingLabel(
     return tx("Sin calificación");
   }
 
-  return tx("Puntuación I.GUIDE: {{value}}", {
+  return tx("Puntuación I·GUIDE: {{value}}", {
     value: rating.toFixed(1),
   });
 }

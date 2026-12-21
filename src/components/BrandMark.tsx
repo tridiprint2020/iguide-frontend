@@ -5,7 +5,7 @@ function BrandMark() {
   return (
     <div className="guide-brand">
       <BrandLogo
-        alt="I.GUIDE — Feel the City"
+        alt="I·GUIDE — Feel the City"
       />
     </div>
   );

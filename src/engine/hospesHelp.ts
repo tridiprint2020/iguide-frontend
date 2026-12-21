@@ -9,7 +9,7 @@ const topics = [
   {
     id: "gps",
     question: "¿Por qué no aparece mi ubicación?",
-    answer: "Activa la ubicación del teléfono. En el navegador, revisa que I.GUIDE tenga permiso para usarla. Vuelve al mapa y espera a que el GPS encuentre tu posición.",
+    answer: "Activa la ubicación del teléfono. En el navegador, revisa que I·GUIDE tenga permiso para usarla. Vuelve al mapa y espera a que el GPS encuentre tu posición.",
     keywords: "ubicacion ubicame localizar gps posicion permisos permiso mapa senal localizacion location locate position permission permissions map signal",
   },
   {

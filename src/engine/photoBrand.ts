@@ -1,4 +1,4 @@
-// Marca de I.GUIDE en las fotos AR: logo para fondo oscuro sobre una pastilla
+// Marca de I·GUIDE en las fotos AR: logo para fondo oscuro sobre una pastilla
 // semitransparente, en una esquina inferior (la contraria a la figura, si la hay). Todo se mide sobre el lado
 // corto de la foto para que se vea igual en vertical, horizontal o cuadrada.
 export type Brand = { image: CanvasImageSource; width: number; height: number };

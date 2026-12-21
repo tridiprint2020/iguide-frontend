@@ -64,7 +64,7 @@ export async function readPortraitFile(input: File) {
   finally { bitmap.close(); }
 }
 
-// Se exportan las dos capas visibles y la marca de I.GUIDE. Sin controles, etiquetas ni metadatos del original.
+// Se exportan las dos capas visibles y la marca de I·GUIDE. Sin controles, etiquetas ni metadatos del original.
 export function composePortrait(frame: HTMLCanvasElement, figure: HTMLCanvasElement, pose: Pose, brand?: Brand) {
   const { width, height } = frame;
   const ctx = canvas2d(width, height);

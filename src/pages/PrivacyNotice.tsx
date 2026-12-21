@@ -5,14 +5,14 @@ import { privacyContact } from "../data/privacyContact";
 const copy = {
   es: {
     title: "Aviso de privacidad",
-    intro: "Conoce qué datos usa I.GUIDE al explorar Huancayo y cómo ejercer tus derechos.",
+    intro: "Conoce qué datos usa I·GUIDE al explorar Huancayo y cómo ejercer tus derechos.",
     controller: "Responsable del tratamiento",
     address: "Domicilio de atención",
     sections: [
       {
         title: "Ubicación, recorridos y recuerdos",
         paragraphs: [
-          "Con el permiso de tu navegador, I.GUIDE usa tu ubicación para mostrar lugares cercanos y registrar el recorrido de una misión. La cámara se usa cuando eliges tomar una foto. Puedes gestionar esos permisos en el navegador y explorar el catálogo sin concederlos.",
+          "Con el permiso de tu navegador, I·GUIDE usa tu ubicación para mostrar lugares cercanos y registrar el recorrido de una misión. La cámara se usa cuando eliges tomar una foto. Puedes gestionar esos permisos en el navegador y explorar el catálogo sin concederlos.",
           "Los favoritos, itinerarios, recorridos y recuerdos que guardas se conservan en este navegador hasta que los elimines desde la app o borres los datos del sitio. Cuando compartes un plan o recuerdo, el contenido llega al destino que elijas. Quien reciba el enlace de un plan puede leerlo.",
         ],
       },
@@ -26,7 +26,7 @@ const copy = {
       {
         title: "Alojamiento, mapas y clima",
         paragraphs: [
-          "Vercel aloja I.GUIDE. Si la medición de visitas está habilitada, Vercel Web Analytics recibe información de uso, como páginas consultadas, procedencia de la visita y tipo de dispositivo. OpenStreetMap recibe solicitudes para mostrar la zona visible del mapa. Open-Meteo recibe las coordenadas de la consulta del tiempo.",
+          "Vercel aloja I·GUIDE. Si la medición de visitas está habilitada, Vercel Web Analytics recibe información de uso, como páginas consultadas, procedencia de la visita y tipo de dispositivo. OpenStreetMap recibe solicitudes para mostrar la zona visible del mapa. Open-Meteo recibe las coordenadas de la consulta del tiempo.",
           "Estas conexiones pueden ser procesadas fuera de Perú. Los proveedores conservan sus registros técnicos durante los plazos de sus servicios. Si abres un enlace externo, como Google Maps, el servicio de destino recibe la solicitud y aplica su propio aviso.",
         ],
       },
@@ -38,14 +38,14 @@ const copy = {
   },
   en: {
     title: "Privacy notice",
-    intro: "Learn what data I.GUIDE uses as you explore Huancayo and how to exercise your rights.",
+    intro: "Learn what data I·GUIDE uses as you explore Huancayo and how to exercise your rights.",
     controller: "Data controller",
     address: "Contact address",
     sections: [
       {
         title: "Location, routes and memories",
         paragraphs: [
-          "With your browser's permission, I.GUIDE uses your location to show nearby places and record the route of a mission. Your camera is used when you choose to take a photo. You can manage these permissions in your browser and explore the catalogue without granting them.",
+          "With your browser's permission, I·GUIDE uses your location to show nearby places and record the route of a mission. Your camera is used when you choose to take a photo. You can manage these permissions in your browser and explore the catalogue without granting them.",
           "Your saved favourites, itineraries, routes and memories stay in this browser until you remove them in the app or clear the site's data. When you share a plan or memory, the content goes to the destination you choose. Anyone who receives a plan link can read it.",
         ],
       },
@@ -59,7 +59,7 @@ const copy = {
       {
         title: "Hosting, maps and weather",
         paragraphs: [
-          "Vercel hosts I.GUIDE. If visitor measurement is enabled, Vercel Web Analytics receives usage information such as pages viewed, visit sources and device types. OpenStreetMap receives requests for the visible map area. Open-Meteo receives the coordinates of the weather query.",
+          "Vercel hosts I·GUIDE. If visitor measurement is enabled, Vercel Web Analytics receives usage information such as pages viewed, visit sources and device types. OpenStreetMap receives requests for the visible map area. Open-Meteo receives the coordinates of the weather query.",
           "These connections may be processed outside Peru. Providers retain technical records for their service retention periods. When you open an external link, such as Google Maps, the destination service receives the request and applies its own notice.",
         ],
       },

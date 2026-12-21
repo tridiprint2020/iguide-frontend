@@ -159,7 +159,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     <div className="gp-shell">
       <div className="gp-heading">
         <button type="button" aria-label={tx("Volver")} disabled={busy} onClick={close}><ArrowLeft/></button>
-        <div><span>I.GUIDE AR</span><h2>{title}</h2></div>
+        <div><span>I·GUIDE AR</span><h2>{title}</h2></div>
         {shot&&opinion}
         {!mission && !shot && <button type="button" disabled={busy}
           onClick={() => { setFeedback(""); restart(true); }}

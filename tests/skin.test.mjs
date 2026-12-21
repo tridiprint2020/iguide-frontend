@@ -30,7 +30,7 @@ test("La versión estándar inicia en oscuro y el piloto local en claro", () => 
   assert.deepEqual(startup("production"), ["oscuro", "#080910"]);
   assert.deepEqual(startup("piloto"), ["claro", "#F8F7F9"]);
 });
-test("Respeta la elección anterior de I.GUIDE 2.0 al abrir la página", () => {
+test("Respeta la elección anterior de I·GUIDE 2.0 al abrir la página", () => {
   assert.equal(startup("production", { "iguide.apariencia": "light" })[0], "claro");
   assert.equal(startup("piloto", { "iguide.apariencia": "dark" })[0], "oscuro");
 });

@@ -311,7 +311,7 @@ function MemoryMapCanvas({
               }}
             />
 
-            {/* Línea oficial I.GUIDE */}
+            {/* Línea oficial I·GUIDE */}
             <Polyline
               positions={segment}
               pathOptions={{

@@ -111,7 +111,7 @@ export default function MerchantPhotos() {
   const filtered = merchants.filter(place => searchable(`${place.title} ${place.city} ${place.address ?? ""}`).includes(searchable(query)));
   return <div className="merchant-photos">
     <header className="merchant-topbar">
-      <Link to="/" aria-label="Volver a I.GUIDE"><img src={logo} alt="I.GUIDE" /></Link>
+      <Link to="/" aria-label="Volver a I·GUIDE"><img src={logo} alt="I·GUIDE" /></Link>
       <span>LOCALES · EDICIÓN</span>
       {session ? <button disabled={!!busy} onClick={() => { setSession(null); setPhoto(null); setRights(false); void connection.service?.signOut(); }}><LogOut size={16} /> Salir</button> : <Link to="/explorer">Ver guía →</Link>}
     </header>
@@ -161,7 +161,7 @@ export default function MerchantPhotos() {
         </section>
       </div>
       <div className="merchant-feedback" aria-live="polite" aria-atomic="true">{busy && <p role="status">{busy}</p>}{notice && <p className="merchant-success" role="status">{notice}</p>}{error && <p className="merchant-error" role="alert">{error}</p>}</div>
-      <footer className="merchant-footer">I.GUIDE · Huancayo <span>Una portada mejora la ficha; las recomendaciones mantienen sus propios criterios.</span></footer>
+      <footer className="merchant-footer">I·GUIDE · Huancayo <span>Una portada mejora la ficha; las recomendaciones mantienen sus propios criterios.</span></footer>
     </main>
   </div>;
 }

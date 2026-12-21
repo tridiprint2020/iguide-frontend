@@ -141,8 +141,8 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
         {tr("Aviso de privacidad","Privacy notice")}</a><span>{survey?comment.length+"/140":message.length+"/700"}</span></div>
       <p id="report-help" className="pilot-hint">
         {tr("Evita nombres, datos de contacto y ubicaciones. ","Leave out names, contact details and locations. ")}
-        {mail?tr("Tu app de correo abrirá el informe para I.GUIDE. Al enviarlo, veremos tu dirección de correo.","Your email app will open your report for I.GUIDE. We will see your email address when you send it."):
-          web&&whatsapp?tr("WhatsApp abrirá tu informe para I.GUIDE. Al enviarlo, veremos tu número.","WhatsApp will open your report for I.GUIDE. We will see your number when you send it."):
+        {mail?tr("Tu app de correo abrirá el informe para I·GUIDE. Al enviarlo, veremos tu dirección de correo.","Your email app will open your report for I·GUIDE. We will see your email address when you send it."):
+          web&&whatsapp?tr("WhatsApp abrirá tu informe para I·GUIDE. Al enviarlo, veremos tu número.","WhatsApp will open your report for I·GUIDE. We will see your number when you send it."):
           web?tr("Comparte el informe con quien te invitó. Tú eliges el destinatario.","Share with the person who invited you. You choose the recipient."):
           tr("Se guarda en esta PC con la pantalla y la versión. No adjuntamos fotos ni GPS.","Saved on this computer with screen and version. No photos or GPS are attached.")}
       </p>
@@ -151,13 +151,13 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
       <button className={"pilot-shortcut"+(web&&whatsapp&&!mail?" report-whatsapp":"")} disabled={!ready} type="submit">
         {web?(mail?<Mail size={20}/>:whatsapp?<MessageCircle size={20}/>:native?<Share2 size={18}/>:<Copy size={18}/>):<Send size={18}/>}
         {busy?tr("Un momento…","One moment…"):!web?tr("Enviar a la bandeja de esta PC","Send to this computer’s inbox"):
-          mail?tr("Enviar por correo","Send by email"):whatsapp?tr("Abrir WhatsApp de I.GUIDE","Open I.GUIDE WhatsApp"):native?tr("Compartir informe","Share report"):tr("Copiar informe","Copy report")}
+          mail?tr("Enviar por correo","Send by email"):whatsapp?tr("Abrir WhatsApp de I·GUIDE","Open I·GUIDE WhatsApp"):native?tr("Compartir informe","Share report"):tr("Copiar informe","Copy report")}
       </button>
       {status==="mail"&&<p role="status">{tr("Pulsa Enviar en tu correo. Si no se abrió, copia el informe y envíalo a ","Tap Send in your email app. If it didn’t open, copy the report and email it to ")+inbox+"."}</p>}
-      {status==="whatsapp"&&<p role="status">{tr("Pulsa Enviar en WhatsApp. Si no se abrió, copia el informe y pégalo en el chat de I.GUIDE.","Tap Send in WhatsApp. If it didn’t open, copy the report and paste it into the I.GUIDE chat.")}</p>}
-      {(!web||mail)&&whatsapp&&<p className="pilot-hint">{tr("Si usas WhatsApp y pulsas Enviar, I.GUIDE verá tu número.","If you use WhatsApp and tap Send, I.GUIDE will see your number.")}</p>}
+      {status==="whatsapp"&&<p role="status">{tr("Pulsa Enviar en WhatsApp. Si no se abrió, copia el informe y pégalo en el chat de I·GUIDE.","Tap Send in WhatsApp. If it didn’t open, copy the report and paste it into the I·GUIDE chat.")}</p>}
+      {(!web||mail)&&whatsapp&&<p className="pilot-hint">{tr("Si usas WhatsApp y pulsas Enviar, I·GUIDE verá tu número.","If you use WhatsApp and tap Send, I·GUIDE will see your number.")}</p>}
       {(!web||mail)&&whatsapp&&<button type="button" className="report-copy report-whatsapp" disabled={!ready} onClick={openChat}>
-        <MessageCircle size={17}/>{tr("Abrir WhatsApp de I.GUIDE","Open I.GUIDE WhatsApp")}</button>}
+        <MessageCircle size={17}/>{tr("Abrir WhatsApp de I·GUIDE","Open I·GUIDE WhatsApp")}</button>}
       {((web&&native)||!web||whatsapp)&&<div className="report-options">
         <button className="report-copy" type="button" disabled={!ready} onClick={()=>void share(false)}>
           <Copy size={16}/>{tr("Copiar informe","Copy report")}</button>

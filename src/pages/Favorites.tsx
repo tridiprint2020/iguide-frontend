@@ -320,7 +320,7 @@ function Favorites() {
             </button>
 
             <BrandLogo
-              alt="I.GUIDE"
+              alt="I·GUIDE"
               style={{
                 width: "68px",
                 maxHeight: "46px",

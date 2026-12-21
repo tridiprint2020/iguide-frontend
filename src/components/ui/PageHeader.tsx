@@ -15,7 +15,7 @@ export default function PageHeader({ contextual = false, mapHref }: { contextual
     <div className="page-header__right">
       {mapHref && <Link to={mapHref}>{tx("Ver en mapa")}</Link>}
       {contextual && <button type="button" onClick={goHome}>{tx("Inicio")}</button>}
-      <BrandLogo alt="I.GUIDE" />
+      <BrandLogo alt="I·GUIDE" />
     </div>
   </nav>;
 }

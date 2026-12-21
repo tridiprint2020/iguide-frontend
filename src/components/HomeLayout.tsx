@@ -389,7 +389,7 @@ function HomeLayout() {
       subtitle: tx("Miradores, historias y lugares ocultos"), tone: "cyan" as const,
       image: cerritoImage, slides: slides(places), onClick: () => openExperience(cornerExperience) },
     { id: "huariques", direction: "left" as const, title: tx("Descubrir huariques"),
-      subtitle: tx("Sabores locales con historia, verificados por I.GUIDE"), tone: "magenta" as const,
+      subtitle: tx("Sabores locales con historia, verificados por I·GUIDE"), tone: "magenta" as const,
       image: pachamancaImage, slides: slides(category(isVerifiedHuarique)),
       onClick: () => navigate("/mapa?nearby=huariques") },
     { id: "surprise", direction: "down" as const, title: tx("Sorpresa local"),

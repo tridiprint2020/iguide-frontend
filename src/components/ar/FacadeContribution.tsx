@@ -52,7 +52,7 @@ export function FacadeContribution({ draft, onClose }: { draft: FacadeDraft; onC
       <span aria-hidden="true" style={{ left: (cursor.x * 100) + "%", top: (cursor.y * 100) + "%" }}>+</span>
     </button>
     {masks.length > 0 && <button type="button" className="facade-link" disabled={busy} onClick={() => setMasks(masks.slice(0, -1))}>{tx("Deshacer última marca")}</button>}
-    <p className="facade-note">{tx("Envías este recorte a los editores de I.GUIDE. Si lo aprueban, otros teléfonos usarán sus detalles para reconocer la entrada.")}</p>
+    <p className="facade-note">{tx("Envías este recorte a los editores de I·GUIDE. Si lo aprueban, otros teléfonos usarán sus detalles para reconocer la entrada.")}</p>
     {error && <p role="alert">{error}</p>}
     <button className="ar-primary" disabled={busy} onClick={submit}>{tx(busy ? "Enviando…" : "Aportar esta fachada")}</button>
     <button className="facade-link" disabled={busy} onClick={() => onClose(false)}>{tx("Solo mi recuerdo")}</button>

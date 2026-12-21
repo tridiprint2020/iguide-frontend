@@ -407,8 +407,8 @@ function ExpeditionMap({
                             getAppLanguage() === "en" ? "en-US" : "es-PE"
                           ),
                           note: isStart
-                            ? tx("Comencé esta misión con I.GUIDE.")
-                            : tx("Completé esta misión con I.GUIDE."),
+                            ? tx("Comencé esta misión con I·GUIDE.")
+                            : tx("Completé esta misión con I·GUIDE."),
                           title:
                             expedition.title,
                           stats: {

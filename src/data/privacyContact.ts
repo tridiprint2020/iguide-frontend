@@ -1,7 +1,7 @@
 // Responsable del tratamiento (Ley N.° 29733), confirmado por el Fundador el 17 dic 2026.
 // Las variables VITE_PRIVACY_* pueden reemplazarlo; la vista web del piloto no las hereda.
 const official = {
-  controller: "Christian Barragán Tambini (I.GUIDE) · RUC 10400964055",
+  controller: "Christian Barragán Tambini (I·GUIDE) · RUC 10400964055",
   address: "Calle Amazonas 490, Huancayo, Perú",
   email: "tridiprint2020@gmail.com",
 };

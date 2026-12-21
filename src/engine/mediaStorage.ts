@@ -53,7 +53,7 @@ function openMediaDatabase(): Promise<IDBDatabase> {
       databasePromise = null;
       reject(
         new Error(
-          "El archivo de recuerdos está ocupado. Cierra otras pestañas de I.GUIDE e inténtalo otra vez."
+          "El archivo de recuerdos está ocupado. Cierra otras pestañas de I·GUIDE e inténtalo otra vez."
         )
       );
     };

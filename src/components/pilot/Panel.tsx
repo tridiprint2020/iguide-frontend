@@ -11,7 +11,7 @@ export default function Panel({home=false}:{home?:boolean}) {
   const tr=(es:string,english:string)=>en?english:es;
   return <div className={home?"pilot-bar":"pilot-footer"}>
     <div className="pilot-brand">
-      <span>I.GUIDE 2.0</span>
+      <span>I·GUIDE 2.0</span>
       <span>{web?tr("Prueba privada","Private test"):tr("Piloto local","Local pilot")} · {import.meta.env.VITE_PILOT_REVISION}</span>
     </div>
     <div className="pilot-bar-row">

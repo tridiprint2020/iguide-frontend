@@ -28,7 +28,7 @@ export type Ticket = Report & { at:string; phase:"new"|"working"|"done"; importe
 export const phases = { new:"Nuevos", working:"En revisión", done:"Resueltos" };
 
 export function reportLabel(version:string,screen:string,en:boolean) {
-  return "I.GUIDE "+version+" · "+reportScreen(screen,en)+" · "+(en?"EN":"ES");
+  return "I·GUIDE "+version+" · "+reportScreen(screen,en)+" · "+(en?"EN":"ES");
 }
 export function reportText(item: Report, name?:string) {
   const en=item.language==="en";
@@ -43,7 +43,7 @@ export function reportText(item: Report, name?:string) {
 // El texto copiado por el visitante se puede pegar una sola vez en la bandeja local.
 export async function parseReportText(raw:string):Promise<Report> {
   const [header,detail,...lines]=raw.trim().replaceAll("\r","").split("\n");
-  const m=/^I\.GUIDE (2\.0-[a-z0-9.-]{1,30}) · (.+) · (ES|EN)$/.exec(header);
+  const m=/^I[.·]GUIDE (2\.0-[a-z0-9.-]{1,30}) · (.+) · (ES|EN)$/.exec(header);
   const language=m?.[3]==="EN"?"en":"es";
   const i=language==="en"?1:0;
   const screen=Object.keys(labels).find(k=>labels[k][i]===m?.[2]);
@@ -79,7 +79,7 @@ export function whatsappReport(phone:string,item:Report,name?:string){
 export const validEmail=(address:string)=>/^[^@\s?&#]+@[^@\s?&#]+\.[a-z]{2,}$/i.test(address);
 export function reportSubject(item:Report){
   const en=item.language==="en";
-  return "I.GUIDE · "+kinds[item.kind][en?1:0]+" · #IG-"+(item.kind==="prueba"?item.id:item.id.slice(0,8)).toUpperCase();
+  return "I·GUIDE · "+kinds[item.kind][en?1:0]+" · #IG-"+(item.kind==="prueba"?item.id:item.id.slice(0,8)).toUpperCase();
 }
 export function mailReport(address:string,item:Report,name?:string){
   if(!validEmail(address))return null;

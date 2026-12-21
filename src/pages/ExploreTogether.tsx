@@ -162,7 +162,7 @@ function Invitation({id}:{id:string}){
   async function share(copy:boolean){
     setStatus("");setManual(false);
     try{
-      if(!copy&&navigator.share){await navigator.share({title:"I.GUIDE",text,url});return;}
+      if(!copy&&navigator.share){await navigator.share({title:"I·GUIDE",text,url});return;}
       await navigator.clipboard.writeText(local?url:message);setStatus(tr("Invitación copiada.","Invitation copied."));
     }catch(e){if(!(e instanceof Error&&e.name==="AbortError"))setManual(true);}
   }
@@ -206,8 +206,8 @@ export default function ExploreTogether(){
   const id=location.hash.slice(1);
   return <main className="together"><div className="go-inner">
     <p className="go-note">{tr("Prueba privada · Los grupos se guardan en este servidor hasta que venza la cita o se reinicie. La lista se cierra a la hora de salida.","Private test · Groups last until they expire or the server restarts. Membership closes at departure.")}</p>
-    <header><a href="/"><BrandLogo alt="I.GUIDE"/></a><button onClick={()=>void i18n.changeLanguage(en?"es":"en")}>{en?"Español":"English"}</button></header>
+    <header><a href="/"><BrandLogo alt="I·GUIDE"/></a><button onClick={()=>void i18n.changeLanguage(en?"es":"en")}>{en?"Español":"English"}</button></header>
     {!id?<Plan/>:validKey(id)?<Invitation key={id} id={id}/>:<p role="alert">{tr("Enlace de invitación incompleto.","Incomplete invitation link.")}</p>}
-    <footer><a className="go-link" href="/">{tr("Ir a la guía","Open the guide")} →</a><span>HUANCAYO · I.GUIDE</span></footer>
+    <footer><a className="go-link" href="/">{tr("Ir a la guía","Open the guide")} →</a><span>HUANCAYO · I·GUIDE</span></footer>
   </div></main>;
 }

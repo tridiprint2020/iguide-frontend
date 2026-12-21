@@ -74,7 +74,7 @@ test('the public photo connection requires the notice and leaves the editor disa
     const variables = {
       VITE_SUPABASE_URL: config.url,
       VITE_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
-      VITE_PRIVACY_CONTROLLER: 'I.GUIDE Test',
+      VITE_PRIVACY_CONTROLLER: 'I·GUIDE Test',
       VITE_PRIVACY_ADDRESS: 'Domicilio de prueba',
       VITE_PRIVACY_EMAIL: email,
       VITE_PLACE_COVER_EDITOR_ENABLED: 'false',

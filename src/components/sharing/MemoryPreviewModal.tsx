@@ -215,7 +215,7 @@ function MemoryPreviewModal({
                   "uppercase",
               }}
             >
-              I.GUIDE
+              I·GUIDE
             </p>
 
             <h2

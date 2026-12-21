@@ -1942,7 +1942,7 @@ function MapExplorerPage() {
               textTransform: "uppercase",
             }}
           >
-            I.GUIDE
+            I·GUIDE
           </span>
         </div>
       </section>

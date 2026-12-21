@@ -214,7 +214,7 @@ export function NameCaptureModal({
           }}
         >
           <BrandLogo
-            alt="I.GUIDE"
+            alt="I·GUIDE"
             style={{
               width: "112px",
 

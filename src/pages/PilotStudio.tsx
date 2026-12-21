@@ -296,7 +296,7 @@ export default function PilotStudio(){
   const cases=desk?.queue.items.filter(forInbox)??[];
   const pending=cases.filter(t=>t.phase!=="done").length;
   return <main className="pilot-studio">
-    <header><Link to="/"><ArrowLeft size={18}/> Inicio</Link><b>I.GUIDE · SOLO EN ESTA PC · {revision}</b>
+    <header><Link to="/"><ArrowLeft size={18}/> Inicio</Link><b>I·GUIDE · SOLO EN ESTA PC · {revision}</b>
       {desk&&<button className="subtle" type="button" onClick={lock}><Lock size={16}/>Bloquear</button>}
     </header>
     {!desk?<section className="studio-login">

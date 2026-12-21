@@ -664,7 +664,7 @@ function ItineraryPage() {
       setSaveFeedback({
         status: "error",
         message: tx(
-          "El navegador no confirmó el guardado. Revisa que el almacenamiento de I.GUIDE esté permitido."
+          "El navegador no confirmó el guardado. Revisa que el almacenamiento de I·GUIDE esté permitido."
         ),
       });
     }

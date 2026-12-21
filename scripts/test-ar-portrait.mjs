@@ -103,7 +103,7 @@ test("El JPEG lleva una copia limpia de la foto y la figura exactamente donde se
   ]);
 });
 
-test("Toda Foto AR lleva el logo de I.GUIDE en la esquina contraria a la figura", async t => {
+test("Toda Foto AR lleva el logo de I·GUIDE en la esquina contraria a la figura", async t => {
   const log = recordedCanvases(t);
   const frame = freezePhoto({ width: 1080, height: 1440 }, 3/4);
   const figure = {}, logo = {};

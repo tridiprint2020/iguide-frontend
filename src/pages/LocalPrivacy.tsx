@@ -11,11 +11,11 @@ export default function LocalPrivacy() {
         <PageHeader />
         <h1>{tr("Aviso de privacidad", "Privacy notice")}</h1>
         {import.meta.env.VITE_PILOT_WEB === "1" ? (
-          <p>{tr("Si abres esta prueba privada en Vercel, ese servicio verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides abrirlo en WhatsApp, copiarlo o compartirlo, incluye tu texto, categoría, versión, pantalla, idioma, un código y el lugar de la ficha si corresponde. No adjunta fotos ni tu GPS. El botón de WhatsApp, cuando está disponible, lleva a I.GUIDE. El equipo puede guardar el informe en su bandeja local para darle seguimiento.",
-            "When you open this private pilot on Vercel, Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, category, version, screen, language, a reference code and any relevant listing. No photos or GPS are attached. The WhatsApp button, when available, opens the I.GUIDE chat. The team may save the report in its local inbox to follow up.")}</p>
+          <p>{tr("Si abres esta prueba privada en Vercel, ese servicio verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides abrirlo en WhatsApp, copiarlo o compartirlo, incluye tu texto, categoría, versión, pantalla, idioma, un código y el lugar de la ficha si corresponde. No adjunta fotos ni tu GPS. El botón de WhatsApp, cuando está disponible, lleva a I·GUIDE. El equipo puede guardar el informe en su bandeja local para darle seguimiento.",
+            "When you open this private pilot on Vercel, Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, category, version, screen, language, a reference code and any relevant listing. No photos or GPS are attached. The WhatsApp button, when available, opens the I·GUIDE chat. The team may save the report in its local inbox to follow up.")}</p>
         ) : <>
-        <p>{tr("Piloto privado de I.GUIDE en esta computadora. Usa un apodo y datos de prueba. Los borradores de administración se guardan en este navegador y se pueden quitar desde el editor.",
-          "Private I.GUIDE pilot on this computer. Use a nickname and sample data. Editor drafts are kept in this browser and can be removed in the editor.")}</p>
+        <p>{tr("Piloto privado de I·GUIDE en esta computadora. Usa un apodo y datos de prueba. Los borradores de administración se guardan en este navegador y se pueden quitar desde el editor.",
+          "Private I·GUIDE pilot on this computer. Use a nickname and sample data. Editor drafts are kept in this browser and can be removed in the editor.")}</p>
         <section>
           <h2>{tr("Sugerencias y quejas", "Feedback and complaints")}</h2>
           <p>{tr("Al guardar, el servidor de esta computadora crea un archivo en la carpeta datos-privados. Incluye el mensaje, un identificador, el tipo de reporte, la versión, la pantalla, el idioma, la hora, el estado y la referencia a la ficha si corresponde. La bandeja requiere un código de acceso y permite importar informes compartidos y exportar los pendientes. La aplicación no adjunta tu ubicación ni fotos.",
@@ -35,18 +35,18 @@ export default function LocalPrivacy() {
           <h2>{tr("Mi prueba y los lugares","My trial and places")}</h2>
           <p>{tr("El conteo empieza apagado. Al activarlo, esta pestaña guarda un código de prueba, funciones usadas y hasta diez fichas, destinos iniciados y llegadas por categoría. Los lugares se identifican por código y pueden revelar dónde estuviste. El resumen omite coordenadas, rutas, horas de visita, consultas y fotos.",
             "Activity counting is off by default. If enabled, this tab stores a trial code, features used and up to ten listings, mission starts and arrivals per category. Place codes can reveal where you went. Summaries omit coordinates, routes, visit times, searches and photos.")}</p>
-          <p>{tr("Puedes opinar sin compartir esos datos. Solo se incluyen si marcas la casilla y decides guardar o compartir el informe. I.GUIDE lo usa para comparar las pruebas y mejorar la app. En Inicio puedes detener y borrar el conteo de la pestaña. Esto no borra informes ya enviados.",
-            "You can respond without sharing activity. It is only included if you tick the checkbox and decide to save or share the report. I.GUIDE uses these reports to compare trials and improve the app. Stop and clear the tab’s activity on Home. This does not erase reports you already sent.")}</p>
+          <p>{tr("Puedes opinar sin compartir esos datos. Solo se incluyen si marcas la casilla y decides guardar o compartir el informe. I·GUIDE lo usa para comparar las pruebas y mejorar la app. En Inicio puedes detener y borrar el conteo de la pestaña. Esto no borra informes ya enviados.",
+            "You can respond without sharing activity. It is only included if you tick the checkbox and decide to save or share the report. I·GUIDE uses these reports to compare trials and improve the app. Stop and clear the tab’s activity on Home. This does not erase reports you already sent.")}</p>
         </section>
         {import.meta.env.PILOT_EMAIL&&<section>
-          <h2>{tr("Correo · I.GUIDE","Email · I.GUIDE")}</h2>
-          <p>{tr("Al tocar «Enviar por correo», tu app de correo abre un mensaje para I.GUIDE con el texto del informe. Si lo envías, I.GUIDE recibirá tu dirección de correo y el nombre de tu cuenta. Puedes revisar o cancelar el envío. I.GUIDE usa estos correos solo para corregir y mejorar la app, y puede responderte para avisarte que lo resolvió.",
-            "Tapping Send by email opens a message to I.GUIDE in your email app with the report text. If you send it, I.GUIDE will receive your email address and account name. You may review or cancel. I.GUIDE uses these emails only to fix and improve the app, and may reply to let you know it was resolved.")}</p>
+          <h2>{tr("Correo · I·GUIDE","Email · I·GUIDE")}</h2>
+          <p>{tr("Al tocar «Enviar por correo», tu app de correo abre un mensaje para I·GUIDE con el texto del informe. Si lo envías, I·GUIDE recibirá tu dirección de correo y el nombre de tu cuenta. Puedes revisar o cancelar el envío. I·GUIDE usa estos correos solo para corregir y mejorar la app, y puede responderte para avisarte que lo resolvió.",
+            "Tapping Send by email opens a message to I·GUIDE in your email app with the report text. If you send it, I·GUIDE will receive your email address and account name. You may review or cancel. I·GUIDE uses these emails only to fix and improve the app, and may reply to let you know it was resolved.")}</p>
         </section>}
         {import.meta.env.PILOT_WHATSAPP&&<section>
-          <h2>WhatsApp · I.GUIDE</h2>
-          <p>{tr("Al abrir WhatsApp, el enlace incluye el texto del informe. Si pulsas Enviar en el chat, I.GUIDE verá tu número y los datos de perfil visibles para el destinatario. Puedes revisar o cancelar el envío. Se aplican las condiciones de WhatsApp.",
-            "Opening WhatsApp puts the report text in the link. When you tap Send in the chat, I.GUIDE will see your number and any profile details visible to the recipient. You may review or cancel. WhatsApp’s terms apply.")}</p>
+          <h2>WhatsApp · I·GUIDE</h2>
+          <p>{tr("Al abrir WhatsApp, el enlace incluye el texto del informe. Si pulsas Enviar en el chat, I·GUIDE verá tu número y los datos de perfil visibles para el destinatario. Puedes revisar o cancelar el envío. Se aplican las condiciones de WhatsApp.",
+            "Opening WhatsApp puts the report text in the link. When you tap Send in the chat, I·GUIDE will see your number and any profile details visible to the recipient. You may review or cancel. WhatsApp’s terms apply.")}</p>
         </section>}
         <section>
           <h2>{tr("Permisos y recuerdos", "Permissions and memories")}</h2>
@@ -81,8 +81,8 @@ export default function LocalPrivacy() {
         </section>
         {privacyContact&&<section>
           <h2>{tr("Dónde se guardan tus mensajes", "Where your messages are kept")}</h2>
-          <p>{tr("Las sugerencias y quejas que envías llegan al correo de Gmail (Google LLC) o a WhatsApp (WhatsApp LLC), cuyos servidores están en Estados Unidos. Para leerlas y resumirlas, I.GUIDE puede usar el asistente de inteligencia artificial Claude (Anthropic PBC, Estados Unidos). No se venden ni se comparten con otros.",
-            "The suggestions and complaints you send arrive at a Gmail account (Google LLC) or WhatsApp (WhatsApp LLC), whose servers are in the United States. To read and summarise them, I.GUIDE may use the Claude AI assistant (Anthropic PBC, United States). They are not sold or shared with anyone else.")}</p>
+          <p>{tr("Las sugerencias y quejas que envías llegan al correo de Gmail (Google LLC) o a WhatsApp (WhatsApp LLC), cuyos servidores están en Estados Unidos. Para leerlas y resumirlas, I·GUIDE puede usar el asistente de inteligencia artificial Claude (Anthropic PBC, Estados Unidos). No se venden ni se comparten con otros.",
+            "The suggestions and complaints you send arrive at a Gmail account (Google LLC) or WhatsApp (WhatsApp LLC), whose servers are in the United States. To read and summarise them, I·GUIDE may use the Claude AI assistant (Anthropic PBC, United States). They are not sold or shared with anyone else.")}</p>
         </section>}
         {privacyContact&&<section>
           <h2>{tr("Tus derechos", "Your rights")}</h2>

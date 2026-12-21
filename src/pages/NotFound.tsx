@@ -38,7 +38,7 @@ export default function NotFound() {
         }}
       >
         <BrandLogo
-          alt="I.GUIDE"
+          alt="I·GUIDE"
           style={{
             width: "116px",
             height: "64px",

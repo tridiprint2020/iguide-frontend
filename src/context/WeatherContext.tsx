@@ -36,7 +36,7 @@ export function WeatherProvider({
       setWeather(liveWeather);
 
       console.info(
-        "🌤️ Clima real I.GUIDE:",
+        "🌤️ Clima real I·GUIDE:",
         liveWeather
       );
     } catch (weatherError) {

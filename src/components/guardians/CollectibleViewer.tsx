@@ -87,7 +87,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
     onKeyDown={e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)}}>
     <div className="ar-gallery__view">
       <header>
-        <span>I.GUIDE <b>AR</b></span>
+        <span>I·GUIDE <b>AR</b></span>
         <button type="button" onClick={close} aria-label={tx("Cerrar")} autoFocus><X/></button>
       </header>
       <div className="ar-gallery__stage">

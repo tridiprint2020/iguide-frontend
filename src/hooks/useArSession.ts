@@ -448,7 +448,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
         code === "secure-context-required"
           ? tx("La vista AR necesita una conexión HTTPS segura.")
           : code === "orientation-denied"
-            ? tx("I.GUIDE necesita permiso de movimiento y orientación para colocar los pines.")
+            ? tx("I·GUIDE necesita permiso de movimiento y orientación para colocar los pines.")
             : code === "location-not-supported"
               ? tx("Tu dispositivo no soporta geolocalización.")
               : code === "camera-not-supported"

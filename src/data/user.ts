@@ -206,7 +206,7 @@ export function loadUserProfile():
     return normalized;
   } catch (error) {
     console.error(
-      "No se pudo leer el perfil I.GUIDE:",
+      "No se pudo leer el perfil I·GUIDE:",
       error
     );
 

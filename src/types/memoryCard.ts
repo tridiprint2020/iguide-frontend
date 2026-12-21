@@ -17,7 +17,7 @@ import type {
 
 /**
  * Datos necesarios para construir, mostrar,
- * compartir y descargar una MemoryCard I.GUIDE.
+ * compartir y descargar una MemoryCard I·GUIDE.
  */
 export interface MemoryCardData {
   /**
