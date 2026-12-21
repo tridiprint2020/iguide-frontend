@@ -5,6 +5,16 @@ import {
   renderMemoryCardBlob,
 } from "./memoryCardRenderEngine";
 import { tx } from "../i18n";
+import { catalog } from "../data/catalog";
+
+/**
+ * Enlace corto a la misión: /m/<slug>. Con dominio propio quedará como iguide.pe/m/la-serranita.
+ */
+export function buildMissionShareUrl(experienceId: string | undefined, origin: string): string | null {
+  if (!experienceId) return null;
+  const slug = catalog.find(item => item.experienceId === experienceId)?.slug;
+  return slug ? `${origin.replace(/\/$/, "")}/m/${encodeURIComponent(slug)}` : null;
+}
 
 export interface SharePayload {
   title: string;
@@ -35,8 +45,9 @@ function sanitizeFileName(
     .toLowerCase();
 }
 
-function buildShareText(
-  cardData: MemoryCardData
+export function buildShareText(
+  cardData: MemoryCardData,
+  origin = typeof window === "undefined" ? "" : window.location.origin
 ): string {
   const note =
     cardData.note?.trim();
@@ -47,7 +58,8 @@ function buildShareText(
       : tx("{{count}} recuerdos", { count: memoryCount });
 
   const sections = [
-    tx("Estoy descubriendo {{title}} en {{city}} con I.GUIDE.", {
+    // «I·GUIDE» con punto medio, como el logo: «I.GUIDE» lo convierte WhatsApp en un enlace (.guide es un dominio).
+    tx("Estoy descubriendo {{title}} en {{city}} con I·GUIDE.", {
       title: cardData.title,
       city: cardData.city,
     }),
@@ -56,6 +68,10 @@ function buildShareText(
       : null,
     `${cardData.stats.totalDistanceKm.toFixed(2)} km · ${memorySummary}`,
     tx("No visites. Pertenece. Vive la ciudad como un local."),
+    (() => {
+      const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
+      return url ? tx("Vive esta misión: {{url}}", { url }) : null;
+    })(),
     "#IGuide #LiveLikeLocal #FeelTheCity",
   ];
 

@@ -15,6 +15,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router-dom";
 
 if(import.meta.env.MODE==="piloto")void import("./components/pilot/pilot.css");
@@ -171,6 +172,11 @@ function App() {
         />
 
         <Route
+          path="/m/:slug"
+          element={<ShortMissionLink />}
+        />
+
+        <Route
           path="/perfil"
           element={<Profile />}
         />
@@ -229,3 +235,9 @@ function App() {
 }
 
 export default App;
+
+/** Enlace corto compartido: /m/<slug> abre la misión. */
+function ShortMissionLink() {
+  const { slug } = useParams();
+  return <Navigate replace to={slug ? `/expedition/${encodeURIComponent(slug)}` : "/"} />;
+}
