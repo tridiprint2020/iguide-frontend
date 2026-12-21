@@ -15,6 +15,9 @@ import "./i18n";
 import "./index.css";
 
 import "./styles/skin.css";
+import { rememberArFieldDebug } from "./engine/arDebugFlag";
+
+rememberArFieldDebug(window.location.search);
 import { initSkin } from "./styles/skin";
 
 initSkin();

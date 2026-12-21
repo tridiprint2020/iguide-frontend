@@ -40,6 +40,7 @@ import {
 import "../components/ar/ArPilot.css";
 import { getArDeviceQuaternion } from "../engine/arPoseEngine";
 import { getArParisGpsMode } from "../engine/arParisGpsQuality";
+import { arFieldDebugEnabled } from "../engine/arDebugFlag";
 import { AR_MAX_GPS_AGE_MS, AR_MAX_ORIENTATION_AGE_MS } from "../engine/arSensorEngine";
 import { getArCompassGuide } from "../engine/arCompassGuide";
 import { ArCompassGuide } from "../components/ar/ArCompassGuide";
@@ -111,7 +112,7 @@ const MISSION_DIRECTION_THRESHOLD_DEGREES =
 function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) {
   const location = useLocation();
   const [params] = useSearchParams();
-  const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1";
+  const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1" || arFieldDebugEnabled();
   const horizonDiagnostics = params.get("arDebug") === "1";
   const navigate = useNavigate();
 
