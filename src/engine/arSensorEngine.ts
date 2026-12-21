@@ -267,3 +267,35 @@ export function stopArCameraStream(
     (track) => track.stop()
   );
 }
+
+/**
+ * Brújula contra giroscopio (prueba del Fundador, 20 dic: Bicho salió ~50° corrido).
+ * La escena se fija con una lectura de la brújula; desde ahí el giroscopio sabe cuánto giraste.
+ * Si la brújula de ahora no coincide con lo que predice el giroscopio, una de las dos lecturas
+ * (la del ancla o la actual) está desviada por imanes o metal, y el faro puede estar corrido.
+ */
+export const AR_COMPASS_MISMATCH_DEGREES = 25;
+export const AR_COMPASS_MATCH_DEGREES = 15;
+export const AR_COMPASS_MISMATCH_HOLD_MS = 3000;
+
+/** Rumbo que predice el giroscopio desde el ancla, en grados (misma convención que la alineación manual). */
+export function getGyroPredictedHeading(anchorHeadingDegrees: number, anchorYawRadians: number, yawRadians: number) {
+  return normalizeDegrees(anchorHeadingDegrees + (anchorYawRadians - yawRadians) * 180 / Math.PI);
+}
+
+export type CompassMismatchState = { since: number | null; degrees: number | null };
+
+/** Solo avisa si la diferencia supera 25° durante 3 s seguidos; se apaga al volver a menos de 15°. */
+export function trackCompassMismatch(
+  state: CompassMismatchState,
+  compassDegrees: number,
+  gyroDegrees: number,
+  now: number,
+): CompassMismatchState {
+  const diff = getSignedAngleDifference(compassDegrees, gyroDegrees);
+  const size = Math.abs(diff);
+  if (size < AR_COMPASS_MATCH_DEGREES) return { since: null, degrees: null };
+  if (size <= AR_COMPASS_MISMATCH_DEGREES) return { since: null, degrees: state.degrees };
+  const since = state.since ?? now;
+  return { since, degrees: now - since >= AR_COMPASS_MISMATCH_HOLD_MS ? diff : state.degrees };
+}

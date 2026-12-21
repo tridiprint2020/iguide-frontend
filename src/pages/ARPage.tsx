@@ -311,6 +311,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       "Ancla→destino: " + degrees(anchorBearing) + " · alineación: " + (session.alignmentSource ?? "automática"),
       "Escena: " + sceneStatus + " · missionVisible: " + missionVisible,
       "Guía: " + (useCompassGuide ? compassGuide?.direction : "inactiva") + " · calidad GPS: " + fieldGpsMode,
+      "Brújula vs giroscopio: " + (session.compassMismatchDegrees === null ? "coinciden" : degrees(session.compassMismatchDegrees) + " (desviada)"),
     ].join("\n");
   }
 
@@ -936,6 +937,25 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
             <Link to="/mapa">Ver en mapa</Link>
           </div>
+        </div>
+      )}
+      {cameraStream && magnetTipHidden && session.compassMismatchDegrees !== null && activeMissionPlacement &&
+        !alignmentOpen && !draft && (
+        <div role="status" style={{
+          position: "absolute", left: "12px", right: "12px", bottom: "92px", zIndex: 33,
+          display: "flex", alignItems: "center", gap: "10px", padding: "10px 10px 10px 14px",
+          borderRadius: "16px", background: "rgba(16,19,33,.94)", border: "1px solid rgba(255,212,121,.6)",
+        }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd479" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: "none" }}>
+            <circle cx="12" cy="12" r="9" /><path d="M14.5 9.5l-1.8 4.3-4.2 1.7 1.8-4.3z" />
+          </svg>
+          <span style={{ flex: 1, fontSize: "13px", lineHeight: 1.4, color: "#ffe4a8" }}>
+            {tx("La brújula parece desviada: el faro puede estar corrido unos {{d}}°.", { d: Math.round(Math.abs(session.compassMismatchDegrees)) })}
+          </span>
+          <button type="button" onClick={() => { setCalibrationMessage(null); setAlignmentOpen(true); }}
+            style={{ flex: "none", minHeight: "44px", padding: "0 14px", border: 0, borderRadius: "12px", background: "#D80097", color: "#fff", fontWeight: 700, fontSize: "14px" }}>
+            {tx("Ajustar")}
+          </button>
         </div>
       )}
       {cameraStream && !magnetTipHidden && (

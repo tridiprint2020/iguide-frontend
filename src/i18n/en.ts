@@ -421,6 +421,8 @@ const en: Record<string, string> = {
   "{{greeting}} Huancayo acaba de comenzar y todavía tenemos todo el día para descubrirlo.": "{{greeting}} Huancayo is just getting started, and we still have the whole day to discover it.",
   "{{greeting}} La ciudad todavía tiene algo preparado para ti.": "{{greeting}} The city still has something prepared for you.",
   "Tiempo libre": "Free time",
+  "La brújula parece desviada: el faro puede estar corrido unos {{d}}°.": "The compass seems skewed: the beacon may be off by about {{d}}°.",
+  "Ajustar": "Adjust",
   "Antes de empezar: aléjate de imanes, parlantes, motores y metal. Desvían la brújula y el faro puede salir corrido.": "Before you start: keep away from magnets, speakers, motors and metal. They skew the compass and the beacon may appear off.",
   "Cerrar aviso": "Close notice",
   "Precisión actual ±{{accuracy}} m. Con mejor señal, el faro se ubica con más exactitud.": "Current accuracy ±{{accuracy}} m. With a better signal the beacon is placed more precisely.",

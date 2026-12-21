@@ -220,3 +220,26 @@ test("una lectura mala suelta bajo techo no borra el faro (máx. 8 s y mismo sit
   assert.equal(shouldHoldPreciseFix({ fix: good, at: 1000 }, far, 2000, dist), false, "se movió ~420 m");
   assert.equal(shouldHoldPreciseFix(null, bad, 2000, dist), false, "nunca hubo lectura precisa");
 });
+
+test("brújula contra giroscopio: avisa con ~50° sostenidos 3 s (Bicho, 20 dic) y no con ruido", async () => {
+  const s = await import("../src/engine/arSensorEngine.ts");
+  // Ancla a 139° con el giroscopio en 0 rad; el usuario gira 90° a la derecha (yaw baja 90°).
+  const gyro = s.getGyroPredictedHeading(139, 0, -Math.PI / 2);
+  assert.ok(Math.abs(gyro - 229) < 1e-6);
+  let st = { since: null, degrees: null };
+  // La brújula dice 279°: 50° más que el giroscopio.
+  st = s.trackCompassMismatch(st, 279, gyro, 0);
+  assert.equal(st.degrees, null, "todavía no: hace falta sostenerlo");
+  st = s.trackCompassMismatch(st, 279, gyro, 2900);
+  assert.equal(st.degrees, null);
+  st = s.trackCompassMismatch(st, 279, gyro, 3100);
+  assert.ok(Math.abs(st.degrees - 50) < 1e-6, "avisa ~50°");
+  // Ruido de ±10° no avisa ni apaga a medias; volver a coincidir lo apaga.
+  st = s.trackCompassMismatch(st, 249, gyro, 3200);
+  assert.ok(st.degrees !== null, "entre 15° y 25° se mantiene el aviso");
+  st = s.trackCompassMismatch(st, 236, gyro, 3300);
+  assert.equal(st.degrees, null, "menos de 15° lo apaga");
+  let quiet = { since: null, degrees: null };
+  for (let t = 0; t <= 10000; t += 100) quiet = s.trackCompassMismatch(quiet, 229 + (t % 2 ? 9 : -9), gyro, t);
+  assert.equal(quiet.degrees, null, "el temblor normal de la brújula no avisa");
+});

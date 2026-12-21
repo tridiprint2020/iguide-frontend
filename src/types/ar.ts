@@ -66,4 +66,6 @@ export type ArSensorSnapshot = {
   markedHeightMeters: number;
   cameraStream: MediaStream | null;
   errorMessage: string | null;
+  /** Grados entre la brújula y el giroscopio desde el ancla; null si coinciden. */
+  compassMismatchDegrees: number | null;
 };

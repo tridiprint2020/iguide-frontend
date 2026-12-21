@@ -10,10 +10,12 @@ import {
   requestArOrientationPermission,
   requestRearCameraStream,
   smoothArHeading,
+  getGyroPredictedHeading,
+  trackCompassMismatch,
   createArPositionFilter,
   stopArCameraStream,
 } from "../engine/arSensorEngine";
-import type { ArHeadingReading } from "../engine/arSensorEngine";
+import type { ArHeadingReading, CompassMismatchState } from "../engine/arSensorEngine";
 import {
   getArMarkedHeightMeters,
   getArOrientationSample,
@@ -49,6 +51,7 @@ const INITIAL_STATE: ArSensorSnapshot = {
   markedHeightMeters: 0,
   cameraStream: null,
   errorMessage: null,
+  compassMismatchDegrees: null,
 };
 
 type TimedPose = { sample: ArOrientationSample; atMs: number };
@@ -63,6 +66,8 @@ type Reference = {
     yaw: number;
     heightMeters: number;
   } | null;
+  /** Giro del giroscopio (canal relativo) en el momento del ancla, para vigilar la brújula. */
+  gyroYaw: number | null;
 };
 
 export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gpsQualityTarget: ArCoordinates | null = null) {
@@ -108,6 +113,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     let turn = 0;
     let absolutePose: (TimedPose & { channel: string }) | null = null;
     let relativePose: (TimedPose & { continuous: boolean }) | null = null;
+    let mismatch: CompassMismatchState = { since: null, degrees: null };
     let revision = 0;
 
     function patch(update: Partial<ArSensorSnapshot>) {
@@ -145,10 +151,14 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
       stale = false;
       displayHeading = heading;
       positionFilter.interrupt();
+      const gyroSample = relativePose?.continuous && now - relativePose.atMs <= AR_MAX_ORIENTATION_AGE_MS
+        ? { ...relativePose.sample, screenOrientationDegrees: getScreenOrientationDegrees() } : null;
       reference = {
         heading: landmark ? calculateArBearingDegrees(coordinates, landmark) : heading,
         orientation: pose, coordinates, alignment,
+        gyroYaw: gyroSample ? getArReferenceYawRadians(gyroSample) : null,
       };
+      mismatch = { since: null, degrees: null };
       return true;
     }
 
@@ -187,7 +197,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
       recalibrate(landmark) {
         if (!active || !setReference(landmark)) return false;
         revision++;
-        patch({ ...viewState(), orientationSample: orientation, orientationReceivedAtMs: orientationAt, orientationStale: false });
+        patch({ ...viewState(), orientationSample: orientation, orientationReceivedAtMs: orientationAt, orientationStale: false, compassMismatchDegrees: null });
         return true;
       },
     };
@@ -235,6 +245,17 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           if (event.type === "deviceorientation") {
             const continuous = relativePose !== null && now - relativePose.atMs <= AR_MAX_ORIENTATION_AGE_MS;
             relativePose = relative ? { sample, atMs: now, continuous } : null;
+          }
+          // Vigila la brújula: lo que dice ahora contra lo que predice el giroscopio desde el ancla.
+          if (relative && reference && !reference.alignment && reference.gyroYaw !== null &&
+              displayHeading !== null && absolutePose && now - absolutePose.atMs <= AR_MAX_ORIENTATION_AGE_MS) {
+            const yaw = getArReferenceYawRadians(sample);
+            if (yaw !== null) {
+              const before = mismatch.degrees;
+              mismatch = trackCompassMismatch(mismatch, displayHeading,
+                getGyroPredictedHeading(reference.heading, reference.gyroYaw, yaw), now);
+              if (mismatch.degrees !== before) patch({ compassMismatchDegrees: mismatch.degrees });
+            }
           }
           const sameChannel = absolutePose?.channel === event.type;
           const absoluteExpired = !absolutePose || now - absolutePose.atMs > AR_MAX_ORIENTATION_AGE_MS;
