@@ -66,12 +66,14 @@ export function buildShareText(
     note
       ? `“${note}”`
       : null,
-    `${cardData.stats.totalDistanceKm.toFixed(2)} km · ${memorySummary}`,
+    [
+      tx("Recorrido: {{km}} km · {{memories}}", { km: cardData.stats.totalDistanceKm.toFixed(2), memories: memorySummary }),
+      (() => {
+        const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
+        return url ? tx("Vive esta misión: {{url}}", { url }) : null;
+      })(),
+    ].filter(Boolean).join("\n"),
     tx("No visites. Pertenece. Vive la ciudad como un local."),
-    (() => {
-      const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
-      return url ? tx("Vive esta misión: {{url}}", { url }) : null;
-    })(),
     "#IGuide #LiveLikeLocal #FeelTheCity",
   ];
 

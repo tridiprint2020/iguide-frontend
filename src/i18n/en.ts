@@ -294,6 +294,7 @@ const en: Record<string, string> = {
   "El recorrido todavía está esperando el primer punto GPS.": "The route is still waiting for its first GPS point.",
   "Estoy descubriendo {{title}} en {{city}} con I·GUIDE.": "I am discovering {{title}} in {{city}} with I·GUIDE.",
   "Vive esta misión: {{url}}": "Live this mission: {{url}}",
+  "Recorrido: {{km}} km · {{memories}}": "Route: {{km}} km · {{memories}}",
   "MemoryCard guardada. Búscala en la carpeta Descargas de tu celular.": "MemoryCard saved. Find it in your phone's Downloads folder.",
   "Junto a {{title}}": "Next to {{title}}",
   "Salir del recuerdo": "Leave memory",
