@@ -110,8 +110,6 @@ const pilotEn: Record<string,string> = {
   "Usar la brújula": "Use compass",
   "Camina unos pasos y te oriento": "Walk a few steps and I'll orient you",
   "Sigue recto": "Keep straight",
-  "Gira a la izquierda": "Turn left",
-  "Gira a la derecha": "Turn right",
   "Da la vuelta": "Turn around",
   "Sigue caminando: el faro se enciende cuando esté seguro.": "Keep walking: the beacon lights up once it's sure.",
   "Punto marcado · Giro del teléfono": "Point marked · Phone rotation",
