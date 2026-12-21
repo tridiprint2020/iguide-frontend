@@ -16,11 +16,11 @@ export const freeTimeSuggestions: FreeTimeSuggestion[] = [
   {
     id: "feria-dominical",
     weekday: 0,
-    opensAt: 6 * 60,
-    closesAt: 18 * 60,
+    opensAt: 7 * 60,
+    closesAt: 18 * 60 + 30,
     text: [
-      "Es domingo: la Feria Dominical ocupa la Av. Huancavelica, de Breña hasta Ferrocarril, de 6:00 a 18:00. Tejidos, cerámica y mates burilados; entrada libre. Desde Ferrocarril sigue la feria de fierros viejos y cosas de segunda. Cuida tus cosas.",
-      "It is Sunday: the Feria Dominical fills Av. Huancavelica from Breña to Ferrocarril, 6:00–18:00. Textiles, ceramics and carved gourds; free entry. From Ferrocarril a flea market of old hardware and second-hand goods continues. Keep an eye on your belongings.",
+      "Es domingo: la Feria Dominical ocupa la Av. Huancavelica, de Breña hasta Ferrocarril, de 7:00 a 18:30. Tejidos, cerámica y mates burilados; entrada libre. Desde Ferrocarril sigue la feria de fierros viejos y cosas de segunda. Cuida tus cosas.",
+      "It is Sunday: the Feria Dominical fills Av. Huancavelica from Breña to Ferrocarril, 7:00–18:30. Textiles, ceramics and carved gourds; free entry. From Ferrocarril a flea market of old hardware and second-hand goods continues. Keep an eye on your belongings.",
     ],
     source: "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=793",
   },
