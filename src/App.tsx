@@ -114,7 +114,9 @@ function JourneyUiCoordinator() {
 
   const showGlobalBubble =
     hasActiveJourney &&
-    !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar";
+    !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar" &&
+    // Las historias de los QR ocupan toda la pantalla con Nori.
+    !location.pathname.startsWith("/q/");
 
   return showGlobalBubble
     ? <ActiveJourneyBubble />
