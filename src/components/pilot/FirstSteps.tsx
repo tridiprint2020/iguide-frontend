@@ -38,6 +38,8 @@ export default function FirstSteps(){
         "In Feedback, tap “Send by email”, then “Send” in your email app. Group missions are tested on the desktop."):import.meta.env.PILOT_WHATSAPP?tr("Toca «Abrir WhatsApp de I.GUIDE» y después «Enviar» en el chat. Las misiones en grupo se prueban en PC.",
         "Tap “Open I.GUIDE WhatsApp”, then “Send” in the chat. Group missions are tested on the desktop."):tr("Comparte el informe con quien te invitó. Las misiones en grupo están disponibles en la prueba de PC.",
         "Share your report with whoever invited you. Group missions are available in the desktop pilot.")}</p>}
+      {web&&<p>{tr("Los enlaces que compartes se ven largos porque esta es la versión de prueba. Con el dominio propio de I·GUIDE serán cortos.",
+        "Shared links look long because this is the test version. With I·GUIDE’s own domain they will be short.")}</p>}
     </details>
     <FeedbackButton variant="trial"/>
     {counting&&<button className="trial-stop" type="button" onClick={toggle}>{tr("Conteo activo · Detener y borrar","Counting on · Stop and erase")}</button>}
