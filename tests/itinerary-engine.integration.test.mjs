@@ -1481,3 +1481,12 @@ test("con cielo cubierto Hospes no propone primero cerros ni senderos de barro",
   assert.ok(overcast.slice(0, 3).every(item => !isWetRisky(item)), overcast.slice(0, 3).map(i => i.title).join(", "));
   assert.equal(overcast.length, clear.length, "no se esconden: siguen disponibles");
 });
+
+test("Los Girasoles (recomendación del Fundador) va primero entre los restaurantes aunque quede lejos", () => {
+  const noon = new Date("2026-09-13T12:30:00-05:00");
+  const center = { latitude: -12.0686, longitude: -75.2103, source: "gps" };
+  const sunny = { condition: "sunny", temperature: 20, city: "Huancayo", isHighMountainSafe: true, windSpeedKmh: 5, precipitationProbabilityNext3Hours: 0 };
+  const restaurants = getRecommendations({ profile, location: center }, { weather: sunny, currentDate: noon })
+    .filter(item => item.type === "restaurant");
+  assert.equal(restaurants[0]?.slug, "los-girasoles", restaurants.slice(0, 3).map(i => i.title).join(", "));
+});

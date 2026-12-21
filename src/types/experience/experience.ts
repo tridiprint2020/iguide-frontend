@@ -151,6 +151,8 @@ export interface PublishableExperience extends BaseExperience {
   gallery?: string[];
   isActive: boolean;
   lastUpdated?: string;
+  /** Recomendación del Fundador: Hospes lo propone aunque quede lejos. */
+  founderPick?: boolean;
   estimatedVisitMinutes?: number; 
 }
 

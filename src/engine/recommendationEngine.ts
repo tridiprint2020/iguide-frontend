@@ -155,6 +155,11 @@ function rankExperiences(
         score -= 100;
       }
 
+      // Recomendación del Fundador: lo más representativo del Valle, aunque quede lejos.
+      if (experience.founderPick) {
+        score += 30;
+      }
+
       // Cielo cubierto: Hospes no propone cerros ni senderos de barro; prefiere
       // parques y paseos por la ciudad. Siguen disponibles si la persona los elige.
       if (
