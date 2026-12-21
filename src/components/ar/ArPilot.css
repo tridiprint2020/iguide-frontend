@@ -262,3 +262,19 @@ button.ar-encounter.ar-photo {
 .ar-walk-text strong { font-size: 20px; line-height: 1.15; }
 .ar-walk-text span { font-size: 14px; color: rgba(255, 255, 255, .8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-walk-text small { font-size: 12px; color: #ffd479; line-height: 1.35; }
+
+/* «La ciudad te habla» */
+.ar-story {
+  position: absolute; top: 150px; z-index: 32; max-width: 62%;
+  display: grid; gap: 2px; padding: 10px 14px; border-radius: 16px;
+  background: rgba(16, 19, 33, .88); border: 1px solid rgba(216, 0, 151, .55); color: #fff;
+  pointer-events: none; animation: ar-story-in .35s ease-out;
+}
+.ar-story.is-left { left: 12px; }
+.ar-story.is-right { right: 12px; }
+.ar-story.is-ahead, .ar-story.is-near { left: 50%; transform: translateX(-50%); }
+.ar-story small { font-size: 11px; color: #ff7ccf; text-transform: uppercase; letter-spacing: .06em; }
+.ar-story strong { font-size: 17px; line-height: 1.2; }
+.ar-story span { font-size: 13px; color: rgba(255, 255, 255, .78); }
+@keyframes ar-story-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ar-story { animation: none; } }

@@ -47,6 +47,10 @@ import { ArCompassGuide } from "../components/ar/ArCompassGuide";
 import { formatArDistance, normalizeDegrees } from "../engine/arGeoEngine";
 import { getWalkInstruction, getWalkStage, WALK_ARRIVAL_METERS } from "../engine/arWalkGuide";
 import { ArWalkArrow } from "../components/ar/ArWalkArrow";
+import { pickWalkStory, type WalkStory } from "../engine/walkStories";
+import { getRecommendations } from "../engine/recommendationEngine";
+import { loadUserProfile } from "../data/user";
+import type { Experience } from "../types/experience";
 import { ArLevelGuide } from "../components/ar/ArLevelGuide";
 import { FacadeContribution } from "../components/ar/FacadeContribution";
 import type { FacadeDraft } from "../components/ar/FacadeContribution";
@@ -437,6 +441,35 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   useEffect(()=>{
     if (missionVisible && graphicsAvailable && showBeacon && activeMissionId) noteTrial("beacon");
   },[missionVisible, graphicsAvailable, showBeacon, activeMissionId]);
+  // «La ciudad te habla»: mientras caminas, un lugar recomendado cercano a la vez.
+  const storyCandidates = useMemo(() => activeMissionId
+    ? getRecommendations({ profile: loadUserProfile() }).filter(place => place.type !== "hotel" && place.isActive !== false)
+    : [], [activeMissionId]);
+  const [story, setStory] = useState<(WalkStory<Experience> & { atMs: number }) | null>(null);
+  const storyLog = useRef<{ shown: Set<string>; lastAt: number | null }>({ shown: new Set(), lastAt: null });
+  const storyInput = useRef({ here: measuredCoordinates, course: session.walkCourseDegrees, walking: !!walkGuide });
+  useEffect(() => {
+    storyInput.current = { here: measuredCoordinates, course: session.walkCourseDegrees, walking: !!walkGuide };
+  });
+  useEffect(() => {
+    if (!cameraStream || !activeMissionId) return;
+    const timer = window.setInterval(() => {
+      const nowMs = performance.now();
+      const { here, course, walking } = storyInput.current;
+      const shownAt = storyLog.current.lastAt;
+      const visible = shownAt !== null && nowMs - shownAt < 7000;
+      if (visible) return;
+      const picked = walking && here ? pickWalkStory({ here, courseDegrees: course, candidates: storyCandidates,
+        shownIds: storyLog.current.shown, targetId: activeMissionId, lastShownAtMs: shownAt, nowMs }) : null;
+      if (!picked) { setStory(null); return; }
+      storyLog.current.shown.add(picked.place.experienceId);
+      storyLog.current.lastAt = nowMs;
+      sensoryFeedbackEngine.placeNearby(picked.side === "left" ? -0.8 : picked.side === "right" ? 0.8 : 0);
+      setStory({ ...picked, atMs: nowMs });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cameraStream, activeMissionId, storyCandidates]);
+
   // El faro «se enciende»: sonido suave la primera vez que aparece tras caminar.
   const beaconLitRef = useRef<string | null>(null);
   useEffect(() => {
@@ -945,6 +978,13 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </div>
       )}
 
+      {story && walkGuide && cameraStream && !alignmentOpen && !draft && (
+        <aside className={"ar-story is-" + (story.side ?? "near")} role="status" aria-live="polite">
+          <small>{tx("Recomendado cerca")}</small>
+          <strong>{story.place.title}</strong>
+          <span>{tx(story.side === "left" ? "A tu izquierda" : story.side === "right" ? "A tu derecha" : story.side === "ahead" ? "Adelante" : "Por aquí")} · {formatArDistance(story.distanceMeters)}</span>
+        </aside>
+      )}
       {walkGuide && fieldTarget && cameraStream && !alignmentOpen && !draft && (
         <ArWalkArrow instruction={walkGuide.instruction} relativeDegrees={walkGuide.relativeDegrees}
           title={fieldTarget.title} distanceMeters={walkGuide.distanceMeters}
