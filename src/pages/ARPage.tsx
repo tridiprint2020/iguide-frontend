@@ -170,6 +170,10 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     setCalibrationMessage] =
     useState<string | null>(null);
 
+  // Aviso previo (pedido del Fundador, 20 dic): imanes y metal desvían la brújula.
+  // Sale al abrir la cámara, no tapa el faro y se va solo a los 8 s.
+  const [magnetTipHidden, setMagnetTipHidden] = useState(false);
+
   const [captureMessage,
     setCaptureMessage] =
     useState<string | null>(null);
@@ -233,6 +237,12 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     const timer = window.setInterval(() => setClockMs(performance.now()), 250);
     return () => window.clearInterval(timer);
   }, [cameraStream]);
+
+  useEffect(() => {
+    if (!cameraStream || magnetTipHidden) return;
+    const timer = window.setTimeout(() => setMagnetTipHidden(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [cameraStream, magnetTipHidden]);
 
   const now = Math.max(clockMs, session.gpsMeasuredAtMs ?? 0, session.orientationReceivedAtMs ?? 0);
   const fieldDistance = fieldTarget && measuredCoordinates
@@ -926,6 +936,22 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
             <Link to="/mapa">Ver en mapa</Link>
           </div>
+        </div>
+      )}
+      {cameraStream && !magnetTipHidden && (
+        <div role="note" style={{
+          position: "absolute", left: "12px", right: "12px", bottom: "92px", zIndex: 33,
+          display: "flex", alignItems: "center", gap: "10px", padding: "10px 10px 10px 14px",
+          borderRadius: "16px", background: "rgba(16,19,33,.92)", border: "1px solid rgba(255,212,121,.55)",
+        }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd479" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: "none" }}>
+            <circle cx="12" cy="12" r="9" /><path d="M14.5 9.5l-1.8 4.3-4.2 1.7 1.8-4.3z" />
+          </svg>
+          <span style={{ flex: 1, fontSize: "13px", lineHeight: 1.4, color: "#ffe4a8" }}>
+            {tx("Antes de empezar: aléjate de imanes, parlantes, motores y metal. Desvían la brújula y el faro puede salir corrido.")}
+          </span>
+          <button type="button" onClick={() => setMagnetTipHidden(true)} aria-label={tx("Cerrar aviso")}
+            style={{ flex: "none", minWidth: "44px", minHeight: "44px", border: 0, borderRadius: "12px", background: "rgba(255,255,255,.08)", color: "#fff", fontSize: "18px" }}>×</button>
         </div>
       )}
       {beaconApproximate && cameraStream && !alignmentOpen && !draft && !isStarting && (
