@@ -102,7 +102,7 @@ function Sidebar({ inert = false }: { inert?: boolean }) {
         width: "64px",
         zIndex: 1000,
         boxSizing: "border-box",
-        padding: location.pathname === "/"
+        padding: location.pathname === "/" || location.pathname.startsWith("/desde/")
           ? "84px 0 calc(94px + max(18px, env(safe-area-inset-bottom)))"
           : "14px 0",
         background: "var(--sidebar-bg)",

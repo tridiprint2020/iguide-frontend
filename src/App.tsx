@@ -165,6 +165,12 @@ function App() {
           element={<MainContainer />}
         />
 
+        {/* QR con procedencia: /desde/lalos abre el inicio y la visita queda contada como «desde Lalo's». */}
+        <Route
+          path="/desde/:source"
+          element={<MainContainer />}
+        />
+
         <Route
           path="/journey"
           element={journey.screen === "idle" ? <Navigate replace to="/" /> : <WalkingView />}
@@ -237,7 +243,7 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
+      {PilotPanel && pathname !== "/" && !pathname.startsWith("/desde/") && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
         <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
       {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (!PilotPanel || pathname.startsWith("/admin/")) && (
         <footer className="privacy-footer">
