@@ -50,3 +50,10 @@ test("IA simulada · omite texto libre y usa solo categorías reconocidas",async
   assert.deepEqual(result,{topic:"plan",tone:"uncertain",interests:["culture"]});
   assert.equal(localAnswer("Quiero saber más",result).path,"/itinerario?intereses=culture");
 });
+test("Hospes · el nombre exacto del catálogo manda: Huamanmarca no es la Feria Dominical",async()=>{
+  await i18n.changeLanguage("es");
+  const a=localAnswer("¿Dónde está el Mercado de artesanías de Huamanmarca?");
+  assert.match(a.message,/Huamanmarca/);assert.doesNotMatch(a.message,/Feria Dominical/);
+  assert.match(a.message,/verificar el horario/);
+  assert.equal(localAnswer("¿Dónde está el QR de Ramón Castilla?").path,"/q/ramon-castilla");
+});
