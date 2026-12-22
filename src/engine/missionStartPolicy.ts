@@ -15,8 +15,19 @@ export function getMissionStartDecision(experience: Experience, weather: Weather
   { kind: "allow" } | { kind: "block" | "confirm"; message: string } {
   const reason = getExperienceSafetyReason(experience, weather, now);
   if (reason) return { kind: "block", message: safetyMessages[reason] };
+  // Anticipar, no bloquear: la persona decide con la información completa.
   if (experience.type === "expedition" && experience.advancePlanning) {
-    return { kind: "block", message: "Esta salida requiere planificación previa. Consulta la ficha y organiza el viaje antes de iniciar una misión." };
+    const plan = experience.advancePlanning;
+    const [h, m] = (plan.departureUntil ?? "").split(":").map(Number);
+    const late = Number.isFinite(h) && now.getHours() * 60 + now.getMinutes() > h * 60 + (m || 0);
+    const window = plan.departureFrom && plan.departureUntil ? ` entre las ${plan.departureFrom} y las ${plan.departureUntil}` : "";
+    // Una idea por línea: cada línea se traduce por separado.
+    return { kind: "confirm", message: [
+      late ? `Ya pasó la hora de salida recomendada (${plan.departureUntil}). Subir tarde aumenta el riesgo de mal clima en la montaña.`
+        : `Salida de alta montaña: lo recomendable es salir${window}.`,
+      "Si vas en tour, el boleto se compra con anticipación (lo ideal, el día anterior). Si vas en tu movilidad, ve con alguien que conozca la ruta.",
+      "Lleva abrigo, agua y bloqueador, y aclimátate antes. ¿Quieres iniciar la misión?",
+    ].join("\n") };
   }
   const readiness = getScheduleReadiness(experience);
   if (readiness !== "ready") return { kind: "confirm", message: readiness === "variable"

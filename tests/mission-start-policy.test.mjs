@@ -45,9 +45,16 @@ test('unverified hours inform without incorrectly claiming the venue is closed',
 test('safe open indoor venue starts without confirmation even during rain', () => {
   assert.equal(decide(indoor, { ...clear, condition: 'rain' }, noon).kind, 'allow');
 });
-test('advance-planned mountain trip never becomes an ordinary hours override', () => {
+test('advance-planned mountain trip anticipates instead of blocking', () => {
   const place = { ...trail, terrain: 'mountain', advancePlanning: { minDays: 1, departureFrom: '05:00', departureUntil: '06:30' } };
-  assert.equal(decide(place, clear, noon).kind, 'block');
+  const dawn = decide(place, clear, new Date(2026, 8, 25, 5, 15));
+  assert.equal(dawn.kind, 'confirm');
+  assert.match(dawn.message, /05:00 y las 06:30/);
+  const late = decide(place, clear, noon);
+  assert.equal(late.kind, 'confirm');
+  assert.match(late.message, /Ya pasó la hora de salida/);
+  assert.equal(decide(place, clear, new Date(2026, 8, 25, 4, 0)).kind, 'block', 'antes de la ventana sigue siendo de noche');
+  assert.equal(decide(place, { ...clear, isHighMountainSafe: false }, new Date(2026, 8, 25, 5, 15)).kind, 'block', 'el clima de montaña sigue mandando');
 });
 test('overnight service stays open after midnight; exact closing asks confirmation', () => {
   const club = { ...indoor, type: 'nightclub', weeklySchedule: { ...indoor.weeklySchedule, days: [4], opensAt: '21:00', closesAt: '05:00' } };

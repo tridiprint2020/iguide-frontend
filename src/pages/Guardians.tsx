@@ -16,10 +16,10 @@ export default function Guardians() {
   const selectedCollection = collectibleCollections.find((item) => item.id === searchParams.get("coleccion")) ?? collectibleCollections[0];
   const { guardians: collection, stickers } = useCollectibleCollection(selectedCollection.id);
   const collected = collection.filter((guardian) => guardian.collected).length;
-  // Un guardián está disponible si su misión se puede iniciar hoy desde la app.
+  // Un guardián está disponible si su misión existe y está activa.
   const startable = (experienceId: string) => {
     const place = getExperienceById(experienceId);
-    return !!place && place.isActive !== false && !(place.type === "expedition" && place.advancePlanning);
+    return !!place && place.isActive !== false;
   };
   const reachable = collection.filter((guardian) => guardian.collected || startable(guardian.experienceId)).length;
   const upcoming = collection.length - reachable;
@@ -78,7 +78,7 @@ export default function Guardians() {
                 {available ? (
                   <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
                     {tx(guardian.collected ? "Volver al lugar" : import.meta.env.MODE!=="piloto" ? "Conocer su misión" :
-                      soon ? "Ver la ficha" : "Ir a la misión")} <ArrowUpRight size={16} aria-hidden="true" />
+                      soon ? "Ver la ficha" : experience.type==="expedition" && experience.advancePlanning ? "Ver cómo planificar" : "Ir a la misión")} <ArrowUpRight size={16} aria-hidden="true" />
                   </Link>
                 ) : <p className="guardian-unavailable">{tx("Misión temporalmente no disponible")}</p>}
               </li>

@@ -240,8 +240,8 @@ export function JourneyProvider({
   experience: Experience
 ) {
   if (!authorizeMissionStart(experience, weatherLoading || weatherError ? null : weather, new Date(), {
-    block: (message) => window.alert(tx(message)),
-    confirm: (message) => window.confirm(tx(message)),
+    block: (message) => window.alert(message.split("\n").map(line => tx(line)).join("\n")),
+    confirm: (message) => window.confirm(message.split("\n").map(line => tx(line)).join("\n")),
   })) return false;
 
   /*

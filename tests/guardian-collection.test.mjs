@@ -106,9 +106,8 @@ test("completar la misión actualiza la colección y un reintento conserva los X
   assert.equal(getGuardianCollection(restored.visitedExperiences).filter((item) => item.collected).length, 1);
   const markup = render(Guardians);
   assert.equal((markup.match(/guardian-card--collected/g) ?? []).length, 1);
-  assert.ok(markup.includes("1 de 3 disponibles coleccionados"));
-  assert.ok(markup.includes("1 próximamente"), "el Cóndor se muestra como próximamente");
-  assert.ok(markup.includes("Próximamente"));
+  assert.ok(markup.includes("1 de 4 disponibles coleccionados"));
+  assert.ok(!markup.includes("próximamente"), "el Cóndor se puede iniciar: avisa, no bloquea");
   assert.ok(render(GuardianCollectionLink, { experienceId: "EXP-0001" }).includes("Atoq en tu colección"));
   assert.equal(render(GuardianCollectionLink, { experienceId: "EXP-0002" }), "");
   assert.equal(render(GuardianCollectionLink, { experienceId: "HOT-0107" }), "");
@@ -116,8 +115,8 @@ test("completar la misión actualiza la colección y un reintento conserva los X
 
 test("el progreso y las instrucciones se traducen en ES y EN", async () => {
   for (const [language, title, progress, action] of [
-    ["es", "Coleccionables del Valle", "1 de 3 disponibles coleccionados", "Conocer su misión"],
-    ["en", "Valley collectibles", "1 of 3 available collected", "Explore this mission"],
+    ["es", "Coleccionables del Valle", "1 de 4 disponibles coleccionados", "Conocer su misión"],
+    ["en", "Valley collectibles", "1 of 4 available collected", "Explore this mission"],
   ]) {
     await i18n.changeLanguage(language);
     const markup = render(Guardians);
@@ -140,7 +139,7 @@ test("Lima tiene su espacio propio y conserva el progreso guardado del Valle", a
   assert.ok(!lima.includes('class="sticker-card"'));
   assert.equal(storage.get("iguide_user_profile"), before);
   const mantaro = render(Guardians, undefined, "/guardianes?coleccion=mantaro");
-  assert.ok(mantaro.includes("1 de 3 disponibles coleccionados"));
+  assert.ok(mantaro.includes("1 de 4 disponibles coleccionados"));
   assert.ok(mantaro.includes("Mate burilado"));
   assert.ok(mantaro.includes("Telar wanka"));
 });

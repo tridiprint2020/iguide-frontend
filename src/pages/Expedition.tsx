@@ -258,8 +258,6 @@ function Expedition() {
   const isTrackingActive =
     isSameExperience &&
     (journey.state === "WALKING" || journey.state === "CAMERA_OPEN" || journey.state === "POINT_SAVED");
-  // Las salidas con planificación previa (Cóndor en Huaytapallana) aún no se inician desde la app.
-  const plannedOnly = !isTrackingActive && expedition.type === "expedition" && !!expedition.advancePlanning;
 
   const hospesMessage =
     getHospesMessage({
@@ -814,7 +812,6 @@ function Expedition() {
 
           <button
             type="button"
-            disabled={plannedOnly}
             onClick={
               isTrackingActive
                 ? () =>
@@ -825,7 +822,6 @@ function Expedition() {
             }
             style={{
               width: "100%",
-              opacity: plannedOnly ? 0.55 : 1,
               minHeight:
                 "48px",
               marginTop:
@@ -849,9 +845,7 @@ function Expedition() {
           >
             {isTrackingActive
               ? `${tx("Misión activa · Ver recorrido")} →`
-              : plannedOnly
-                ? tx("Próximamente · requiere planificación previa")
-                : `${tx("Comenzar misión")} →`}
+              : `${tx("Comenzar misión")} →`}
           </button>
         </section>
 
