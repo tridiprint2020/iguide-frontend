@@ -43,7 +43,7 @@ try{
   const home=render(Home);
   assert(home.includes('href="/hospes"') && home.includes('href="/guardianes"'));
   const faq=render(Hospes,'/hospes');
-  assert.equal((faq.match(/<details/g)||[]).length,8);
+  assert.equal((faq.match(/<details/g)||[]).length,9);
   const guardians=render(Guardians,'/guardianes');
   assert.equal((guardians.match(/<li class="guardian-card /g)||[]).length,4);
   assert.equal((guardians.match(/guardian-card--collected/g)||[]).length,1);
