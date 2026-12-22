@@ -89,7 +89,6 @@ const pilotEn: Record<string,string> = {
   "El faro marca el destino de tu misión. Sigue la flecha hasta ver su nombre y distancia. Puedes guardar esta vista con Capturar AR.": "The beacon marks your mission destination. Follow the arrow until you see its name and distance. Tap Capture AR to save this view.",
   "Elegir una misión en el mapa": "Choose a mission on the map",
   "El navegador no pudo dibujar el faro.": "The browser could not draw the beacon.",
-  "Midiendo el nivel. El faro necesita una lectura de brújula y GPS.": "Measuring the horizon. The beacon needs a compass and GPS reading.",
   "El destino aún no tiene coordenadas disponibles.": "This destination has no coordinates yet.",
   "Elige una misión en el mapa para ver su faro.": "Choose a mission on the map to see its beacon.",
   "Detente para mirar la pantalla. El faro te orienta y el GPS confirma tu llegada.": "Stand still to look at the screen. The beacon guides you and GPS confirms your arrival.",

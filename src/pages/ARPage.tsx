@@ -38,7 +38,6 @@ import {
 } from "../components/ar/ArPinScene";
 
 import "../components/ar/ArPilot.css";
-import { getArDeviceQuaternion } from "../engine/arPoseEngine";
 import { getArParisGpsMode } from "../engine/arParisGpsQuality";
 import { arFieldDebugEnabled } from "../engine/arDebugFlag";
 import { AR_MAX_GPS_AGE_MS, AR_MAX_ORIENTATION_AGE_MS } from "../engine/arSensorEngine";
@@ -56,7 +55,6 @@ import { FacadeContribution } from "../components/ar/FacadeContribution";
 import type { FacadeDraft } from "../components/ar/FacadeContribution";
 import { readFacadeCrop } from "../engine/facadeCapture";
 import { canUseFacade, facadeConfigured, FACADE_PILOT_ID } from "../engine/facadeService";
-import { ArHorizonDiagnostics } from "../components/ar/ArHorizonDiagnostics";
 
 import type {
   ArPinSceneHandle,
@@ -118,7 +116,6 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   const location = useLocation();
   const [params] = useSearchParams();
   const fieldDiagnostics = params.get("arParisDebug") === "1" || params.get("arFieldDebug") === "1" || arFieldDebugEnabled();
-  const horizonDiagnostics = params.get("arDebug") === "1";
   const navigate = useNavigate();
 
   const {
@@ -138,7 +135,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   const activeMissionId = activeMission?.experienceId ?? null;
 
   const fieldTarget = activeMission;
-  const session = useArSession(horizonDiagnostics, false, fieldTarget);
+  const session = useArSession(false, false, fieldTarget);
   const {
     phase,
     coordinates,
@@ -582,9 +579,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     ? tx(session.alignmentSource === "relative" ? "Punto marcado · Giro del teléfono" : "Punto marcado · Brújula")
     : null;
 
-  const measuringLevel = horizonDiagnostics && phase === "locating" && session.orientationSample !== null;
-  const sceneQuaternion = viewQuaternion ??
-    (measuringLevel && session.orientationSample ? getArDeviceQuaternion(session.orientationSample) : null);
+  const sceneQuaternion = viewQuaternion;
 
   const isStarting =
     phase === "requesting" ||
@@ -631,7 +626,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         }}
       />
 
-      {(sessionReady || measuringLevel) && (
+      {sessionReady && (
         <ArPinScene
           ref={sceneRef}
           placements={scenePlacements}
@@ -642,7 +637,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           }
           viewQuaternion={sceneQuaternion}
           screenOrientationDegrees={session.orientationSample?.screenOrientationDegrees ?? 0}
-          calibrationRevision={measuringLevel ? -1 : calibrationRevision}
+          calibrationRevision={calibrationRevision}
           markedHeightMeters={session.markedHeightMeters}
           viewerPosition={viewerPosition}
           orientationReceivedAtMs={session.orientationReceivedAtMs}
@@ -666,9 +661,6 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </details>
       )}
 
-      {horizonDiagnostics && cameraStream && (
-        <ArHorizonDiagnostics session={session} sceneRef={sceneRef} />
-      )}
 
       {draft && draft.missionId === activeMissionId && sessionReady && <FacadeContribution key={draft.id} draft={draft} onClose={sent => {
         setDraft(null);
@@ -984,11 +976,11 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </div>
       )}
       {/* En misiones manda «Camina y te guío»: la guía de horizonte ya no aparece al abrir. */}
-      {isStarting && !measuringLevel && !fieldTarget && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {isStarting && !fieldTarget && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
       {sessionReady && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
-      {!isStarting && !sessionReady && !measuringLevel && (
+      {!isStarting && !sessionReady && (
         <section
           style={{
             position: "absolute",
@@ -1084,7 +1076,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               <label className="facade-opt"><input type="checkbox" checked={offerFacade}
                 onChange={e => setOfferFacade(e.target.checked)} />{tx("Revisar un aporte al capturar la entrada")}</label>
             </div>}
-            {activeMission || horizonDiagnostics ? <button
+            {activeMission ? <button
               type="button"
               disabled={isStarting}
               onClick={() => void start()}
@@ -1133,11 +1125,10 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </section>
       )}
 
-      {(sessionReady && ((!graphicsAvailable && !useCompassGuide) || session.orientationStale || placements.length === 0) || measuringLevel) && (
+      {(sessionReady && ((!graphicsAvailable && !useCompassGuide) || session.orientationStale || placements.length === 0)) && (
         <aside className="ar-places-notice">
           <div role="status">{!graphicsAvailable ? tx("El navegador no pudo dibujar el faro.") :
             sessionReady && session.orientationStale ? tx("Si el faro dejó de seguir tus giros, toca la mira para recentrarlo.") :
-            measuringLevel ? tx("Midiendo el nivel. El faro necesita una lectura de brújula y GPS.") :
               activeMission ? tx("El destino aún no tiene coordenadas disponibles.") : tx("Elige una misión en el mapa para ver su faro.")}</div>
           {sessionReady && <Link className="ar-room-link" to="/mapa">{tx("Ver mapa")}</Link>}
         </aside>
