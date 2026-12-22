@@ -15,6 +15,8 @@ export default function GuardianCollectionLink({ experienceId }: { experienceId?
 
   return (
     <>
+      {/* Al cerrar la misión, la foto con el Guardián va primero: el GPS puede confirmar la llegada antes de verlo en AR. */}
+      {reward && <SeeCollectible id={reward.id} name={reward.name} collected={reward.collected} primary/>}
       {/* Al salir del cierre, recuperar la colección guardada sin la redirección de la misión finalizada. */}
       <Link to="/guardianes" className="guardian-entry" reloadDocument={Boolean(experienceId)}>
         <span className="guardian-entry__icon" aria-hidden="true"><Sparkles size={24} /></span>
@@ -28,7 +30,6 @@ export default function GuardianCollectionLink({ experienceId }: { experienceId?
         </span>
         <ArrowRight size={20} aria-hidden="true" />
       </Link>
-      {reward && <SeeCollectible id={reward.id} name={reward.name} collected={reward.collected}/>}
     </>
   );
 }
