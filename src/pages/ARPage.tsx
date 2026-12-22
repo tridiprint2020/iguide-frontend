@@ -54,9 +54,8 @@ import type { Experience } from "../types/experience";
 import { ArLevelGuide } from "../components/ar/ArLevelGuide";
 import { FacadeContribution } from "../components/ar/FacadeContribution";
 import type { FacadeDraft } from "../components/ar/FacadeContribution";
-import { describeFacade, readFacadeCrop } from "../engine/facadeCapture";
-import { matchFacadeSignature } from "../engine/facadeVision";
-import { canUseFacade, facadeConfigured, FACADE_PILOT_ID, FACADE_RANGE_METERS, getFacadeReferences } from "../engine/facadeService";
+import { readFacadeCrop } from "../engine/facadeCapture";
+import { canUseFacade, facadeConfigured, FACADE_PILOT_ID } from "../engine/facadeService";
 import { ArHorizonDiagnostics } from "../components/ar/ArHorizonDiagnostics";
 
 import type {
@@ -127,11 +126,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
     savePoint,
   } = useJourney();
 
-  const [alignmentOpen, setAlignmentOpen] = useState(false);
   const [offerFacade, setOfferFacade] = useState(false);
   const [draft, setDraft] = useState<FacadeDraft | null>(null);
-  const [checkingFacade, setCheckingFacade] = useState(false);
-  const checkRef = useRef<AbortController | null>(null);
   const [alignmentDiagnostic, setAlignmentDiagnostic] = useState<string | null>(null);
   const [missionVisible, setMissionVisible] = useState(false);
   const [graphicsAvailable, setGraphicsAvailable] = useState(true);
@@ -274,7 +270,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
   const collectible = figureForMission(activeMissionId ?? undefined);
   const { guardians, stickers } = useCollectibleCollection("mantaro");
   const encounter = activeMissionId && showBeacon && graphicsAvailable && !session.orientationStale &&
-    !alignmentOpen && !draft && fieldDistance !== null
+    !draft && fieldDistance !== null
       ? nearbyFigure(activeMissionId,fieldDistance,measuredAccuracyMeters) : undefined;
   const photoLocked = !!encounter && !canPose(encounter.id,
     [...guardians, ...stickers].some(item => item.id === encounter.id && item.collected));
@@ -336,37 +332,9 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
 
   const facadePilot = facadeConfigured && activeMissionId === FACADE_PILOT_ID;
   const withinFacadeRange = canUseFacade(activeMissionId, activeMissionPlacement?.distanceMeters, session);
+  // Última sesión y destino, leídos al disparar la foto (sin esperar un nuevo render).
   const latestFacade = useRef({ session, placement: activeMissionPlacement });
   useEffect(() => { latestFacade.current = { session, placement: activeMissionPlacement }; }, [session, activeMissionPlacement]);
-  useEffect(() => () => { checkRef.current?.abort(); }, [activeMissionId, alignmentOpen]);
-  async function recognizeFacade() {
-    if (!activeMissionId || checkingFacade) return;
-    checkRef.current?.abort();
-    const controller = new AbortController();
-    checkRef.current = controller; setCheckingFacade(true); setCalibrationMessage(null);
-    try {
-      const refs = await getFacadeReferences(activeMissionId, controller.signal);
-      if (controller.signal.aborted) return;
-      const { session: current, placement } = latestFacade.current;
-      if (!videoRef.current || placement?.experience.experienceId !== activeMissionId ||
-          !canUseFacade(activeMissionId, placement.distanceMeters, current)) {
-        setCalibrationMessage(tx("Acércate a la entrada y espera una lectura GPS reciente.")); return;
-      }
-      if (!refs.length) { setCalibrationMessage(tx("Aún no hay fachadas aprobadas. Puedes alinear el faro a mano.")); return; }
-      const signature = describeFacade(readFacadeCrop(videoRef.current));
-      const matches = signature ? refs.map(ref => matchFacadeSignature(ref, signature)) : [];
-      if (matches.includes("centered")) {
-        const aligned = current.recalibrate(placement.experience);
-        setCalibrationMessage(tx(aligned ? "Entrada reconocida. Faro alineado para esta visita." :
-          "Entrada reconocida. El GPS o la brújula aún no permiten ajustar el rumbo."));
-        if (aligned) setAlignmentOpen(false);
-      } else {
-        setCalibrationMessage(tx(matches.includes("off-center") ? "Se reconoce la fachada. Centra la entrada y prueba otra vez." :
-          "Sin coincidencia suficiente. El faro sigue guiándote por GPS y brújula."));
-      }
-    } catch { if (!controller.signal.aborted) setCalibrationMessage(tx("No se pudo comparar la fachada. Puedes seguir con el faro.")); }
-    finally { if (checkRef.current === controller) setCheckingFacade(false); }
-  }
 
   const missionRelativeBearing =
     activeMissionPlacement &&
@@ -427,7 +395,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       setAlignmentDiagnostic(getFieldDiagnostic(performance.now()));
     }
     const calibrated = recalibrate(landmark);
-    if (calibrated) setAlignmentOpen(false);
+    
 
     setCalibrationMessage(
       calibrated
@@ -628,7 +596,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         position: "fixed",
         inset: 0,
         // La burbuja flotante de misión no debe tapar los controles al marcar.
-        zIndex: alignmentOpen ? 10003 : undefined,
+        
         overflow: "hidden",
         background: "#05060B",
         color: "#FFFFFF",
@@ -706,24 +674,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         setDraft(null);
         setCaptureMessage(tx(sent ? "Fachada enviada a revisión. Tu recuerdo está en el álbum." : "Tu recuerdo está en el álbum."));
       }} />}
-      {sessionReady && !draft && facadePilot && withinFacadeRange && (offerFacade || alignmentOpen) &&
+      {sessionReady && !draft && facadePilot && withinFacadeRange && offerFacade &&
         <div aria-hidden="true" className="facade-crop-frame" />}
-      {sessionReady && alignmentOpen && activeMissionPlacement && <>
-        <span className="ar-aim" aria-hidden="true">+</span>
-        <section className="ar-align-panel" aria-label={tx("Alinear el faro")}>
-          <strong>{tx("Alinear el faro")}</strong>
-          <p>{tx("Coloca la mira en la base de la entrada de {{title}}. Mantén el teléfono quieto y toca «Alinear aquí».", { title: activeMissionPlacement.experience.title })}</p>
-          <button onClick={() => handleRecalibrate(true)}>{tx("Alinear aquí")}</button>
-          <button onClick={() => handleRecalibrate()}>{tx("Usar la brújula")}</button>
-          <button onClick={() => setAlignmentOpen(false)}>{tx("Cancelar")}</button>
-          {facadePilot && <>
-            <button type="button" disabled={checkingFacade || !withinFacadeRange} onClick={recognizeFacade}>{tx(checkingFacade ? "Comparando…" : "Reconocer entrada")}</button>
-            {!withinFacadeRange && <p>{tx("La comparación está disponible a menos de {{distance}} m y con GPS reciente.", { distance: FACADE_RANGE_METERS })}</p>}
-            <label className="facade-opt"><input type="checkbox" checked={offerFacade} onChange={e => setOfferFacade(e.target.checked)} />{tx("Revisar un aporte al capturar la entrada")}</label>
-          </>}
-          {calibrationMessage && <p role="status">{calibrationMessage}</p>}
-        </section>
-      </>}
 
       {isFlashing && (
         <div
@@ -864,11 +816,9 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         >
           <button
             type="button"
-            onClick={() => { setCalibrationMessage(null); if (activeMissionPlacement && !horizonDiagnostics) setAlignmentOpen(!alignmentOpen); else handleRecalibrate(); }}
-            aria-label={tx(
-              activeMissionPlacement && !horizonDiagnostics ? "Alinear el faro" : "Recentrar escena"
-            )}
-            title={tx(activeMissionPlacement && !horizonDiagnostics ? "Alinear el faro" : "Recentrar escena")}
+            onClick={() => { setCalibrationMessage(null); handleRecalibrate(); }}
+            aria-label={tx("Recentrar escena")}
+            title={tx("Recentrar escena")}
             style={{
               width: "34px",
               height: "34px",
@@ -936,9 +886,9 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
             </button>
           )}
 
-          {offerFacade && facadePilot && withinFacadeRange && !alignmentOpen && !draft &&
+          {offerFacade && facadePilot && withinFacadeRange && !draft &&
             <small className="ar-crop-hint">{tx("Centra la puerta en el recuadro antes de capturar.")}</small>}
-          {(calibrationMessage || alignmentStatus) && !alignmentOpen && (
+          {(calibrationMessage || alignmentStatus) && (
             <span
               role="status"
               style={{
@@ -979,19 +929,19 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         </div>
       )}
 
-      {story && walkGuide && cameraStream && !alignmentOpen && !draft && (
+      {story && walkGuide && cameraStream && !draft && (
         <aside className={"ar-story is-" + (story.side ?? "near")} role="status" aria-live="polite">
           <small>{tx("Recomendado cerca")}</small>
           <strong>{story.place.title}</strong>
           <span>{tx(story.side === "left" ? "A tu izquierda" : story.side === "right" ? "A tu derecha" : story.side === "ahead" ? "Adelante" : "Por aquí")} · {formatArDistance(story.distanceMeters)}</span>
         </aside>
       )}
-      {walkGuide && fieldTarget && cameraStream && !alignmentOpen && !draft && (
+      {walkGuide && fieldTarget && cameraStream && !draft && (
         <ArWalkArrow instruction={walkGuide.instruction} relativeDegrees={walkGuide.relativeDegrees}
           title={fieldTarget.title} distanceMeters={walkGuide.distanceMeters}
           learning={walkGuide.instruction !== "orient"} />
       )}
-      {fieldTarget && !showBeacon && !walkGuide && cameraStream && !alignmentOpen && !draft && (
+      {fieldTarget && !showBeacon && !walkGuide && cameraStream && !draft && (
         <div className="ar-compass-guide">
           <div className="ar-compass-label" style={{ left: "50%", maxWidth: "75%" }}>
             <span>{approximateTurn === null ? "Orientación por mapa" : "Dirección aproximada"}</span>
@@ -1004,25 +954,6 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               : "La precisión del GPS no alcanza para mostrar el faro a esta distancia."}</small>
             <Link to="/mapa">Ver en mapa</Link>
           </div>
-        </div>
-      )}
-      {cameraStream && magnetTipHidden && session.compassMismatchDegrees !== null && activeMissionPlacement &&
-        !alignmentOpen && !draft && (
-        <div role="status" style={{
-          position: "absolute", left: "12px", right: "12px", bottom: "92px", zIndex: 33,
-          display: "flex", alignItems: "center", gap: "10px", padding: "10px 10px 10px 14px",
-          borderRadius: "16px", background: "rgba(16,19,33,.94)", border: "1px solid rgba(255,212,121,.6)",
-        }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd479" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: "none" }}>
-            <circle cx="12" cy="12" r="9" /><path d="M14.5 9.5l-1.8 4.3-4.2 1.7 1.8-4.3z" />
-          </svg>
-          <span style={{ flex: 1, fontSize: "13px", lineHeight: 1.4, color: "#ffe4a8" }}>
-            {tx("La brújula parece desviada: el faro puede estar corrido unos {{d}}°.", { d: Math.round(Math.abs(session.compassMismatchDegrees)) })}
-          </span>
-          <button type="button" onClick={() => { setCalibrationMessage(null); setAlignmentOpen(true); }}
-            style={{ flex: "none", minHeight: "44px", padding: "0 14px", border: 0, borderRadius: "12px", background: "#D80097", color: "#fff", fontWeight: 700, fontSize: "14px" }}>
-            {tx("Ajustar")}
-          </button>
         </div>
       )}
       {cameraStream && !magnetTipHidden && (
@@ -1041,7 +972,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
             style={{ flex: "none", minWidth: "44px", minHeight: "44px", border: 0, borderRadius: "12px", background: "rgba(255,255,255,.08)", color: "#fff", fontSize: "18px" }}>×</button>
         </div>
       )}
-      {beaconApproximate && cameraStream && !alignmentOpen && !draft && !isStarting && (
+      {beaconApproximate && cameraStream && !draft && !isStarting && (
         <div role="status" style={{
           position: "absolute", top: "96px", left: "50%", transform: "translateX(-50%)", zIndex: 31,
           padding: "6px 14px", borderRadius: "999px", background: "rgba(16,19,33,.82)", color: "#ffd479",
@@ -1054,7 +985,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       )}
       {/* En misiones manda «Camina y te guío»: la guía de horizonte ya no aparece al abrir. */}
       {isStarting && !measuringLevel && !fieldTarget && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
-      {sessionReady && !alignmentOpen && !draft &&
+      {sessionReady && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
       {!isStarting && !sessionReady && !measuringLevel && (
@@ -1205,7 +1136,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
       {(sessionReady && ((!graphicsAvailable && !useCompassGuide) || session.orientationStale || placements.length === 0) || measuringLevel) && (
         <aside className="ar-places-notice">
           <div role="status">{!graphicsAvailable ? tx("El navegador no pudo dibujar el faro.") :
-            sessionReady && session.orientationStale ? tx("Si el faro dejó de seguir tus giros, toca la mira y vuelve a alinear o elige «Usar la brújula».") :
+            sessionReady && session.orientationStale ? tx("Si el faro dejó de seguir tus giros, toca la mira para recentrarlo.") :
             measuringLevel ? tx("Midiendo el nivel. El faro necesita una lectura de brújula y GPS.") :
               activeMission ? tx("El destino aún no tiene coordenadas disponibles.") : tx("Elige una misión en el mapa para ver su faro.")}</div>
           {sessionReady && <Link className="ar-room-link" to="/mapa">{tx("Ver mapa")}</Link>}
@@ -1243,7 +1174,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
 
       {sessionReady &&
         activeMissionPlacement && showBeacon &&
-        !alignmentOpen && !draft && !useCompassGuide && !session.orientationStale && missionTurnDirection && (
+        !draft && !useCompassGuide && !session.orientationStale && missionTurnDirection && (
           <ArMissionDirectionGuide
             direction={
               missionTurnDirection
@@ -1262,7 +1193,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
         )}
 
       {sessionReady &&
-        !alignmentOpen && selectedPlacement && (
+        selectedPlacement && (
           <section
             style={{
               position: "absolute",
