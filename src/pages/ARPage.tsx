@@ -1052,7 +1052,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
             : tx("Dirección aproximada · señal ±{{m}} m", { m: Math.round(measuredAccuracyMeters ?? 0) })}
         </div>
       )}
-      {isStarting && !measuringLevel && (!fieldTarget || showBeacon || !cameraStream) && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
+      {/* En misiones manda «Camina y te guío»: la guía de horizonte ya no aparece al abrir. */}
+      {isStarting && !measuringLevel && !fieldTarget && <ArLevelGuide session={session} hasPlace={!!activeMission} />}
       {sessionReady && !alignmentOpen && !draft &&
         activeMission && useCompassGuide && compassGuide &&
         <ArCompassGuide guide={compassGuide} title={activeMission.title} waiting={isStarting} />}
