@@ -2,11 +2,8 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import {execFileSync} from "node:child_process";
 
-// En la vista previa solo se publican los recursos estáticos del piloto.
+// MAIN 2.0: la versión web del piloto es también la versión principal (decisión del Fundador, 21 dic 2026).
 const web = process.env.VITE_PILOT_WEB === "1";
-if (web && process.env.VERCEL_ENV === "production") {
-  throw new Error("El piloto web solo se puede desplegar en Preview.");
-}
 
 function revision(){
   const sha = process.env.VERCEL_GIT_COMMIT_SHA;

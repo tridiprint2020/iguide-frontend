@@ -22,7 +22,8 @@ for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destino
 assert(output.includes("Prueba privada") && output.includes("Private test"));
 const business=process.env.IGUIDE_PILOT_WHATSAPP?.trim().replace(/^\+/,"");
 const mailbox=process.env.IGUIDE_PILOT_EMAIL?.trim();
-if(process.env.VERCEL_GIT_COMMIT_REF==="piloto")assert(business||mailbox,"La rama piloto necesita un contacto de sugerencias (correo o WhatsApp) limitado a esa vista previa.");
+if(process.env.VERCEL_GIT_COMMIT_REF==="piloto"||process.env.VERCEL_ENV==="production")
+  assert(business||mailbox,"Falta el contacto de sugerencias (IGUIDE_PILOT_EMAIL o IGUIDE_PILOT_WHATSAPP) para este entorno de Vercel.");
 if(mailbox)assert(output.includes(mailbox)&&output.includes("mailto:"),"Comprueba el correo de sugerencias");
 assert(output.includes("Contar mi prueba")&&output.includes("My trial"),"Falta la prueba voluntaria");
 if(business)assert(output.includes(business)&&output.includes("https://wa.me/"),"Comprueba el canal de sugerencias");
