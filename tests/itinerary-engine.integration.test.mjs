@@ -1499,3 +1499,9 @@ test("un hotel se puede iniciar de noche (abre las 24 horas)", async () => {
   const clear = { condition: "sunny", temperature: 12, city: "Huancayo", isHighMountainSafe: true, windSpeedKmh: 5, precipitationProbabilityNext3Hours: 0 };
   assert.equal(getExperienceSafetyReason(hotel, clear, night), null, hotel.title);
 });
+
+test("con cielo nublado de día, Hospes sugiere el paseo por la Calle Real entre los primeros", () => {
+  const cloudy = { condition: "cloudy", temperature: 17, city: "Huancayo", isHighMountainSafe: true, windSpeedKmh: 5, precipitationProbabilityNext3Hours: 10 };
+  const top = getRecommendations({ profile }, { weather: cloudy, currentDate: new Date("2026-09-13T11:00:00-05:00") }).slice(0, 3);
+  assert.ok(top.some(item => item.slug === "paseo-calle-real"), top.map(i => i.title).join(", "));
+});
