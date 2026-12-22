@@ -181,6 +181,9 @@ export const expeditions: Experience[] = [
     difficulty: "easy",
     price: "Gratis",
     hospes: "Camina la Calle Real desde la Plaza Constitución hasta Huamanmarca. Si ves el QR de Ramón Castilla, escanéalo: Nori te cuenta un secreto.",
+    // Salida: Ramón Castilla (latitude/longitude). Meta: mercado de artesanías de Huamanmarca (CRA-0005).
+    arrivalLatitude: -12.071061460767067,
+    arrivalLongitude: -75.20770557819725,
     certificationRadiusMeters: 40,
     founderPick: true,
     affinity: {
