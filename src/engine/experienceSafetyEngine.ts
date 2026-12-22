@@ -78,6 +78,8 @@ function isNightCompatible(
     "nightclub",
     "nightlife",
     "gastronomy",
+    // Un hotel abre las 24 horas: volver a él de noche es lo normal.
+    "hotel",
   ].includes(
     String(experience.type).toLowerCase()
   );

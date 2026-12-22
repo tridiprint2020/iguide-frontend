@@ -1490,3 +1490,12 @@ test("Los Girasoles (recomendación del Fundador) va primero entre los restauran
     .filter(item => item.type === "restaurant");
   assert.equal(restaurants[0]?.slug, "los-girasoles", restaurants.slice(0, 3).map(i => i.title).join(", "));
 });
+
+test("un hotel se puede iniciar de noche (abre las 24 horas)", async () => {
+  const { getExperienceSafetyReason } = await server.ssrLoadModule("/src/engine/experienceSafetyEngine.ts");
+  const hotel = catalog.find(item => item.type === "hotel" && item.isActive !== false);
+  assert.ok(hotel);
+  const night = new Date("2026-12-21T21:30:00-05:00");
+  const clear = { condition: "sunny", temperature: 12, city: "Huancayo", isHighMountainSafe: true, windSpeedKmh: 5, precipitationProbabilityNext3Hours: 0 };
+  assert.equal(getExperienceSafetyReason(hotel, clear, night), null, hotel.title);
+});
