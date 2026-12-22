@@ -42,6 +42,7 @@ export function ArWalkArrow({ instruction, relativeDegrees, title, distanceMeter
         <strong>{tx(LABELS[instruction])}</strong>
         <span>{title} · {formatArDistance(distanceMeters)}</span>
         {learning && <small>{tx("Sigue caminando: el faro se enciende cuando esté seguro.")}</small>}
+        {distanceMeters >= 1500 && <small className="ar-walk-joke">{tx("«Aquicito nomás»… como diría un huancaíno. 😄")}</small>}
       </div>
     </section>
   );

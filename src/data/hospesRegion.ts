@@ -25,6 +25,8 @@ export const towns = {
 } as const;
 
 export const references = {
+  aquicito: {"title": "Trome · ¿Es válido decir «aquicito»? (Doctor Tilde)", "url": "https://trome.com/familia/el-uso-del-diminutivo-es-valido-decir-aquicito-jesus-raymundo-noticia/"},
+  aquicitoudep: {"title": "UDEP · Canchaque queda «aquicito» nomás", "url": "https://www.udep.edu.pe/castellanoactual/canchaque-queda-aquicito-nomas/"},
   modelo: {"title": "INEI · Mercados de Junín (2016)", "url": "https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1447/libro.pdf#page=88"},
   fruta: {"title": "INEI · Mercados de Chanchamayo (2016)", "url": "https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1447/libro.pdf#page=85"},
   tamb: {"title": "INEI · Directorio de mercados (2016)", "url": "https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1447/libro.pdf#page=87"},
@@ -630,6 +632,13 @@ export const regionalGuide: Entry[] = [
     body: ["En el mercado puede ser tanto quien compra habitualmente como quien vende. Si oyes «caserita», fíjate en quién saluda a quién. También se usa en otras regiones.", "At the market this can mean a regular customer or their vendor. When you hear “caserita”, notice who is greeting whom. It is also used elsewhere."],
     tags: ["casera", "casero", "caserita", "caserito"],
     refs: ["cas"],
+  },
+  { id: "word-aquicito", kind: "word", town: "hyo",
+    name: ["«Aquicito nomás»", "«Aquicito nomás» (just right here)"],
+    body: ["En la sierra central todo se hace caminando, y cuando preguntas por un lugar te dirán «aquicito nomás». Quiere decir «cerca», pero la medida de cerca de un campesino no es la de alguien de ciudad: pueden ser varias cuadras o una buena subida. Pregunta mejor cuántos minutos son, y sonríe: es parte del encanto.",
+      "In the central highlands everything is done on foot, and when you ask for a place people will say «aquicito nomás», “just right here”. It means close, but a farmer’s idea of close is not a city dweller’s: it can be several blocks or a good climb. Ask how many minutes instead, and smile: it is part of the charm."],
+    tags: ["aquicito", "aquicito nomás", "aquicito nomas", "aquisito", "ahicito", "cerquita", "just right here"],
+    refs: ["aquicito", "aquicitoudep"],
   },
   { id: "word-yapa", kind: "word", town: "hyo",
     name: ["Yapa", "Yapa"],

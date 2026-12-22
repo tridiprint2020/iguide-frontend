@@ -94,6 +94,7 @@ const pilotEn: Record<string,string> = {
   "Detente para mirar la pantalla. El faro te orienta y el GPS confirma tu llegada.": "Stand still to look at the screen. The beacon guides you and GPS confirms your arrival.",
   "Camina unos pasos y te oriento": "Walk a few steps and I'll orient you",
   "Sigue recto": "Keep straight",
+  "«Aquicito nomás»… como diría un huancaíno. 😄": "«Aquicito nomás», just right here… as a Huancaíno would say. 😄",
   "Revisar un aporte al capturar la entrada": "Review a contribution when I capture the entrance",
   "Si el faro dejó de seguir tus giros, toca la mira para recentrarlo.": "If the beacon stopped following your turns, tap the target to recenter it.",
   "Faro aproximado · ±15° · se afina al caminar": "Approximate beacon · ±15° · sharpens as you walk",

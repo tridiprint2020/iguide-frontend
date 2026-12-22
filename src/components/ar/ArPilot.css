@@ -270,3 +270,5 @@ button.ar-encounter.ar-photo {
 .ar-story span { font-size: 13px; color: rgba(255, 255, 255, .78); }
 @keyframes ar-story-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ar-story { animation: none; } }
+
+.ar-walk-text small.ar-walk-joke { color: rgba(255, 255, 255, .72); font-style: italic; }
