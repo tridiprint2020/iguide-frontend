@@ -98,7 +98,7 @@ estimatedVisitMinutes: 60
 {
     experienceId:"RES-0003",
 
-    slug:"lalo`s",
+    slug:"lalos",
 
     title:"Lalo`s",
 

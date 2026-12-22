@@ -101,3 +101,8 @@ test("Calle Real · la salida no cuenta como llegada; la meta es Huamanmarca, un
  tracking.clearTrackingCache();
  assert.equal(tracking.loadTrack(id).timeline.filter(t=>t.type==="finish").length,1);
 });
+test("Lalo's · el slug limpio es «lalos» y el enlace viejo con acento grave sigue llevando a su ficha",async()=>{
+ const repo=await vite.ssrLoadModule("/src/repository/catalogRepository.ts");
+ assert.equal(repo.getExperienceBySlug("lalos")?.experienceId,"RES-0003");
+ assert.equal(repo.getExperienceBySlug("lalo`s")?.experienceId,"RES-0003");
+});

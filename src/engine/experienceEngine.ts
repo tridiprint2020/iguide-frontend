@@ -1,3 +1,4 @@
+import { currentSlug } from "../data/legacySlugs";
 import { catalog } from "../data/catalog";
 import type { Experience, ExperienceType } from "../types/experience/experience";
 import type { Interest } from "../types/interest";
@@ -11,7 +12,7 @@ export function getAllExperiences(): Experience[] {
 }
 
 export function getExperienceBySlug(slug: string): Experience | undefined {
-  return catalog.find((experience) => experience.slug === slug);
+  return catalog.find((experience) => experience.slug === currentSlug(slug));
 }
 
 export function getExperienceById(experienceId: string): Experience | undefined {

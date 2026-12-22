@@ -1,3 +1,4 @@
+import { currentSlug } from "./data/legacySlugs";
 import { noteTrial } from "./engine/trial.ts";
 import {
   useEffect,
@@ -178,7 +179,7 @@ function App() {
 
         <Route
           path="/expedition/:slug"
-          element={<Expedition />}
+          element={<ExpeditionRoute />}
         />
 
         <Route
@@ -255,6 +256,13 @@ function App() {
 }
 
 export default App;
+
+/** Los slugs antiguos redirigen al nuevo; el resto abre la ficha. */
+function ExpeditionRoute() {
+  const { slug } = useParams();
+  const current = currentSlug(slug);
+  return current !== slug ? <Navigate replace to={`/expedition/${encodeURIComponent(current!)}`} /> : <Expedition />;
+}
 
 /** Enlace corto compartido: /m/<slug> abre la misión. */
 function ShortMissionLink() {
