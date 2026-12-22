@@ -1,7 +1,7 @@
 .culture-story { position: fixed; inset: 0; overflow: hidden; background: #0b0f24; color: #fff; font-family: inherit; }
 .culture-story.is-missing { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px; }
 .culture-story.is-missing a { color: #55e6ff; font-weight: 700; }
-.culture-video, .culture-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.culture-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .culture-backdrop { background: radial-gradient(circle at 50% 30%, #3a4fb0, #0b0f24 70%); }
 .culture-head { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; display: flex; gap: 12px; align-items: center;
   padding: 10px 14px; border-radius: 16px; background: rgba(10, 12, 30, .78); }
@@ -20,8 +20,6 @@
 .culture-actions > * { flex: 1; min-height: 48px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 15px;
   display: grid; place-items: center; background: #d80097; color: #fff; text-decoration: none; cursor: pointer; }
 .culture-actions .is-ghost { background: rgba(10, 12, 30, .8); border: 1px solid rgba(255, 255, 255, .35); }
-.culture-shot { position: absolute; inset: 86px 12px 20px; z-index: 4; display: grid; grid-template-rows: 1fr auto; gap: 12px; }
-.culture-shot img { width: 100%; height: 100%; object-fit: contain; border-radius: 16px; background: #000; }
 
 /* Cadenas que se rompen y palomas que vuelan */
 .culture-effect { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: grid; place-items: center; }
@@ -46,8 +44,6 @@
   .culture-chain, .culture-dove { animation-duration: .01s; }
 }
 
-.culture-ask { position: absolute; left: 16px; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 3; background: rgba(10, 12, 30, .82); color: #fff; border-radius: 18px; padding: 16px; }
-.culture-ask p { margin: 0 0 12px; }
 .culture-feedback { flex-basis: 100%; text-align: center; color: rgba(255, 255, 255, .8); font-size: .85rem; text-decoration: underline; }
 .culture-talk .culture-actions { flex-wrap: wrap; }
 .culture-actions > .culture-feedback { flex: 0 0 100%; min-height: auto; background: none; border: 0; font-weight: 500; }

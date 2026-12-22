@@ -27,7 +27,7 @@ export const cultureStories: CultureStory[] = [
       "¡Psst! Sí, tú. Soy Nori. ¿Ves esta escultura? Es Ramón Castilla, y en Huancayo se mandó con algo grande.",
       "El 3 de diciembre de 1854, aquí en Huancayo, firmó el decreto que abolió la esclavitud en el Perú.",
       "Ojo: mucho antes, las personas esclavizadas ya habían luchado por su libertad. ¡Mira cómo se rompen las cadenas!",
-      "Cuando pases por esta plaza, acuérdate: desde Huancayo se decretó la libertad de miles de personas. ¿Una foto con nosotros?",
+      "Cuando pases por esta plaza, acuérdate: desde Huancayo se decretó la libertad de miles de personas. ¿Seguimos caminando?",
     ],
     effect: "chains-to-doves",
     effectAt: 2,
