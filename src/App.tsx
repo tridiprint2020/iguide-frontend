@@ -28,6 +28,7 @@ const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/Mem
 const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
 const CultureStory = lazy(() => import("./pages/CultureStory"));
+const NoriRoute = lazy(() => import("./pages/NoriRoute"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const ItineraryPage = lazy(() => import("./pages/ItineraryPage"));
 const Hospes = lazy(() => import("./pages/Hospes"));
@@ -116,7 +117,7 @@ function JourneyUiCoordinator() {
     hasActiveJourney &&
     !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar" &&
     // Las historias de los QR ocupan toda la pantalla con Nori.
-    !location.pathname.startsWith("/q/");
+    !location.pathname.startsWith("/q/") && !location.pathname.startsWith("/ruta/");
 
   return showGlobalBubble
     ? <ActiveJourneyBubble />
@@ -182,6 +183,11 @@ function App() {
         <Route
           path="/q/:id"
           element={<CultureStory />}
+        />
+
+        <Route
+          path="/ruta/:id"
+          element={<NoriRoute />}
         />
 
         <Route

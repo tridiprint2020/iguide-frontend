@@ -4,6 +4,7 @@ import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
 import { placeCode } from "../engine/memoryPlaceLink";
+import { findNoriRouteForExperience } from "../data/noriRoutes";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
@@ -551,6 +552,16 @@ function Expedition() {
         }}
       >
         <PageHeader contextual />
+
+        {findNoriRouteForExperience(slug) && (
+          <Link to={"/ruta/" + findNoriRouteForExperience(slug)!.id} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, padding: "12px 14px", minHeight: 56, borderRadius: 16, background: "linear-gradient(135deg, #2b3c9a, #141a4a)", color: "#fff", textDecoration: "none", border: "1px solid rgba(255,212,121,.45)" }}>
+            <span aria-hidden="true" style={{ fontSize: 26 }}>⭐</span>
+            <span style={{ display: "grid" }}>
+              <strong>{tx("Ruta de Nori")}</strong>
+              <small style={{ color: "#ffd479" }}>{tx("Historias de las estatuas, con sellos y música")}</small>
+            </span>
+          </Link>
+        )}
 
         {/* BLOQUE PRINCIPAL COMPACTO: lugar + Hospes + acción */}
         <section
