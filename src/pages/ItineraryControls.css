@@ -1,0 +1,7 @@
+.plan-next { margin: 0 0 14px; text-align: center }
+.plan-next p { color: var(--c-text); font-weight: 650; margin:0 0 12px }
+.plan-next a, .plan-group {display:flex; min-height:44px; align-items:center; justify-content:center;
+  color:var(--link,#88f7fa); gap:7px; font-size:max(14px,var(--floor-secondary));
+  text-underline-offset:4px; font-weight:680}
+.plan-next a svg { flex-shrink:0 }
+.plan-group { border: 1px solid var(--line,#33425a);border-radius:14px;text-decoration:none;margin-top:20px }

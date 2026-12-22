@@ -1,10 +1,17 @@
+import { noteTrial } from "../engine/trial.ts";
+import { readDraft } from "../engine/pilotDraft";
+import SeeCollectible from "../components/guardians/SeeCollectible";
+import { figureForMission } from "../engine/arCollection";
+import MissionARButton from "../components/ar/MissionARButton";
+import { placeCode } from "../engine/memoryPlaceLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
-  useState,
+  useState, useEffect,
 } from "react";
 
 import {
+  Link,
   useNavigate,
   useParams,
 } from "react-router-dom";
@@ -39,7 +46,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   loadTrack,
@@ -72,8 +79,8 @@ import type {
 
 import { tx } from "../i18n";
 
-const CYAN = "#39E7FF";
-const MAGENTA = "#FF00FF";
+const CYAN = "var(--link, #39E7FF)";
+const MAGENTA = "var(--day-pink, #FF00FF)";
 
 type InfoItem = {
   label: string;
@@ -149,6 +156,7 @@ function Expedition() {
   const {
     journey,
     startWalking,
+    resumeWalking,
   } = useJourney();
 
   const expedition =
@@ -156,6 +164,10 @@ function Expedition() {
       (experience) =>
         experience.slug === slug
     ) ?? null;
+
+  useEffect(()=>{
+    if(import.meta.env.MODE==="piloto" && expedition)noteTrial("views",expedition.experienceId);
+  },[expedition]);
 
   const [
     shareOpen,
@@ -183,9 +195,9 @@ function Expedition() {
           padding:
             Theme.Space.xl,
           background:
-            "#090A12",
+            "var(--c-background, #090A12)",
           color:
-            "#FFFFFF",
+            "var(--c-text)",
         }}
       >
         <div
@@ -226,39 +238,25 @@ function Expedition() {
       : null;
 
   const currentTrack =
-    isSameExperience
+    isSameExperience && journey.startedAt !== null
       ? {
           experienceId:
             expedition.experienceId,
-          sessionId:
-            persistedTrack
-              ?.sessionId ??
-            String(
-              journey.startedAt ??
-                Date.now()
-            ),
-          startedAt:
-            journey.startedAt ??
-            Date.now(),
-          timeline:
-            journey.timeline,
-          ...(journey.state ===
-          "COMPLETED"
-            ? {
-                completedAt:
-                  persistedTrack
-                    ?.completedAt ??
-                  Date.now(),
-              }
-            : {}),
+          sessionId: persistedTrack?.sessionId ?? String(journey.startedAt),
+          startedAt: journey.startedAt,
+          timeline: journey.timeline,
+          completedAt: persistedTrack?.completedAt,
         }
       : null;
 
+  const localDraft = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1"
+    ? readDraft(expedition.experienceId) : undefined;
+  const previewOnly = import.meta.env.MODE === "piloto" && expedition.type === "expedition" &&
+    expedition.advancePlanning && !isSameExperience ? figureForMission(expedition.experienceId) : undefined;
+
   const isTrackingActive =
     isSameExperience &&
-    journey.state !== "IDLE" &&
-    journey.state !==
-      "COMPLETED";
+    (journey.state === "WALKING" || journey.state === "CAMERA_OPEN" || journey.state === "POINT_SAVED");
 
   const hospesMessage =
     getHospesMessage({
@@ -494,7 +492,16 @@ function Expedition() {
       : []),
   ];
 
-  function handleStart() {
+  function handleAR() {
+    if (!isTrackingActive) {
+      handleStart(true);
+      return;
+    }
+    if (journey.state !== "WALKING") resumeWalking();
+    navigate("/ar");
+  }
+
+  function handleStart(withAR = false) {
   if (!expedition) {
     return;
   }
@@ -515,7 +522,7 @@ function Expedition() {
     );
 
   if (missionStarted) {
-    navigate("/journey");
+    navigate("/journey", withAR ? { state: { startAR: confirmedExpedition.experienceId } } : undefined);
   }
 }
 
@@ -529,9 +536,9 @@ function Expedition() {
         boxSizing:
           "border-box",
         background:
-          "radial-gradient(circle at 85% 5%, rgba(57,231,255,0.07), transparent 25%), radial-gradient(circle at 15% 22%, rgba(255,0,255,0.07), transparent 28%), #090A12",
+          "var(--day-background, radial-gradient(circle at 85% 5%, rgba(57,231,255,0.07), transparent 25%), radial-gradient(circle at 15% 22%, rgba(255,0,255,0.07), transparent 28%), #090A12)",
         color:
-          "#FFFFFF",
+          "var(--c-text)",
       }}
     >
       <main
@@ -555,11 +562,11 @@ function Expedition() {
             borderRadius:
               "20px",
             border:
-              "1px solid rgba(255,0,255,0.16)",
+              "1px solid var(--tinted-line, rgba(255,0,255,0.16))",
             background:
-              "linear-gradient(145deg, rgba(24,18,32,0.96), rgba(8,16,29,0.96))",
+              "var(--day-surface, linear-gradient(145deg, rgba(24,18,32,0.96), rgba(8,16,29,0.96)))",
             boxShadow:
-              "0 14px 38px rgba(0,0,0,0.26)",
+              "var(--day-shadow, 0 14px 38px rgba(0,0,0,0.26))",
           }}
         >
           <div
@@ -580,7 +587,7 @@ function Expedition() {
                 color:
                   MAGENTA,
                 fontSize:
-                  "9px",
+                  "max(9px, var(--floor-micro))",
                 fontWeight:
                   900,
                 letterSpacing:
@@ -602,13 +609,13 @@ function Expedition() {
                   borderRadius:
                     "999px",
                   border:
-                    "1px solid rgba(255,0,255,0.36)",
+                    "1px solid var(--tinted-line, rgba(255,0,255,0.36))",
                   background:
-                    "rgba(255,0,255,0.10)",
+                    "var(--pink-wash, rgba(255,0,255,0.10))",
                   color:
-                    "#FF74FF",
+                    "var(--day-pink, #FF74FF)",
                   fontSize:
-                    "9px",
+                    "max(9px, var(--floor-micro))",
                   fontWeight:
                     850,
                 }}
@@ -618,11 +625,12 @@ function Expedition() {
             )}
           </div>
 
-          <h1
+          <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" : undefined}>
+          <h1 className="guide-title"
             style={{
               margin: 0,
               color:
-                "#FFFFFF",
+                "var(--c-text)",
               fontFamily:
                 Theme.Typography.title,
               fontSize:
@@ -633,16 +641,30 @@ function Expedition() {
           >
             {expedition.title}
           </h1>
+            {previewOnly ? (
+              <SeeCollectible id={previewOnly.id} name={previewOnly.name} place={expedition.title}/>
+            ) : import.meta.env.MODE === "piloto" && expedition.isActive && (
+              <MissionARButton place={expedition.title} start={!isTrackingActive}
+                waiting={journey.state === "WALKING" && !journey.startedAt}
+                onClick={handleAR} />
+            )}
+          </div>
 
+          {import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" && expedition.city === "Huancayo" && expedition.isActive && (
+            <button type="button" className="pilot-shortcut" onClick={() =>
+              navigate("/grupo/?mision=" + encodeURIComponent(placeCode(expedition.experienceId)))}>
+              {tx("Invitar a mi grupo")}
+            </button>
+          )}
           {expedition.description && (
             <p
               style={{
                 margin:
                   "7px 0 10px",
                 color:
-                  "rgba(255,255,255,0.64)",
+                  "var(--day-soft, rgba(255,255,255,0.64))",
                 fontSize:
-                  "12px",
+                  "max(12px, var(--floor-secondary))",
                 lineHeight:
                   1.45,
               }}
@@ -653,14 +675,25 @@ function Expedition() {
 
           <PlaceCoverImage place={expedition} matchPublishedFrame style={{ margin: "12px 0" }} />
 
+          {localDraft && <aside className="pilot-draft-notice">
+            <small>{tx("Borrador de esta PC")} · {localDraft.promotion ? tx("Publicidad de ejemplo") : tx("Vista privada")}</small>
+            {localDraft.address && <p>{localDraft.address}</p>}
+            {localDraft.promotion && <>
+              <strong>{localDraft.promotion.gift}</strong>
+              <p>{localDraft.promotion.condition} · {tx("Sin valor de canje.")}</p>
+            </>}
+            <Link to={"/admin/piloto?lugar="+encodeURIComponent(expedition.experienceId)}>{tx("Editar borrador")} →</Link>
+            <Link to="/admin/piloto">{tx("Sugerencias y quejas")} →</Link>
+          </aside>}
+
           {huarique && (
             <aside
               style={{
                 margin: "9px 0 10px",
                 padding: "10px",
                 borderRadius: "13px",
-                border: "1px solid rgba(255,61,232,0.24)",
-                background: "linear-gradient(145deg, rgba(255,61,232,0.10), rgba(57,231,255,0.06))",
+                border: "1px solid var(--tinted-line, rgba(255,61,232,0.24))",
+                background: "var(--cool-wash, linear-gradient(145deg, rgba(255,61,232,0.10), rgba(57,231,255,0.06)))",
               }}
             >
               <strong
@@ -668,8 +701,8 @@ function Expedition() {
                   display: "flex",
                   alignItems: "center",
                   gap: "5px",
-                  color: "#FF74FF",
-                  fontSize: "10px",
+                  color: "var(--day-pink, #FF74FF)",
+                  fontSize: "max(10px, var(--floor-micro))",
                   letterSpacing: "0.07em",
                   textTransform: "uppercase",
                 }}
@@ -677,17 +710,17 @@ function Expedition() {
                 <Sparkles size={13} />
                 {tx("Huarique verificado")}
               </strong>
-              <p style={{ margin: "6px 0 0", color: "rgba(255,255,255,0.76)", fontSize: "11px", lineHeight: 1.42 }}>
+              <p style={{ margin: "6px 0 0", color: "var(--day-body, rgba(255,255,255,0.76))", fontSize: "max(11px, var(--floor-secondary))", lineHeight: 1.42 }}>
                 <b>{tx("Por qué es un huarique")}:</b>{" "}
                 {huarique.reason}
               </p>
               {huarique.signatureDish && (
-                <p style={{ margin: "5px 0 0", color: CYAN, fontSize: "10px", fontWeight: 750 }}>
+                <p style={{ margin: "5px 0 0", color: CYAN, fontSize: "max(10px, var(--floor-micro))", fontWeight: 750 }}>
                   {tx("Plato recomendado")}: {huarique.signatureDish}
                 </p>
               )}
               {huarique.hospesTip && (
-                <p style={{ margin: "5px 0 0", color: "#FFB8F2", fontSize: "10px", fontWeight: 750 }}>
+                <p style={{ margin: "5px 0 0", color: "var(--day-pink, #FFB8F2)", fontSize: "max(10px, var(--floor-micro))", fontWeight: 750 }}>
                   {tx("Consejo de Hospes")}: {huarique.hospesTip}
                 </p>
               )}
@@ -706,7 +739,7 @@ function Expedition() {
               paddingTop:
                 "9px",
               borderTop:
-                "1px solid rgba(255,255,255,0.06)",
+                "1px solid var(--line, rgba(255,255,255,0.06))",
             }}
           >
             <div
@@ -721,9 +754,9 @@ function Expedition() {
                 borderRadius:
                   "11px",
                 border:
-                  "1px solid rgba(255,0,255,0.26)",
+                  "1px solid var(--tinted-line, rgba(255,0,255,0.26))",
                 background:
-                  "rgba(255,0,255,0.08)",
+                  "var(--pink-wash, rgba(255,0,255,0.08))",
                 color:
                   MAGENTA,
               }}
@@ -742,7 +775,7 @@ function Expedition() {
                   color:
                     MAGENTA,
                   fontSize:
-                    "11px",
+                    "max(11px, var(--floor-secondary))",
                   marginBottom:
                     "3px",
                 }}
@@ -754,9 +787,9 @@ function Expedition() {
                 style={{
                   margin: 0,
                   color:
-                    "rgba(255,255,255,0.74)",
+                    "var(--day-body, rgba(255,255,255,0.74))",
                   fontSize:
-                    "11px",
+                    "max(11px, var(--floor-secondary))",
                   lineHeight:
                     1.4,
                 }}
@@ -774,7 +807,7 @@ function Expedition() {
                     navigate(
                       "/journey"
                     )
-                : handleStart
+                : () => handleStart()
             }
             style={{
               width: "100%",
@@ -786,17 +819,17 @@ function Expedition() {
               borderRadius:
                 "14px",
               background:
-                `linear-gradient(135deg, ${MAGENTA}, #D5009D)`,
+                `var(--day-action, linear-gradient(135deg, ${MAGENTA}, #D5009D))`,
               color:
                 "#FFFFFF",
               fontSize:
-                "13px",
+                "max(13px, var(--floor-secondary))",
               fontWeight:
                 900,
               cursor:
                 "pointer",
               boxShadow:
-                "0 10px 26px rgba(255,0,255,0.22)",
+                "var(--day-shadow, 0 10px 26px rgba(255,0,255,0.22))",
             }}
           >
             {isTrackingActive
@@ -835,11 +868,11 @@ function Expedition() {
             borderRadius:
               "17px",
             border:
-              "1px solid rgba(57,231,255,0.20)",
+              "1px solid var(--cool-line, rgba(57,231,255,0.20))",
             background:
-              "linear-gradient(145deg, rgba(57,231,255,0.085), rgba(13,22,36,0.96))",
+              "var(--cool-wash, linear-gradient(145deg, rgba(57,231,255,0.085), rgba(13,22,36,0.96)))",
             boxShadow:
-              "0 12px 30px rgba(0,0,0,0.22)",
+              "var(--day-shadow, 0 12px 30px rgba(0,0,0,0.22))",
           }}
         >
           <div
@@ -862,7 +895,7 @@ function Expedition() {
               style={{
                 color: CYAN,
                 fontSize:
-                  "10px",
+                  "max(10px, var(--floor-micro))",
                 letterSpacing:
                   "0.10em",
                 textTransform:
@@ -905,9 +938,9 @@ function Expedition() {
                     borderRadius:
                       "11px",
                     border:
-                      "1px solid rgba(255,255,255,0.055)",
+                      "1px solid var(--line, rgba(255,255,255,0.055))",
                     background:
-                      "rgba(255,255,255,0.032)",
+                      "var(--day-inset, rgba(255,255,255,0.032))",
                   }}
                 >
                   <Icon
@@ -922,9 +955,9 @@ function Expedition() {
                         display:
                           "block",
                         color:
-                          "rgba(255,255,255,0.42)",
+                          "var(--day-soft, rgba(255,255,255,0.42))",
                         fontSize:
-                          "7px",
+                          "max(7px, var(--floor-micro))",
                         fontWeight:
                           700,
                         lineHeight:
@@ -943,7 +976,7 @@ function Expedition() {
                         color:
                           CYAN,
                         fontSize:
-                          "9px",
+                          "max(9px, var(--floor-micro))",
                         lineHeight:
                           1.1,
                       }}
@@ -962,9 +995,9 @@ function Expedition() {
                 margin:
                   "8px 1px 0",
                 color:
-                  "rgba(255,255,255,0.62)",
+                  "var(--day-soft, rgba(255,255,255,0.62))",
                 fontSize:
-                  "9px",
+                  "max(9px, var(--floor-micro))",
                 lineHeight:
                   1.35,
               }}
@@ -990,7 +1023,7 @@ function Expedition() {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", color: CYAN, fontSize: "13px" }}
+                  style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", color: CYAN, fontSize: "max(13px, var(--floor-secondary))" }}
                 >
                   {tx("Ver programación en {{platform}}", { platform })}
                 </a>

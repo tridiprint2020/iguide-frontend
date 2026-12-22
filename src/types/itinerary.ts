@@ -110,6 +110,8 @@ export interface ItineraryPlan {
   selectedForecastPeriod: ItineraryWeatherPeriodSnapshot | null;
   stops: ItineraryStop[];
   exclusions: ItineraryExclusion[];
+  /** Tiempos libres de 2 horas o más que no se pudieron llenar con lugares compatibles. */
+  freeTime?: { startMinutes: number; endMinutes: number }[];
 }
 
 export interface ItineraryPlanPreferences {

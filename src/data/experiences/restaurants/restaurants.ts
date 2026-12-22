@@ -291,7 +291,7 @@ estimatedVisitMinutes: 60
 
     slug:"los-girasoles",
 
-    title:"Los Girasoles",
+    title:"Restaurante Campestre Los Girasoles",
 
     type:"restaurant",
 
@@ -299,16 +299,16 @@ estimatedVisitMinutes: 60
 
     image: placeholder,
 
-    address:"Moquegua 135, Huancayo 12004",
+    address:"Calle Real 1820, Huancayo 12000",
 
     description:
-      "Gastronomía del Valle del Mantaro dentro de la ciudad, con pachamanca, carnero al palo y trucha.",
+      "Restaurante campestre con gastronomía del Valle del Mantaro: pachamanca, carnero al palo y trucha. Lo más wanka que puedes vivir en Huancayo.",
 
-    latitude:-12.064901145614282,
+    latitude:-12.093415120278136,
 
-    longitude:-75.21501080463344,
+    longitude:-75.19513518753033,
 
-    link:"https://www.google.com/maps/dir/?api=1&destination=-12.064901145614282,-75.21501080463344",
+    link:"https://www.google.com/maps/dir/?api=1&destination=-12.093415120278136,-75.19513518753033",
 
     certificationRadiusMeters: 20,
 
@@ -326,11 +326,11 @@ estimatedVisitMinutes: 60
 
     priceRange:"mid",
 
-    openingHours:"09:00-20:00",
+    openingHours:"09:00-19:30",
     weeklySchedule:{
       days:[0,1,2,3,4,5,6],
       opensAt:"09:00",
-      closesAt:"20:00"
+      closesAt:"19:30"
     },
     mealSlots:["lunch"],
     averagePricePen:50,
@@ -341,7 +341,8 @@ admissionFee: 0,
 coverImage: placeholder, // O string vacío ""
 gallery: [],
 isActive: true,
-lastUpdated:"2026-09-05",
+lastUpdated:"2026-12-21",
+founderPick: true,
 estimatedVisitMinutes: 90,
 environment:"mixed",
 weatherSensitivity:"low",
@@ -355,9 +356,9 @@ menuHighlights:[
 ],
 huarique:{
   verified:true,
-  reason:"Si no tienes tiempo de ir a Ingenio o Sapallanga por una pachamanca, aquí puedes probar gastronomía del Valle dentro de la ciudad.",
+  reason:"Lo más wanka que puede haber en Huancayo: si no tienes tiempo de ir a Ingenio o Sapallanga por una pachamanca, aquí la pruebas sin salir de la ciudad.",
   signatureDish:"Pachamanca de tres sabores con humitas extra",
-  hospesTip:"Pide humitas extra; las adorarás.",
+  hospesTip:"Pide humitas extra; las adorarás. Este local de Calle Real tiene la mejor decoración y música de la cadena.",
   verifiedAt:"2026-09-05",
   evidenceSource:"Confirmación del Fundador basada en visita personal realizada aproximadamente tres semanas antes del 2026-09-05."
 }

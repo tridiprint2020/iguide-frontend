@@ -1,3 +1,5 @@
+import { applyDraft, readDraft } from "../../engine/pilotDraft";
+import { stickerWorkshops } from "../experiences/crafts/stickerWorkshops";
 import type { Experience } from "../../types/experience";
 
 import { expeditions } from "../experiences/expeditions/expeditions";
@@ -134,7 +136,12 @@ const baseCatalog: Experience[] = [
     ...events,
     ...crafts,
     ...foodRoutes,
+    ...(import.meta.env?.MODE === "piloto" ? stickerWorkshops : []),
 ];
+
+export function originalPlace(id:string) {
+  return baseCatalog.find(place=>place.experienceId===id);
+}
 
 export const catalog: Experience[] =
   baseCatalog
@@ -142,4 +149,10 @@ export const catalog: Experience[] =
       (experience) =>
         experience.isActive !== false
     )
-    .map(localizeExperience);
+    .map(place => {
+      if (import.meta.env?.MODE === "piloto" && import.meta.env?.VITE_PILOT_WEB !== "1") {
+        const draft=readDraft(place.experienceId);
+        if(draft)return localizeExperience(applyDraft(place,draft));
+      }
+      return localizeExperience(place);
+    });

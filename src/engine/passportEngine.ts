@@ -1,6 +1,5 @@
 import { ExperienceEngine } from "./experienceEngine";
 import { loadTrack } from "./trackingEngine";
-import type { UserProfile } from "../types/user/user";
 
 export interface PassportSummary {
   certifiedCount: number;
@@ -17,7 +16,7 @@ export const PassportEngine = {
   /**
    * Genera el resumen oficial del pasaporte sin almacenar copias de datos de negocio.
    */
-  getSummary(_user: UserProfile): PassportSummary {
+  getSummary(): PassportSummary {
     const allExpeditions = ExperienceEngine.getByType("expedition");
     const totalExpeditions = allExpeditions.length;
 

@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import test from "node:test";
+
+register("data:text/javascript," + encodeURIComponent(`
+  export async function resolve(specifier, context, nextResolve) {
+    try {
+      return await nextResolve(specifier, context);
+    } catch (error) {
+      if (error.code === "ERR_MODULE_NOT_FOUND" &&
+          specifier.startsWith(".") && !/\\.(ts|tsx|mjs|js)$/.test(specifier)) {
+        return nextResolve(specifier + ".ts", context);
+      }
+      throw error;
+    }
+  }
+`));
+
+const walk = await import("../src/engine/arWalkGuide.ts");
+
+const bicho = { latitude: -12.068743208762504, longitude: -75.21075289115389 };
+const home = { latitude: -12.0662, longitude: -75.2087 };
+const R = 111320;
+function move(p, bearing, meters) {
+  const b = bearing * Math.PI / 180;
+  return {
+    latitude: p.latitude + meters * Math.cos(b) / R,
+    longitude: p.longitude + meters * Math.sin(b) / (R * Math.cos(p.latitude * Math.PI / 180)),
+  };
+}
+// Caminata recta: una lectura por segundo a 1,3 m/s, brújula sesgada.
+function walkLine(state, from, bearing, seconds, { bias = 0, startMs = 0, accuracy = 5 } = {}) {
+  let p = from;
+  for (let s = 0; s < seconds; s++) {
+    p = move(p, bearing, 1.3);
+    state = walk.addWalkFix(state, { ...p, accuracyMeters: accuracy, atMs: startMs + s * 1000,
+      compassDegrees: (bearing + bias + (s % 3) - 1 + 360) % 360 });
+  }
+  return { state, at: p };
+}
+
+test("una caminata recta fija el rumbo sin usar la brújula", () => {
+  const { state } = walkLine(walk.createWalkState(), home, 240, 12);
+  assert.ok(state.courseDegrees !== null);
+  assert.ok(Math.abs(state.courseDegrees - 240) <= 1.5, "rumbo " + state.courseDegrees);
+});
+
+test("mide el sesgo de la brújula y solo da certeza tras varios tramos coherentes", () => {
+  let state = walk.createWalkState();
+  let at = home;
+  let t = 0;
+  ({ state, at } = walkLine(state, at, 240, 12, { bias: 50, startMs: t }));
+  t += 12000;
+  let c = walk.getCompassCorrection(state);
+  assert.ok(c && !c.confident, "un tramo no basta");
+  for (let i = 0; i < 1; i++) {
+    ({ state, at } = walkLine(state, at, 240, 12, { bias: 50, startMs: t }));
+    t += 12000;
+  }
+  c = walk.getCompassCorrection(state);
+  assert.ok(c.confident, JSON.stringify(c));
+  assert.ok(Math.abs(c.offsetDegrees + 50) <= 3, "corrección " + c.offsetDegrees);
+});
+
+test("tramos incoherentes (brújula que salta) no dan certeza", () => {
+  let state = walk.createWalkState();
+  let at = home, t = 0;
+  for (const bias of [10, 60, -30, 40, -70]) {
+    ({ state, at } = walkLine(state, at, 240, 24, { bias, startMs: t }));
+    t += 24000;
+  }
+  assert.equal(walk.getCompassCorrection(state).confident, false);
+});
+
+test("lecturas GPS malas se ignoran", () => {
+  const { state } = walkLine(walk.createWalkState(), home, 240, 20, { accuracy: 30 });
+  assert.equal(state.courseDegrees, null);
+});
+
+test("dar vueltas en el mismo sitio no produce un rumbo falso", () => {
+  let state = walk.createWalkState();
+  let at = home;
+  for (let i = 0; i < 6; i++) ({ state, at } = walkLine(state, at, i % 2 ? 60 : 240, 6, { startMs: i * 6000 }));
+  assert.equal(state.courseDegrees, null);
+});
+
+test("la flecha se orienta respecto de la caminata", () => {
+  const start = move(bicho, 42, 350);
+  const toward = walkLine(walk.createWalkState(), start, 222, 12);
+  assert.equal(walk.getWalkInstruction(toward.state.courseDegrees, toward.at, bicho).instruction, "straight");
+  const away = walkLine(walk.createWalkState(), start, 42, 12);
+  assert.equal(walk.getWalkInstruction(away.state.courseDegrees, away.at, bicho).instruction, "back");
+  const side = walkLine(walk.createWalkState(), start, 132, 12);
+  assert.equal(walk.getWalkInstruction(side.state.courseDegrees, side.at, bicho).instruction, "right");
+  assert.equal(walk.getWalkInstruction(null, start, bicho).instruction, "orient");
+});
+
+test("el rumbo se ajusta a la calle de la cuadrícula", () => {
+  assert.equal(walk.snapToStreet(154), 150);
+  assert.equal(walk.snapToStreet(236), 240);
+  assert.equal(walk.snapToStreet(195), 195);
+});
+
+test("el faro aparece con certeza a cualquier distancia", () => {
+  const sure = { offsetDegrees: -50, spreadDegrees: 4, segments: 3, confident: true };
+  const unsure = { ...sure, confident: false };
+  assert.equal(walk.getWalkStage(300, sure), "beacon");
+  assert.equal(walk.getWalkStage(50, unsure), "arrow");
+  assert.equal(walk.getWalkStage(50, null), "arrow");
+  assert.equal(walk.getWalkStage(50, sure), "beacon");
+});
+
+test("un tramo raro no impide la certeza", () => {
+  let state = walk.createWalkState();
+  let at = home, t = 0;
+  for (const [bias, seconds] of [[50, 24], [95, 10], [50, 24]]) {
+    ({ state, at } = walkLine(state, at, 240, seconds, { bias, startMs: t }));
+    t += seconds * 1000;
+  }
+  const c = walk.getCompassCorrection(state);
+  assert.ok(c.confident, JSON.stringify(c) + " " + JSON.stringify(state.offsets));
+  assert.ok(Math.abs(c.offsetDegrees + 50) <= 4, JSON.stringify(c));
+});

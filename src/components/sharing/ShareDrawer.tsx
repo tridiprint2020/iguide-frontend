@@ -300,7 +300,7 @@ function ShareDrawer({
                   "uppercase",
               }}
             >
-              I.GUIDE
+              I·GUIDE
             </span>
 
             <h2

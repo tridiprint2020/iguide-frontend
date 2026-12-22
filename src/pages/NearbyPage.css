@@ -36,3 +36,12 @@
 .nearby-details { padding:12px; border:0; background:transparent; color:#67e8f9; }
 
 .nearby-map { height:320px; border:1px solid #35717c; border-radius:20px; overflow:hidden; isolation:isolate; }
+
+[data-skin="claro"] .nearby-page { background: var(--c-background); color: var(--c-text); }
+[data-skin="claro"] .nearby-page :is(h1,h2) { color: var(--c-text); font-weight: 780; line-height: 1.15; }
+[data-skin="claro"] .nearby-page :is(.nearby-details,.nearby-distance, a) { color: var(--link); }
+[data-skin="claro"] .nearby-page summary { color: var(--day-pink); }
+[data-skin="claro"] :is(.nearby-controls,.nearby-controls button,.nearby-place) { background: white; color: var(--c-text); border-color: var(--line); }
+[data-skin="claro"] :is(.nearby-controls button[aria-pressed=true],.nearby-start) { color: white; background: var(--c-primary); }
+[data-skin="claro"] .nearby-photo-placeholder { background: var(--cool-wash); color: var(--link); height: 72px; font-size: 14px; }
+[data-skin="claro"] .nearby-place-body p { font-size: 15px; }

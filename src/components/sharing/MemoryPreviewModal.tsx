@@ -21,7 +21,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 
 
 import type {
@@ -215,7 +215,7 @@ function MemoryPreviewModal({
                   "uppercase",
               }}
             >
-              I.GUIDE
+              I·GUIDE
             </p>
 
             <h2

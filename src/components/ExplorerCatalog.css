@@ -14,3 +14,16 @@
 .explorer-catalog-card p { font-size:13px; line-height:1.5; }
 .explorer-catalog-card span { color:#00dfef; }
 .explorer-catalog :focus-visible { outline:2px solid #00dfef; outline-offset:3px; }
+
+[data-skin="claro"] .explorer-catalog { color: var(--c-text); text-align: left; }
+[data-skin="claro"] .explorer-catalog h1 { font-size: clamp(30px,6vw,42px); line-height: 1.1; font-weight: 800; margin-bottom: 10px; }
+[data-skin="claro"] .explorer-catalog p { color: var(--day-soft); line-height: 1.45; }
+[data-skin="claro"] .explorer-catalog label { font-weight: 650; font-size: 14px; margin-top: 20px; }
+[data-skin="claro"] .explorer-catalog input { width: 100%; min-width: 0; border-color: var(--c-border-medium); background: white; font-size: 16px; color: var(--c-text); font-weight: 400; }
+[data-skin="claro"] .explorer-categories button { background: white; border-color: var(--line); color: var(--c-text); font-size: 14px; font-weight: 600; }
+[data-skin="claro"] .explorer-categories button[aria-pressed=true] { color: white; background: var(--c-primary); border-color: var(--c-primary); }
+[data-skin="claro"] :is(.explorer-map-link, .explorer-catalog-card span) { color: var(--link); font-size: 15px; font-weight: 700; }
+[data-skin="claro"] .explorer-catalog-card { background: white; color: var(--c-text); border-color: var(--line); box-shadow: var(--day-shadow); }
+[data-skin="claro"] .explorer-catalog-card h2 { font-weight: 750; font-size: 20px; }
+[data-skin="claro"] .explorer-catalog-card p { font-size: 15px; margin: 8px 0; }
+[data-skin="claro"] .explorer-catalog-photo { height: 72px; background: var(--cool-wash); color: var(--link); font-size: 14px; }

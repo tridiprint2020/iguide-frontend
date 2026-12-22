@@ -1,6 +1,6 @@
+import { WeatherContext } from "./useWeather";
 import {
-  createContext,
-  useContext,
+  useCallback,
   useEffect,
   useState,
   type ReactNode,
@@ -10,18 +10,6 @@ import { currentWeather as fallbackWeather } from "../data/currentWeather";
 import { fetchCurrentWeather } from "../engine/weatherService";
 
 import type { WeatherStatus } from "../engine/weatherEngine";
-
-type WeatherContextValue = {
-  weather: WeatherStatus;
-  isLoading: boolean;
-  error: string | null;
-  refreshWeather: () => Promise<void>;
-};
-
-const WeatherContext =
-  createContext<WeatherContextValue | undefined>(
-    undefined
-  );
 
 export function WeatherProvider({
   children,
@@ -39,9 +27,7 @@ export function WeatherProvider({
   const [error, setError] =
     useState<string | null>(null);
 
-  async function refreshWeather(): Promise<void> {
-    setIsLoading(true);
-    setError(null);
+  const readWeather = useCallback(async (): Promise<void> => {
 
     try {
       const liveWeather =
@@ -50,7 +36,7 @@ export function WeatherProvider({
       setWeather(liveWeather);
 
       console.info(
-        "🌤️ Clima real I.GUIDE:",
+        "🌤️ Clima real I·GUIDE:",
         liveWeather
       );
     } catch (weatherError) {
@@ -69,10 +55,17 @@ export function WeatherProvider({
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
+
+  const refreshWeather = useCallback(async (): Promise<void> => {
+    setIsLoading(true);
+    setError(null);
+    await readWeather();
+  }, [readWeather]);
 
   useEffect(() => {
-    void refreshWeather();
+    // Cancelar el primer intento si React desmonta inmediatamente el proveedor.
+    const initial = window.setTimeout(() => void readWeather(), 0);
 
     /*
      * Actualiza el clima cada 15 minutos.
@@ -87,11 +80,12 @@ export function WeatherProvider({
       );
 
     return () => {
+      window.clearTimeout(initial);
       window.clearInterval(
         refreshInterval
       );
     };
-  }, []);
+  }, [readWeather, refreshWeather]);
 
   return (
     <WeatherContext.Provider
@@ -105,17 +99,4 @@ export function WeatherProvider({
       {children}
     </WeatherContext.Provider>
   );
-}
-
-export function useWeather() {
-  const context =
-    useContext(WeatherContext);
-
-  if (!context) {
-    throw new Error(
-      "useWeather debe utilizarse dentro de WeatherProvider."
-    );
-  }
-
-  return context;
 }

@@ -19,7 +19,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   catalog,
@@ -55,7 +55,7 @@ function HospesActionCard({
   );
 
   const [
-    launchNotice,
+    startingNotice,
     setLaunchNotice,
   ] = useState<string | null>(
     null
@@ -105,35 +105,16 @@ function HospesActionCard({
    * Esto evita perder la misión si el Provider se remonta durante
    * la navegación antes de que trackingEngine haya creado el track.
    */
+  const started = pendingExperience && journey.experience?.experienceId === pendingExperienceId &&
+    journey.state === "WALKING" && journey.startedAt !== null;
+  const launchNotice = started
+    ? `Misión iniciada en ${pendingExperience.title}. Hospes ya está siguiendo tu recorrido.`
+    : startingNotice;
+
   useEffect(() => {
-    if (
-      !pendingExperienceId ||
-      !pendingExperience
-    ) {
+    if (!started || !pendingExperience) {
       return;
     }
-
-    const sameMission =
-      journey.experience
-        ?.experienceId ===
-      pendingExperienceId;
-
-    const gpsStartReady =
-      journey.state ===
-        "WALKING" &&
-      journey.startedAt !==
-        null;
-
-    if (
-      !sameMission ||
-      !gpsStartReady
-    ) {
-      return;
-    }
-
-    setLaunchNotice(
-      `Misión iniciada: ${pendingExperience.title}. Hospes ya está siguiendo tu recorrido.`
-    );
 
     if (
       navigateTimerRef.current !==
@@ -165,12 +146,8 @@ function HospesActionCard({
       }
     };
   }, [
-    journey.experience
-      ?.experienceId,
-    journey.state,
-    journey.startedAt,
+    started,
     pendingExperience,
-    pendingExperienceId,
     navigate,
   ]);
 

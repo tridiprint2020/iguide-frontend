@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -232,10 +234,17 @@ export default function UserLocationLayer({
     [userLocationLabel]
   );
 
-  function centerOnUser(
+  // Una salida rápida hacia la cámara puede desmontar Leaflet antes del siguiente cuadro.
+  const resizeFrame = useRef<number | null>(null);
+  useLayoutEffect(() => () => {
+    if (resizeFrame.current !== null) window.cancelAnimationFrame(resizeFrame.current);
+    resizeFrame.current = null;
+  }, [map]);
+
+  const centerOnUser = useCallback((
     nextPosition: UserPosition,
     animate: boolean
-  ) {
+  ) => {
     const bounds = L.latLng(
       nextPosition.lat,
       nextPosition.lng
@@ -249,10 +258,12 @@ export default function UserLocationLayer({
       animate,
     });
 
-    window.requestAnimationFrame(
-      () => map.invalidateSize()
-    );
-  }
+    if (resizeFrame.current !== null) window.cancelAnimationFrame(resizeFrame.current);
+    resizeFrame.current = window.requestAnimationFrame(() => {
+      resizeFrame.current = null;
+      if (map.getContainer().isConnected) map.invalidateSize();
+    });
+  }, [map, maxZoom, safeRadiusMeters]);
 
   useEffect(() => {
     installUserLocationStyles();
@@ -311,7 +322,7 @@ export default function UserLocationLayer({
     return () => {
       control.remove();
     };
-  }, [map, maxZoom, safeRadiusMeters, locateTitle, centerLocationLabel]);
+  }, [map, centerOnUser, locateTitle, centerLocationLabel]);
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -454,7 +465,7 @@ export default function UserLocationLayer({
         );
       }
     };
-  }, [map, maxZoom, safeRadiusMeters]);
+  }, [centerOnUser]);
 
   if (!position) {
     return null;

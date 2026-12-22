@@ -1,3 +1,5 @@
+import { noteTrial } from "../engine/trial.ts";
+import { assessMissionArrival, isCurrentArrivalFix, arrivalRadius } from "./missionArrival";
 import { catalog } from "../data/catalog";
 
 import type {
@@ -45,7 +47,7 @@ function isActiveTrackPointer(
   if (
     typeof value !== "object" ||
     value === null ||
-    !("sessionId" in value)
+    !("sessionId" in value) || "timeline" in value
   ) {
     return false;
   }
@@ -71,7 +73,9 @@ function normalizeTrack(
     startedAt:
       track.startedAt || Date.now(),
     timeline: Array.isArray(track.timeline)
-      ? track.timeline
+      ? track.timeline.map((item, index) => item.type === "memory" && !item.id
+        ? { ...item, id: "legacy-memory-" + item.timestamp + "-" + index }
+        : item)
       : [],
   };
 }
@@ -88,8 +92,8 @@ function compactTimeline(
   for (const item of timeline) {
     const normalizedItem: TimelineItem = {
       ...item,
-      lat: roundCoordinate(item.lat),
-      lng: roundCoordinate(item.lng),
+      lat: item.type === "finish" ? item.lat : roundCoordinate(item.lat),
+      lng: item.type === "finish" ? item.lng : roundCoordinate(item.lng),
     };
 
     if (!normalizedItem.note) {
@@ -315,8 +319,10 @@ export function loadTrackSession(
 export function loadAllTrackSessions(
   experienceId: string
 ): ExpeditionTrack[] {
-  const sessionIds =
-    loadSessionIndex(experienceId);
+  // Older installations stored the whole active route before session indexes existed.
+  const active = loadTrack(experienceId);
+  const sessionIds = loadSessionIndex(experienceId);
+  if (active && !sessionIds.includes(active.sessionId)) sessionIds.push(active.sessionId);
 
   return sessionIds
     .map((sessionId) =>
@@ -468,6 +474,7 @@ type:
     note?: string;
     photo?: string;
     audio?: string;
+    arCapture?: boolean;
   }
 ): TimelineItem {
   return {
@@ -633,6 +640,7 @@ export function createStartPoint(experienceId: string, lat: number, lng: number)
 
   track.timeline.push(createTimelineItem(id, "start", lat, lng, now));
   saveTrack(track);
+  if(import.meta.env?.MODE==="piloto")noteTrial("starts",experienceId);
   return track;
 }
 
@@ -647,8 +655,7 @@ point: {
     | "walk"
     | "resume"
     | "memory"
-    | "abort"
-    | "finish";
+    | "abort";
 }): ExpeditionTrack | null {
   const track = loadTrack(experienceId);
   if (!track) return null;
@@ -701,7 +708,7 @@ export function getTimelineRouteSegments(
 
 export function addMemoryToTrack(
   experienceId: string,
-  memory: { lat: number; lng: number; note?: string; photo?: string }
+  memory: Pick<TimelineItem, "lat" | "lng" | "note" | "photo" | "arCapture">
 ): void {
   const track = loadTrack(experienceId);
   if (!track) return;
@@ -716,6 +723,7 @@ export function addMemoryToTrack(
       createTimelineItem(id, "memory", memory.lat, memory.lng, now, {
         note: memory.note,
         photo: memory.photo,
+        arCapture: memory.arCapture,
       }),
     ],
   };
@@ -780,48 +788,50 @@ export function updateMemoryNote(
   return updatedTrack;
 }
 
+export interface MemoryPhotoTarget {
+  sessionId?: string;
+  expectedPhoto?: string;
+  replacesOriginal?: boolean;
+}
+
+export const MEMORY_PHOTO_CHANGED = "iguide:memory-photo-changed";
+
 export function updateMemoryPhoto(
   experienceId: string,
   memoryId: string,
-  photo?: string
+  photo?: string,
+  target?: MemoryPhotoTarget
 ): ExpeditionTrack | null {
-  const track = loadTrack(experienceId);
+  const sessionId = target?.sessionId ?? loadTrack(experienceId)?.sessionId;
+  if (!sessionId) return null;
 
-  if (!track) {
-    return null;
-  }
+  trackCache.delete(getCacheKey(experienceId, sessionId));
+  const track = loadTrackSession(experienceId, sessionId);
+  const memory = track?.timeline.find(item => item.id === memoryId && item.type === "memory");
+  if (!track || !memory || (target && memory.photo !== target.expectedPhoto)) return null;
 
-  const memoryIndex = track.timeline.findIndex(
-    (item) =>
-      item.id === memoryId &&
-      item.type === "memory"
-  );
-
-  if (memoryIndex < 0) {
-    return null;
-  }
-
-  const updatedMemory: TimelineItem = {
-    ...track.timeline[memoryIndex],
-  };
-
-  if (photo) {
-    updatedMemory.photo = photo;
-  } else {
-    delete updatedMemory.photo;
-  }
-
-  const updatedTrack: ExpeditionTrack = {
+  const updatedMemory = { ...memory, photo };
+  if (!photo || target?.replacesOriginal || (!target && photo !== memory.photo)) delete updatedMemory.arCapture;
+  const updatedTrack = {
     ...track,
-    timeline: track.timeline.map((item, index) =>
-      index === memoryIndex ? updatedMemory : item
-    ),
+    timeline: track.timeline.map(item => item === memory ? updatedMemory : item),
   };
-
-  saveTrack(updatedTrack);
-
+  // Editing the archive must never make an old session the current walk.
+  localStorage.setItem(getSessionTrackKey(experienceId, sessionId), JSON.stringify(updatedTrack));
+  cacheTrack(updatedTrack);
+  window.dispatchEvent(new CustomEvent(MEMORY_PHOTO_CHANGED, { detail: updatedTrack }));
   return updatedTrack;
 }
+
+export function isTrackPhotoInUse(photo: string): boolean {
+  const value = JSON.stringify(photo);
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index);
+    if (key?.startsWith("iguide_track_") && localStorage.getItem(key)?.includes(value)) return true;
+  }
+  return false;
+}
+
 /**
  * Registra el punto donde el usuario decidió abandonar
  * una expedición sin certificarla como completada.
@@ -864,38 +874,6 @@ export function addAbortPoint(
 }
 
 
-export function addFinishPoint(
-  experienceId: string,
-  lat: number,
-  lng: number
-): ExpeditionTrack | null {
-  const track = loadTrack(experienceId);
-
-  if (!track) {
-    return null;
-  }
-
-  const alreadyHasFinish = track.timeline.some(
-    (item) => item.type === "finish"
-  );
-
-  if (!alreadyHasFinish) {
-    track.timeline.push(
-      createTimelineItem(
-        crypto.randomUUID(),
-        "finish",
-        lat,
-        lng,
-        Date.now()
-      )
-    );
-
-    saveTrack(track);
-  }
-
-  return track;
-}
-
 /**
  * Marca oficialmente el recorrido como completado.
  * Solo debe llamarse después de canCompleteJourney().
@@ -909,8 +887,11 @@ export function completeTrack(
     return null;
   }
 
+  if (track.completedAt) return track;
+  if (!canCompleteJourney(experienceId).success) return null;
   track.completedAt = Date.now();
   saveTrack(track);
+  if(import.meta.env?.MODE==="piloto")noteTrial("arrivals",experienceId);
 
   return track;
 }
@@ -918,46 +899,19 @@ export function completeTrack(
 // =======================================================================
 // 🤖 4. MOTOR DE VALIDACIÓN DE REGLAS DE NEGOCIO SANEADO
 // =======================================================================
-function isInsideCertificationArea(
-  currentLat: number,
-  currentLng: number,
-  targetLat: number,
-  targetLng: number,
-  radiusMeters: number
-): boolean {
-
-  const distanceKm = calculateHaversineDistance(
-    currentLat,
-    currentLng,
-    targetLat,
-    targetLng
-  );
-
-  return distanceKm * 1000 <= radiusMeters;
+function arrivalFailure(reason: "gps" | "distance", radius: number): CompletionResult {
+  return {
+    success: false, reason,
+    message: reason === "distance"
+      ? tx("El GPS todavía te ubica fuera del área de {{radius}} m del destino.", { radius })
+      : tx("El GPS aún no confirma que estés dentro de los {{radius}} m. Acércate al punto o espera una lectura más precisa.", { radius }),
+  };
 }
 
-/**
- * Respaldo de campo para catálogos cuyo pin comercial aún
- * necesita calibración. Solo se ejecuta por una acción
- * explícita del usuario y nunca amplía la llegada automática.
- */
 export function certifyArrivalAtPosition(
   experienceId: string,
-  currentLat: number,
-  currentLng: number
+  position: Pick<GeolocationPosition, "coords" | "timestamp">
 ): CompletionResult {
-  const track =
-    loadTrack(experienceId);
-
-  if (!track) {
-    return {
-      success: false,
-      reason: "timeline",
-      message:
-        tx("No se encontró una misión activa en este dispositivo."),
-    };
-  }
-
   const experience =
     catalog.find(
       (item) =>
@@ -974,43 +928,27 @@ export function certifyArrivalAtPosition(
     };
   }
 
-  const targetLatitude =
-    experience.arrivalLatitude ??
-    experience.latitude;
+  if (!isCurrentArrivalFix(position.timestamp)) return arrivalFailure("gps", arrivalRadius(experience));
+  const result = assessMissionArrival(experience, position.coords, position.coords.accuracy);
+  if (result !== "inside") return arrivalFailure(result, arrivalRadius(experience));
 
-  const targetLongitude =
-    experience.arrivalLongitude ??
-    experience.longitude;
-
-  const confirmationRadiusMeters =
-    experience
-      .manualCertificationRadiusMeters ??
-    experience
-      .certificationRadiusMeters ??
-    25;
-
-  if (
-    !isInsideCertificationArea(
-      currentLat,
-      currentLng,
-      targetLatitude,
-      targetLongitude,
-      confirmationRadiusMeters
-    )
-  ) {
-    return {
-      success: false,
-      reason: "distance",
-      message:
-        tx("El GPS todavía te ubica fuera del área de {{radius}} m del destino.", { radius: confirmationRadiusMeters }),
-    };
+  const track = loadTrack(experienceId);
+  if (!track || track.completedAt) {
+    return { success: false, reason: "timeline", message: tx("No se encontró una misión activa en este dispositivo.") };
   }
+  if (position.timestamp < track.startedAt) return arrivalFailure("gps", arrivalRadius(experience));
 
-  addFinishPoint(
-    experienceId,
-    currentLat,
-    currentLng
-  );
+  // Una misión reanudada puede tener una llegada antigua sin precisión registrada.
+  const previous = [...track.timeline].reverse().find(item => item.type === "finish");
+  const finish: TimelineItem = {
+    id: previous?.id ?? crypto.randomUUID(), type: "finish",
+    lat: position.coords.latitude, lng: position.coords.longitude,
+    timestamp: position.timestamp, accuracyMeters: position.coords.accuracy,
+  };
+  const timeline = previous
+    ? track.timeline.map(item => item === previous ? finish : item)
+    : [...track.timeline, finish];
+  saveTrack({ ...track, timeline });
 
   return {
     success: true,
@@ -1067,45 +1005,9 @@ export function canCompleteJourney(
     };
   }
 
-  const configuredRadiusMeters =
-    experience
-      .certificationRadiusMeters ??
-    25;
-
-  const targetLatitude =
-    experience.arrivalLatitude ??
-    experience.latitude;
-
-  const targetLongitude =
-    experience.arrivalLongitude ??
-    experience.longitude;
-
-  /*
-   * La llegada manual solo amplía el radio cuando el
-   * catálogo lo declara expresamente. Así dos locales
-   * cercanos nunca comparten una tolerancia genérica.
-   */
-  const certificationRadiusMeters =
-    experience
-      .manualCertificationRadiusMeters ??
-    configuredRadiusMeters;
-
-  const inside =
-    isInsideCertificationArea(
-      finish.lat,
-      finish.lng,
-      targetLatitude,
-      targetLongitude,
-      certificationRadiusMeters
-    );
-
-  if (!inside) {
-    return {
-      success: false,
-      reason: "distance",
-      message:
-        tx("La llegada quedó fuera del área de certificación de {{radius}} metros.", { radius: certificationRadiusMeters }),
-    };
+  if (!track.completedAt) {
+    const result = assessMissionArrival(experience, { latitude: finish.lat, longitude: finish.lng }, finish.accuracyMeters);
+    if (result !== "inside") return arrivalFailure(result, arrivalRadius(experience));
   }
 
   /*

@@ -58,7 +58,7 @@ function ExperienceMapCard({
   onPrimaryAction,
   onViewDetails,
 }: Props) {
-  const { src: imageSource = "", alt: photoAlt, onError } = usePlaceCoverImage(experience, experience.coverImage);
+  const { src: imageSource = "", alt: photoAlt, onError } = usePlaceCoverImage(experience);
 
   const isBrandImage =
     /logo|placeholder/i.test(
@@ -120,7 +120,7 @@ function ExperienceMapCard({
               "linear-gradient(145deg, #FFFFFF, #F3FBFC)",
           }}
         >
-          <img
+          {imageSource ? <img
             src={imageSource}
             alt={photoAlt || tx("Imagen de {{title}}", { title: experience.title })}
             loading="lazy"
@@ -138,7 +138,7 @@ function ExperienceMapCard({
                   ? "7px"
                   : 0,
             }}
-          />
+          /> : <MapPin aria-hidden size={26} color="#0A6E7C" />}
         </div>
 
         <div
@@ -150,8 +150,8 @@ function ExperienceMapCard({
           <p
             style={{
               margin: "0 0 4px",
-              color: "#009FB1",
-              fontSize: "9px",
+              color: "var(--link, #009FB1)",
+              fontSize: "max(9px, var(--floor-micro))",
               fontWeight: 900,
               textTransform: "uppercase",
               letterSpacing: "0.09em",
@@ -178,7 +178,7 @@ function ExperienceMapCard({
             style={{
               margin: "4px 0 0",
               color: "#8A2BE2",
-              fontSize: "9px",
+              fontSize: "max(9px, var(--floor-micro))",
               fontWeight: 800,
               letterSpacing: "0.06em",
             }}
@@ -198,7 +198,7 @@ function ExperienceMapCard({
               gap: "4px 8px",
               marginTop: "6px",
               color: "#626372",
-              fontSize: "9px",
+              fontSize: "max(9px, var(--floor-micro))",
               fontWeight: 700,
             }}
           >
@@ -273,7 +273,7 @@ function ExperienceMapCard({
               alignItems: "center",
               gap: "4px",
               color: "#C00082",
-              fontSize: "9px",
+              fontSize: "max(9px, var(--floor-micro))",
               letterSpacing: "0.05em",
               textTransform: "uppercase",
             }}
@@ -281,16 +281,16 @@ function ExperienceMapCard({
             <Sparkles size={11} />
             {tx("Huarique verificado")}
           </strong>
-          <p style={{ margin: "4px 0 0", color: "rgba(19,19,26,0.72)", fontSize: "9.5px", lineHeight: 1.38 }}>
+          <p style={{ margin: "4px 0 0", color: "rgba(19,19,26,0.72)", fontSize: "max(9.5px, var(--floor-micro))", lineHeight: 1.38 }}>
             {huarique.reason}
           </p>
           {huarique.signatureDish && (
-            <small style={{ display: "block", marginTop: "4px", color: "#007F90", fontSize: "8.5px", fontWeight: 800 }}>
+            <small style={{ display: "block", marginTop: "4px", color: "var(--link, #007F90)", fontSize: "max(8.5px, var(--floor-micro))", fontWeight: 800 }}>
               {tx("Plato recomendado")}: {huarique.signatureDish}
             </small>
           )}
           {huarique.hospesTip && (
-            <small style={{ display: "block", marginTop: "4px", color: "#A20071", fontSize: "8.5px", fontWeight: 800 }}>
+            <small style={{ display: "block", marginTop: "4px", color: "#A20071", fontSize: "max(8.5px, var(--floor-micro))", fontWeight: 800 }}>
               {tx("Consejo de Hospes")}: {huarique.hospesTip}
             </small>
           )}
@@ -305,7 +305,7 @@ function ExperienceMapCard({
           overflow: "hidden",
           margin: "11px 0 9px",
           color: "rgba(19,19,26,0.70)",
-          fontSize: "10.5px",
+          fontSize: "max(10.5px, var(--floor-micro))",
           lineHeight: 1.42,
         }}
       >
@@ -336,8 +336,8 @@ function ExperienceMapCard({
                 borderRadius: "999px",
                 background:
                   "rgba(0,230,255,0.08)",
-                color: "#007F90",
-                fontSize: "9px",
+                color: "var(--link, #007F90)",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 800,
               }}
             >
@@ -355,7 +355,7 @@ function ExperienceMapCard({
                 borderRadius: "999px",
                 background: "#F4F4F8",
                 color: "#676878",
-                fontSize: "9px",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 800,
               }}
             >
@@ -372,7 +372,7 @@ function ExperienceMapCard({
                 borderRadius: "999px",
                 background: "rgba(255,61,232,0.08)",
                 color: "#A20071",
-                fontSize: "9px",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 800,
               }}
             >
@@ -391,7 +391,7 @@ function ExperienceMapCard({
                 borderRadius: "999px",
                 background: "rgba(255,61,232,0.08)",
                 color: "#A20071",
-                fontSize: "9px",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 800,
               }}
             >
@@ -411,7 +411,7 @@ function ExperienceMapCard({
                 background:
                   "rgba(255,61,232,0.09)",
                 color: "#C00082",
-                fontSize: "9px",
+                fontSize: "max(9px, var(--floor-micro))",
                 fontWeight: 850,
               }}
             >
@@ -431,8 +431,8 @@ function ExperienceMapCard({
           borderRadius: "12px",
           background:
             isCurrentMission
-              ? "linear-gradient(145deg, #00D8EE, #009FB1)"
-              : "linear-gradient(145deg, #FF3DE8, #D4008D)",
+              ? "var(--link, linear-gradient(145deg, #00D8EE, #009FB1))"
+              : "var(--day-action, linear-gradient(145deg, #FF3DE8, #D4008D))",
           color: "#FFFFFF",
           boxShadow:
             isCurrentMission
@@ -459,8 +459,8 @@ function ExperienceMapCard({
             borderRadius: "11px",
             background:
               "rgba(0,230,255,0.06)",
-            color: "#007F90",
-            fontSize: "11px",
+            color: "var(--link, #007F90)",
+            fontSize: "max(11px, var(--floor-micro))",
             fontWeight: 800,
             cursor: "pointer",
           }}

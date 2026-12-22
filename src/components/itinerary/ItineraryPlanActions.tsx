@@ -23,11 +23,11 @@ const ACTION_STYLE = {
   padding: "8px 10px",
   borderRadius: "12px",
   border:
-    "1px solid rgba(57,231,255,0.18)",
+    "1px solid var(--cool-line, rgba(57,231,255,0.18))",
   background:
-    "rgba(57,231,255,0.07)",
-  color: "#FFFFFF",
-  fontSize: "10px",
+    "var(--cool-wash, rgba(57,231,255,0.07))",
+  color: "var(--c-text)",
+  fontSize: "max(10px, var(--floor-micro))",
   fontWeight: 800,
 } as const;
 
@@ -137,17 +137,17 @@ export function ItineraryPlanActions({
             borderRadius: "11px",
             border:
               saveFeedback.status === "saved"
-                ? "1px solid rgba(57,231,255,0.2)"
-                : "1px solid rgba(255,101,220,0.24)",
+                ? "1px solid var(--cool-line, rgba(57,231,255,0.2))"
+                : "1px solid var(--tinted-line, rgba(255,101,220,0.24))",
             background:
               saveFeedback.status === "saved"
-                ? "rgba(57,231,255,0.08)"
-                : "rgba(255,0,200,0.08)",
+                ? "var(--cool-wash, rgba(57,231,255,0.08))"
+                : "var(--pink-wash, rgba(255,0,200,0.08))",
             color:
               saveFeedback.status === "saved"
-                ? "#9AF4FF"
-                : "#FFB4EB",
-            fontSize: "10px",
+                ? "var(--link, #9AF4FF)"
+                : "var(--day-pink, #FFB4EB)",
+            fontSize: "max(10px, var(--floor-micro))",
             fontWeight: 750,
             lineHeight: 1.4,
             textAlign: "center",

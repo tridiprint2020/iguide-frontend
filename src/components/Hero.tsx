@@ -1,3 +1,6 @@
+import FirstSteps from "./pilot/FirstSteps";
+import SkinToggle from "./SkinToggle";
+import { fs } from "../styles/typeScale";
 import WeatherCard from "./WeatherCard";
 import HomeWeeklyWeatherDialog from "./home/HomeWeeklyWeatherDialog";
 
@@ -36,47 +39,15 @@ function Hero({
     tx("Explorador");
 
   return (
-    <section
-      style={{
-        display: "grid",
-
-        gridTemplateColumns:
-          "minmax(0, 1fr) auto",
-
-        gap: "10px",
-
-        alignItems:
-          "flex-start",
-
-        width: "100%",
-        minWidth: 0,
-
-        paddingTop: "60px",
-
-        boxSizing:
-          "border-box",
-          paddingLeft: "52px",
-      }}
-    >
-      <div
-        style={{
-          minWidth: 0,
-
-          display: "flex",
-
-          flexDirection:
-            "column",
-
-          gap: "10px",
-        }}
-      >
+    <section className="guide-welcome">
+      <SkinToggle />
+      <div className="welcome-copy">
         <div>
-          <p
+          <p className="welcome-greeting"
             style={{
-              margin:
-                "0 0 5px",
+              margin: "0 0 5px",
 
-              fontSize: "13px",
+              fontSize: fs(13, "secondary"),
 
               color:
                 Theme.Colors
@@ -91,46 +62,16 @@ function Hero({
             })} 👋
           </p>
 
-          <h1
-            style={{
-              margin:
-                "0 0 10px",
-
-              lineHeight: 1.05,
-
-              fontFamily:
-                Theme.Typography
-                  .title,
-
-              fontWeight: 300,
-
-              fontSize:
-                "clamp(1.65rem, 5vw, 2.6rem)",
-
-              textAlign:
-                "left",
-
-              color:
-                Theme.Colors.text,
-            }}
-          >
+          <h1>
             {tx("Bienvenido a")}
             <br />
 
-            <span
-              style={{
-                color:
-                  Theme.Colors
-                    .primary,
-
-                fontWeight: 800,
-              }}
-            >
+            <span>
               {weather.city}
             </span>
           </h1>
 
-          <p
+          <p className="welcome-tagline"
             style={{
               margin: 0,
 
@@ -140,13 +81,11 @@ function Hero({
                 Theme.Colors
                   .textSoft,
 
-              whiteSpace:
-                "pre-line",
 
               textAlign:
                 "left",
 
-              fontSize: "12px",
+              fontSize: fs(12, "body"),
             }}
           >
             {
@@ -154,10 +93,11 @@ function Hero({
             }
           </p>
         </div>
+        {import.meta.env.MODE==="piloto"&&<FirstSteps/>}
       </div>
 
       {isWeatherLoading ? (
-        <div
+        <div className="weather-pending"
           style={{
             minWidth: "82px",
 
@@ -165,7 +105,7 @@ function Hero({
               Theme.Colors
                 .textSoft,
 
-            fontSize: "10px",
+            fontSize: fs(10, "micro"),
 
             textAlign:
               "right",

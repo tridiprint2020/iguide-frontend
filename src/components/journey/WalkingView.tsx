@@ -1,3 +1,6 @@
+import FeedbackButton from "../pilot/FeedbackButton";
+import MissionARButton from "../ar/MissionARButton";
+import { Navigate, useLocation } from "react-router-dom";
 import {
   useMemo,
   useState,
@@ -9,7 +12,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 
 import {
   getJourneyStats,
@@ -99,6 +102,7 @@ function formatDistance(
 }
 
 export function WalkingView() {
+  const location = useLocation();
   const navigate =
     useNavigate();
 
@@ -198,12 +202,7 @@ export function WalkingView() {
           )
         );
 
-  const manualArrivalRadius =
-    journey.experience
-      ?.manualCertificationRadiusMeters ??
-    journey.experience
-      ?.certificationRadiusMeters ??
-    25;
+  const manualArrivalRadius = journey.experience?.certificationRadiusMeters ?? 20;
 
   const canConfirmArrival =
     journey.startedAt !== null &&
@@ -297,6 +296,12 @@ export function WalkingView() {
     );
   }
 
+  // Solo la ficha que inició esta misma misión puede abrir el visor tras el primer GPS.
+  if (import.meta.env.MODE === "piloto" && journey.state === "WALKING" && journey.startedAt &&
+      location.state?.startAR === journey.experience?.experienceId && journey.experience) {
+    return <Navigate to="/ar" replace state={{ fromMission: true }} />;
+  }
+
   function handleAbandon() {
     const confirmed =
       window.confirm(
@@ -369,7 +374,7 @@ export function WalkingView() {
     }
   }
 
-  function WalkingUI() {
+  function renderWalkingUI() {
     return (
       <div
         style={{
@@ -414,6 +419,7 @@ export function WalkingView() {
           >
             ← {tx("Inicio")}
           </button>
+          {import.meta.env.MODE==="piloto" && <FeedbackButton place={journey.experience?.experienceId}/>}
 
           <span
             style={{
@@ -476,6 +482,7 @@ export function WalkingView() {
               {tx("Explorando")}
             </p>
 
+            <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" : undefined}>
             <h1
               style={{
                 margin: "7px 0 0",
@@ -489,6 +496,10 @@ export function WalkingView() {
                 ?.title ??
                 tx("Destino")}
             </h1>
+              {import.meta.env.MODE === "piloto" && journey.experience &&
+                <MissionARButton place={journey.experience.title} waiting={!journey.startedAt}
+                  onClick={() => navigate("/ar")} />}
+            </div>
 
             <p
               style={{
@@ -610,7 +621,7 @@ export function WalkingView() {
                   lineHeight: 1.4,
                 }}
               >
-                {tx("Si el pin comercial está desplazado, confirma tu llegada con la ubicación GPS actual.")}
+                {tx("Si ya llegaste, puedes solicitar otra lectura de tu GPS.")}
               </span>
 
               <button
@@ -743,7 +754,7 @@ export function WalkingView() {
 
   switch (journey.screen) {
     case "walking":
-      return <WalkingUI />;
+      return renderWalkingUI();
 
     case "camera":
       return <CameraView />;

@@ -123,7 +123,7 @@ test("los textos públicos de Huariques v1 existen en inglés", () => {
   const requiredKeys = [
     "Huariques",
     "Descubrir huariques",
-    "Sabores locales con historia, verificados por I.GUIDE",
+    "Sabores locales con historia, verificados por I·GUIDE",
     "Huariques de Huancayo",
     "Lugares locales con historia y evidencia, sin dejar de ser restaurantes, cafés o bares.",
     "Huarique verificado",

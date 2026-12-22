@@ -14,6 +14,8 @@ type ToneOptions = {
   volume?: number;
   type?: OscillatorType;
   endFrequency?: number;
+  /** -1 izquierda … 1 derecha (se oye con audífonos). */
+  pan?: number;
 };
 
 class SensoryFeedbackEngine {
@@ -219,6 +221,16 @@ class SensoryFeedbackEngine {
     this.vibrate([24]);
   }
 
+  /** «La ciudad te habla»: dos notas suaves, del lado donde está el lugar. */
+  placeNearby(pan = 0): void {
+    this.play((context) => {
+      const start = context.currentTime + 0.02;
+      this.tone(context, { frequency: 880, startsAt: start, duration: 0.12, volume: 0.07, type: "sine", pan });
+      this.tone(context, { frequency: 1174.66, startsAt: start + 0.11, duration: 0.18, volume: 0.06, type: "sine", pan });
+    });
+    this.vibrate([18]);
+  }
+
   arrival(): void {
     this.play((context) => {
       const start =
@@ -356,7 +368,14 @@ class SensoryFeedbackEngine {
     );
 
     oscillator.connect(gain);
-    gain.connect(context.destination);
+    if (options.pan !== undefined && typeof context.createStereoPanner === "function") {
+      const panner = context.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, options.pan));
+      gain.connect(panner);
+      panner.connect(context.destination);
+    } else {
+      gain.connect(context.destination);
+    }
     oscillator.start(options.startsAt);
     oscillator.stop(end + 0.02);
   }

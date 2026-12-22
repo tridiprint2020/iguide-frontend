@@ -1,7 +1,10 @@
+import { useId, useState } from "react";
+import { fs } from "../../styles/typeScale";
 import {
   ArrowRight,
   TrendingUp,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import type {
   HospesMessage,
@@ -29,6 +32,7 @@ type Props = {
   message: HospesMessage;
 
   onAction?: () => void;
+  showHelp?: boolean;
 
   progress?: ProgressData;
 
@@ -51,6 +55,7 @@ function clamp(
 export default function HospesBanner({
   message,
   onAction,
+  showHelp = false,
   progress,
   onProgressClick,
   noriState = "idle",
@@ -58,6 +63,12 @@ export default function HospesBanner({
   const canShowAction =
     Boolean(message.action) &&
     Boolean(onAction);
+
+  const copyId = useId();
+  const [expanded, setExpanded] = useState(false);
+  // Nunca se recortan avisos, advertencias ni instrucciones de una misión.
+  const collapsible = showHelp && canShowAction && message.tone === "brand"
+    && message.action?.type === "start-journey" && message.message.length > 145;
 
   const progressValue =
     progress
@@ -69,7 +80,7 @@ export default function HospesBanner({
       : 0;
 
   return (
-    <section
+    <section className="hospes-banner"
       style={{
         position: "relative",
 
@@ -84,30 +95,11 @@ export default function HospesBanner({
         borderRadius: "22px",
 
         border:
-          "1px solid rgba(255,61,232,0.22)",
+          "var(--card-border)",
 
-        background: `
-          radial-gradient(
-            circle at 10% 12%,
-            rgba(255,61,232,0.17),
-            transparent 32%
-          ),
-          radial-gradient(
-            circle at 92% 88%,
-            rgba(0,230,255,0.09),
-            transparent 35%
-          ),
-          linear-gradient(
-            145deg,
-            rgba(24,25,47,0.98),
-            rgba(9,10,21,0.99)
-          )
-        `,
+        background: "var(--card-bg)",
 
-        boxShadow: `
-          0 18px 42px rgba(0,0,0,0.34),
-          0 0 26px rgba(255,61,232,0.08)
-        `,
+        boxShadow: "var(--card-shadow)",
       }}
     >
       {/* Brillo superior decorativo */}
@@ -125,7 +117,7 @@ export default function HospesBanner({
           borderRadius: "50%",
 
           background:
-            "rgba(255,61,232,0.15)",
+            "var(--day-glow, rgba(255,61,232,0.15))",
 
           filter: "blur(34px)",
 
@@ -134,17 +126,14 @@ export default function HospesBanner({
       />
 
       {/* MENSAJE PRINCIPAL */}
-      <div
+      <div className="hospes-message-grid"
         style={{
           position: "relative",
           zIndex: 2,
 
           display: "grid",
 
-          gridTemplateColumns:
-            "54px minmax(0, 1fr)",
 
-          gap: "13px",
 
           alignItems: "start",
         }}
@@ -164,7 +153,7 @@ export default function HospesBanner({
           <NoriCompass
             state={noriState}
             size={54}
-            label={tx("Hospes · brújula de I.GUIDE")}
+            label={tx("Hospes · brújula de I·GUIDE")}
           />
         </div>
 
@@ -173,13 +162,17 @@ export default function HospesBanner({
             minWidth: 0,
           }}
         >
-          <div
+          <div className="hospes-heading"
             style={{
               marginBottom: "7px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "6px",
 
-              color: "#FF3DE8",
+              color: "var(--card-title)",
 
-              fontSize: "13px",
+              fontSize: fs(13, "secondary"),
               fontWeight: 850,
               lineHeight: 1.25,
 
@@ -187,19 +180,42 @@ export default function HospesBanner({
 
               overflowWrap: "anywhere",
 
-              textShadow:
-                "0 0 12px rgba(255,61,232,0.32)",
+              textShadow: "var(--day-glow, 0 0 12px rgba(255,61,232,0.32))",
             }}
           >
-            {message.title}
+            <span>{message.title}</span>
+            {showHelp && (
+              <Link
+                to="/hospes"
+                aria-label={tx("Ayuda de Hospes")}
+                title={tx("Ayuda de Hospes")}
+                style={{
+                  flex: "0 0 44px",
+                  height: "44px",
+                  display: "grid",
+                  placeItems: "center",
+                  color: "var(--link, #70EBFF)",
+                  borderRadius: "50%",
+                  background: "rgba(0,230,255,0.09)",
+                  boxShadow: "inset 0 0 0 1px var(--cool-line, rgba(0,230,255,0.35))",
+                  fontSize: "21px",
+                  textDecoration: "none",
+                }}
+              >
+                <span aria-hidden="true">?</span>
+              </Link>
+            )}
           </div>
 
           <div
+            id={copyId}
+            className="hospes-copy"
+            data-folded={collapsible && !expanded}
             style={{
               color:
-                "rgba(255,255,255,0.88)",
+                "var(--card-text)",
 
-              fontSize: "12px",
+              fontSize: fs(12, "body"),
               lineHeight: 1.5,
 
               overflowWrap: "anywhere",
@@ -207,6 +223,14 @@ export default function HospesBanner({
           >
             {message.message}
           </div>
+
+          {collapsible && (
+            <button type="button" className="hospes-expand"
+              aria-controls={copyId} aria-expanded={expanded}
+              onClick={() => setExpanded(previous => !previous)}>
+              {expanded ? tx("Ver menos") : tx("Leer más")}
+            </button>
+          )}
 
           {canShowAction &&
             message.action && (
@@ -232,14 +256,14 @@ export default function HospesBanner({
                   borderRadius: "13px",
 
                   background:
-                    "linear-gradient(145deg, #FF3DE8, #D4008D)",
+                    "var(--brand-grad)",
 
                   color: "#FFFFFF",
 
                   boxShadow:
-                    "0 9px 24px rgba(255,61,232,0.27)",
+                    "var(--day-shadow, 0 9px 24px rgba(255,61,232,0.27))",
 
-                  fontSize: "12px",
+                  fontSize: fs(12, "secondary"),
                   fontWeight: 850,
 
                   cursor: "pointer",
@@ -262,6 +286,7 @@ export default function HospesBanner({
           type="button"
           onClick={onProgressClick}
           disabled={!onProgressClick}
+          className="hospes-progress"
           aria-label={tx("Abrir mi progreso")}
           style={{
             position: "relative",
@@ -277,12 +302,12 @@ export default function HospesBanner({
             borderRadius: "15px",
 
             border:
-              "1px solid rgba(0,230,255,0.14)",
+              "var(--card-panel-border)",
 
             background:
-              "rgba(255,255,255,0.035)",
+              "var(--card-panel-bg)",
 
-            color: "#FFFFFF",
+            color: "var(--card-text-strong)",
 
             textAlign: "left",
 
@@ -304,6 +329,7 @@ export default function HospesBanner({
 
               gap: "10px",
 
+              flexWrap: "wrap",
               marginBottom: "8px",
             }}
           >
@@ -319,19 +345,18 @@ export default function HospesBanner({
               <TrendingUp
                 size={15}
                 strokeWidth={2.1}
-                color="#00E6FF"
+                color="var(--card-accent)"
                 style={{
-                  filter:
-                    "drop-shadow(0 0 6px rgba(0,230,255,0.66))",
+                  filter: "var(--day-glow, drop-shadow(0 0 6px rgba(0,230,255,0.66)))",
                 }}
               />
 
               <span
                 style={{
                   color:
-                    "rgba(255,255,255,0.76)",
+                    "var(--card-text-mid)",
 
-                  fontSize: "10px",
+                  fontSize: fs(10, "micro"),
                   fontWeight: 750,
 
                   letterSpacing: "0.05em",
@@ -344,12 +369,11 @@ export default function HospesBanner({
 
             <strong
               style={{
-                color: "#00E6FF",
+                color: "var(--card-accent)",
 
-                fontSize: "11px",
+                fontSize: fs(11, "micro"),
 
-                textShadow:
-                  "0 0 8px rgba(0,230,255,0.38)",
+                textShadow: "var(--day-glow, 0 0 8px rgba(0,230,255,0.38))",
               }}
             >
               {tx("Nivel {{level}}", {
@@ -368,7 +392,7 @@ export default function HospesBanner({
               borderRadius: "999px",
 
               background:
-                "rgba(255,255,255,0.09)",
+                "var(--card-track)",
             }}
           >
             <div
@@ -381,10 +405,10 @@ export default function HospesBanner({
                 borderRadius: "999px",
 
                 background:
-                  "linear-gradient(90deg, #00E6FF, #3B82F6)",
+                  "var(--progress-fill, linear-gradient(90deg, #00E6FF, #3B82F6))",
 
                 boxShadow:
-                  "0 0 10px rgba(0,230,255,0.48)",
+                  "var(--day-glow, 0 0 10px rgba(0,230,255,0.48))",
 
                 transition:
                   "width 0.35s ease",
@@ -399,14 +423,16 @@ export default function HospesBanner({
               justifyContent:
                 "space-between",
 
-              gap: "10px",
+              flexWrap: "wrap",
+
+              gap: "2px 10px",
 
               marginTop: "7px",
 
               color:
-                "rgba(255,255,255,0.52)",
+                "var(--card-text-faint)",
 
-              fontSize: "9px",
+              fontSize: fs(9, "secondary"),
             }}
           >
             <span>

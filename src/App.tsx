@@ -1,8 +1,11 @@
+import { noteTrial } from "./engine/trial.ts";
 import {
   useEffect,
+  useState,
   lazy,
   Suspense,
 } from "react";
+import type { FieldPortrait } from "./components/guardians/GuardianPhoto";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -12,16 +15,28 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router-dom";
 
+if(import.meta.env.MODE==="piloto")void import("./components/pilot/pilot.css");
+const Studio = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(()=>import("./pages/PilotStudio")) : null;
+const WebFeedback = import.meta.env.MODE === "piloto" ? lazy(()=>import("./components/pilot/WebFeedback")) : null;
+const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
+const Photo = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/guardians/GuardianPhoto")) : null;
+const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
+const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
+const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
+const CultureStory = lazy(() => import("./pages/CultureStory"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const ItineraryPage = lazy(() => import("./pages/ItineraryPage"));
 const Hospes = lazy(() => import("./pages/Hospes"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
+const Guardians = lazy(() => import("./pages/Guardians"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const LocalPrivacy = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/LocalPrivacy")) : null;
 const PrivacyNotice = lazy(() => import("./pages/PrivacyNotice"));
 import {
   MainContainer,
@@ -33,10 +48,10 @@ import ActiveJourneyBubble from "./components/journey/ActiveJourneyBubble";
 
 import {
   useJourney,
-} from "./context/JourneyContext";
+} from "./context/useJourney";
 import { useLoadPublicPlaceCovers } from "./hooks/usePlaceCover";
 import { privacyContact } from "./data/privacyContact";
-const MerchantPhotos = lazy(() => import("./pages/MerchantPhotos"));
+const MerchantPhotos = import.meta.env.VITE_PILOT_WEB === "1" ? null : lazy(() => import("./pages/MerchantPhotos"));
 
 /**
  * Coordina únicamente efectos de UI globales del Journey.
@@ -99,7 +114,9 @@ function JourneyUiCoordinator() {
 
   const showGlobalBubble =
     hasActiveJourney &&
-    !isJourneyRoute;
+    !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar" &&
+    // Las historias de los QR ocupan toda la pantalla con Nori.
+    !location.pathname.startsWith("/q/");
 
   return showGlobalBubble
     ? <ActiveJourneyBubble />
@@ -109,6 +126,14 @@ function JourneyUiCoordinator() {
 function App() {
   useLoadPublicPlaceCovers();
   const { pathname } = useLocation();
+  useEffect(()=>{
+    if(import.meta.env.MODE!=="piloto")return;
+    if(pathname==="/mapa")noteTrial("map");
+    if(pathname==="/itinerario")noteTrial("plan");
+  },[pathname]);
+  const { journey } = useJourney();
+  const [portrait, setPortrait] = useState<FieldPortrait | null>(null);
+  const inMission = Boolean(journey.experience && journey.startedAt && ["WALKING","CAMERA_OPEN","POINT_SAVED"].includes(journey.state));
   /*
    * La suscripción global vuelve a renderizar todas las rutas
    * cuando el usuario cambia entre español e inglés.
@@ -118,11 +143,22 @@ function App() {
   return (
     <>
       <JourneyUiCoordinator />
+      {/* La llegada puede cerrar AR mientras se está acomodando una foto ya tomada. */}
+      {portrait && Photo && <Suspense fallback={null}>
+        <Photo {...portrait} close={() => setPortrait(null)}/>
+      </Suspense>}
 
-      <Suspense fallback={<p role="status" style={{ padding: 24, color: "white" }}>{t("Cargando…")}</p>}>
+      <Suspense fallback={<p role="status" style={{ padding: 24, color: "var(--c-text)" }}>{t("Cargando…")}</p>}>
       <Routes>
-        <Route path="/admin/locales" element={<MerchantPhotos />} />
-        <Route path="/privacidad" element={privacyContact ? <PrivacyNotice /> : <NotFound />} />
+        {Studio && <Route path="/admin/piloto" element={<Studio/>}/>}
+        {WebFeedback && <Route path="/comentarios" element={<WebFeedback/>}/>}
+        {FieldAR && <Route path="/ar" element={inMission ? <FieldAR onPortrait={setPortrait}/> : <Navigate to="/" replace/>} />}
+        {Album && <Route path="/memory-cards" element={<Album/>} />}
+        {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
+        {import.meta.env.VITE_PILOT_WEB === "1" && <Route path="/grupo" element={<Navigate to="/" replace />} />}
+        <Route path="/admin/locales" element={MerchantPhotos ? <MerchantPhotos /> : <Navigate to="/" replace />} />
+        <Route path="/guardianes" element={<Guardians />} />
+        <Route path="/privacidad" element={LocalPrivacy ? <LocalPrivacy /> : privacyContact ? <PrivacyNotice /> : <NotFound />} />
         <Route
           path="/"
           element={<MainContainer />}
@@ -130,12 +166,22 @@ function App() {
 
         <Route
           path="/journey"
-          element={<WalkingView />}
+          element={journey.screen === "idle" ? <Navigate replace to="/" /> : <WalkingView />}
         />
 
         <Route
           path="/expedition/:slug"
           element={<Expedition />}
+        />
+
+        <Route
+          path="/m/:slug"
+          element={<ShortMissionLink />}
+        />
+
+        <Route
+          path="/q/:id"
+          element={<CultureStory />}
         />
 
         <Route
@@ -185,7 +231,9 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {privacyContact && pathname !== "/privacidad" && (
+      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
+        <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
+      {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (!PilotPanel || pathname.startsWith("/admin/")) && (
         <footer className="privacy-footer">
           <Link to="/privacidad">{t("Aviso de privacidad")}</Link>
         </footer>
@@ -195,3 +243,9 @@ function App() {
 }
 
 export default App;
+
+/** Enlace corto compartido: /m/<slug> abre la misión. */
+function ShortMissionLink() {
+  const { slug } = useParams();
+  return <Navigate replace to={slug ? `/expedition/${encodeURIComponent(slug)}` : "/"} />;
+}

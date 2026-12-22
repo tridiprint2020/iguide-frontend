@@ -147,7 +147,7 @@ estimatedVisitMinutes: 60
 
     image: placeholder,
 
-    description: "Heladería de Huancayo y punto de acceso I.GUIDE.",
+    description: "Heladería de Huancayo y punto de acceso I·GUIDE.",
 
     latitude: -12.067779937071837,
 
@@ -217,7 +217,7 @@ estimatedVisitMinutes: 60
 
     image: placeholder,
 
-    description: "Heladería seleccionada por I.GUIDE en Huancayo.",
+    description: "Heladería seleccionada por I·GUIDE en Huancayo.",
 
     latitude: -12.062358635910979,
 

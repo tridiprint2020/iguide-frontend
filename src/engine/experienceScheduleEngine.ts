@@ -605,6 +605,14 @@ function getDayRangeLabel(days: readonly Weekday[]): string {
 export function getExperienceScheduleLabel(
   experience: Experience
 ): string | null {
+  // Los hoteles atienden siempre (confirmado por el Fundador, 20 dic 2026).
+  if (experience.type === "hotel") {
+    const parts = [tx("Abierto las 24 horas")];
+    if (experience.checkIn) parts.push(tx("Check-in {{time}}", { time: experience.checkIn }));
+    if (experience.checkOut) parts.push(tx("Check-out {{time}}", { time: experience.checkOut }));
+    return parts.join(" · ");
+  }
+
   const weekly = getWeeklySchedule(experience);
 
   if (weekly) {

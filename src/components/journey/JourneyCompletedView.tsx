@@ -1,3 +1,5 @@
+import FeedbackButton from "../pilot/FeedbackButton";
+import { lazy, Suspense } from "react";
 import {
   useMemo,
   useRef,
@@ -20,7 +22,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 
 import {
   addMemoryToTrack,
@@ -42,6 +44,8 @@ import {
 } from "../../engine/memoryPhotoEditor";
 
 import MemoryCard from "../MemoryCard";
+const ShareArrival = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./ShareArrival")) : null;
+import GuardianCollectionLink from "../guardians/GuardianCollectionLink";
 import ShareDrawer from "../sharing/ShareDrawer";
 import PhotoCropEditor from "../sharing/PhotoCropEditor";
 import {
@@ -520,6 +524,13 @@ export default function JourneyCompletedView() {
         >
           {tx("Tu recorrido, recuerdos y llegada quedaron guardados.")}
         </p>
+
+        <div style={{ marginBottom: 20 }}>
+          {ShareArrival && activeExperience && <Suspense fallback={null}><ShareArrival id={activeExperience.experienceId}/></Suspense>}
+          {import.meta.env.MODE === "piloto" && <a className="pilot-shortcut" href="/memory-cards">{tx("Volver a ver mis recuerdos")}</a>}
+          {import.meta.env.MODE==="piloto" && <FeedbackButton variant="long" place={activeExperience?.experienceId}/>}
+          <GuardianCollectionLink experienceId={activeExperience?.experienceId} />
+        </div>
 
         {/* Resumen único, sin repetir dentro y fuera varias veces */}
         <section

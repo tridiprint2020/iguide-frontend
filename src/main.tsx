@@ -14,6 +14,14 @@ import { WeatherProvider } from "./context/WeatherContext";
 import "./i18n";
 import "./index.css";
 
+import "./styles/skin.css";
+import { rememberArFieldDebug } from "./engine/arDebugFlag";
+
+rememberArFieldDebug(window.location.search);
+import { initSkin } from "./styles/skin";
+
+initSkin();
+
 ReactDOM.createRoot(
   document.getElementById("root")!
 ).render(
@@ -22,7 +30,7 @@ ReactDOM.createRoot(
       <WeatherProvider>
         <JourneyProvider>
           <App />
-          <Analytics />
+          {import.meta.env.VITE_ANALYTICS_ENABLED === "true" && import.meta.env.MODE !== "piloto" && <Analytics />}
         </JourneyProvider>
       </WeatherProvider>
     </BrowserRouter>

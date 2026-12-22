@@ -76,7 +76,7 @@ test("el catálogo expone cinco locales y una ruta verificados por el Fundador",
   assert.deepEqual(
     huariques.map((experience) => experience.title),
     [
-      "Los Girasoles",
+      "Restaurante Campestre Los Girasoles",
       "El Padrinazo",
       "El Braserito",
       "Restaurant Campestre Valle Azul",
@@ -186,7 +186,7 @@ test("los datos estructurales conservan precios, pagos, duraciones y coordenadas
   const expected = new Map([
     ["el-padrinazo", [30, 45, -12.069155261880008, -75.20726025397761]],
     ["el-braserito", [30, 60, -12.073709750427867, -75.20812441988363]],
-    ["los-girasoles", [50, 90, -12.064901145614282, -75.21501080463344]],
+    ["los-girasoles", [50, 90, -12.093415120278136, -75.19513518753033]],
     ["restaurant-campestre-valle-azul", [40, 150, -11.8900916, -75.2905327]],
     ["la-casa-los-conquistadores", [25, 60, -12.069785889274364, -75.20839458880786]],
   ]);

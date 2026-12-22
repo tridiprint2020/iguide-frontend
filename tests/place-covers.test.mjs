@@ -33,7 +33,7 @@ before(async () => {
 after(async () => { await server?.close(); });
 
 test('the detail view preserves the published 16:9 frame and keeps compact cards and fallback photos', () => {
-  const place = { experienceId: 'CAF-0001', slug: 'bicho', title: 'Bicho', image: '', coverImage: '' };
+  const place = { experienceId: 'CAF-0001', slug: 'bicho', title: 'Bicho', image: '/images/cafes/ejemplo.webp', coverImage: '' };
 
   try {
     store.setPlaceCover(config.url, row());
@@ -50,7 +50,7 @@ test('the detail view preserves the published 16:9 frame and keeps compact cards
   }
 
   const fallback = renderToStaticMarkup(createElement(PlaceCoverImage, { place, matchPublishedFrame: true }));
-  assert.match(fallback, /src="\/images\/cafes\/bicho\.jpg"/);
+  assert.match(fallback, /src="\/images\/cafes\/ejemplo\.webp"/);
   assert.match(fallback, /height:200px/);
   assert.doesNotMatch(fallback, /aspect-ratio/);
 });
@@ -74,7 +74,7 @@ test('the public photo connection requires the notice and leaves the editor disa
     const variables = {
       VITE_SUPABASE_URL: config.url,
       VITE_SUPABASE_PUBLISHABLE_KEY: config.publishableKey,
-      VITE_PRIVACY_CONTROLLER: 'I.GUIDE Test',
+      VITE_PRIVACY_CONTROLLER: 'I·GUIDE Test',
       VITE_PRIVACY_ADDRESS: 'Domicilio de prueba',
       VITE_PRIVACY_EMAIL: email,
       VITE_PLACE_COVER_EDITOR_ENABLED: 'false',
@@ -220,9 +220,38 @@ test('presentation updates subscribers without modifying the catalogue or recomm
   assert.match(store.getPlaceCoverSnapshot().get('CAF-0001').url, /storage\/v1\/object\/public\/iguide-place-covers/);
   store.forgetPlaceCover('CAF-0001');
   assert.equal(store.getPlaceCoverSnapshot().has('CAF-0001'), false);
-  assert.equal(contract.incorporatedPlaceCover(place), '/images/cafes/bicho.jpg');
+  assert.equal(contract.incorporatedPlaceCover(place), undefined);
+  assert.equal(renderToStaticMarkup(createElement(PlaceCoverImage, {place})), '');
+  assert.equal(contract.incorporatedPlaceCover({...place, image: 'C:/directorio/prueba.jpg'}), undefined);
   assert.equal(place.image, '');
   assert.equal(place.rating, 3.5);
   assert.equal(updates, 3);
   unsubscribe();
+});
+
+test('built-in covers have readable local images and never point to files on a computer', async t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  globalThis.document={documentElement:{lang:'es'}}; t.after(()=>{delete globalThis.document;});
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=> 'es',setItem:()=>{}}});
+  t.after(()=>{if(original) Object.defineProperty(globalThis,'localStorage',original); else delete globalThis.localStorage;});
+  const {catalog} = await server.ssrLoadModule('/src/data/catalog/index.ts');
+  const {default: sharp} = await import('sharp');
+  const {readdir} = await import('node:fs/promises');
+  const {join} = await import('node:path');
+  const used = new Set();
+  for (const place of catalog) {
+    const cover = contract.incorporatedPlaceCover(place);
+    if (place.slug === 'cerrito-libertad') assert.match(cover, /cerrito-libertad\.webp/);
+    if (!cover) continue;
+    assert.match(cover, /^\/(?:src\/assets|images)\//);
+    used.add(cover.startsWith('/src/') ? cover.slice(1) : 'public'+cover);
+  }
+  for (const file of await readdir('public/images',{recursive:true,withFileTypes:true})) {
+    if(file.isFile()) used.add(join(file.parentPath,file.name));
+  }
+  assert(used.size>=3);
+  for (const file of used) {
+    const img=await sharp(file).metadata();
+    assert(img.width>0 && img.height>0,file);
+  }
 });

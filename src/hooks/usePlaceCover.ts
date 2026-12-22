@@ -9,10 +9,10 @@ export function usePlaceCovers() {
 export function usePlaceCover(place: PlaceWithImage) {
   return usePlaceCovers().get(place.experienceId)?.url ?? incorporatedPlaceCover(place);
 }
-export function usePlaceCoverImage(place: PlaceWithImage, lastFallback?: string) {
+export function usePlaceCoverImage(place: PlaceWithImage) {
   const remote = usePlaceCovers().get(place.experienceId);
   const [failed, setFailed] = useState<string[]>([]);
-  const src = [remote?.url, incorporatedPlaceCover(place), lastFallback]
+  const src = [remote?.url, incorporatedPlaceCover(place)]
     .find(value => value && !failed.includes(value));
   const published = src === remote?.url ? remote : undefined;
   return {

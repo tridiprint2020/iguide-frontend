@@ -1,3 +1,4 @@
+import { isArMemoryCardPhoto } from "../engine/memoryCardEngine";
 import {
   forwardRef,
   useState,
@@ -17,7 +18,7 @@ import {
 import {
   getFavorite,
   getFavoriteReactions,
-  setFavoriteReaction,
+  toggleFavoriteReaction,
 } from "../data/user";
 
 import MemoryMapCanvas from "./sharing/MemoryMapCanvas";
@@ -47,7 +48,7 @@ type Props = {
 };
 
 type ReactionOption = {
-  id: FavoriteReaction;
+  id: Exclude<FavoriteReaction, "saved">;
   label: string;
   compactLabel: string;
   icon:
@@ -210,13 +211,13 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
       ) ?? false;
 
     function handleReaction(
-      reaction: FavoriteReaction
+      reaction: ReactionOption["id"]
     ) {
       if (!experienceId) {
         return;
       }
 
-      const profile = setFavoriteReaction(
+      const profile = toggleFavoriteReaction(
         experienceId,
         reaction
       );
@@ -428,7 +429,7 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
           >
             <img
               src={logo}
-              alt="I.GUIDE"
+              alt="I·GUIDE"
               style={{
                 position: "absolute",
                 left: "-10px",
@@ -441,6 +442,15 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
               }}
             />
           </div>
+
+          {hasPhoto && isArMemoryCardPhoto(data) && (
+            <div style={{ position: "absolute", top: "10px", right: "12px", maxWidth: "48%",
+              textAlign: "right", overflowWrap: "anywhere", zIndex: 5, pointerEvents: "none",
+              color: "#fff", textShadow: "0 1px 5px #000" }}>
+              <strong style={{ display: "block", fontSize: "1rem" }}>I·GUIDE AR</strong>
+              <span style={{ fontSize: ".75rem", color: "#39e7ff" }}>{tx("MISIÓN · {{title}}", { title: data.title })}</span>
+            </div>
+          )}
 
           {/* Texto inferior: ocupa solo el lado izquierdo del mapa. */}
           <div

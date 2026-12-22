@@ -159,3 +159,27 @@ export async function transformPhotoBlob(
 
   return canvasToJpegBlob(canvas, quality);
 }
+
+export async function adjustPhotoBrightness(blob: Blob, percent: number): Promise<Blob> {
+  if (percent === 100) return blob;
+  const image = await decodePhoto(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error(tx("No se pudo procesar la fotografía."));
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const factor = percent / 100;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      pixels.data[i] *= factor;
+      pixels.data[i + 1] *= factor;
+      pixels.data[i + 2] *= factor;
+    }
+    context.putImageData(pixels, 0, 0);
+    return await canvasToJpegBlob(canvas, 0.86);
+  } finally {
+    releasePhoto(image);
+  }
+}

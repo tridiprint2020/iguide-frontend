@@ -3,17 +3,16 @@ import {
   startNewTrack,
   addPointToTrack,
   addMemoryToTrack,
-  addFinishPoint,
+  certifyArrivalAtPosition,
   completeTrack,
   loadTrack,
   createStartPoint,
-  canCompleteJourney,
 } from "../engine/trackingEngine";
 import { completeExpedition } from "../data/user";
 import { getProximityHint } from "../engine/noriEngine";
 import type { ExpeditionTrack } from "../types/tracking/tracking";
 import { Theme } from "../styles/theme";
-import { useJourney } from "../context/JourneyContext";
+import { useJourney } from "../context/useJourney";
 import { useNavigate } from "react-router-dom";
 import { tx } from "../i18n";
 
@@ -36,6 +35,7 @@ function TrackingPanel({
   const navigate = useNavigate();
 const {
   completeJourney,
+  journey,
   abandonJourney,
 } = useJourney();
   const [invalidCompletion, setInvalidCompletion] = useState({ open: false, message: "" });
@@ -94,69 +94,32 @@ const {
     );
   };
 
-    const handleFinish = () => {
-    if (watchId.current !== null) {
-      navigator.geolocation.clearWatch(watchId.current);
-    }
-
-    // ✅ REGLA 23: El dominio decide la realidad, la interfaz solo la comunica
-    const validation = canCompleteJourney(experienceId);
-
-    if (!validation.success) {
-      setInvalidCompletion({
-        open: true,
-        message: validation.message,
-      });
-      return;
-    }
-
-    // Si el motor da luz verde, capturamos asíncronamente las coordenadas de llegada reales
+  const handleFinish = () => {
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        addPointToTrack(experienceId, {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          timestamp: Date.now(),
-          type: "finish",
-        });
-
-addFinishPoint(
-  experienceId,
-  position.coords.latitude,
-  position.coords.longitude
-);
-
-const validation = canCompleteJourney(experienceId);
-
-if (!validation.success) {
-  setInvalidCompletion({
-    open: true,
-    message: validation.message,
-  });
-  return;
-}
-
-completeTrack(experienceId);
-        completeExpedition(experienceId, 150);
-        completeJourney(); 
+      position => {
+        const validation = certifyArrivalAtPosition(experienceId, position);
+        if (!validation.success) {
+          setInvalidCompletion({ open: true, message: validation.message });
+          return;
+        }
+        if (watchId.current !== null) {
+          navigator.geolocation.clearWatch(watchId.current);
+          watchId.current = null;
+        }
+        if (journey.experience?.experienceId === experienceId) {
+          completeJourney();
+        } else if (completeTrack(experienceId)) {
+          completeExpedition(experienceId, 150);
+        }
         onUpdate(loadTrack(experienceId));
       },
-      (error) => {
-        console.error("Error al fijar hito de llegada:", error);
-        // Fallback reglamentario inyectando ceros para no colgar el renderizado
-setInvalidCompletion({
-  open: true,
-  message:
-    tx("No se pudo obtener tu ubicación para validar la llegada. Activa el GPS e inténtalo nuevamente."),
-});
-        completeExpedition(experienceId, 150);
-        completeJourney();
-        onUpdate(loadTrack(experienceId));
-      },
-      { enableHighAccuracy: true }
+      () => setInvalidCompletion({
+        open: true,
+        message: tx("No se pudo obtener tu ubicación para validar la llegada. Activa el GPS e inténtalo nuevamente."),
+      }),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
   };
-
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -259,7 +222,7 @@ return (
               width: "100%",
               padding: "10px",
               borderRadius: Theme.Radius.small,
-              border: `1px solid ${Theme.Colors.textSoft}44`,
+              border: `1px solid ${Theme.Colors.borderMedium}`,
               backgroundColor: Theme.Colors.background,
               color: Theme.Colors.text,
               marginBottom: Theme.Space.sm,

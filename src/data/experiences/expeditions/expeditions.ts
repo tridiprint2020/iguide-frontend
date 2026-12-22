@@ -1,3 +1,4 @@
+import cerritoImage from "../../../assets/optimized/cerrito-libertad.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
 export const expeditions: Experience[] = [
@@ -116,8 +117,8 @@ export const expeditions: Experience[] = [
       gastronomy: 60, 
       nightlife: 70,
     },
-    image: placeholder,
-    coverImage: placeholder,
+    image: cerritoImage,
+    coverImage: cerritoImage,
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 

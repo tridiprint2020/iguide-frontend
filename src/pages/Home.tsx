@@ -87,7 +87,7 @@ function Home() {
   }
 
   return (
-    <div
+    <div className="guide-home"
       style={{
         position:
           "relative",
@@ -109,14 +109,15 @@ function Home() {
           "hidden",
       }}
     >
-      <Sidebar />
+      <Sidebar inert={showNameModal || showReturnPointModal} />
 
       <BrandMark />
 
       {/* Durante la bienvenida el selector vive dentro de su tarjeta. */}
       {!showNameModal && !showReturnPointModal && <LanguageToggle />}
 
-      <main
+      <main inert={showNameModal || showReturnPointModal}
+        aria-hidden={showNameModal || showReturnPointModal || undefined}
         style={{
           minHeight:
             "100vh",

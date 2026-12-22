@@ -278,13 +278,19 @@ export function getHospesMessage(
           weather.condition
         ) {
           case "rain":
+            // El código del modelo puede marcar lluvia sin que caiga agua: solo se afirma con lluvia medida.
             weatherObservation =
-              ` ${tx("Está lloviendo en el Valle, así que elegí una experiencia cómoda y protegida.")}`;
+              (weather.precipitationMm ?? 0) > 0
+                ? ` ${tx("Está lloviendo en el Valle, así que elegí una experiencia cómoda y protegida.")}`
+                : ` ${tx("Se espera lluvia en el Valle en las próximas horas, así que elegí una experiencia cómoda y protegida.")}`;
             break;
 
           case "drizzle":
+            // Mismo criterio que la lluvia: el pronóstico es del centro de Huancayo y solo se afirma con agua medida.
             weatherObservation =
-              ` ${tx("Hay llovizna en el Valle, así que elegí una experiencia cómoda y segura.")}`;
+              (weather.precipitationMm ?? 0) > 0
+                ? ` ${tx("Hay llovizna en Huancayo, así que elegí una experiencia cómoda y segura.")}`
+                : ` ${tx("Podría lloviznar en Huancayo en las próximas horas, así que elegí una experiencia cómoda y segura.")}`;
             break;
 
           case "sunny":

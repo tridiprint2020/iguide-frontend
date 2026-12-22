@@ -46,12 +46,16 @@ import {
 } from "./experienceScheduleEngine";
 import {
   getExplicitIntentScore,
+  getMatchedExplicitIntents,
   getProfilePreferenceScore,
   isEligibleForExplicitIntents,
 } from "./experienceIntentEngine";
 
 const MAX_STOPS = 5;
 const MINUTES_PER_RECOMMENDED_STOP = 150;
+// Un tiempo libre más largo se rellena con otro lugar compatible o se informa.
+export const FREE_TIME_NOTICE_MINUTES = 120;
+const NOT_FILLERS = new Set(["restaurant", "cafe", "food_route", "bar", "nightclub"]);
 const FULL_DAY_MINUTES = 6 * 60;
 
 export interface ItineraryBuildOptions {
@@ -607,302 +611,391 @@ export function buildItineraryPlan(
     }
   }
 
-  const scored = safeCandidates
-    .map((experience, index) => {
-      const ranking = scoreExperience(
+  const priorities = [...new Set(answers.priorities.filter(p => p !== "surprise"))];
+  const mixed = priorities.length > 1;
+  const candidates = safeCandidates.map((experience, index) => ({
+    experience, index,
+    matches: getMatchedExplicitIntents(experience, priorities),
+    ...scoreExperience(experience, context),
+  })).sort((a, b) => b.score - a.score || (mixed
+    ? a.experience.experienceId.localeCompare(b.experience.experienceId)
+    : a.index - b.index));
+
+  // Un solo validador para todas las simulaciones. Ningún intento fallido
+  // contamina las exclusiones, los horarios ni los turnos de otro plan.
+  const schedule = (ordered: typeof candidates, limit: number) => {
+    const rejected: ItineraryExclusion[] = [];
+    const stops: ItineraryStop[] = [];
+    const usedMealSlots = new Set<MealSlot>();
+    let cursor = startMinutes;
+    let previousExperience: Experience | null = null;
+
+    for (const candidate of ordered) {
+      if (stops.length >= limit) {
+        break;
+      }
+
+      const {
         experience,
-        context
-      );
-
-      return {
-        experience,
-        index,
-        ...ranking,
-      };
-    })
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.index - b.index
-    );
-
-  const stops: ItineraryStop[] = [];
-  const usedMealSlots = new Set<MealSlot>();
-  let cursor = startMinutes;
-  let previousExperience: Experience | null = null;
-
-  for (const candidate of scored) {
-    if (stops.length >= stopLimit) {
-      break;
-    }
-
-    const {
-      experience,
-      hasExplicitMatch,
-    } =
-      candidate;
-    const visitMinutes =
-      getVisitMinutes(experience);
-    const isFullDay =
-      visitMinutes >= FULL_DAY_MINUTES;
-    const travelMinutes =
-      getTravelMinutes(
-        experience,
-        previousExperience,
-        context
-      );
-
-    if (travelMinutes === null) {
-      exclusions.push(
-        createExclusion(
+        hasExplicitMatch,
+      } =
+        candidate;
+      const visitMinutes =
+        getVisitMinutes(experience);
+      const isFullDay =
+        visitMinutes >= FULL_DAY_MINUTES;
+      const travelMinutes =
+        getTravelMinutes(
           experience,
-          "transport-incompatible"
-        )
-      );
-      continue;
-    }
+          previousExperience,
+          context
+        );
 
-    if (isFullDay && stops.length > 0) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          "full-day-conflict",
-          { visitMinutes }
-        )
-      );
-      continue;
-    }
-
-    const openingWindow =
-      getExperienceOpeningWindow(
-        experience,
-        answers.selectedDate
-      );
-
-    if (
-      openingWindow.hasSchedule &&
-      !openingWindow.isScheduledToday
-    ) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          "outside-opening-hours",
-          { closedToday: true }
-        )
-      );
-      continue;
-    }
-    let visitStart =
-      cursor + travelMinutes;
-    let selectedMealSlot: MealSlot | null = null;
-    let mealConstraint: string | undefined;
-
-    if (
-      experience.type === "restaurant" ||
-      experience.type === "cafe" ||
-      experience.type === "food_route"
-    ) {
-      mealConstraint = explainMealConstraint({
-        experienceType: experience.type,
-        earliestMinutes: visitStart,
-        usedSlots: usedMealSlots,
-        allowedSlots: experience.mealSlots,
-        visitMinutes,
-        endMinutes,
-        opensAt: openingWindow.hasSchedule ? openingWindow.opensAt : 0,
-        closesAt: openingWindow.hasSchedule ? openingWindow.closesAt : 24 * 60,
-      });
-      const mealWindow = findNextMealWindow(
-        experience.type,
-        visitStart,
-        usedMealSlots,
-        experience.mealSlots
-      );
-
-      if (!mealWindow) {
-        exclusions.push(
+      if (travelMinutes === null) {
+        rejected.push(
           createExclusion(
             experience,
-            "meal-window-unavailable",
-            mealConstraint ? { mealConstraint } : undefined
+            "transport-incompatible"
           )
         );
         continue;
       }
 
-      visitStart = mealWindow.startMinutes;
-      selectedMealSlot = mealWindow.slot;
+      if (isFullDay && stops.length > 0) {
+        rejected.push(
+          createExclusion(
+            experience,
+            "full-day-conflict",
+            { visitMinutes }
+          )
+        );
+        continue;
+      }
+
+      const openingWindow =
+        getExperienceOpeningWindow(
+          experience,
+          answers.selectedDate
+        );
 
       if (
-        visitStart + visitMinutes >
-        mealWindow.endMinutes
+        openingWindow.hasSchedule &&
+        !openingWindow.isScheduledToday
       ) {
-        exclusions.push(
+        rejected.push(
           createExclusion(
             experience,
-            "meal-window-unavailable",
-            mealConstraint ? { mealConstraint } : undefined
+            "outside-opening-hours",
+            { closedToday: true }
           )
         );
         continue;
       }
-    }
+      let visitStart =
+        cursor + travelMinutes;
+      let selectedMealSlot: MealSlot | null = null;
+      let mealConstraint: string | undefined;
 
-    if (
-      openingWindow.hasSchedule &&
-      visitStart < openingWindow.opensAt
-    ) {
-      visitStart = openingWindow.opensAt;
-    }
-
-    const visitEnd =
-      visitStart + visitMinutes;
-
-    if (
-      openingWindow.hasSchedule &&
-      (visitStart >=
-        openingWindow.closesAt ||
-        visitEnd >
-          openingWindow.closesAt)
-    ) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          "outside-opening-hours",
-          {
-            opensAt:
-              openingWindow.opensAt,
-            closesAt:
-              openingWindow.closesAt,
-          }
-        )
-      );
-      continue;
-    }
-
-    if (visitEnd > endMinutes) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          "not-enough-time",
-          {
-            ...(mealConstraint ? { mealConstraint } : {}),
-            requiredMinutes:
-              visitEnd - cursor,
-            remainingMinutes:
-              Math.max(
-                0,
-                endMinutes - cursor
-              ),
-          }
-        )
-      );
-      continue;
-    }
-
-    if (
-      isOutdoorVisitAfterSunset({
-        visitEndMinutes: visitEnd,
-        sunset: forecast?.sunset,
-        isOutdoorSensitive:
-          isOutdoorSensitive(experience),
-      })
-    ) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          "after-sunset-outdoor",
-          {
-            endsAt: visitEnd,
-            sunset:
-              forecast?.sunset ?? "18:00",
-          }
-        )
-      );
-      continue;
-    }
-
-    /*
-     * La seguridad también se evalúa durante el último minuto de
-     * la parada. Así una actividad diurna no puede atravesar la
-     * noche solo porque comenzó antes de las 18:00.
-     */
-    const endSafetyReason =
-      getExperienceSafetyReason(
-        experience,
-        weather,
-        createDateAtMinute(
-          selectedDate,
-          Math.max(
-            visitStart,
-            visitEnd - 1
-          )
-        )
-      );
-
-    if (
-      endSafetyReason &&
-      endSafetyReason !== "inactive"
-    ) {
-      exclusions.push(
-        createExclusion(
-          experience,
-          safetyReasonToItineraryReason(
-            endSafetyReason
-          ),
-          {
-            endsAt: visitEnd,
-          }
-        )
-      );
-      continue;
-    }
-
-    stops.push({
-      experience,
-      startMinutes: visitStart,
-      endMinutes: visitEnd,
-      travelMinutes,
-      visitMinutes,
-      explanation: {
-        action:
-          options.action ??
-          "recommended",
-        reasonCode:
-          getRecommendationReason(
-            forecast,
-            selectedForecastPeriod,
-            hasExplicitMatch,
-            visitMinutes
-          ),
-        params: {
-          priorities:
-            answers.priorities.join(","),
+      if (
+        experience.type === "restaurant" ||
+        experience.type === "cafe" ||
+        experience.type === "food_route"
+      ) {
+        mealConstraint = explainMealConstraint({
+          experienceType: experience.type,
+          earliestMinutes: visitStart,
+          usedSlots: usedMealSlots,
+          allowedSlots: experience.mealSlots,
           visitMinutes,
-          ...(forecast
-            ? {
-                precipitationProbability:
-                  forecast.precipitationProbability,
-                windSpeedKmh:
-                  forecast.windSpeedKmh,
-              }
-            : {}),
+          endMinutes,
+          opensAt: openingWindow.hasSchedule ? openingWindow.opensAt : 0,
+          closesAt: openingWindow.hasSchedule ? openingWindow.closesAt : 24 * 60,
+        });
+        // No desplazar una comida fuera de su turno al esperar la apertura.
+        if (openingWindow.hasSchedule) visitStart = Math.max(visitStart, openingWindow.opensAt);
+        const mealWindow = findNextMealWindow(
+          experience.type,
+          visitStart,
+          usedMealSlots,
+          experience.mealSlots
+        );
+
+        if (!mealWindow) {
+          rejected.push(
+            createExclusion(
+              experience,
+              "meal-window-unavailable",
+              mealConstraint ? { mealConstraint } : undefined
+            )
+          );
+          continue;
+        }
+
+        visitStart = mealWindow.startMinutes;
+        selectedMealSlot = mealWindow.slot;
+
+        if (
+          visitStart + visitMinutes >
+          mealWindow.endMinutes
+        ) {
+          rejected.push(
+            createExclusion(
+              experience,
+              "meal-window-unavailable",
+              mealConstraint ? { mealConstraint } : undefined
+            )
+          );
+          continue;
+        }
+      }
+
+      if (
+        openingWindow.hasSchedule &&
+        visitStart < openingWindow.opensAt
+      ) {
+        visitStart = openingWindow.opensAt;
+      }
+
+      const visitEnd =
+        visitStart + visitMinutes;
+
+      if (
+        openingWindow.hasSchedule &&
+        (visitStart >=
+          openingWindow.closesAt ||
+          visitEnd >
+            openingWindow.closesAt)
+      ) {
+        rejected.push(
+          createExclusion(
+            experience,
+            "outside-opening-hours",
+            {
+              opensAt:
+                openingWindow.opensAt,
+              closesAt:
+                openingWindow.closesAt,
+            }
+          )
+        );
+        continue;
+      }
+
+      if (visitEnd > endMinutes) {
+        rejected.push(
+          createExclusion(
+            experience,
+            "not-enough-time",
+            {
+              ...(mealConstraint ? { mealConstraint } : {}),
+              requiredMinutes:
+                visitEnd - cursor,
+              remainingMinutes:
+                Math.max(
+                  0,
+                  endMinutes - cursor
+                ),
+            }
+          )
+        );
+        continue;
+      }
+
+      if (
+        isOutdoorVisitAfterSunset({
+          visitEndMinutes: visitEnd,
+          sunset: forecast?.sunset,
+          isOutdoorSensitive:
+            isOutdoorSensitive(experience),
+        })
+      ) {
+        rejected.push(
+          createExclusion(
+            experience,
+            "after-sunset-outdoor",
+            {
+              endsAt: visitEnd,
+              sunset:
+                forecast?.sunset ?? "18:00",
+            }
+          )
+        );
+        continue;
+      }
+
+      /*
+       * La seguridad también se evalúa durante el último minuto de
+       * la parada. Así una actividad diurna no puede atravesar la
+       * noche solo porque comenzó antes de las 18:00.
+       */
+      const endSafetyReason =
+        getExperienceSafetyReason(
+          experience,
+          weather,
+          createDateAtMinute(
+            selectedDate,
+            Math.max(
+              visitStart,
+              visitEnd - 1
+            )
+          )
+        );
+
+      if (
+        endSafetyReason &&
+        endSafetyReason !== "inactive"
+      ) {
+        rejected.push(
+          createExclusion(
+            experience,
+            safetyReasonToItineraryReason(
+              endSafetyReason
+            ),
+            {
+              endsAt: visitEnd,
+            }
+          )
+        );
+        continue;
+      }
+
+      stops.push({
+        experience,
+        startMinutes: visitStart,
+        endMinutes: visitEnd,
+        travelMinutes,
+        visitMinutes,
+        explanation: {
+          action:
+            options.action ??
+            "recommended",
+          reasonCode:
+            getRecommendationReason(
+              forecast,
+              selectedForecastPeriod,
+              hasExplicitMatch,
+              visitMinutes
+            ),
+          params: {
+            priorities:
+              answers.priorities.join(","),
+            visitMinutes,
+            ...(forecast
+              ? {
+                  precipitationProbability:
+                    forecast.precipitationProbability,
+                  windSpeedKmh:
+                    forecast.windSpeedKmh,
+                }
+              : {}),
+          },
         },
-      },
-    });
+      });
 
-    cursor = visitEnd;
-    previousExperience = experience;
+      cursor = visitEnd;
+      previousExperience = experience;
 
-    if (selectedMealSlot) {
-      usedMealSlots.add(selectedMealSlot);
+      if (selectedMealSlot) {
+        usedMealSlots.add(selectedMealSlot);
+      }
+
+      if (isFullDay) {
+        break;
+      }
     }
 
-    if (isFullDay) {
-      break;
+    return { stops, rejected };
+  };
+
+  const limit = mixed ? Math.min(MAX_STOPS, Math.max(stopLimit, priorities.length)) : stopLimit;
+  let result = schedule(candidates, limit);
+  if (mixed) {
+    // Ensayar ambos órdenes de cada par complementario. Para más de dos
+    // intereses se amplía el mejor prefijo sin enumerar todas las permutaciones.
+    type Candidate = typeof candidates[number];
+    const matches = (route: Candidate[]) => new Set(route.flatMap(c => c.matches));
+    const valid = (route: Candidate[]) => {
+      const trial = schedule(route, limit);
+      if (trial.stops.length !== route.length) return null;
+      const coverage = matches(route).size;
+      const distinct = new Set(route.map(c => c.experience.type)).size;
+      const elapsed = trial.stops.at(-1)!.endMinutes - startMinutes;
+      const value = route.reduce((sum, c) => sum + c.score, 0);
+      const rank = [coverage, distinct, route.length, value, -elapsed];
+      return { route, rank };
+    };
+    let best: ReturnType<typeof valid> = null;
+    const wins = (a: number[], b: number[]) => {
+      const different = a.findIndex((n, i) => n !== b[i]);
+      return different >= 0 && a[different] > b[different];
+    };
+    for (const a of candidates) {
+      const one = valid([a]);
+      if (!one) continue;
+      if (!best || wins(one.rank, best.rank)) best = one;
+      for (const b of candidates) {
+        if (b.experience.experienceId === a.experience.experienceId ||
+            matches([a,b]).size < 2) continue;
+        const pair = valid([a, b]);
+        if (pair && wins(pair.rank, best.rank)) best = pair;
+      }
+    }
+    if (best) {
+      const chosen = [...best.route];
+      while (chosen.length < limit && matches(chosen).size < priorities.length) {
+        const covered = matches(chosen);
+        const more = candidates.filter(c => c.matches.some(m => !covered.has(m)))
+          .sort((a, b) => matches([...chosen,b]).size - matches([...chosen,a]).size);
+        const next = more.find(c => valid([...chosen, c]));
+        if (!next) break;
+        chosen.push(next);
+      }
+      // No llenar la visita de cafés si falta la actividad cultural.
+      const rest = candidates.filter(c => !chosen.includes(c));
+      const remaining = matches(chosen).size < priorities.length
+        ? rest.filter(c => c.matches.some(m => !matches(chosen).has(m))) : [];
+      result = schedule([...chosen, ...remaining], limit);
     }
   }
-
+  // Rellenar tiempos libres largos con lugares que ya pasaron todos los filtros
+  // (interés, horario, clima y seguridad). Cada intento pasa por el mismo validador.
+  const idleSpans = (planned: ItineraryStop[]) => {
+    const spans: { startMinutes: number; endMinutes: number }[] = [];
+    let previous = startMinutes;
+    for (const stop of planned) {
+      const leave = stop.startMinutes - stop.travelMinutes;
+      if (leave > previous) spans.push({ startMinutes: previous, endMinutes: leave });
+      previous = stop.endMinutes;
+    }
+    if (planned.length > 0 && endMinutes > previous) spans.push({ startMinutes: previous, endMinutes });
+    return spans;
+  };
+  const longestIdle = (planned: ItineraryStop[]) =>
+    Math.max(0, ...idleSpans(planned).map(s => s.endMinutes - s.startMinutes));
+  for (let round = 0; round < MAX_STOPS && result.stops.length > 0; round++) {
+    const current = longestIdle(result.stops);
+    if (current < FREE_TIME_NOTICE_MINUTES || result.stops.length >= MAX_STOPS) break;
+    const route = result.stops.map(stop =>
+      candidates.find(c => c.experience.experienceId === stop.experience.experienceId)!);
+    const used = new Set(route.map(c => c.experience.experienceId));
+    let improved: typeof result | null = null;
+    for (const extra of candidates) {
+      // Nunca se rellena con otra comida ni con vida nocturna: solo lugares para visitar.
+      if (used.has(extra.experience.experienceId) || NOT_FILLERS.has(extra.experience.type)) continue;
+      for (let at = 0; at <= route.length && !improved; at++) {
+        const trial = schedule([...route.slice(0, at), extra, ...route.slice(at)], MAX_STOPS);
+        if (trial.stops.length === route.length + 1 && longestIdle(trial.stops) < current)
+          improved = { stops: trial.stops, rejected: result.rejected };
+      }
+      if (improved) break;
+    }
+    if (!improved) break;
+    result = improved;
+  }
+  const { stops } = result;
+  const planned = new Set(stops.map(stop => stop.experience.experienceId));
+  exclusions.push(...result.rejected.filter(e => !planned.has(e.experienceId)));
+  const freeTime = idleSpans(stops).filter(s => s.endMinutes - s.startMinutes >= FREE_TIME_NOTICE_MINUTES);
   return {
     selectedDate: answers.selectedDate,
     selectedHour: answers.selectedHour,
@@ -923,6 +1016,7 @@ export function buildItineraryPlan(
         : null,
     stops,
     exclusions,
+    ...(freeTime.length ? { freeTime } : {}),
   };
 }
 

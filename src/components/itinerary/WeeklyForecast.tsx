@@ -63,9 +63,9 @@ export function WeeklyForecast({
         borderRadius: "20px",
         padding: "15px",
         background:
-          "rgba(57,231,255,0.045)",
+          "var(--cool-wash, rgba(57,231,255,0.045))",
         border:
-          "1px solid rgba(57,231,255,0.14)",
+          "1px solid var(--cool-line, rgba(57,231,255,0.14))",
         marginBottom: "16px",
       }}
     >
@@ -88,12 +88,12 @@ export function WeeklyForecast({
           <CloudRain
             size={17}
             strokeWidth={2.2}
-            color="#39E7FF"
+            color="var(--link, #39E7FF)"
           />
           <strong
             style={{
-              color: "#FFFFFF",
-              fontSize: "13px",
+              color: "var(--c-text)",
+              fontSize: "max(13px, var(--floor-secondary))",
             }}
           >
             {tx("Pronóstico de 7 días")}
@@ -104,8 +104,8 @@ export function WeeklyForecast({
           <span
             style={{
               color:
-                "rgba(255,255,255,0.46)",
-              fontSize: "10px",
+                "var(--day-soft, rgba(255,255,255,0.46))",
+              fontSize: "max(10px, var(--floor-micro))",
             }}
           >
             {tx("Huancayo")}
@@ -118,8 +118,8 @@ export function WeeklyForecast({
           style={{
             margin: 0,
             color:
-              "rgba(255,255,255,0.66)",
-            fontSize: "12px",
+              "var(--day-soft, rgba(255,255,255,0.66))",
+            fontSize: "max(12px, var(--floor-secondary))",
           }}
         >
           {tx("Consultando el clima...")}
@@ -139,8 +139,8 @@ export function WeeklyForecast({
             style={{
               margin: 0,
               color:
-                "rgba(255,255,255,0.66)",
-              fontSize: "12px",
+                "var(--day-soft, rgba(255,255,255,0.66))",
+              fontSize: "max(12px, var(--floor-secondary))",
             }}
           >
             {tx(
@@ -155,11 +155,11 @@ export function WeeklyForecast({
               padding: "0 11px",
               borderRadius: "10px",
               border:
-                "1px solid rgba(57,231,255,0.28)",
+                "1px solid var(--cool-line, rgba(57,231,255,0.28))",
               background:
-                "rgba(57,231,255,0.08)",
-              color: "#FFFFFF",
-              fontSize: "11px",
+                "var(--cool-wash, rgba(57,231,255,0.08))",
+              color: "var(--c-text)",
+              fontSize: "max(11px, var(--floor-secondary))",
               fontWeight: 750,
               cursor: "pointer",
             }}
@@ -204,12 +204,12 @@ export function WeeklyForecast({
                   padding: "10px 9px",
                   borderRadius: "15px",
                   border: isSelected
-                    ? "1px solid rgba(255,0,200,0.62)"
-                    : "1px solid rgba(255,255,255,0.08)",
+                    ? "1px solid var(--tinted-line, rgba(255,0,200,0.62))"
+                    : "1px solid var(--line, rgba(255,255,255,0.08))",
                   background: isSelected
-                    ? "linear-gradient(160deg, rgba(255,0,200,0.22), rgba(181,0,255,0.15))"
-                    : "rgba(255,255,255,0.035)",
-                  color: "#FFFFFF",
+                    ? "var(--pink-wash, linear-gradient(160deg, rgba(255,0,200,0.22), rgba(181,0,255,0.15)))"
+                    : "var(--day-inset, rgba(255,255,255,0.035))",
+                  color: "var(--c-text)",
                   textAlign: "left",
                   cursor: "pointer",
                 }}
@@ -219,8 +219,8 @@ export function WeeklyForecast({
                     display: "block",
                     marginBottom: "7px",
                     color:
-                      "rgba(255,255,255,0.68)",
-                    fontSize: "10px",
+                      "var(--day-soft, rgba(255,255,255,0.68))",
+                    fontSize: "max(10px, var(--floor-micro))",
                     fontWeight: 750,
                     textTransform:
                       "capitalize",
@@ -246,7 +246,7 @@ export function WeeklyForecast({
                   style={{
                     display: "block",
                     marginBottom: "5px",
-                    fontSize: "12px",
+                    fontSize: "max(12px, var(--floor-secondary))",
                   }}
                 >
                   {day.temperatureMin}° /{" "}
@@ -257,8 +257,8 @@ export function WeeklyForecast({
                   style={{
                     display: "block",
                     color:
-                      "rgba(57,231,255,0.86)",
-                    fontSize: "10px",
+                      "var(--link, rgba(57,231,255,0.86))",
+                    fontSize: "max(10px, var(--floor-micro))",
                   }}
                 >
                   {day.precipitationProbability}%{" "}

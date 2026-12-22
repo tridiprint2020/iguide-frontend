@@ -1,0 +1,45 @@
+I.GUIDE 2.0  ·  Ensayo de visitante  ·  {REVISION}
+
+Abre este ensayo en tu PC con Windows y Node.js 24. Extrae toda la
+carpeta y haz doble clic en ABRIR.cmd. Mantén la ventana abierta.
+Si el navegador no se abre, visita http://127.0.0.1:4180/
+Para terminar, pulsa Ctrl+C en la ventana de comandos.
+
+Usa un apodo o deja el nombre vacío. Puedes omitir el punto de regreso.
+En Inicio, abre «¿Qué puedo probar?». Si quieres, pulsa «Contar mi prueba».
+Esta pestaña recordará las funciones y los códigos de lugar desde ese momento.
+Puedes omitirlo o pulsar «Detener y borrar» en Inicio.
+
+1. Entra en «Posa con Atoq». Toca «Foto AR» y elige una imagen de prueba
+   o usa la cámara. Ajusta el tamaño y la posición y descarga tu recuerdo.
+   Junto a la figura, «Ir a la misión» abre su ficha. Para conseguir a Atoq
+   necesitas completar Torre Torre. Las otras fotos se abren al completar
+   cada misión. Cóndor requiere planificación previa.
+2. Pregúntale a Hospes «¿Qué ferias hay el jueves?».
+3. Busca un local que conozcas. Comprueba la dirección y los horarios.
+
+AL TERMINAR
+
+Toca «Mi prueba» en Inicio y dinos qué te gustó más y qué tan fácil fue.
+Solo si lo deseas, incluye la actividad. Revisa las funciones y los lugares
+antes de enviar. Los códigos pueden revelar dónde estuviste. Se cuentan
+hasta diez lugares por etapa, una vez cada uno. El informe no lleva rutas,
+horas de visita, coordenadas, consultas ni fotografías.
+
+TU OPINIÓN NOS AYUDA
+
+En la pantalla que quieras comentar toca «Opinar». Elige el tipo de
+comentario. Cuéntanos qué hiciste y qué te hubiera gustado que pasara.
+Evita nombres, teléfonos y direcciones personales.
+
+Pulsa «Abrir WhatsApp de I.GUIDE». Revisa el mensaje y pulsa Enviar en
+WhatsApp. Al enviarlo, el equipo verá tu número. Conserva el código final
+para que puedan identificar tu mensaje. Si el chat no se abre, usa
+«Copiar informe» y pégalo en el chat de la prueba. Copiarlo no lo envía.
+Se adjuntan la versión, la pantalla, el idioma y el local si corresponde.
+Tu GPS y las fotografías quedan fuera del informe.
+
+Esta copia sirve para una prueba interna. La administración y las misiones
+en grupo quedan en la computadora de gestión. Para los mapas y el tiempo
+necesitas Internet. Los enlaces de esta PC solo funcionan en esta PC.
+Para ensayar con un celular hace falta una vista previa HTTPS protegida.

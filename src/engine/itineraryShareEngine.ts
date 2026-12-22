@@ -260,7 +260,7 @@ function getShareText(
 
   return [
     tx(
-      "Mi itinerario I.GUIDE para {{date}}.",
+      "Mi itinerario I·GUIDE para {{date}}.",
       {
         date: formatPlanDate(
           snapshot.selectedDate
@@ -319,7 +319,7 @@ export async function shareItinerary(
     origin
   );
   const shareData: ShareData = {
-    title: tx("Mi itinerario I.GUIDE"),
+    title: tx("Mi itinerario I·GUIDE"),
     text: getShareText(snapshot),
     url,
   };
@@ -476,7 +476,7 @@ export function buildItineraryCalendar(
       lastStop.endMinutes
     )}`,
     `SUMMARY:${escapeIcsText(
-      tx("I.GUIDE · Plan en Huancayo")
+      tx("I·GUIDE · Plan en Huancayo")
     )}`,
     `DESCRIPTION:${escapeIcsText(
       description
@@ -493,7 +493,7 @@ export function buildItineraryCalendar(
     "ACTION:DISPLAY",
     `DESCRIPTION:${escapeIcsText(
       tx(
-        "Tu itinerario I.GUIDE comienza en 30 minutos."
+        "Tu itinerario I·GUIDE comienza en 30 minutos."
       )
     )}`,
     "END:VALARM",

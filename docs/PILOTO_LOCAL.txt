@@ -1,0 +1,222 @@
+I.GUIDE 2.0  /  HUANCAYO
+Equipo de gestión · versión {REVISION} · 17 de diciembre de 2026
+
+Esta es tu copia privada. Conserva esta carpeta y el código de acceso.
+En otra PC de prueba usa la copia de visitante. Evita compartir tu sesión,
+la carpeta datos-privados y las exportaciones sin revisar.
+
+CÓMO ABRIR LA GUÍA EN WINDOWS
+
+1. Cierra la prueba anterior con Ctrl+C y extrae este ZIP en otra carpeta.
+   Conserva la carpeta anterior si quieres guardar sus reportes.
+2. Con Node.js 24 instalado, haz doble clic en INICIAR.cmd.
+3. Mantén abierta la ventana de comandos mientras pruebas.
+   Si el navegador no se abre, visita http://127.0.0.1:4178/
+4. Puedes usar el nombre Explorador y tocar «Ahora no» en el punto de regreso.
+
+El paquete ya está compilado. No hay que instalar dependencias de la app.
+En otra plataforma con Node.js 24, abre una terminal en la carpeta y ejecuta
+node server/local.mjs
+Para terminar, presiona Ctrl+C en la ventana de comandos.
+Las funciones de mapas y pronóstico necesitan Internet.
+
+LA PRIMERA PRUEBA EN DOS MINUTOS
+
+1. Abre una ficha que conozcas, por ejemplo Imaginarte. Pulsa «Opinar»,
+   elige «Dato incorrecto» y escribe un aviso de prueba sin datos privados.
+   Pulsa «Enviar a la bandeja de esta PC» y comprueba el código de recepción.
+2. Regresa a Inicio. Debajo del saludo, toca «Administrar prueba» y escribe
+   el código privado de seis cifras que muestra la ventana de INICIAR.cmd.
+   También puedes entrar en http://127.0.0.1:4178/admin/piloto
+3. En Sugerencias, elige «En revisión» y luego «Corregir ficha».
+   Ajusta un dato y pulsa «Probar en esta PC». Revisa la ficha resultante.
+   Desde la ficha vuelve con «Editar borrador» o «Sugerencias y quejas».
+4. Marca «Resuelto» cuando hayas comprobado el arreglo en la versión
+   correspondiente. Para deshacer el ensayo restaura la ficha original.
+   Prueba el botón «Bloquear» antes de salir o de prestar tu computadora.
+
+CÓMO TRABAJAR CON COMENTARIOS DE OTROS DISPOSITIVOS
+
+La copia de visitante abre el WhatsApp de I.GUIDE. El visitante debe
+pulsar Enviar en WhatsApp. La bandeja de la PC no lee tus chats.
+En WhatsApp copia solo el mensaje de I.GUIDE, sin el nombre ni el teléfono.
+En tu PC abre «Sugerencias», «Pegar informe de un celular», pega desde
+I.GUIDE hasta el código final y pulsa «Agregar a mi bandeja». El mismo
+informe se admite una sola vez. Los casos nuevos están arriba. «Actualizar»
+recoge nuevos avisos de esta instalación. Busca por nombre, versión o código.
+Si recibes la misma consulta dos veces, busca su código antes de editar.
+
+CÓMO SABER QUÉ FUNCIONÓ EN LA PRUEBA
+
+1. Antes de explorar, el visitante puede activar «Contar mi prueba» en
+   Inicio → ¿Qué puedo probar? El conteo está apagado al empezar.
+2. Al terminar, pulsa «Mi prueba» o «Opinar» → «Mi prueba». Elige su
+   función favorita y la facilidad de uso. Escribir un comentario es opcional.
+   Solo si marca «Incluir mi actividad y lugares» se añaden al mensaje
+   las funciones y códigos de las fichas, inicios y llegadas registrados.
+   WhatsApp muestra su número al enviar. El informe puede revelar destinos.
+3. Pega el mensaje recibido en Sugerencias. En «Resultados» elige la
+   versión. El primer lugar de la tabla se ordena por llegadas compartidas.
+   Una vista de la ficha o un inicio sin llegada quedan en columnas separadas.
+   Una misma prueba suma una vez por lugar y etapa, con un máximo de diez
+   lugares por etapa. Son informes voluntarios que pueden editarse en el chat.
+   No permiten verificar personas, ventas ni premios.
+4. Si hay comentarios, abre «Qué revisar primero» para llegar a los casos
+   pendientes por pantalla. Los informes sin texto van solo a Resultados.
+   «Exportar totales» genera un JSON con los conteos y lugares, sin mensajes,
+   nombres de participantes, coordenadas, recorridos ni códigos de informe.
+5. El conteo se guarda solo en la sesión de esa pestaña y versión. Al acabar,
+   pulsa «Detener y borrar» en Inicio. Esto no borra los informes enviados.
+   Para otra prueba, vuelve a activar el conteo. Evita reutilizar una sesión
+   entre participantes. Si el mensaje cambia con el mismo código de prueba
+   la bandeja conserva la primera copia.
+
+«Exportar pendientes» reúne los mensajes abiertos para la revisión técnica.
+«Locales y destinos» reúne las fichas. Busca por nombre, dirección, código o
+guardián. Prueba los cambios, marca «Solo editadas» y «Exportar cambios».
+El archivo de cambios puede incluir las fotos de portada que autorizaste.
+Revisa los archivos antes de compartirlos. Nada se publica automáticamente.
+
+Los borradores están en el perfil de tu navegador en 127.0.0.1 y puerto 4178.
+Exporta antes de cambiar de equipo, navegador o versión. El límite es de dos
+fichas con foto de prueba a la vez. Los avisos están en datos-privados junto
+a INICIAR.cmd. El código del panel cambia al reiniciar y no cifra esos archivos.
+Para recuperar avisos de otra carpeta conserva una copia de ambas carpetas.
+Con el servidor cerrado, copia solo reporte-*.json sin reemplazar archivos.
+
+PREGÚNTALE A HOSPES
+
+En Inicio, toca el signo de interrogación de Hospes. También puedes ir a
+http://127.0.0.1:4178/hospes con el servidor local encendido.
+Prueba «¿Qué feria hay el jueves?», «¿Qué significa yapa?»,
+«¿Dónde compro para una papa a la huancaína?» y «Fiestas en Jauja».
+Pulsa Mercados, Fiestas, Léxico o Costumbres para explorar sin escribir.
+La guía usa fichas locales en español e inglés. Para ver las fuentes
+o abrir Google Maps, usa los enlaces con conexión a Internet.
+
+No hay datos en vivo de apertura, precios, stock ni asistencia. La plaza
+de referencia, el recinto de una fiesta y la entrada del mercado pueden
+ser lugares diferentes. Los pines aún requieren comprobación de campo.
+Las fechas son tradicionales. Confirma el programa de la edición vigente.
+Esta ampliación no genera misiones GPS ni modifica las reglas de llegada.
+
+DÓNDE ESTÁ CADA FUNCIÓN
+
+En Inicio baja hasta la barra de I.GUIDE 2.0. Allí encontrarás Misiones en
+grupo, Mis recuerdos y Sugerencias y quejas. Al abrir
+la ficha de un local también aparece «Invitar a mi grupo». El acceso de
+Itinerario abre el formulario para escoger un único destino de grupo.
+
+En la computadora, Inicio conserva dos columnas en ambos colores desde
+980 píxeles de ancho. En pantallas pequeñas los bloques van uno debajo del otro.
+En Itinerario, toca un día del pronóstico o del calendario. Elige las horas
+y tus intereses para habilitar «Crear mi itinerario». La pregunta de ayuda
+abre Hospes. «Local de corazón» es el último nivel del perfil.
+
+PRUEBA INTERNA CON LALOS
+
+1. En «Administrar prueba» abre «Locales y destinos», busca Lalos y entra
+   en su ficha. Toca «Usar ejemplo de canje» para iniciar la simulación.
+2. Pulsa «Simular llegada del visitante» y «Simular compra y canje en caja».
+   DEMO-01 solo sirve para explicar la idea. No es un cupón comercial.
+3. Para ver el anuncio marca «Mostrar publicidad de ejemplo en la ficha local»
+   y toca «Probar en esta PC». Regresa con «Editar borrador».
+4. Para probar un guardián elige el destino con su nombre, toca el mapa o
+   escribe la latitud y longitud. Sube una foto propia si lo deseas.
+   «Exportar borrador» descarga un JSON con tus cambios y la foto si la hay.
+5. «Probar en esta PC» cambia la ficha, el mapa y el destino de la misión
+   solo en este navegador. Termina la misión activa antes de cambiar un pin.
+   «Restaurar ficha original» quita el borrador de ese lugar tras confirmar.
+
+Usa un perfil de navegador exclusivo para esta prueba. Quien abra ese perfil
+puede ver los borradores. La vista de administración
+no aparece en la versión web. Las visitas de prueba no tienen valor comercial.
+
+PRUEBA LA COLECCIÓN EN MOVIMIENTO
+
+1. Abre «Mis coleccionables» y toca «Ver en AR» debajo de Atoq.
+2. Usa las flechas para conocer a los cuatro guardianes y los dos stickers.
+   Arrastra la figura para girarla. Con el botón de pausa puedes detenerla.
+3. Toca «Foto AR» aquí o en la ficha de Atoq. Puedes cambiar de cámara,
+   tomar una foto con el botón redondo o pulsar «Elegir foto» y abrir una
+   imagen de tu equipo. Se admiten archivos JPG, PNG y WebP.
+4. Mueve a Atoq con el dedo o con el ratón. Prueba «Izquierda», «Centro»
+   o «Derecha». Cambia el tamaño con dos dedos, con la barra o con + y −.
+   También puedes acomodarlo después de la toma. «Descargar foto» guarda
+   un JPG en el equipo. En este modo la cámara se apaga al tomar la foto
+   o cerrar el visor. La foto se procesa en el dispositivo y no da premios.
+5. Atoq ofrece una foto de bienvenida sin entregar puntos ni sumarse a tu
+   colección. Puedes ver todas las figuras en AR. Las demás fotos se abren
+   cuando se confirma la llegada a la misión de cada figura.
+6. En la tarjeta o el visor, «Ir a la misión» abre la ficha del destino. El botón
+   «Iniciar AR» junto al nombre inicia la misión con las reglas de siempre.
+   Para la salida de Cóndor usa «Ver cómo planificar».
+
+EN LA PRUEBA DE CAMPO CON UN TELÉFONO COMPATIBLE Y UNA VISTA HTTPS
+Detente y apunta al horizonte. Mantén el teléfono quieto unos segundos.
+Las barras avanzan con las lecturas del GPS. El tiempo varía según la señal.
+Al acercarte y enfocar el faro aparece la figura de esa misión. La distancia
+más el margen de error debe ser de 150 m o menos, con rumbo y señal suficientes.
+«Capturar AR» guarda la vista con el faro. Si ya tienes acceso, toca «Foto con…»
+para posar. Cuando el encuadre te guste, pulsa «Guardar recuerdo». La foto
+queda en el álbum de este navegador, con el punto de la toma en la misión.
+Para ganar el premio debes llegar con GPS válido.
+Los talleres usan un radio de 20 m y los cuatro guardianes conservan 80 m.
+Para Huaytapallana siguen vigentes la planificación y las condiciones de salida.
+Abre la tarjeta en «Mis recuerdos» y toca «Foto completa» para ver la imagen
+sin el mapa ni rótulos. Puedes descargarla en JPG. Comprueba también el premio
+en «Mis coleccionables».
+
+Los pines de los talleres son referencias de mapas aún por verificar en campo.
+Mate burilado · La Casa de los Mates Burilados, Jr. Loreto 190, Cochas Chico.
+Otra ficha indica 196. Confirma el número en la entrada antes de invitar a clientes.
+Telar wanka · Inka Roca, Jr. Huancayo 640, Hualhuas.
+
+COMPRUEBA LAS DEMÁS FUNCIONES
+[ ] Comprueba que aparece la versión {REVISION} en Inicio.
+[ ] Abre «Aviso de privacidad» en el pie y desde «Sugerencias y quejas».
+[ ] Escribe prueba@example.test en el formulario. Debe bloquear el guardado.
+    Prueba también con 123 456 789. Borra el texto antes de continuar.
+[ ] Escribe «Me gustaría una letra más grande». Debe permitir guardarlo.
+[ ] Abre el mapa e Imaginarte. Los lugares sin foto no deben mostrar errores.
+[ ] Visita http://127.0.0.1:4178/journey sin misión. Debes volver al inicio.
+
+PRUEBA DE HOSPES
+
+Abre Hospes desde el signo de pregunta. Escribe
+«Está lloviendo. Quiero almorzar y visitar un museo».
+
+Toca «Preparar mi plan». Verifica los intereses, elige un día, de 12 a 17 h,
+selecciona «Caminando» y arma el plan. La guía usa la previsión disponible
+para esa fecha. Escribir que llueve no modifica el pronóstico.
+Si no cabe una visita cultural, verifica que Hospes explique qué falta.
+Si aparece Imaginarte, revisa el horario publicado en su ficha.
+
+OTRAS PRUEBAS CORTAS
+
+[ ] En Favoritos, marca y desmarca dos reacciones. El lugar debe conservarse.
+[ ] En Inicio cambia de Claro a Oscuro. Recarga y comprueba tu preferencia.
+[ ] Abre Mis coleccionables. Amplía el mate burilado y el telar wanka.
+    Las dos fichas de los stickers deben conducir a sus respectivos talleres.
+[ ] Toca Sugerencias y quejas. Envía un texto de prueba, sin datos personales.
+    Busca el código en la bandeja de «Administrar prueba».
+    Solo se guarda en tu equipo. No lo recibirán tus clientes ni el equipo técnico.
+[ ] En Misiones en grupo elige un punto de encuentro, un destino distinto y una hora futura
+    de Perú. Copia la invitación y ábrela en una ventana de incógnito de la misma
+    computadora. Únete antes de la hora acordada y verifica que aparezcan dos.
+    No cierres el servidor. Al reiniciarlo se pierden los grupos, no las quejas.
+
+QUÉ QUEDA PARA LA CALLE
+
+La dirección local solo funciona en esta computadora. No la envíes por WhatsApp.
+El faro experimental se abre durante una misión con GPS. No lo uses como única
+referencia. El equipo necesita cámara y orientación compatibles. Falta probar
+la llegada a la puerta, la reapertura de la tarjeta y el grupo en dos celulares.
+Los lugares con 20 m requieren que distancia y margen de error quepan en esos
+20 m. Otros destinos conservan el radio de su ficha.
+
+La IA externa está apagada. Hospes usa el catálogo, reglas y respuestas locales.
+El modo claro incluye letra ampliada. Se respeta tu elección anterior.
+Esta copia funciona para pruebas internas en una computadora. Falta confirmar
+los datos del responsable y el canal de atención para un piloto con clientes.
+La aplicación pública y sus datos siguen separados de esta prueba.

@@ -86,7 +86,7 @@ function ReturnPointOnboardingModal({
         boxSizing: "border-box",
         padding: "16px",
         overflowY: "auto",
-        background: "rgba(3,4,12,0.90)",
+        background: "var(--scrim, rgba(3,4,12,0.90))",
         backdropFilter: "blur(14px)",
       }}
     >
@@ -97,12 +97,12 @@ function ReturnPointOnboardingModal({
           boxSizing: "border-box",
           padding: "20px 18px 18px",
           borderRadius: "24px",
-          border: "1px solid rgba(66,232,245,0.28)",
+          border: "1px solid var(--cool-line, rgba(66,232,245,0.28))",
           background:
-            "radial-gradient(circle at 90% 8%, rgba(66,232,245,0.15), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255,61,232,0.14), transparent 34%), linear-gradient(145deg, rgba(24,25,47,0.99), rgba(8,9,18,0.99))",
+            "var(--day-surface, radial-gradient(circle at 90% 8%, rgba(66,232,245,0.15), transparent 34%), radial-gradient(circle at 10% 100%, rgba(255,61,232,0.14), transparent 34%), linear-gradient(145deg, rgba(24,25,47,0.99), rgba(8,9,18,0.99)))",
           boxShadow:
-            "0 30px 90px rgba(0,0,0,0.66), 0 0 38px rgba(66,232,245,0.10)",
-          color: "#FFFFFF",
+            "var(--day-shadow, 0 30px 90px rgba(0,0,0,0.66), 0 0 38px rgba(66,232,245,0.10))",
+          color: "var(--c-text)",
           textAlign: "center",
         }}
       >
@@ -116,16 +116,16 @@ function ReturnPointOnboardingModal({
             placeItems: "center",
             margin: "0 auto 12px",
             borderRadius: "20px",
-            border: "1px solid rgba(66,232,245,0.34)",
-            background: "rgba(66,232,245,0.09)",
-            color: "#42E8F5",
+            border: "1px solid var(--cool-line, rgba(66,232,245,0.34))",
+            background: "var(--cool-wash, rgba(66,232,245,0.09))",
+            color: "var(--link, #42E8F5)",
           }}
         >
           {saved ? <CheckCircle2 size={31} /> : <House size={30} />}
           {!saved && (
             <MapPin
               size={15}
-              color="#FF3DE8"
+              color="var(--card-title)"
               style={{ position: "absolute", right: "6px", top: "6px" }}
             />
           )}
@@ -133,8 +133,8 @@ function ReturnPointOnboardingModal({
 
         <span
           style={{
-            color: "#42E8F5",
-            fontSize: "10px",
+            color: "var(--link, #42E8F5)",
+            fontSize: "max(10px, var(--floor-micro))",
             fontWeight: 900,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
@@ -161,8 +161,8 @@ function ReturnPointOnboardingModal({
           style={{
             margin: "0 auto 16px",
             maxWidth: "320px",
-            color: "rgba(255,255,255,0.68)",
-            fontSize: "12px",
+            color: "var(--day-soft, rgba(255,255,255,0.68))",
+            fontSize: "max(12px, var(--floor-body))",
             lineHeight: 1.55,
           }}
         >
@@ -179,9 +179,9 @@ function ReturnPointOnboardingModal({
               padding: "10px 12px",
               borderRadius: "12px",
               border: "1px solid rgba(255,90,90,0.30)",
-              background: "rgba(90,12,24,0.72)",
-              color: "#FFD4D4",
-              fontSize: "11px",
+              background: "var(--day-alert, rgba(90,12,24,0.72))",
+              color: "var(--day-danger, #FFD4D4)",
+              fontSize: "max(11px, var(--floor-secondary))",
               lineHeight: 1.4,
             }}
           >
@@ -209,9 +209,9 @@ function ReturnPointOnboardingModal({
                 gap: "8px",
                 border: "none",
                 borderRadius: "15px",
-                background: "linear-gradient(145deg, #42E8F5, #00BFD1)",
+                background: "var(--day-mint, linear-gradient(145deg, #42E8F5, #00BFD1))",
                 color: "#061014",
-                fontSize: "12px",
+                fontSize: "max(12px, var(--floor-body))",
                 fontWeight: 900,
                 cursor: isSaving ? "wait" : "pointer",
                 opacity: isSaving ? 0.65 : 1,
@@ -228,10 +228,10 @@ function ReturnPointOnboardingModal({
               style={{
                 minHeight: "46px",
                 borderRadius: "15px",
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "rgba(255,255,255,0.05)",
-                color: "rgba(255,255,255,0.72)",
-                fontSize: "11px",
+                border: "1px solid var(--line, rgba(255,255,255,0.12))",
+                background: "var(--day-inset, rgba(255,255,255,0.05))",
+                color: "var(--day-soft, rgba(255,255,255,0.72))",
+                fontSize: "max(11px, var(--floor-secondary))",
                 fontWeight: 800,
                 cursor: isSaving ? "default" : "pointer",
               }}

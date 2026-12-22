@@ -1,5 +1,7 @@
 import {
+  useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import {
@@ -13,8 +15,30 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 import { tx } from "../../i18n";
+
+const OFFSET_KEY = "iguide.missionBubble.offset";
+const DRAG_THRESHOLD_PX = 6;
+
+type Offset = { x: number; y: number };
+
+function loadOffset(): Offset {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OFFSET_KEY) ?? "null");
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) return clampOffset(saved);
+  } catch { /* sin almacenamiento: posición por defecto */ }
+  return { x: 0, y: 0 };
+}
+
+/** La burbuja nace abajo a la derecha (right 18, bottom 84, 64 px); no puede salir de la pantalla. */
+function clampOffset({ x, y }: Offset): Offset {
+  const w = typeof window === "undefined" ? 400 : window.innerWidth;
+  const h = typeof window === "undefined" ? 800 : window.innerHeight;
+  const minX = -(w - 18 - 64 - 8 - 76); // deja espacio al botón de cámara a la izquierda
+  const minY = -(h - 84 - 64 - 8);
+  return { x: Math.min(10, Math.max(minX, x)), y: Math.min(76, Math.max(minY, y)) };
+}
 
 export default function ActiveJourneyBubble() {
   const navigate =
@@ -33,6 +57,41 @@ export default function ActiveJourneyBubble() {
     expanded,
     setExpanded,
   ] = useState(false);
+
+  // La burbuja se arrastra a cualquier lugar si tapa algo; un toque la abre.
+  const [offset, setOffset] = useState<Offset>(loadOffset);
+  const drag = useRef<{ startX: number; startY: number; from: Offset; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
+
+  function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
+    drag.current = { startX: event.clientX, startY: event.clientY, from: offset, moved: false };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d) return;
+    const dx = event.clientX - d.startX, dy = event.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+    d.moved = true;
+    setOffset(clampOffset({ x: d.from.x + dx, y: d.from.y + dy }));
+  }
+
+  function onPointerUp() {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    justDragged.current = true;
+    setOffset(current => {
+      try { localStorage.setItem(OFFSET_KEY, JSON.stringify(current)); } catch { /* sin almacenamiento */ }
+      return current;
+    });
+  }
+
+  const shift = `translate(${offset.x}px, ${offset.y}px)`;
+  // El menú se abre sobre la burbuja, pero nunca se sale por arriba.
+  const menuY = Math.max(offset.y, -((typeof window === "undefined" ? 800 : window.innerHeight) - 158 - 380));
+  const menuShift = `translate(${offset.x}px, ${menuY}px)`;
 
   const experience =
     journey.experience;
@@ -107,6 +166,7 @@ export default function ActiveJourneyBubble() {
             position: "fixed",
             right: "16px",
             bottom: "158px",
+            transform: menuShift,
             zIndex: 10001,
 
             width:
@@ -341,12 +401,17 @@ export default function ActiveJourneyBubble() {
 
       <button
         type="button"
-        onClick={() =>
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClick={() => {
+          if (justDragged.current) { justDragged.current = false; return; }
           setExpanded(
             (current) =>
               !current
-          )
-        }
+          );
+        }}
         aria-label={tx("Controles de la misión hacia {{title}}", { title: activeExperience.title })}
         title={tx("Misión activa: {{title}}", { title: activeExperience.title })}
         style={{
@@ -354,6 +419,8 @@ export default function ActiveJourneyBubble() {
           right: "18px",
           bottom: "84px",
           zIndex: 10002,
+          transform: shift,
+          touchAction: "none",
 
           width: "64px",
           height: "64px",
@@ -450,6 +517,7 @@ export default function ActiveJourneyBubble() {
             position: "fixed",
             right: "94px",
             bottom: "91px",
+            transform: shift,
             zIndex: 10002,
             width: "50px",
             height: "50px",
@@ -484,6 +552,8 @@ export default function ActiveJourneyBubble() {
 
             bottom:
               "52px",
+
+            transform: shift,
 
             zIndex:
               10000,

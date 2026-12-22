@@ -1,0 +1,49 @@
+.together {min-height:100dvh;color-scheme:dark;background:radial-gradient(ellipse at 90% 0,#12353f,transparent 44%),#0b0d19;color:#fcfbff;text-align:left;line-height:1.45}
+.together * {box-sizing:border-box}
+.together .go-inner {max-width:630px;padding:8px 22px 48px;margin:auto}
+.together header,.together footer,.together .go-row {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.together header {margin-bottom:23px}
+.together header img {width:84px;height:72px;object-fit:contain}
+.together footer {margin-top:26px;border-top:1px solid #384351;flex-wrap:wrap}
+.together footer span,.go-kicker {font-weight:750;letter-spacing:.11em;font-size:.78rem;color:#7ceae7}
+.together .go-kicker {display:flex;align-items:center;gap:8px}
+.together h1 {font-size:clamp(2.3rem,9.5vw,3.65rem);line-height:1.03;letter-spacing:-.045em;margin:11px 0 18px;font-weight:850;color:white;overflow-wrap:anywhere}
+.together h2 {font-size:1.28rem;line-height:1.18;letter-spacing:-.015em;color:white;margin:19px 0 8px}
+.together p {margin:12px 0 18px;color:#e4e4ef}
+.together a {color:#91e9ff}
+.together a.go-link {display:block;padding:11px 0;overflow-wrap:anywhere}
+.together button,.together .go-button,.together input,.together select,.together textarea {
+ width:100%;min-width:0;max-width:100%;min-height:46px;padding:12px 14px;font:inherit;color:#fff;
+ background:#191f32;border:1px solid #626e83;border-radius:13px;}
+.together button,.together .go-button {display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-weight:760;margin:10px 0;text-decoration:none;text-align:center}
+.together header button,.together button.go-small {width:auto;padding:9px 14px;font-size:.9rem}
+.together .go-main {background:#fa4ba6;color:#120820;border:0;min-height:52px}
+.together button:disabled {opacity:.65;cursor:default}
+.together .go-note {font-size:.92rem;color:#c5cddd}
+.together summary {cursor:pointer;padding:12px 0;color:#91e9ff}
+.together fieldset {border:0;padding:0;margin:0;min-width:0}
+.together label {display:grid;gap:6px;margin:18px 0;font-weight:700;min-width:0}
+.together input,.together select,.together textarea {font-size:16px;font-weight:420}
+.together textarea {min-height:145px}
+.together .go-card {background:#151a2a;border:1px solid #39445b;border-radius:20px;padding:18px;margin:16px 0}
+.together .go-card h2:first-child {margin-top:0}
+.together .go-time,.together li b {color:#ff88c9}
+.together li {padding:4px 0}
+.together .go-stop {border-top:1px solid #39445b;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:8px 0}
+.together .go-stop a {padding:11px 0}
+.together .go-stop a:first-child {display:flex;align-items:center;justify-content:space-between;color:white;font-size:1.12rem;text-decoration:none;width:100%}
+.together [role=alert] {background:#411a34;color:#ffe2e9;padding:14px;border-radius:12px}
+.together .go-map {height:300px;border-radius:16px;color:#101620}
+.together .go-map a {color:#193757}
+.together :focus-visible {outline:3px solid #54f1d7;outline-offset:3px}
+
+[data-skin="claro"] .together { color-scheme: light; background: var(--c-background); color: var(--c-text); }
+[data-skin="claro"] .together :is(h1,h2,.go-stop a:first-child) { color: var(--c-text); }
+[data-skin="claro"] .together :is(p,.go-note) { color: var(--day-soft); }
+[data-skin="claro"] .together :is(a,summary,.go-kicker,footer span) { color: var(--link); }
+[data-skin="claro"] .together :is(button,.go-button,input,select,textarea,.go-card) { background: white; border-color: var(--c-border-medium); color: var(--c-text); }
+[data-skin="claro"] .together .go-main { color: white; background: var(--day-action); }
+[data-skin="claro"] .together :is(.go-time,li b) { color: var(--day-pink); }
+[data-skin="claro"] .together :is(footer,.go-stop) { border-color: var(--line); }
+[data-skin="claro"] .together [role=alert] { color: var(--day-danger); background: var(--day-alert); }
+[data-skin="claro"] .together :focus-visible { outline-color: var(--link); }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import "./home/HomeTheme.css";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getCategorySlides } from "./home/categorySlides";
 import { isVerifiedHuarique } from "../engine/huariqueEngine";
 import { getHaversineDistanceKm } from "../engine/itineraryTravelEngine";
@@ -35,19 +36,18 @@ import {
 
 import {
   useWeather,
-} from "../context/WeatherContext";
+} from "../context/useWeather";
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import Hero from "./Hero";
+const PilotBar = import.meta.env.MODE === "piloto" ? lazy(() => import("./pilot/Panel")) : null;
 import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
+import GuardianCollectionLink from "./guardians/GuardianCollectionLink";
 
-import {
-  Theme,
-} from "../styles/theme";
 
 import {
   tx,
@@ -170,7 +170,11 @@ function HomeLayout() {
   const {
     weather: liveWeather,
     isLoading: weatherLoading,
+    error: weatherError,
   } = useWeather();
+  // Hospes solo comenta el clima con datos reales. El respaldo (nublado, 55 % de lluvia)
+  // sigue protegiendo la elección de misiones, pero no se presenta como observación.
+  const observedWeather = weatherLoading || weatherError ? undefined : liveWeather;
 
   const returnPoint =
     loadReturnPoint();
@@ -218,7 +222,7 @@ function HomeLayout() {
         profile.name,
 
       weather:
-        liveWeather,
+        observedWeather,
 
       suggestedExperience,
     });
@@ -385,7 +389,7 @@ function HomeLayout() {
       subtitle: tx("Miradores, historias y lugares ocultos"), tone: "cyan" as const,
       image: cerritoImage, slides: slides(places), onClick: () => openExperience(cornerExperience) },
     { id: "huariques", direction: "left" as const, title: tx("Descubrir huariques"),
-      subtitle: tx("Sabores locales con historia, verificados por I.GUIDE"), tone: "magenta" as const,
+      subtitle: tx("Sabores locales con historia, verificados por I·GUIDE"), tone: "magenta" as const,
       image: pachamancaImage, slides: slides(category(isVerifiedHuarique)),
       onClick: () => navigate("/mapa?nearby=huariques") },
     { id: "surprise", direction: "down" as const, title: tx("Sorpresa local"),
@@ -394,23 +398,7 @@ function HomeLayout() {
   ];
 
   return (
-    <div
-      style={{
-        display: "flex",
-
-        flexDirection:
-          "column",
-
-        gap: "12px",
-
-        width: "100%",
-
-        minWidth: 0,
-
-        paddingBottom:
-          Theme.Space.xl,
-      }}
-    >
+    <div className="guide-dashboard">
       <Hero
         weather={
           liveWeather
@@ -421,6 +409,7 @@ function HomeLayout() {
       />
 
       <HospesBanner
+        showHelp
         message={
           hospesMessage
         }
@@ -455,6 +444,8 @@ function HomeLayout() {
           quickActions
         }
       />
+      <GuardianCollectionLink />
+      {PilotBar && <Suspense fallback={null}><PilotBar home /></Suspense>}
     </div>
   );
 }

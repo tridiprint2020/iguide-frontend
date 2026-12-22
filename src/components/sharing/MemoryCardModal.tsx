@@ -1,3 +1,6 @@
+import { isArMemoryCardPhoto } from "../../engine/memoryCardEngine";
+import { isStoredPhotoReference } from "../../engine/mediaStorage";
+import FullArPhoto from "./FullArPhoto";
 import {
   useRef,
 } from "react";
@@ -177,6 +180,9 @@ export default function MemoryCardModal({
             </p>
           </div>
 
+          {import.meta.env.MODE === "piloto" && cardData.photo && isStoredPhotoReference(cardData.photo)
+            && isArMemoryCardPhoto(cardData) &&
+              <FullArPhoto photo={cardData.photo} title={cardData.title}/>}
           <button
             type="button"
             onClick={

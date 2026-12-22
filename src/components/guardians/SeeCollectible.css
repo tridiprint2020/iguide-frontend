@@ -1,0 +1,16 @@
+.see-collectible,.figure-photo {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; border: 1px solid #7ee4e984; border-radius: 13px;
+  font: inherit; font-size: 14px; font-weight: 780; padding: 8px 5px;
+  min-height: 45px; background: #163345; color: #96f9ed; cursor: pointer; margin: 0;
+}
+.figure-photo:hover,.see-collectible:hover { filter:brightness(1.15) }
+.see-collectible svg {flex:none}
+[data-skin="claro"] .see-collectible { background:#e3f7f8; color:#005561; border-color:#82cbc9 }
+.guardian-card:has(.see-collectible),.sticker-card:has(.see-collectible) {display:flex; flex-direction:column}
+.figure-actions {display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.figure-actions button {flex:1 1 105px}
+.guardian-card .figure-actions,.sticker-card .figure-actions {margin-top:auto}
+.figure-photo {background:linear-gradient(110deg,#c6107a,#a60779);color:#fff;border-color:#ff6bc5}
+.guardian-card:has(.see-collectible) .guardian-art { width:100% }
+.figure-access {flex-basis:100%;text-align:center;font-size:.85rem;font-weight:650}

@@ -54,7 +54,7 @@ import {
 
 import {
   useJourney,
-} from "../context/JourneyContext";
+} from "../context/useJourney";
 
 import {
   Theme,
@@ -64,6 +64,7 @@ import MemoryCardModal from "./sharing/MemoryCardModal";
 import ExperienceMapCard from "./maps/ExperienceMapCard";
 import IguideMapPinStyles from "./maps/IguideMapPinStyles";
 import QhapaqNanLayer from "./maps/QhapaqNanLayer";
+import SundayFairLayer from "./maps/SundayFairLayer";
 import UserLocationLayer from "./maps/UserLocationLayer";
 
 import {
@@ -242,7 +243,7 @@ function MapInstanceBinder({
 
   useEffect(() => {
     mapRef.current = map;
-  }, [map]);
+  }, [map, mapRef]);
 
   return null;
 }
@@ -354,7 +355,11 @@ function MapView({ track }: Props) {
             experience.experienceId
           );
 
-        for (const persistedTrack of storedSessions) {
+        // Preferir la muestra de la misión activa si es más reciente que la copia guardada.
+        for (const stored of storedSessions) {
+          const persistedTrack = track?.experienceId === experience.experienceId &&
+            track.sessionId === stored.sessionId && track.timeline.length > stored.timeline.length
+            ? track : stored;
           const routeSegments =
             getTimelineRouteSegments(
               persistedTrack.timeline
@@ -634,6 +639,8 @@ function MapView({ track }: Props) {
   <QhapaqNanLayer
     visible={showQhapaqNan}
   />
+
+  <SundayFairLayer />
 
             {catalog.map((experience) => {
               const isVisited =

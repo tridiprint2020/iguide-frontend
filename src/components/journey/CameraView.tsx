@@ -13,7 +13,7 @@ import {
 
 import {
   useJourney,
-} from "../../context/JourneyContext";
+} from "../../context/useJourney";
 import type {
   TimelineItem,
 } from "../../types/tracking/tracking";
@@ -153,7 +153,7 @@ export function CameraView() {
       };
 
       /*
-       * Android ya pidió confirmar la captura. Al regresar a I.GUIDE
+       * Android ya pidió confirmar la captura. Al regresar a I·GUIDE
        * guardamos directamente y evitamos una segunda revisión idéntica.
        */
       savePoint(memoryPoint);
@@ -331,7 +331,7 @@ export function CameraView() {
           >
             {isSaving
               ? tx("Enseguida verás tu MemoryCard.")
-              : tx("Al aceptar en la cámara, I.GUIDE guardará el recuerdo directamente.")}
+              : tx("Al aceptar en la cámara, I·GUIDE guardará el recuerdo directamente.")}
           </p>
 
           {errorMessage && (
