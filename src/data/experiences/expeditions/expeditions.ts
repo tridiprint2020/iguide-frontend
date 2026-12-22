@@ -54,7 +54,7 @@ export const expeditions: Experience[] = [
     title: "Nevado Huaytapallana",
     type: "expedition",
     city: "Huancayo",
-    description: "Organiza la visita desde el día anterior. La mayoría sube en bus de tour: compra tu boleto con anticipación. Si vas en tu movilidad, ve con alguien que conozca la ruta. Salidas de 5:00 a 6:30 a. m. como máximo; aclimátate uno o dos días.",
+    description: "Organiza la visita desde el día anterior. La mayoría sube en bus de tour: compra tu boleto con anticipación. Si vas en tu movilidad, ve con alguien que conozca la ruta. Salidas de 5:00 a 6:30 a. m. como máximo. Se superan los 4 500 m: aclimátate uno o dos días en Huancayo y, si sientes soroche, no sigas subiendo.",
     latitude: -11.9311,
     longitude: -75.0473,
     tags: ["montaña", "aventura"],
@@ -68,7 +68,7 @@ export const expeditions: Experience[] = [
     duration: "6 horas",
     difficulty: "high",
     price: "S/ 80",
-    hospes: "Organiza la visita desde el día anterior. La mayoría sube en bus de tour: compra tu boleto con anticipación. Si vas en tu movilidad, ve con alguien que conozca la ruta. Salidas de 5:00 a 6:30 a. m. como máximo; aclimátate uno o dos días.",
+    hospes: "Organiza la visita desde el día anterior. La mayoría sube en bus de tour: compra tu boleto con anticipación. Si vas en tu movilidad, ve con alguien que conozca la ruta. Salidas de 5:00 a 6:30 a. m. como máximo. Se superan los 4 500 m: aclimátate uno o dos días en Huancayo y, si sientes soroche, no sigas subiendo.",
     certificationRadiusMeters: 80,
     affinity: {
       firstTimeVisitor: 40, 

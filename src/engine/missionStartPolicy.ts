@@ -26,7 +26,8 @@ export function getMissionStartDecision(experience: Experience, weather: Weather
       late ? `Ya pasó la hora de salida recomendada (${plan.departureUntil}). Subir tarde aumenta el riesgo de mal clima en la montaña.`
         : `Salida de alta montaña: lo recomendable es salir${window}.`,
       "Si vas en tour, el boleto se compra con anticipación (lo ideal, el día anterior). Si vas en tu movilidad, ve con alguien que conozca la ruta.",
-      "Lleva abrigo, agua y bloqueador, y aclimátate antes. ¿Quieres iniciar la misión?",
+      "Pasa al menos uno o dos días en Huancayo antes de subir. Si sientes dolor de cabeza con náusea o mareo, no sigas subiendo; si empeora, baja. Confusión, torpeza o falta de aire en reposo son una emergencia.",
+      "Lleva abrigo, agua y bloqueador. ¿Quieres iniciar la misión?",
     ].join("\n") };
   }
   const readiness = getScheduleReadiness(experience);

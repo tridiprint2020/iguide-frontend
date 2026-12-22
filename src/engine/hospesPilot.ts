@@ -56,6 +56,9 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
         tr("Elige qué te gustaría vivir y toca «Crear mi itinerario». Si va a llover, buscaré primero lugares bajo techo.","Choose what you'd like to do and tap Build my itinerary. If rain is likely, I'll look for indoor places first.")),
       planSearch(planRequest,wanted),tr("Abrir mi itinerario","Open my itinerary"));
   }
+  // El mal de altura va antes que cualquier lugar: una pregunta de salud no se responde con una ficha.
+  if(/\b(soroche|apunamiento|mal de altura|aclimat\w*|altitude sickness|acclimati\w*)\b/.test(q))
+    return say(tx(faq("altitude")!.answer));
   if(/\b(qr)\b/.test(q) && /ramon castilla|castilla/.test(q))
     return say(tr("La historia de Ramón Castilla se vive frente a su estatua, en la Plaza Constitución. Ábrela aquí y Nori te la cuenta. Luego puedes seguir el Paseo por la Calle Real hasta Huamanmarca.",
       "The Ramón Castilla story is best in front of his statue in Plaza Constitución. Open it here and Nori tells it. Then you can follow the Calle Real walk to Huamanmarca."),"/q/ramon-castilla",tr("Abrir la historia","Open the story"));

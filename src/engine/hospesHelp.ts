@@ -48,6 +48,13 @@ const topics = [
     answer: "Hospes no hace reservas. Consulta la ficha del local y confirma la disponibilidad directamente con el establecimiento antes de ir.",
     keywords: "reserva reservas reservar mesa booking book reservation reservations table",
   },
+  {
+    // Fuente: CDC Yellow Book 2026, «High-Altitude Travel and Altitude Illness».
+    id: "altitude",
+    question: "¿Qué hago con el soroche (mal de altura)?",
+    answer: "Huancayo está a unos 3 250 m y Huaytapallana pasa los 4 500 m: el soroche le puede dar a cualquiera, aunque esté en forma. Los dos primeros días camina suave, toma agua y evita el alcohol. Señales: dolor de cabeza con náusea, mareo o mucho cansancio. Si las tienes, no subas más; si empeoran, baja. Confusión, torpeza al caminar o falta de aire en reposo son una emergencia: baja y busca atención médica de inmediato. Antes de Huaytapallana, pasa al menos uno o dos días en Huancayo. Si tienes una enfermedad del corazón o de los pulmones, o ya tuviste soroche fuerte, consulta a tu médico antes de viajar.",
+    keywords: "soroche altura apunamiento aclimatacion aclimatarme aclimatar mareo huaytapallana nevado altitude sickness acclimatize acclimatization dizzy",
+  },
 ];
 
 export function findHospesHelp(query: string) {

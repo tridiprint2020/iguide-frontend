@@ -57,3 +57,11 @@ test("Hospes · el nombre exacto del catálogo manda: Huamanmarca no es la Feria
   assert.match(a.message,/09:00–20:00/);
   assert.equal(localAnswer("¿Dónde está el QR de Ramón Castilla?").path,"/q/ramon-castilla");
 });
+test("Hospes · el soroche tiene respuesta propia con señales de alarma, en ES y EN",async()=>{
+  for(const [lang,q,re] of [["es","¿Qué hago si me da soroche?",/no subas más.*emergencia/],["en","How do I acclimatize?",/don't go higher.*emergency/]]){
+    await i18n.changeLanguage(lang);
+    const a=localAnswer(q);
+    assert.match(a.message,re);
+  }
+  await i18n.changeLanguage("es");
+});
