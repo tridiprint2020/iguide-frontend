@@ -52,8 +52,8 @@ const topics = [
     // Fuente: CDC Yellow Book 2026, «High-Altitude Travel and Altitude Illness».
     id: "altitude",
     question: "¿Qué hago con el soroche (mal de altura)?",
-    answer: "Huancayo está a unos 3 250 m y Huaytapallana pasa los 4 500 m: el soroche le puede dar a cualquiera, aunque esté en forma. Los dos primeros días camina suave, toma agua y evita el alcohol. Señales: dolor de cabeza con náusea, mareo o mucho cansancio. Si las tienes, no subas más; si empeoran, baja. Confusión, torpeza al caminar o falta de aire en reposo son una emergencia: baja y busca atención médica de inmediato. Antes de Huaytapallana, pasa al menos uno o dos días en Huancayo. Si tienes una enfermedad del corazón o de los pulmones, o ya tuviste soroche fuerte, consulta a tu médico antes de viajar.",
-    keywords: "soroche altura apunamiento aclimatacion aclimatarme aclimatar mareo huaytapallana nevado altitude sickness acclimatize acclimatization dizzy",
+    answer: "Huancayo está a unos 3 250 m y Huaytapallana pasa los 4 500 m: el soroche le puede dar a cualquiera, aunque esté en forma. Los dos primeros días camina suave, toma agua y evita el alcohol. Señales: dolor de cabeza con náusea, mareo o mucho cansancio. Si las tienes, no subas más; si empeoran, baja. Confusión, torpeza al caminar o falta de aire en reposo son una emergencia: baja y busca atención médica de inmediato. Antes de Huaytapallana, pasa al menos uno o dos días en Huancayo. Si tienes una enfermedad del corazón o de los pulmones, o ya tuviste soroche fuerte, consulta a tu médico antes de viajar. Si tienes un oxímetro de dedo, o tu tour lleva uno, mídete en Huancayo antes de subir y durante el paseo. En altura la lectura siempre es más baja que en la costa; si es mucho más baja que la de tus acompañantes, no subas. Ojo: los síntomas mandan, una buena lectura no descarta el soroche.",
+    keywords: "oximetro oximeter saturacion oxygen soroche altura apunamiento aclimatacion aclimatarme aclimatar mareo huaytapallana nevado altitude sickness acclimatize acclimatization dizzy",
   },
 ];
 

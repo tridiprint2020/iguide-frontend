@@ -27,6 +27,7 @@ export function getMissionStartDecision(experience: Experience, weather: Weather
         : `Salida de alta montaña: lo recomendable es salir${window}.`,
       "Si vas en tour, el boleto se compra con anticipación (lo ideal, el día anterior). Si vas en tu movilidad, ve con alguien que conozca la ruta.",
       "Pasa al menos uno o dos días en Huancayo antes de subir. Si sientes dolor de cabeza con náusea o mareo, no sigas subiendo; si empeora, baja. Confusión, torpeza o falta de aire en reposo son una emergencia.",
+      "Si tienes un oxímetro de dedo, o tu tour lleva uno, mídete en Huancayo antes de subir y durante el paseo. En altura la lectura siempre es más baja que en la costa; si es mucho más baja que la de tus acompañantes, no subas. Ojo: los síntomas mandan, una buena lectura no descarta el soroche.",
       "Lleva abrigo, agua y bloqueador. ¿Quieres iniciar la misión?",
     ].join("\n") };
   }

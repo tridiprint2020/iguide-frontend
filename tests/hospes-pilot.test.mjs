@@ -65,3 +65,7 @@ test("Hospes · el soroche tiene respuesta propia con señales de alarma, en ES 
   }
   await i18n.changeLanguage("es");
 });
+test("Hospes · el oxímetro ayuda, pero los síntomas mandan",async()=>{
+  await i18n.changeLanguage("es");
+  assert.match(localAnswer("¿Sirve un oxímetro para Huaytapallana?").message,/oxímetro.*los síntomas mandan/);
+});
