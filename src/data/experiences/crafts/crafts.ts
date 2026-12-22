@@ -107,13 +107,14 @@ estimatedVisitMinutes: 60
 
     specialty:"Artesanía del Valle del Mantaro",
 
-    // Horario pendiente de confirmar con el Fundador: sin horario, Hospes no lo recomienda todavía.
-    openingHours:"",
+    // Horario y dirección confirmados por el Fundador (22/12/2026).
+    address:"Jr. Ancash 902, Huancayo",
+    openingHours:"09:00-20:00",
 
 coverImage: placeholder,
 gallery: [],
 isActive: true,
-lastUpdated:"2026-12-21",
+lastUpdated:"2026-12-22",
 estimatedVisitMinutes: 45
 
 }
