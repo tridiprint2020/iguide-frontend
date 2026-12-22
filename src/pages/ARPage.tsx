@@ -971,7 +971,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
           fontSize: "13px", fontWeight: 700, whiteSpace: "nowrap", pointerEvents: "none",
         }}>
           {beaconByWalk
-            ? tx("Faro aproximado · ±15° · se afina al caminar")
+            ? tx("Faro aproximado · se afina al caminar")
             : tx("Dirección aproximada · señal ±{{m}} m", { m: Math.round(measuredAccuracyMeters ?? 0) })}
         </div>
       )}
@@ -1049,7 +1049,7 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
               }}
             >
               {tx(
-                "Apunta al horizonte. Mantén el celular quieto unos segundos mientras se calibran el GPS y la brújula. Luego sigue la flecha y usa Capturar AR para guardar un recuerdo."
+                "Camina con el celular en la mano: tus pasos me dicen hacia dónde vas y la flecha te indica de qué lado queda tu destino. Usa Capturar AR para guardar un recuerdo."
               )}
             </p>
 

@@ -57,8 +57,13 @@ function circularMean(values: number[]): number {
 }
 
 /** Añade una lectura GPS. Devuelve el nuevo estado (no muta el anterior). */
+/** Tras una pausa larga (bolsillo, otra postura), la corrección de brújula se vuelve a medir. */
+export const WALK_PAUSE_RESET_MS = 120_000;
+
 export function addWalkFix(state: WalkState, fix: WalkFix): WalkState {
   if ((fix.accuracyMeters ?? Infinity) > WALK_MAX_ACCURACY_METERS) return state;
+  const lastSeen = Math.max(state.points.at(-1)?.atMs ?? -Infinity, state.courseAtMs ?? -Infinity);
+  if (fix.atMs - lastSeen > WALK_PAUSE_RESET_MS) state = createWalkState();
   let points = [...state.points, fix].filter(p => fix.atMs - p.atMs <= WALK_MAX_SEGMENT_MS);
   const start = points[0];
   const span = calculateArDistanceMeters(start, fix);

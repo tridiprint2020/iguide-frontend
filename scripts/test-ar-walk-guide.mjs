@@ -121,3 +121,10 @@ test("un tramo raro no impide la certeza", () => {
   assert.ok(c.confident, JSON.stringify(c) + " " + JSON.stringify(state.offsets));
   assert.ok(Math.abs(c.offsetDegrees + 50) <= 4, JSON.stringify(c));
 });
+
+test("tras una pausa de más de dos minutos, la corrección de brújula se vuelve a medir", () => {
+  let { state, at } = walkLine(walk.createWalkState(), home, 330, 60, { bias: -90 });
+  assert.ok(walk.getCompassCorrection(state)?.confident, "antes de la pausa ya había certeza");
+  ({ state } = walkLine(state, at, 330, 3, { bias: -90, startMs: 60_000 + walk.WALK_PAUSE_RESET_MS + 1000 }));
+  assert.equal(walk.getCompassCorrection(state), null, "la certeza vieja no sobrevive a la pausa");
+});

@@ -4,10 +4,10 @@ import { tx } from "../../i18n";
 
 const LABELS: Record<WalkInstruction, string> = {
   orient: "Camina unos pasos y te oriento",
-  straight: "Sigue recto",
-  left: "Gira a la izquierda",
-  right: "Gira a la derecha",
-  back: "Da la vuelta",
+  straight: "Tu destino queda al frente",
+  left: "Tu destino queda a la izquierda",
+  right: "Tu destino queda a la derecha",
+  back: "Tu destino queda atrás",
 };
 
 /**
