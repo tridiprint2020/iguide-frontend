@@ -20,11 +20,16 @@ import type { WeatherStatus } from "../engine/weatherEngine";
 type Props = {
   weather: WeatherStatus;
   isWeatherLoading?: boolean;
+  /** Si la consulta falló, el respaldo no se muestra como dato actual. */
+  weatherUnconfirmed?: boolean;
+  onRetryWeather?: () => void;
 };
 
 function Hero({
   weather,
   isWeatherLoading = false,
+  weatherUnconfirmed = false,
+  onRetryWeather,
 }: Props) {
   const [
     isWeatherOpen,
@@ -112,6 +117,16 @@ function Hero({
           }}
         >
           {tx("Consultando clima…")}
+        </div>
+      ) : weatherUnconfirmed ? (
+        <div className="weather-pending weather-unconfirmed"
+          style={{ minWidth: "82px", color: Theme.Colors.textSoft, fontSize: fs(10, "micro"), textAlign: "right" }}>
+          {tx("Clima sin confirmar")}
+          {onRetryWeather && <button type="button" onClick={onRetryWeather}
+            style={{ display: "block", marginLeft: "auto", marginTop: 4, background: "none", border: 0, padding: 0,
+              color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>
+            {tx("Reintentar")}
+          </button>}
         </div>
       ) : (
         <WeatherCard

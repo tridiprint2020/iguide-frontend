@@ -305,6 +305,7 @@ const en: Record<string, string> = {
   "Ir a I·GUIDE": "Go to I·GUIDE",
   "Toca para seguir": "Tap to continue",
   "Explorar más": "Explore more",
+  "Clima sin confirmar": "Weather unconfirmed",
   "Próximamente · requiere planificación previa": "Coming soon · needs advance planning",
   "{{count}} de {{total}} disponibles coleccionados": "{{count}} of {{total}} available collected",
   "{{count}} próximamente": "{{count}} coming soon",
