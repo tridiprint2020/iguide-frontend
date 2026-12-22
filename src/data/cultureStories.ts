@@ -14,6 +14,8 @@ export type CultureStory = {
   effectAt: number;
   /** Fuentes que respaldan los datos (para revisión, no se muestran). */
   sources: string[];
+  /** Siguiente paso sugerido al terminar la historia. */
+  next?: { label: string; path: string };
 };
 
 export const cultureStories: CultureStory[] = [
@@ -23,16 +25,18 @@ export const cultureStories: CultureStory[] = [
     place: "Plaza Constitución · Huancayo",
     bubbles: [
       "¡Psst! Sí, tú. Soy Nori. ¿Ves esta escultura? Es Ramón Castilla, y en Huancayo se mandó con algo grande.",
-      "El 3 de diciembre de 1854, aquí en Huancayo, decretó la abolición de la esclavitud en el Perú. Nada mal para un día de trabajo, ¿no?",
-      "¡Mira! Las cadenas se rompen…",
-      "Así que cuando pases por esta plaza, acuérdate: aquí miles de personas ganaron su libertad. ¿Una foto con nosotros?",
+      "El 3 de diciembre de 1854, aquí en Huancayo, firmó el decreto que abolió la esclavitud en el Perú.",
+      "Ojo: mucho antes, las personas esclavizadas ya habían luchado por su libertad. ¡Mira cómo se rompen las cadenas!",
+      "Cuando pases por esta plaza, acuérdate: desde Huancayo se decretó la libertad de miles de personas. ¿Una foto con nosotros?",
     ],
     effect: "chains-to-doves",
     effectAt: 2,
     sources: [
       "Tardieu, J.-P. (2004), «El decreto de Huancayo» — repositorio PUCP",
       "El Peruano: Plaza Constitución acoge monumentos a Ramón Castilla, quien decretó en la ciudad la abolición (3/12/1854)",
+      "Ministerio de Cultura · Derechos de la población afroperuana, p. 14",
     ],
+    next: { label: "Seguir hasta Huamanmarca", path: "/expedition/paseo-calle-real" },
   },
 ];
 

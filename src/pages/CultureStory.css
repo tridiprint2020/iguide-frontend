@@ -45,3 +45,9 @@
 @media (prefers-reduced-motion: reduce) {
   .culture-chain, .culture-dove { animation-duration: .01s; }
 }
+
+.culture-ask { position: absolute; left: 16px; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 3; background: rgba(10, 12, 30, .82); color: #fff; border-radius: 18px; padding: 16px; }
+.culture-ask p { margin: 0 0 12px; }
+.culture-feedback { flex-basis: 100%; text-align: center; color: rgba(255, 255, 255, .8); font-size: .85rem; text-decoration: underline; }
+.culture-talk .culture-actions { flex-wrap: wrap; }
+.culture-actions > .culture-feedback { flex: 0 0 100%; min-height: auto; background: none; border: 0; font-weight: 500; }

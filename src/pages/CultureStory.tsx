@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useJourney } from "../context/useJourney";
 import NoriStar from "../components/nori/NoriStar";
 import { findCultureStory } from "../data/cultureStories";
 import { requestRearCameraStream, stopArCameraStream } from "../engine/arSensorEngine";
@@ -18,10 +19,15 @@ export default function CultureStory() {
   const noriRef = useRef<HTMLDivElement | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraFailed, setCameraFailed] = useState(false);
+  // La cámara solo se pide si el QR tiene historia y la persona lo elige.
+  const [cameraWanted, setCameraWanted] = useState<boolean | null>(null);
   const [step, setStep] = useState(0);
   const [shot, setShot] = useState<string | null>(null);
+  const { journey } = useJourney();
+  const missionActive = ["WALKING", "CAMERA_OPEN", "POINT_SAVED"].includes(journey.state);
 
   useEffect(() => {
+    if (!story || !cameraWanted) return;
     let active = true;
     let opened: MediaStream | null = null;
     requestRearCameraStream()
@@ -31,8 +37,8 @@ export default function CultureStory() {
         setStream(media);
       })
       .catch(() => { if (active) setCameraFailed(true); });
-    return () => { active = false; stopArCameraStream(opened); };
-  }, []);
+    return () => { active = false; stopArCameraStream(opened); setStream(null); };
+  }, [story, cameraWanted]);
 
   useEffect(() => {
     if (videoRef.current && stream) {
@@ -62,20 +68,27 @@ export default function CultureStory() {
   async function takePhoto() {
     const video = videoRef.current;
     const svg = noriRef.current?.querySelector("svg");
+    // La foto guarda lo mismo que se ve: el recorte «cover» de la pantalla y Nori en su sitio.
+    const view = video?.getBoundingClientRect() ?? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const scale = 1440 / Math.max(view.width, view.height);
+    const w = Math.round(view.width * scale), h = Math.round(view.height * scale);
     const canvas = document.createElement("canvas");
-    const w = video?.videoWidth || 1080, h = video?.videoHeight || 1440;
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    if (video && stream) ctx.drawImage(video, 0, 0, w, h);
-    else { ctx.fillStyle = "#16204a"; ctx.fillRect(0, 0, w, h); }
+    const vw = video?.videoWidth ?? 0, vh = video?.videoHeight ?? 0;
+    if (video && stream && vw && vh) {
+      const cover = Math.max(w / vw, h / vh);
+      const sw = w / cover, sh = h / cover;
+      ctx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
+    } else { ctx.fillStyle = "#16204a"; ctx.fillRect(0, 0, w, h); }
     if (svg) {
       const data = new XMLSerializer().serializeToString(svg);
       const img = new Image();
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
       await img.decode().catch(() => undefined);
-      const size = Math.round(Math.min(w, h) * 0.38);
-      ctx.drawImage(img, w * 0.04, h - size - h * 0.04, size, size);
+      const r = svg.getBoundingClientRect();
+      ctx.drawImage(img, (r.left - view.left) * scale, (r.top - view.top) * scale, r.width * scale, r.height * scale);
     }
     ctx.fillStyle = "rgba(10,12,30,.7)";
     ctx.fillRect(0, 0, w, Math.round(h * 0.09));
@@ -110,6 +123,15 @@ export default function CultureStory() {
         </div>
       </header>
       {cameraFailed && <p className="culture-note">{tx("Sin cámara: igual puedes escuchar a Nori.")}</p>}
+      {cameraWanted === null && (
+        <div className="culture-ask">
+          <p>{tx("Nori puede aparecer sobre tu cámara. ¿La enciendes?")}</p>
+          <div className="culture-actions">
+            <button type="button" onClick={() => setCameraWanted(true)}>{tx("Usar cámara")}</button>
+            <button type="button" className="is-ghost" onClick={() => setCameraWanted(false)}>{tx("Leer sin cámara")}</button>
+          </div>
+        </div>
+      )}
 
       {showEffect && story.effect === "chains-to-doves" && <ChainsToDoves />}
 
@@ -121,7 +143,7 @@ export default function CultureStory() {
             <button type="button" className="is-ghost" onClick={() => setShot(null)}>{tx("Otra foto")}</button>
           </div>
         </section>
-      ) : (
+      ) : cameraWanted !== null && (
         <section className="culture-talk">
           <div ref={noriRef} className="culture-nori"><NoriStar size={112} talking /></div>
           <button type="button" className="culture-bubble" onClick={next} aria-live="polite">
@@ -130,8 +152,16 @@ export default function CultureStory() {
           </button>
           {last && (
             <div className="culture-actions">
-              <button type="button" onClick={() => void takePhoto()}>{tx("Foto con Nori")}</button>
-              <Link to="/" className="is-ghost">{tx("Explorar más")}</Link>
+              {stream
+                ? <button type="button" onClick={() => void takePhoto()}>{tx("Foto con Nori")}</button>
+                : <button type="button" onClick={() => setCameraWanted(true)}>{tx("Usar cámara")}</button>}
+              {missionActive
+                ? <Link to="/journey" className="is-ghost">{tx("Volver a mi misión")}</Link>
+                : story.next
+                  ? <Link to={story.next.path} className="is-ghost">{tx(story.next.label)}</Link>
+                  : <Link to="/" className="is-ghost">{tx("Explorar más")}</Link>}
+              {import.meta.env.MODE === "piloto" &&
+                <Link to={"/comentarios?pantalla=q"} className="culture-feedback">{tx("Opinar sobre esta historia")}</Link>}
             </div>
           )}
         </section>

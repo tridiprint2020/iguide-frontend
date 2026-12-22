@@ -243,7 +243,7 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {PilotPanel && pathname !== "/" && !pathname.startsWith("/desde/") && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
+      {PilotPanel && pathname !== "/" && !pathname.startsWith("/desde/") && !/^\/(q|ruta)\//.test(pathname) && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
         <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
       {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (!PilotPanel || pathname.startsWith("/admin/")) && (
         <footer className="privacy-footer">
