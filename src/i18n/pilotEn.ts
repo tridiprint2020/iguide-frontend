@@ -49,7 +49,6 @@ const pilotEn: Record<string,string> = {
   "Ya está a nivel. Mantén el celular quieto unos segundos mientras ubicamos tu destino.": "You’re level. Hold your phone steady for a few seconds while we locate your destination.",
   "Apunta al horizonte. Mantén el celular quieto unos segundos mientras se calibran el GPS y la brújula. Luego sigue la flecha y usa Capturar AR para guardar un recuerdo.": "Aim at the horizon and hold still for a few seconds while the GPS and compass settle. Follow the arrow, then tap Capture AR to save a memory.",
   "Enlace copiado.": "Link copied.",
-  "Guía por brújula": "Compass guide",
   "Gira a la izquierda": "Turn left",
   "Gira a la derecha": "Turn right",
   "Esperando el rumbo del teléfono.": "Waiting for the phone’s compass.",
