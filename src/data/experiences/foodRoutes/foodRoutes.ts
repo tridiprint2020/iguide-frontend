@@ -14,7 +14,7 @@ export const foodRoutes: Experience[] = [
     coverImage: placeholder,
     gallery: [],
     description:
-      "Experiencia gastronómica de fin de semana entre puestos tradicionales de lechón en la Plaza de Chupaca.",
+      "Experiencia gastronómica de los sábados entre puestos tradicionales de lechón en la Plaza de Chupaca.",
     latitude: -12.062186739531931,
     longitude: -75.2880716922477,
     link:
@@ -30,10 +30,11 @@ export const foodRoutes: Experience[] = [
     ],
     interests: ["gastronomy", "family"],
     priceFromPen: 5,
+    // Horario confirmado por el Fundador (22/12/2026): solo sábados, de 6:00 a 11:00.
     weeklySchedule: {
-      days: [0, 6],
-      opensAt: "07:00",
-      closesAt: "14:00",
+      days: [6],
+      opensAt: "06:00",
+      closesAt: "11:00",
       closesWhenSoldOut: true,
     },
     mealSlots: ["breakfast", "lunch"],
@@ -44,7 +45,7 @@ export const foodRoutes: Experience[] = [
       "Café pasado",
     ],
     isActive: true,
-    lastUpdated: "2026-09-05",
+    lastUpdated: "2026-12-22",
     estimatedVisitMinutes: 120,
     environment: "outdoor",
     weatherSensitivity: "medium",
@@ -53,11 +54,11 @@ export const foodRoutes: Experience[] = [
     huarique: {
       verified: true,
       reason:
-        "Los sábados y domingos, puestos tradicionales ofrecen degustaciones y porciones de lechón desde cinco soles para acompañar con pan de chapla y café pasado.",
+        "Los sábados, puestos tradicionales ofrecen degustaciones y porciones de lechón desde cinco soles para acompañar con pan de chapla y café pasado.",
       signatureDish:
         "Lechón con pan de chapla y café pasado",
       hospesTip:
-        "Llega el domingo cerca de las 8:00 a. m., pregunta por café pasado y elige el puesto después de probar las degustaciones. Algunos terminan antes si agotan sus existencias.",
+        "Llega el sábado cerca de las 8:00 a. m., pregunta por café pasado y elige el puesto después de probar las degustaciones. Algunos terminan antes si agotan sus existencias.",
       verifiedAt: "2026-09-05",
       evidenceSource:
         "Confirmación del Fundador basada en visita personal realizada aproximadamente tres meses antes del 2026-09-05.",

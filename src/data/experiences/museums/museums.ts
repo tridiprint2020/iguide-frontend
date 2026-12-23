@@ -36,14 +36,20 @@ export const museums: Experience[] = [
     weatherSensitivity:"low",
     terrain:"paved",
 
-    // Fuentes de 2023/2025 difieren; horario operativo actual sin verificar.
-    openingHours:"",
+    // Horario confirmado por el Fundador (22/12/2026). Lunes a jueves: pendiente de confirmar.
+    openingHours:"09:00-13:00",
+    weeklySchedule:{
+      days:[5,6],
+      opensAt:"09:00",
+      closesAt:"13:00",
+      additionalPeriods:[{ days:[5], opensAt:"15:00", closesAt:"18:00" }],
+    },
     guidedTours: false,
 exhibitions: ["Colección Permanente"],
 coverImage: "",
 gallery: [],
 isActive: true,
-lastUpdated: "2026-10-19",
+lastUpdated: "2026-12-22",
 estimatedVisitMinutes: 90
 
 },

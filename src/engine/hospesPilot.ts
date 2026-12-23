@@ -96,11 +96,14 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
   if(frustrated && /domingo|sunday/.test(q) && interests.includes("culture")){
     const gallery=catalog.find(p=>p.experienceId==="CAF-0103"&&p.isActive);
     const museum=catalog.find(p=>p.experienceId==="MUS-0001"&&p.isActive);
-    if(gallery && "weeklySchedule" in gallery && gallery.weeklySchedule &&
-      ![gallery.weeklySchedule,...(gallery.weeklySchedule.additionalPeriods??[])].some(p=>p.days.includes(0)) &&
-      museum && getScheduleReadiness(museum)!=="ready")
-      return say(tr("Dos cafés no cubren tu pedido de cultura. Imaginarte cierra el domingo y falta confirmar el horario del Salesiano. ¿Probamos otro día?",
-        "Two cafés missed your request for culture. Imaginarte closes on Sundays and the Salesiano museum hours are unverified. Shall we try another day?"),
+    const closedSunday=(p:typeof gallery)=>!!p && "weeklySchedule" in p && !!p.weeklySchedule &&
+      ![p.weeklySchedule,...(p.weeklySchedule.additionalPeriods??[])].some(period=>period.days.includes(0));
+    if(closedSunday(gallery) && museum && (getScheduleReadiness(museum)!=="ready" || closedSunday(museum)))
+      return say(getScheduleReadiness(museum)!=="ready"
+        ? tr("Dos cafés no cubren tu pedido de cultura. Imaginarte cierra el domingo y falta confirmar el horario del Salesiano. ¿Probamos otro día?",
+          "Two cafés missed your request for culture. Imaginarte closes on Sundays and the Salesiano museum hours are unverified. Shall we try another day?")
+        : tr("Dos cafés no cubren tu pedido de cultura. Imaginarte y el Museo Salesiano cierran los domingos. ¿Probamos un viernes o sábado?",
+          "Two cafés missed your request for culture. Imaginarte and the Salesiano museum close on Sundays. Shall we try a Friday or Saturday?"),
         "/itinerario?intereses=gastronomy,culture",tr("Cambiar el día","Change the day"));
   }
   if(topic==="plan"||interests.length>0){
