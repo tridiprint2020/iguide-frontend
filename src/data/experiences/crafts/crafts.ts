@@ -113,6 +113,7 @@ estimatedVisitMinutes: 60
     openingHours:"09:00-20:00",
 
 coverImage: mercadoImage,
+coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 lastUpdated:"2026-12-23",

@@ -148,6 +148,8 @@ export interface BaseExperience {
 // 🏛️ Contrato de publicación extendido exigido por los datasets
 export interface PublishableExperience extends BaseExperience {
   coverImage: string;
+  /** Encuadre de la foto incorporada, solo para la vista de detalle. */
+  coverAspectRatio?: "16 / 9";
   gallery?: string[];
   isActive: boolean;
   lastUpdated?: string;

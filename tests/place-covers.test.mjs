@@ -255,3 +255,18 @@ test('built-in covers have readable local images and never point to files on a c
     assert(img.width>0 && img.height>0,file);
   }
 });
+
+test('panoramic local covers preserve the full image in details only', () => {
+  const src = "/images/local/fachada.webp";
+  const place = { experienceId: "CRA-0005", slug: "mercado-artesanias-huamanmarca",
+    title: "Mercado", image: src, coverImage: src, coverAspectRatio: "16 / 9" };
+  const render = (item, detail = true) => renderToStaticMarkup(
+    createElement(PlaceCoverImage, { place: item, matchPublishedFrame: detail })
+  );
+  assert.match(render(place), /aspect-ratio:16 \/ 9/);
+  assert.match(render(place), /height:auto/);
+  assert.doesNotMatch(render(place, false), /aspect-ratio/);
+  assert.doesNotMatch(render({ ...place, image: "/images/distinta.webp" }), /aspect-ratio/);
+  const draft = "data:image/jpeg;base64,AA==";
+  assert.doesNotMatch(render({ ...place, image: draft, coverImage: draft }), /aspect-ratio/);
+});

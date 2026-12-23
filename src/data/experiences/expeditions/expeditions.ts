@@ -120,6 +120,7 @@ export const expeditions: Experience[] = [
     },
     image: cerritoImage,
     coverImage: cerritoImage,
+    coverAspectRatio: "16 / 9",
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 
