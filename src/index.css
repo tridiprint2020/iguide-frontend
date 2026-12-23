@@ -215,3 +215,11 @@ select {
 .leaflet-container {
   touch-action: pan-x pan-y;
 }
+/* Auditoría 22/12: botones del mapa con área táctil de 44 px. */
+.leaflet-container .leaflet-control-zoom a.leaflet-control-zoom-in,
+.leaflet-container .leaflet-control-zoom a.leaflet-control-zoom-out {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
+}

@@ -80,12 +80,12 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .report-form .pilot-shortcut {justify-content:center;font-size:15px;min-height:50px}
 .report-form textarea {margin-bottom:0;line-height:1.35}
 .report-meta{justify-content:space-between;color:var(--sub);font-size:13px}
-.report-meta a,.pilot-privacy-link,.test-guide a{color:var(--accent);font-weight:680;display:inline-flex;align-items:center;min-height:34px}
+.report-meta a,.pilot-privacy-link,.test-guide a{color:var(--accent);font-weight:680;display:inline-flex;align-items:center;min-height:44px}
 .report-form [role="status"]{color:var(--accent);text-align:center;font-weight:650}
 .report-saved{padding-top:20px}
 .report-saved strong{display:block;margin-bottom:15px}
 .report-saved h3{margin:6px 0}
-.pilot-privacy-link {font-size:13px}
+.pilot-privacy-link {font-size:13px;min-height:44px;padding:0 4px}
 .pilot-start{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 15px;text-align:left;font-size:14px;line-height:1.45}
 .pilot-start .test-guide{flex:1 1 auto;min-width:min(100%,150px);color:var(--c-text)}
 .pilot-start .test-guide[open]{flex-basis:100%;padding:4px 12px 10px;border-radius:16px;background:var(--c-surface);border:1px solid var(--c-border-medium)}

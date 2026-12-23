@@ -1020,7 +1020,7 @@ function MapExplorerPage() {
                 setActiveFilters(["restaurant", "cafe"]);
               }}
               style={{
-                minHeight: "38px",
+                minHeight: "44px",
                 padding: "8px 13px",
                 border: "none",
                 borderRadius: "12px",
@@ -1992,7 +1992,7 @@ function QuickFilterButton({
       onClick={onClick}
       aria-pressed={active}
       style={{
-        minHeight: "38px",
+        minHeight: "44px",
         flex: "0 0 auto",
         padding: "6px 8px",
         display: "inline-flex",

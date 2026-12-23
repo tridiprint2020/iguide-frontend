@@ -939,7 +939,7 @@ function MapView({ track }: Props) {
                 type="button"
                 onClick={openLatestJourneyCard}
                 style={{
-                  minHeight: "38px",
+                  minHeight: "44px",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -969,7 +969,7 @@ function MapView({ track }: Props) {
               }
               aria-pressed={showQhapaqNan}
               style={{
-                minHeight: "38px",
+                minHeight: "44px",
                 padding: "7px 11px",
                 borderRadius: "11px",
                 border: showQhapaqNan
