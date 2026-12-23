@@ -76,7 +76,7 @@ export function JourneyProvider({
 }: {
   children: ReactNode;
 }) {
-  const { weather, isLoading: weatherLoading, error: weatherError } = useWeather();
+  const { weatherAt, isLoading: weatherLoading, error: weatherError } = useWeather();
   const [journey, setJourney] =
     useState<ActiveJourney>(() => restoreActiveJourney());
 
@@ -239,7 +239,7 @@ export function JourneyProvider({
   function startWalking(
   experience: Experience
 ) {
-  if (!authorizeMissionStart(experience, weatherLoading || weatherError ? null : weather, new Date(), {
+  if (!authorizeMissionStart(experience, weatherLoading || weatherError ? null : weatherAt(experience), new Date(), {
     block: (message) => window.alert(message.split("\n").map(line => tx(line)).join("\n")),
     confirm: (message) => window.confirm(message.split("\n").map(line => tx(line)).join("\n")),
   })) return false;

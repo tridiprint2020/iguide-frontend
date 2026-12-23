@@ -2,6 +2,7 @@ import type { Experience } from "../types/experience";
 import type { TimelineItem } from "../types/tracking/tracking";
 import type { HospesMessage } from "../types/hospes";
 import type { WeatherStatus } from "./weatherEngine";
+import { homeZone, VALLEY } from "../data/climateZones";
 import { tx } from "../i18n";
 import {
   getExperienceOpeningStatus,
@@ -222,7 +223,21 @@ export function getHospesMessage(
 
       let opening: string;
 
+      const city = weather?.city || homeZone.name;
+      const weatherPlace = city === VALLEY ? tx("el Valle") : tx(city);
+
       if (
+        city !== homeZone.name
+      ) {
+        opening =
+          tx(
+            "{{greeting}} El Valle todavía tiene algo preparado para ti.",
+            {
+              greeting:
+                personalGreeting,
+            }
+          );
+      } else if (
         isNight &&
         hour < 6
       ) {
@@ -281,16 +296,16 @@ export function getHospesMessage(
             // El código del modelo puede marcar lluvia sin que caiga agua: solo se afirma con lluvia medida.
             weatherObservation =
               (weather.precipitationMm ?? 0) > 0
-                ? ` ${tx("Está lloviendo en el Valle, así que elegí una experiencia cómoda y protegida.")}`
-                : ` ${tx("Se espera lluvia en el Valle en las próximas horas, así que elegí una experiencia cómoda y protegida.")}`;
+                ? ` ${tx("Está lloviendo en {{city}}, así que elegí una experiencia cómoda y protegida.", { city: weatherPlace })}`
+                : ` ${tx("Se espera lluvia en {{city}} en las próximas horas, así que elegí una experiencia cómoda y protegida.", { city: weatherPlace })}`;
             break;
 
           case "drizzle":
-            // Mismo criterio que la lluvia: el pronóstico es del centro de Huancayo y solo se afirma con agua medida.
+            // Mismo criterio que la lluvia: el pronóstico es del centro de la zona y solo se afirma con agua medida.
             weatherObservation =
               (weather.precipitationMm ?? 0) > 0
-                ? ` ${tx("Hay llovizna en Huancayo, así que elegí una experiencia cómoda y segura.")}`
-                : ` ${tx("Podría lloviznar en Huancayo en las próximas horas, así que elegí una experiencia cómoda y segura.")}`;
+                ? ` ${tx("Hay llovizna en {{city}}, así que elegí una experiencia cómoda y segura.", { city: weatherPlace })}`
+                : ` ${tx("Podría lloviznar en {{city}} en las próximas horas, así que elegí una experiencia cómoda y segura.", { city: weatherPlace })}`;
             break;
 
           case "sunny":

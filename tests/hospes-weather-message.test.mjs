@@ -17,12 +17,15 @@ const base={temperature:12,city:"Huancayo",isHighMountainSafe:false,windSpeedKmh
 const say=weather=>{const m=getHospesMessage({screen:"home",userName:"Chris",weather,currentDate:new Date("2026-12-17T15:00:00-05:00")});return m.message??JSON.stringify(m);};
 
 test("Hospes solo dice que llueve cuando hay lluvia medida",()=>{
-  assert.match(say({...base,condition:"rain",precipitationMm:1.2}),/Está lloviendo en el Valle/);
+  assert.match(say({...base,condition:"rain",precipitationMm:1.2}),/Está lloviendo en Huancayo/);
   const forecast=say({...base,condition:"rain",precipitationMm:0});
-  assert.match(forecast,/Se espera lluvia en el Valle/);
+  assert.match(forecast,/Se espera lluvia en Huancayo/);
   assert.doesNotMatch(forecast,/Está lloviendo/);
 });
 
+test("Fuera de Huancayo, Hospes nombra el pueblo donde llueve",()=>{
+  assert.match(say({...base,city:"Jauja",condition:"rain",precipitationMm:1.2}),/Está lloviendo en Jauja/);
+});
 test("La llovizna solo se afirma con agua medida y se atribuye a Huancayo, no a todo el Valle",()=>{
   assert.match(say({...base,condition:"drizzle",precipitationMm:0.3}),/Hay llovizna en Huancayo/);
   const forecast=say({...base,condition:"drizzle",precipitationMm:0});

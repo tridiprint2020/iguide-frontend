@@ -1,8 +1,14 @@
 import { createContext, useContext } from "react";
 import type { WeatherStatus } from "../engine/weatherEngine";
+import type { ClimateZone, Point } from "../data/climateZones";
 
 type WeatherContextValue = {
+  /** Clima de la zona donde está la persona; `city` es el pueblo del saludo. */
   weather: WeatherStatus;
+  /** Clima de la zona de un destino. */
+  weatherAt: (point: Point) => WeatherStatus;
+  zone: ClimateZone;
+  reportPosition: (point: Point) => void;
   isLoading: boolean;
   error: string | null;
   refreshWeather: () => Promise<void>;

@@ -90,6 +90,7 @@ function Explorer() {
 
   const {
     weather,
+    weatherAt,
   } = useWeather();
 
   const returnPoint =
@@ -106,7 +107,7 @@ function Explorer() {
             }
           : undefined,
       },
-      { weather }
+      { weather: weatherAt }
     );
 
   const suggestedExperience =

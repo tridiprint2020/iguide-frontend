@@ -10,10 +10,23 @@ export type SeasonNotice = {
 };
 
 export const seasonNotices: SeasonNotice[] = [
+  // La feria va en dos tandas: mismo id, fechas que no se cruzan.
   {
-    id: "feria-navidena-2026", from: "2026-12-23", until: "2027-01-01",
+    id: "feria-navidena-2026", from: "2026-12-23", until: "2026-12-25",
     icon: "🎄", title: "Feria navideña en la Calle Real",
-    body: "Hasta el 1 de enero el paseo es feria navideña y hay mucha gente. Ve con calma, cuida tus pertenencias y calcula más tiempo para caminar.",
+    body: "Hasta el 25 de diciembre y otra vez del 30 de diciembre al 1 de enero, en el centro, hasta el jirón Huánuco. Horario referencial: 10 a. m. a 8 p. m. Ese tramo se cierra a los autos y hay mucha gente: ve con calma y cuida tus pertenencias.",
+    places: ["EXP-0005", "CRA-0005"],
+  },
+  {
+    id: "feria-navidena-2026", from: "2026-12-26", until: "2026-12-29",
+    icon: "🎄", title: "La feria navideña vuelve el 30",
+    body: "Del 26 al 29 de diciembre la feria descansa. Vuelve a la Calle Real del 30 de diciembre al 1 de enero. Horario referencial: 10 a. m. a 8 p. m.",
+    places: ["EXP-0005", "CRA-0005"],
+  },
+  {
+    id: "feria-navidena-2026", from: "2026-12-30", until: "2027-01-01",
+    icon: "🎄", title: "Feria navideña en la Calle Real",
+    body: "Hasta el 1 de enero, en el centro, hasta el jirón Huánuco. Horario referencial: 10 a. m. a 8 p. m. Ese tramo se cierra a los autos y hay mucha gente: ve con calma y cuida tus pertenencias.",
     places: ["EXP-0005", "CRA-0005"],
   },
   {

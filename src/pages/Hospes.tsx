@@ -79,6 +79,7 @@ export default function Hospes() {
 
   const {
     weather,
+    weatherAt,
     isLoading,
     error,
     refreshWeather,
@@ -103,7 +104,8 @@ export default function Hospes() {
                 latitude: returnPoint.lat,
                 longitude: returnPoint.lng,
               }
-            : undefined
+            : undefined,
+          weatherAt
         );
 
   return (
@@ -156,10 +158,10 @@ export default function Hospes() {
         }}
       >
         {isLoading
-          ? `🌤️ ${tx("Consultando las condiciones reales de Huancayo…")}`
+          ? `🌤️ ${tx("Consultando el clima de tu zona…")}`
           : error !== null
             ? tx("No pude confirmar el clima actual.")
-            : `🌤️ ${weather.temperature}° · ${conditionLabel} · ${weather.city}`}
+            : `🌤️ ${weather.temperature}° · ${conditionLabel} · ${tx(weather.city)}`}
       </div>
 
       {error !== null && (

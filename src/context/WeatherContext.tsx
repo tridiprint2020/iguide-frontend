@@ -7,51 +7,60 @@ import {
 } from "react";
 
 import { currentWeather as fallbackWeather } from "../data/currentWeather";
-import { fetchCurrentWeather } from "../engine/weatherService";
+import { homeZone, placeNameAt, zoneAt, type Point } from "../data/climateZones";
+import { fetchZoneWeather, type ZoneWeather } from "../engine/weatherService";
+import { loadReturnPoint } from "../engine/returnPointEngine";
 
-import type { WeatherStatus } from "../engine/weatherEngine";
+const REFRESH_MS = 15 * 60 * 1000;
+
+function savedPoint(): Point | null {
+  const saved = loadReturnPoint();
+  return saved ? { latitude: saved.lat, longitude: saved.lng } : null;
+}
 
 export function WeatherProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [weather, setWeather] =
-    useState<WeatherStatus>(
-      fallbackWeather
-    );
+  const [byZone, setByZone] = useState<ZoneWeather | null>(null);
+  const [position, setPosition] = useState<Point | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [isLoading, setIsLoading] =
-    useState(true);
+  const reportPosition = useCallback((point: Point) => {
+    // Solo importa el pueblo y la zona: moverse unos metros no vuelve a dibujar la app.
+    setPosition(previous =>
+      previous && placeNameAt(previous) === placeNameAt(point) && zoneAt(previous) === zoneAt(point)
+        ? previous
+        : { latitude: point.latitude, longitude: point.longitude });
+  }, []);
 
-  const [error, setError] =
-    useState<string | null>(null);
+  /** Actualiza el lugar solo si el permiso ya fue dado: nunca abre la pregunta por su cuenta. */
+  const locateQuietly = useCallback(async (maximumAge = 5 * 60 * 1000) => {
+    try {
+      const permission = await navigator.permissions?.query({ name: "geolocation" });
+      if (permission?.state !== "granted") return;
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => reportPosition(coords),
+        () => {},
+        { maximumAge, timeout: 10000 }
+      );
+    } catch {
+      // Navegador sin consulta de permisos: queda la última posición conocida.
+    }
+  }, [reportPosition]);
 
   const readWeather = useCallback(async (): Promise<void> => {
-
     try {
-      const liveWeather =
-        await fetchCurrentWeather();
-
-      setWeather(liveWeather);
-
-      console.info(
-        "🌤️ Clima real I·GUIDE:",
-        liveWeather
-      );
+      setByZone(await fetchZoneWeather());
+      setError(null);
     } catch (weatherError) {
-      const message =
-        weatherError instanceof Error
-          ? weatherError.message
-          : "No se pudo consultar el clima.";
-
-      console.warn(
-        "Hospes utilizará el clima de respaldo:",
-        weatherError
-      );
-
-      setError(message);
-      setWeather(fallbackWeather);
+      console.warn("Hospes utilizará el clima de respaldo:", weatherError);
+      setError(weatherError instanceof Error
+        ? weatherError.message
+        : "No se pudo consultar el clima.");
+      setByZone(null);
     } finally {
       setIsLoading(false);
     }
@@ -65,32 +74,34 @@ export function WeatherProvider({
 
   useEffect(() => {
     // Cancelar el primer intento si React desmonta inmediatamente el proveedor.
-    const initial = window.setTimeout(() => void readWeather(), 0);
-
-    /*
-     * Actualiza el clima cada 15 minutos.
-     * No consulta la API en cada render.
-     */
-    const refreshInterval =
-      window.setInterval(
-        () => {
-          void refreshWeather();
-        },
-        15 * 60 * 1000
-      );
+    const initial = window.setTimeout(() => { void readWeather(); void locateQuietly(); }, 0);
+    const refreshInterval = window.setInterval(
+      () => { void refreshWeather(); void locateQuietly(); },
+      REFRESH_MS
+    );
+    // Al volver a la app después de un viaje en combi, el saludo ya debe ser el del nuevo pueblo.
+    const onVisible = () => { if (document.visibilityState === "visible") void locateQuietly(0); };
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       window.clearTimeout(initial);
-      window.clearInterval(
-        refreshInterval
-      );
+      window.clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [readWeather, refreshWeather]);
+  }, [readWeather, refreshWeather, locateQuietly]);
+
+  const here = position ?? savedPoint();
+  const zone = (here && zoneAt(here)) || homeZone;
+  const city = here ? placeNameAt(here) : homeZone.name;
+  const weatherAt = (point: Point) => byZone?.[(zoneAt(point) ?? homeZone).id] ?? fallbackWeather;
 
   return (
     <WeatherContext.Provider
       value={{
-        weather,
+        weather: { ...(byZone?.[zone.id] ?? fallbackWeather), city },
+        weatherAt,
+        zone,
+        reportPosition,
         isLoading,
         error,
         refreshWeather,

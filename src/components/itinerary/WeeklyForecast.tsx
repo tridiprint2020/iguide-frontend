@@ -108,7 +108,7 @@ export function WeeklyForecast({
               fontSize: "max(10px, var(--floor-micro))",
             }}
           >
-            {tx("Huancayo")}
+            {forecast.city}
           </span>
         )}
       </div>

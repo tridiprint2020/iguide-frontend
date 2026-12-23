@@ -65,8 +65,12 @@ test("feria navideña y tráfico: avisan en fecha y se quitan solos después del
   const eve = new Date(2026, 11, 24, 12), last = new Date(2027, 0, 1, 23, 59), after = new Date(2027, 0, 2, 0, 0);
   for (const d of [eve, last]) { assert.equal(s.noticesForPlace("EXP-0005", d).length, 1); assert.equal(s.noticesForHome(d).length, 1); }
   assert.equal(s.noticesForPlace("EXP-0005", after).length + s.noticesForHome(after).length, 0);
-  assert.match(ask("¿dónde está la feria navideña?", null, eve).message, /Calle Real\. Hasta el 1 de enero/);
-  assert.doesNotMatch(ask("feria navideña", null, after).message, /Hasta el 1 de enero/);
+  assert.match(ask("¿dónde está la feria navideña?", null, eve).message, /Calle Real\. Hasta el 25 de diciembre/);
+  const pause = new Date(2026, 11, 27, 12), second = new Date(2026, 11, 30, 12);
+  assert.match(ask("feria navideña", null, pause).message, /descansa/);
+  assert.match(ask("feria navideña", null, second).message, /Calle Real\. Hasta el 1 de enero/);
+  for (let d = 23; d <= 32; d++) assert.equal(s.noticesForPlace("CRA-0005", new Date(2026, 11, d, 12)).length, 1);
+  assert.doesNotMatch(ask("feria navideña", null, after).message, /1 de enero/);
   assert.match(ask("¿hay mucho tráfico?", null, after).message, /siempre hay más tráfico/);
 });
 test("la pantalla usa el mismo motor que estas pruebas", () => {

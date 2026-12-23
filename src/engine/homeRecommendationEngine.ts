@@ -1,11 +1,9 @@
 import type {
   Experience,
 } from "../types/experience";
-import type {
-  WeatherStatus,
-} from "./weatherEngine";
 import {
   filterSafeExperiences,
+  type WeatherSource,
 } from "./experienceSafetyEngine";
 
 import { hasRecommendableSchedule } from "./experienceScheduleEngine";
@@ -16,7 +14,7 @@ export {
 
 type RecommendationContext = {
   experiences: Experience[];
-  weather: WeatherStatus;
+  weather: WeatherSource;
   currentDate?: Date;
 };
 

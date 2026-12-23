@@ -13,6 +13,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import { useWeather } from "../../context/useWeather";
 import type {
   WeatherForecast,
   WeatherForecastDay,
@@ -216,6 +217,7 @@ export default function HomeWeeklyWeatherDialog({
   onClose,
 }: Props) {
   const navigate = useNavigate();
+  const { zone, weather } = useWeather();
   const [forecast, setForecast] =
     useState<WeatherForecast | null>(null);
   const [loading, setLoading] =
@@ -226,7 +228,7 @@ export default function HomeWeeklyWeatherDialog({
   useEffect(() => {
     let active = true;
 
-    void fetchSevenDayForecast()
+    void fetchSevenDayForecast({ zone })
       .then((nextForecast) => {
         if (active) {
           setForecast(nextForecast);
@@ -246,7 +248,7 @@ export default function HomeWeeklyWeatherDialog({
     return () => {
       active = false;
     };
-  }, []);
+  }, [zone]);
 
   useEffect(() => {
     const previousOverflow =
@@ -284,6 +286,7 @@ export default function HomeWeeklyWeatherDialog({
       setForecast(
         await fetchSevenDayForecast({
           forceRefresh: true,
+          zone,
         })
       );
     } catch {
@@ -355,7 +358,7 @@ export default function HomeWeeklyWeatherDialog({
               }}
             >
               <CalendarDays size={14} />
-              {tx("Huancayo esta semana")}
+              {tx("{{city}} esta semana", { city: tx(weather.city) })}
             </span>
             <h2
               id="home-weather-title"

@@ -15,6 +15,7 @@ import {
   tx,
 } from "../i18n";
 
+import { VALLEY } from "../data/climateZones";
 import type { WeatherStatus } from "../engine/weatherEngine";
 
 type Props = {
@@ -68,11 +69,11 @@ function Hero({
           </p>
 
           <h1>
-            {tx("Bienvenido a")}
+            {weather.city === VALLEY ? tx("Bienvenido al") : tx("Bienvenido a")}
             <br />
 
-            <span>
-              {weather.city}
+            <span className={weather.city.length > 10 ? "is-long" : undefined}>
+              {tx(weather.city)}
             </span>
           </h1>
 

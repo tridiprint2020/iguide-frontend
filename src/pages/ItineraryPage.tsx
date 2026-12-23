@@ -29,6 +29,7 @@ import {
 import {
   SavedItineraryPlans,
 } from "../components/itinerary/SavedItineraryPlans";
+import { useWeather } from "../context/useWeather";
 import {
   WeeklyForecast,
 } from "../components/itinerary/WeeklyForecast";
@@ -300,6 +301,7 @@ function Chip({
 
 function ItineraryPage() {
   const navigate = useNavigate();
+  const { zone } = useWeather();
   const { detailState } = useAppBack();
   const profile = useMemo(
     () => loadUserProfile(),
@@ -501,7 +503,7 @@ function ItineraryPage() {
   useEffect(() => {
     let active = true;
 
-    void fetchSevenDayForecast()
+    void fetchSevenDayForecast({ zone })
       .then((nextForecast) => {
         if (!active) return;
         setForecast(nextForecast);
@@ -519,7 +521,7 @@ function ItineraryPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [zone]);
 
   const selectedForecast = useMemo(
     () =>
@@ -579,6 +581,7 @@ function ItineraryPage() {
       const nextForecast =
         await fetchSevenDayForecast({
           forceRefresh: true,
+          zone,
         });
       setForecast(nextForecast);
     } catch {

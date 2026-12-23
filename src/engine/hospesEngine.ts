@@ -1,6 +1,8 @@
 // Tipos
 import type { UserProfile } from "../types/user/user";
 import type { WeatherStatus } from "./weatherEngine";
+import type { WeatherSource } from "./experienceSafetyEngine";
+import { VALLEY } from "../data/climateZones";
 import type { ExplorerContext } from "../types/explorerContext";
 
 // Datos
@@ -48,7 +50,7 @@ export function getHospesProgressMessage(user: UserProfile): string {
 
 function getNextSuggestion(
   context: ExplorerContext,
-  weather: WeatherStatus,
+  weather: WeatherSource,
   currentDate: Date
 ) {
   const ranked = getRecommendations(
@@ -98,16 +100,17 @@ function getSuggestionContext(suggestion: NonNullable<ReturnType<typeof getNextS
 export function getHospesMessage(
   user: UserProfile,
   weather: WeatherStatus,
-  location?: ExplorerContext["location"]
+  location?: ExplorerContext["location"],
+  destinationWeather: WeatherSource = weather
 ): string {
 
   const timeContext = getCurrentTimeContext();
 
   const greeting =
-    tx("{{greeting}} {{name}}. Bienvenido a {{city}}.", {
+    tx(weather.city === VALLEY ? "{{greeting}} {{name}}. Bienvenido al {{city}}." : "{{greeting}} {{name}}. Bienvenido a {{city}}.", {
       greeting: tx(getGreeting()),
       name: user.name,
-      city: currentCity,
+      city: tx(weather.city || currentCity),
     });
 
   const context: ExplorerContext = {
@@ -120,7 +123,7 @@ export function getHospesMessage(
   const progress = getExplorationProgress(user, total);
   const suggestion = getNextSuggestion(
     context,
-    weather,
+    destinationWeather,
     new Date()
   );
 

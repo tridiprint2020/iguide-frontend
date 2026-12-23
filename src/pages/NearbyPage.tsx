@@ -27,7 +27,7 @@ export default function NearbyPage() {
   const navigate = useNavigate();
   const { detailState } = useAppBack();
   const { startWalking } = useJourney();
-  const { weather, isLoading, error } = useWeather();
+  const { weatherAt, reportPosition, isLoading, error } = useWeather();
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [params, setParams] = useSearchParams();
   const radius = [1,3,5].includes(Number(params.get("radius"))) ? Number(params.get("radius")) : 1;
@@ -56,11 +56,12 @@ export default function NearbyPage() {
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (!active) return;
       setOrigin({ latitude: coords.latitude, longitude: coords.longitude, source: "gps" });
+      reportPosition(coords);
       setLocating(false);
     }, fail, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
     return () => { active = false; };
-  }, [locationRequest]);
-  const ready = getRecommendations({ profile: loadUserProfile() }, { weather: isLoading || error ? null : weather, currentDate: now });
+  }, [locationRequest, reportPosition]);
+  const ready = getRecommendations({ profile: loadUserProfile() }, { weather: isLoading || error ? null : weatherAt, currentDate: now });
   const readyIds = new Set(ready.map(item => item.experienceId));
   const nearby = origin ? withinNearbyRadius(catalog.filter(item => item.isActive !== false && item.type !== "hotel"), origin, radius) : [];
   const available = nearby.filter(item => readyIds.has(item.experience.experienceId));
