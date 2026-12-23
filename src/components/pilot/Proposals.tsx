@@ -75,6 +75,7 @@ export default function Proposals() {
           <small>{proposalStages[g.stage]} · {g.recommendations} recomendación(es){g.fromOwner ? " · ficha del dueño" : ""}{g.invited ? " · te invita" : ""} · {g.photos} foto(s)</small>
           <h2>{g.name}</h2>
           {g.needsLocation && <p role="alert">Falta un pin: pide la ubicación antes de aprobar.</p>}
+          {!g.photos && <p role="alert">Llegó sin foto: pídela antes de evaluar.</p>}
           <details><summary>Ver {g.proposals.length} propuesta(s)</summary>
             {g.proposals.map(p => <p key={p.code}>
               <b>#LP-{p.code.toUpperCase()}</b> · {p.kind === "local" ? "Dueño" : p.visited ? "Lo visitó" : "No lo visitó"} · {proposalCategories[p.category][0]}<br />

@@ -143,3 +143,7 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .proposal-photo { display: flex !important; align-items: center; gap: 10px !important; min-height: 48px; padding: 10px 14px; border: 1px dashed currentColor; border-radius: 14px; cursor: pointer; }
 .proposal-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .proposal-form .report-kinds span { grid-column: 1 / -1; flex-basis: 100%; }
+.proposal-missing { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair); font-size: 14px; }
+.proposal-missing.is-tried { border: 2px solid #c2410c; }
+.proposal-send { display: grid; gap: 8px; }
+.proposal-form button[aria-disabled="true"] { opacity: .6; }
