@@ -1,20 +1,39 @@
 import type { Experience } from "../types/experience";
 import type { WeatherStatus } from "./weatherEngine";
-import { getExperienceSafetyReason } from "./experienceSafetyEngine";
+import { getExperienceSafetyReason, type ExperienceSafetyReason } from "./experienceSafetyEngine";
 import { getExperienceOpeningStatus, getScheduleReadiness } from "./experienceScheduleEngine";
 
-const safetyMessages = {
-  inactive: "Este lugar ya no está disponible para iniciar una misión.",
-  "weather-wet-risk": "No puedes iniciar esta misión con lluvia o riesgo de humedad. Elige una alternativa bajo techo.",
-  "weather-unknown-risk": "No podemos confirmar el clima para este recorrido sensible. Inténtalo cuando haya información disponible.",
-  "high-mountain-weather": "Las condiciones actuales no permiten iniciar una misión de alta montaña.",
-  "night-incompatible": "Este recorrido no es compatible con una salida nocturna. Elige otra experiencia.",
+const INACTIVE = "Este lugar ya no está disponible para iniciar una misión.";
+/** Hospes no recomienda estas salidas, pero no las prohíbe: avisa y la persona decide. */
+const warnings: Record<Exclude<ExperienceSafetyReason, "inactive">, string> = {
+  "weather-wet-risk": "Llueve o puede llover en Huancayo. Lleva impermeable y cuida tu celular: el piso mojado resbala.",
+  "weather-unknown-risk": "Ahora no podemos confirmar el clima. Mira el cielo antes de salir y lleva abrigo.",
+  "high-mountain-weather": "⚠️ Mal clima para la alta montaña: puede haber neblina, nieve o rayos, y perderse ahí es peligroso. No vayas sin un guía que conozca la ruta y avisa a alguien a dónde vas.",
+  "night-incompatible": "Es de noche: hay menos luz y menos gente en la ruta. Mejor acompañado y por calles iluminadas.",
 };
+const ASK = "¿Quieres iniciar la misión?";
+const clearSky: WeatherStatus = { city: "", temperature: 15, condition: "sunny", isHighMountainSafe: true };
+
+function getStartWarnings(experience: Experience, weather: WeatherStatus | null, now: Date): string[] {
+  const reasons = new Set([
+    getExperienceSafetyReason(experience, weather, now),
+    // La primera razón no debe tapar a la otra: con lluvia y de noche se avisan las dos.
+    getExperienceSafetyReason(experience, clearSky, now),
+    weather && !weather.isHighMountainSafe && experience.terrain === "mountain" ? "high-mountain-weather" as const : null,
+  ]);
+  return [...reasons].flatMap(reason => reason && reason !== "inactive" ? [warnings[reason]] : []);
+}
 
 export function getMissionStartDecision(experience: Experience, weather: WeatherStatus | null, now: Date):
   { kind: "allow" } | { kind: "block" | "confirm"; message: string } {
-  const reason = getExperienceSafetyReason(experience, weather, now);
-  if (reason) return { kind: "block", message: safetyMessages[reason] };
+  if (experience.isActive === false) return { kind: "block", message: INACTIVE };
+  const alerts = getStartWarnings(experience, weather, now);
+  const base = getBaseDecision(experience, now);
+  if (!alerts.length) return base;
+  return { kind: "confirm", message: [...alerts, base.kind === "allow" ? ASK : base.message].join("\n") };
+}
+
+function getBaseDecision(experience: Experience, now: Date): { kind: "allow" } | { kind: "confirm"; message: string } {
   // Anticipar, no bloquear: la persona decide con la información completa.
   if (experience.type === "expedition" && experience.advancePlanning) {
     const plan = experience.advancePlanning;
