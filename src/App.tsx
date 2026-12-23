@@ -186,6 +186,11 @@ function App() {
           path="/m/:slug"
           element={<ShortMissionLink />}
         />
+        {/* Invitación de un amigo: abre la misma ficha y Analytics la cuenta aparte. */}
+        <Route
+          path="/invita/:slug"
+          element={<ExpeditionRoute />}
+        />
 
         <Route
           path="/q/:id"

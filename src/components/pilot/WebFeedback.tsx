@@ -39,7 +39,7 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
   const [proposedName]=useState(()=>typeof window==="undefined"?"":(new URLSearchParams(window.location.search).get("nombre")??"").slice(0,80));
   const survey=kind==="prueba";
   const key=survey?"inicio":screenKey(screen??route.get("pantalla")??"");
-  const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
+  const slug=/^\/(?:expedition|invita)\/([^/]+)\/?$/.exec(pathname)?.[1];
   const listing=survey?undefined:place?getExperienceById(place):slug?bySlug(slug):getExperienceById(!screen?route.get("lugar")??"":"");
   const lang=getAppLanguage(), en=lang==="en";
   const tr=(es:string,english:string)=>en?english:es;

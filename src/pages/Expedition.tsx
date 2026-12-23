@@ -1,5 +1,6 @@
 import { noteTrial } from "../engine/trial.ts";
 import { readDraft } from "../engine/pilotDraft";
+import InviteFriends from "../components/journey/InviteFriends";
 import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
@@ -13,6 +14,7 @@ import {
 
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
 } from "react-router-dom";
@@ -150,6 +152,7 @@ function Expedition() {
   const {
     slug,
   } = useParams();
+  const invited = useLocation().pathname.startsWith("/invita/");
 
   const navigate =
     useNavigate();
@@ -560,6 +563,9 @@ function Expedition() {
           </Link>
         )}
 
+        {invited && <p className="invite-welcome" role="status">
+          {tx("🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».")}</p>}
+
         {/* BLOQUE PRINCIPAL COMPACTO: lugar + Hospes + acción */}
         <section
           style={{
@@ -664,6 +670,7 @@ function Expedition() {
               {tx("Invitar a mi grupo")}
             </button>
           )}
+          {import.meta.env.VITE_PILOT_WEB === "1" && expedition.isActive && <InviteFriends key={expedition.experienceId} place={expedition} />}
           {expedition.description && (
             <p
               style={{
