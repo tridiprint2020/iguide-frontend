@@ -305,6 +305,7 @@ const en: Record<string, string> = {
   "Ir a I·GUIDE": "Go to I·GUIDE",
   "Toca para seguir": "Tap to continue",
   "Explorar más": "Explore more",
+  "🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».": "🗺️ You’ve been invited to this mission. Once everyone is at the meeting point, tap “Start mission”.",
   "Bar artesanal en San Carlos, con actividades que se anuncian en su página.": "Craft bar in San Carlos, with activities announced on its page.",
   "¿No está «{{name}}»? Propónlo y lo evaluamos": "Is “{{name}}” missing? Suggest it and we’ll review it",
   "Restaurante campestre con gastronomía del Valle del Mantaro: pachamanca, carnero al palo y trucha. Lo más wanka que puedes vivir en Huancayo.": "Country-style restaurant with Mantaro Valley food: pachamanca, spit-roasted lamb and trout. The most Wanka experience you can have in Huancayo.",

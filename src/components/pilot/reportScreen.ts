@@ -7,6 +7,7 @@ const labels: Record<string,[string,string]> = {
   privacidad:["Privacidad","Privacy"],q:["Historia QR","QR story"],ruta:["Ruta de Nori","Nori route"],otra:["Otra pantalla","Other screen"],
 };
 export function screenKey(route:string) {
+  if (route==="invita") return "expedition";
   return Object.hasOwn(labels,route)?route:"otra";
 }
 export function reportScreen(route:string,en:boolean) {
