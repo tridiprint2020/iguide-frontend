@@ -30,7 +30,8 @@ ReactDOM.createRoot(
       <WeatherProvider>
         <JourneyProvider>
           <App />
-          {import.meta.env.VITE_ANALYTICS_ENABLED === "true" && import.meta.env.MODE !== "piloto" && <Analytics />}
+          {/* Producción se compila en modo piloto: el medidor depende del entorno de Vercel, no del modo. */}
+          {(import.meta.env.VITE_ANALYTICS_ENABLED === "true" || import.meta.env.VITE_VERCEL_ENV === "production") && <Analytics />}
         </JourneyProvider>
       </WeatherProvider>
     </BrowserRouter>

@@ -16,7 +16,10 @@ for (const name of ["ARPage", "MemoryCardsPage", "AskHospes", "LocalPrivacy", "W
 for (const name of ["ExploreTogether-", "ShareArrival-", "MerchantPhotos-", "PilotStudio-", "datos-privados", ".env", ".map", ".mjs"]) {
   assert(!files.some(path => path.includes(name)), "Recurso inesperado " + name);
 }
-for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destinos por llegadas", "Exportar totales", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", "/_vercel/insights", "datos-privados"]) {
+// El medidor anónimo de visitas solo se permite en producción, y entonces el aviso de privacidad debe explicarlo.
+const production = process.env.VERCEL_ENV === "production";
+if (production) assert(output.includes("/_vercel/insights") && output.includes("Medición de visitas"), "Producción debe medir visitas y avisarlo");
+for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destinos por llegadas", "Exportar totales", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", ...(production ? [] : ["/_vercel/insights"]), "datos-privados"]) {
   assert(!output.includes(value), "Servicio inesperado " + value);
 }
 assert(output.includes("Prueba privada") && output.includes("Private test"));
