@@ -131,3 +131,15 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .trial-share input{margin:0;width:21px;height:21px;flex:none;accent-color:#b41270}
 .trial-preview{font-size:13px;overflow-wrap:anywhere;margin-top:12px}
 .trial-start p,.trial-preview p{margin:6px 0 10px}
+
+/* Lugares propuestos */
+.proposal-form { display: grid; gap: 12px; }
+.proposal-form label { display: grid; gap: 6px; }
+.proposal-form input, .proposal-form select, .proposal-form textarea { min-height: 44px; font: inherit; padding: 8px 12px; box-sizing: border-box; }
+.proposal-pin { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.proposal-pin legend { font-weight: 700; margin-bottom: 6px; }
+.proposal-check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px !important; }
+.proposal-check input { min-height: auto; width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.proposal-photo { display: flex !important; align-items: center; gap: 10px !important; min-height: 48px; padding: 10px 14px; border: 1px dashed currentColor; border-radius: 14px; cursor: pointer; }
+.proposal-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.proposal-form .report-kinds span { grid-column: 1 / -1; flex-basis: 100%; }
