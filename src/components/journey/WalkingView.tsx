@@ -1,3 +1,4 @@
+import NoriRouteLink from "../nori/NoriRouteLink";
 import FeedbackButton from "../pilot/FeedbackButton";
 import MissionARButton from "../ar/MissionARButton";
 import { Navigate, useLocation } from "react-router-dom";
@@ -450,6 +451,8 @@ export function WalkingView() {
             {tx("Misión activa")}
           </span>
         </header>
+
+        <NoriRouteLink slug={journey.experience?.slug} />
 
         <main
           style={{

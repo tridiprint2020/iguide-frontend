@@ -21,7 +21,7 @@
 .nori-route-stamp { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(216, 0, 151, .25); color: #ff8fd8; font-weight: 800; }
 .nori-route-done { margin-top: 16px; padding: 16px; border-radius: 18px; background: rgba(65, 226, 138, .14); border: 1px solid rgba(65, 226, 138, .45); display: grid; gap: 8px; }
 .nori-route-done p { margin: 0; }
-.nori-route-done a { justify-self: start; padding: 12px 16px; border-radius: 12px; background: #d80097; color: #fff; font-weight: 700; text-decoration: none; }
+.nori-route-done a { justify-self: start; display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 12px; background: #d80097; color: #fff; font-weight: 700; text-decoration: none; }
 .nori-route-hint { margin-top: 14px; font-size: 13px; color: rgba(255, 255, 255, .75); }
 .nori-route-story { display: grid; justify-items: center; gap: 12px; padding-top: 8px; text-align: center; }
 .nori-route-story h2 { margin: 0; font-size: 20px; }
@@ -31,3 +31,19 @@
 .nori-route-listen { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 14px; }
 .nori-route-listen a { padding: 10px 14px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: rgba(10, 12, 30, .8);
   border: 1px solid rgba(255, 255, 255, .3); color: #fff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
+.nori-route-stops .nori-route-distance { color: #ffd479; font-weight: 700; }
+.nori-route-far { margin: 0; font-size: 14px; color: #ffd479; }
+.nori-route-far a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 700; }
+.nori-route-opened { max-width: 640px; margin: 0 auto 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 212, 121, .16); color: #ffd479; font-weight: 700; font-size: 14px; }
+.nori-route-eras { max-width: 640px; margin: 24px auto 0; text-align: left; }
+.nori-route-eras h2 { margin: 0 0 12px; font-size: 19px; }
+.nori-route-eras ol { list-style: none; margin: 0; padding: 0; counter-reset: era; }
+.nori-route-eras li { counter-increment: era; position: relative; padding: 0 0 18px 46px; }
+.nori-route-eras li::before { content: counter(era); position: absolute; left: 0; top: 0; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: #1a2147; border: 1px solid rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .8); font-weight: 800; font-size: 14px; box-sizing: border-box; }
+.nori-route-eras li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: rgba(255, 255, 255, .2); }
+.nori-route-eras li.is-open::before { background: #ffd479; border-color: #ffd479; color: #141a33; }
+.nori-route-eras strong { display: block; font-size: 16px; }
+.nori-route-eras small { color: #ffd479; font-size: 13px; }
+.nori-route-eras p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .75); }
+.nori-route-eras li.is-open p { color: #fff; }
