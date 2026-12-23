@@ -11,7 +11,9 @@ type PlaceCoverImageProps = {
 export default function PlaceCoverImage({ place, matchPublishedFrame = false, style }: PlaceCoverImageProps) {
   const { src, alt, isPublished, onError } = usePlaceCoverImage(place);
   if (!src) return null;
-  const preserveFrame = matchPublishedFrame && isPublished;
+  const isPanoramicCover = place.coverAspectRatio === "16 / 9" &&
+    src === place.coverImage && !src.startsWith("data:");
+  const preserveFrame = matchPublishedFrame && (isPublished || isPanoramicCover);
   return (
     <img src={src} alt={alt || place.title} loading="lazy" onError={onError}
       style={{
