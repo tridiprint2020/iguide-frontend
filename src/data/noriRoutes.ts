@@ -15,6 +15,9 @@ export type NoriStop = {
   radiusMeters?: number;
 };
 
+/** Una etapa de la línea de tiempo: el título se ve siempre; el texto se abre con el sello de su parada. */
+export type NoriEra = { id: string; title: string; when: string; text: string; stopId: string };
+
 export type NoriRoute = {
   id: string;
   title: string;
@@ -34,6 +37,8 @@ export type NoriRoute = {
   missionXp?: number;
   /** Cierre de una ruta sin guardián. */
   farewell?: string;
+  /** Pincelada de historia que se va abriendo con los sellos. */
+  eras?: NoriEra[];
   stops: NoriStop[];
   sources: string[];
 };
@@ -178,7 +183,35 @@ export const noriRoutes: NoriRoute[] = [
         ],
       },
     ],
+    // Etapas propuestas por el Fundador. En las recientes se cuentan hechos y se dice que hay debate: sin veredicto.
+    eras: [
+      { id: "primeros", stopId: "camino-inca", title: "Los primeros habitantes", when: "Hace unos 10 000 años",
+        text: "Grupos de cazadores y recolectores ya usaban los refugios rocosos del valle. ¡Mucho antes de Caral!" },
+      { id: "preinca", stopId: "camino-inca", title: "Antes de los incas", when: "Desde hace unos 3 000 años",
+        text: "Nacieron las aldeas, hubo presencia wari y creció la nación huanca, con su santuario de Wariwillka." },
+      { id: "inca", stopId: "camino-inca", title: "El tiempo de los incas", when: "Desde 1450, más o menos",
+        text: "Los incas tomaron el valle y lo unieron a su gran camino, el Qhapaq Ñan. Esa ruta es hoy la Calle Real." },
+      { id: "espanoles", stopId: "huamanmarca", title: "Huancas y españoles", when: "Desde 1533",
+        text: "Curacas huancas se aliaron con los españoles contra los incas. Felipe Guacrapáucar viajó a España y en 1564 el rey le dio un escudo: el que hoy usa Huancayo." },
+      { id: "republica", stopId: "la-merced", title: "Una República difícil", when: "Siglo XIX",
+        text: "Fueron años de caudillos y guerras. Aun así, en Huancayo se escribió la Constitución de 1839 y se decretó el fin de la esclavitud en 1854." },
+      { id: "tren", stopId: "ramon-castilla", title: "El tren y el auge", when: "Desde 1908",
+        text: "El 24 de septiembre de 1908 llegó el tren, y con él más comercio y fábricas. También llegaron familias de lejos: la Calle Real se llenó de negocios japoneses." },
+      { id: "reforma", stopId: "mercado-artesanias", title: "La reforma agraria", when: "1969 · Gobierno de Velasco",
+        text: "Las grandes haciendas pasaron a cooperativas y comunidades. Unos la recuerdan como justicia; otros, como el inicio de la crisis del campo. Todavía se discute." },
+      { id: "violencia-cambio", stopId: "mercado-artesanias", title: "Violencia y cambio", when: "Años 80 y 90 · Gobierno de Fujimori desde 1990",
+        text: "El terrorismo y los abusos de fuerzas del Estado golpearon al valle, y Huancayo recibió a familias desplazadas. En los 90 la economía se abrió. Es una época que aún divide al Perú." },
+    ],
     sources: [
+      "Diagnóstico territorial de Huancayo: hombre de Callavallauri, 10 000 años; aldeas del valle",
+      "MINCETUR (ficha 714): Wariwillka, llegada de la tradición wari y época huanca",
+      "M. Perales, Qhapaq Ñan de Hatun Xauxa: los incas llegan al valle hacia 1450",
+      "PUCP (blog S. Núñez): escudo concedido a Felipe Guacrapáucar el 18 de marzo de 1564",
+      "Andina y Diario Correo: llegada del tren el 24 de septiembre de 1908",
+      "Discover Nikkei: los negocios japoneses de la Calle Real",
+      "N. Manrique y SciELO Perú: reforma agraria y SAIS Cahuide en Junín",
+      "Informe Final de la CVR: valle del Mantaro y Universidad Nacional del Centro; IDE-JETRO: desplazados en Huancayo",
+      "PUCP, PuntoEdu: balance del gobierno de Fujimori, una figura que divide",
       "Iglesia de La Merced (Wikipedia; deperu.com): construida en 1809, sede del Congreso de 1839, Monumento Histórico",
       "Placa del monumento a Castilla, transcrita en cimarrones-peru.org: «Dado en la casa del Supremo Gobierno en Huancayo»",
       "dehuancayo.com: casa de Real y Giráldez, demolida en 1967",

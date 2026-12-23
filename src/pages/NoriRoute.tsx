@@ -36,6 +36,7 @@ export default function NoriRoute() {
   const [stamps, setStamps] = useState<string[]>(() => (route ? loadStamps(route.id) : []));
   const [stop, setStop] = useState<NoriStop | null>(null);
   const [bubble, setBubble] = useState(0);
+  const [opened, setOpened] = useState(0);
 
   useEffect(() => {
     if (!route) return;
@@ -82,6 +83,7 @@ export default function NoriRoute() {
   function open(next: NoriStop) {
     setStop(next);
     setBubble(0);
+    setOpened(0);
   }
 
   function advance() {
@@ -90,6 +92,7 @@ export default function NoriRoute() {
     if (presenceAt(stop) === "inside" && !stamps.includes(stop.id)) {
       const next = [...stamps, stop.id];
       setStamps(next);
+      setOpened(route.eras?.filter(era => era.stopId === stop.id).length ?? 0);
       try { localStorage.setItem(stampKey(route.id), JSON.stringify(next)); } catch { /* sin almacenamiento */ }
       sensoryFeedbackEngine.placeNearby(0);
       if (route.missionXp && route.stops.every(s => next.includes(s.id))) {
@@ -155,6 +158,9 @@ export default function NoriRoute() {
             <p>{tx(route.welcome)}</p>
           </section>
           <p className={"nori-route-presence is-" + presence} role="status">{presenceText}</p>
+          {opened > 0 && <p className="nori-route-opened" role="status">
+            {opened === 1 ? tx("✨ ¡Sello ganado! Abriste una etapa de la historia, más abajo.") : tx("✨ ¡Sello ganado! Abriste {{n}} etapas de la historia, más abajo.", { n: opened })}
+          </p>}
           <ul className="nori-route-stops">
             {route.stops.map(s => (
               <li key={s.id}>
@@ -178,6 +184,22 @@ export default function NoriRoute() {
           ) : route.guardianName ? (
             <p className="nori-route-hint">{tx("Al final, foto con el guardián {{name}} de este parque.", { name: tx(route.guardianName) })}</p>
           ) : null}
+          {route.eras && (
+            <section className="nori-route-eras">
+              <h2>{tx("El valle en {{n}} etapas", { n: route.eras.length })}</h2>
+              <ol>
+                {route.eras.map(era => {
+                  const isOpen = stamps.includes(era.stopId);
+                  const from = route.stops.find(s => s.id === era.stopId);
+                  return <li key={era.id} className={isOpen ? "is-open" : undefined}>
+                    <strong>{tx(era.title)}</strong>
+                    <small>{tx(era.when)}</small>
+                    <p>{isOpen ? tx(era.text) : "🔒 " + tx("Se abre con el sello de «{{title}}».", { title: tx(from?.title ?? "") })}</p>
+                  </li>;
+                })}
+              </ol>
+            </section>
+          )}
         </>
       )}
     </main>
