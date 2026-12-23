@@ -1,0 +1,5 @@
+.season-notice { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #c98a12; border-left-width: 6px; border-radius: 14px;
+  background: rgba(255, 190, 60, .14); color: var(--c-text); text-align: left; line-height: 1.4; }
+.season-notice strong { display: block; font-size: 15px; }
+.season-notice p { margin: 4px 0 0; font-size: 14px; color: inherit; }
+.season-notice a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; }

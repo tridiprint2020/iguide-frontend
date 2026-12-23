@@ -5,6 +5,7 @@ import {findHospesHelp} from "./hospesHelp";
 import {getExperienceOpeningStatus, getExperienceScheduleLabel, getScheduleReadiness} from "./experienceScheduleEngine";
 import {correctQuestion, findNamedPlace, fixDays, plainWords} from "./hospesUnderstand";
 import {regionalGuide, towns} from "../data/hospesRegion";
+import {noticeById} from "../data/seasonNotices";
 import {getAppLanguage,tx} from "../i18n";
 
 type Intent = {topic:string; tone:string; interests:string[]};
@@ -56,6 +57,12 @@ export function localAnswer(question:string, intent?:Intent|null, now=new Date()
   if(/\b(emergencias?|auxilio|policia|ambulancia|bomberos|me robaron|robo|asalto|accidente|hospital|emergency|police|ambulance|robbed|stolen|accident)\b/.test(q))
     return say(tr("Si es una emergencia, llama ahora: Policía 105 · SAMU (ambulancia) 106 · Bomberos 116. Si el 106 no responde en tu zona, llama al 116 o ve al hospital más cercano.",
       "In an emergency, call now: Police 105 · SAMU (ambulance) 106 · Firefighters 116. If 106 does not answer in your area, call 116 or go to the nearest hospital."));
+  const fair=noticeById("feria-navidena-2026",now);
+  if(fair && /\b(navid\w*|christmas|villancicos?|nacimientos?)\b/.test(q))
+    return say(tx(fair.title)+". "+tx(fair.body),"/expedition/paseo-calle-real",tr("Ver el paseo","See the walk"));
+  if(/\b(trafico|transito|congestion|traffic)\b/.test(q))
+    return say(tr("En Huancayo siempre hay más tráfico durante las fiestas: los taxis y buses tardan más. Sal con tiempo y, en el centro, camina si puedes.",
+      "Huancayo always has more traffic during festivities: taxis and buses take longer. Leave early and, downtown, walk if you can."));
   if(/^(hola|buenas|buenos dias|buenas (tardes|noches)|hello|hi|hey|good (morning|afternoon|evening))( hospes)?$/.test(q))
     return say(tr("¡Hola! Soy Hospes, tu guía local. Pregúntame por un lugar, una comida, una feria o qué hacer hoy en Huancayo.",
       "Hi! I’m Hospes, your local guide. Ask me about a place, a dish, a fair or what to do in Huancayo today."));
