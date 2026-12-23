@@ -5,7 +5,6 @@ import {getAppLanguage} from "../../i18n";
 import {localAnswer,type Answer} from "../../engine/hospesPilot";
 
 import { Region } from "./Region";
-import { askRegion } from "../../engine/hospesRegion";
 
 const web = import.meta.env.VITE_PILOT_WEB === "1";
 
@@ -26,22 +25,22 @@ export default function AskHospes(){
   const examples=en
     ? ["Thursday fairs", "Holy Week in Tarma", "What does yapa mean?"]
     : ["Ferias los jueves", "Semana Santa en Tarma", "¿Qué significa yapa?"];
-  async function ask(){
-    if(busy||!text.trim())return;
+  async function ask(question=text){
+    if(busy||!question.trim())return;
     noteTrial("hospes");
-    const guide=askRegion(text,en);
-    if (guide) { refresh(n=>n+1);setAnswer({...guide,assisted:false}); return; }
+    // Un solo camino: localAnswer decide entre lugar, guía regional y ayuda.
+    const local=localAnswer(question);
+    if (local.guide) refresh(n=>n+1);
+    if (web||!ready||!useAI||local.guide) { setAnswer({...local,assisted:false}); return; }
     setBusy(true);
     let intent=null;
-    if(!web&&ready&&useAI){
       try{
         const r=await fetch("/api/hospes",{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",
-          headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text.trim(),consent:true}),
+          headers:{"Content-Type":"application/json"},body:JSON.stringify({question:question.trim(),consent:true}),
           signal:AbortSignal.timeout(9000)});
         if(r.ok)intent=(await r.json()).intent;
       }catch{/* La guía local sigue disponible. */}
-    }
-    setAnswer({...localAnswer(text,intent),assisted:Boolean(intent)});setBusy(false);
+    setAnswer({...localAnswer(question,intent),assisted:Boolean(intent)});setBusy(false);
   }
   return <><form className="ask-hospes" onSubmit={e=>{e.preventDefault();void ask();}}>
     <label htmlFor="question">{en?"What would you like to do or discover?":"¿Qué te gustaría hacer o descubrir?"}</label>
@@ -53,14 +52,15 @@ export default function AskHospes(){
     <button type="submit" className="pilot-shortcut" disabled={busy||!text.trim()}>{busy?(en?"Checking…":"Consultando…"):(en?"Ask Hospes":"Consultar a Hospes")}</button>
     <div className="local-prompts">{examples.map(example=><button key={example} type="button" disabled={busy} onClick={()=>{
       noteTrial("hospes");
-      const reply=askRegion(example,en);
-      refresh(n=>n+1);setText(example);setAnswer(reply?{...reply,assisted:false}:null);
+      refresh(n=>n+1);setText(example);setAnswer({...localAnswer(example),assisted:false});
     }}>{example}</button>)}
       <button type="button" onClick={()=>document.getElementById("hospes-search")?.focus()}>{en?"App help":"Ayuda con la app"} ↓</button>
     </div>
     {answer&&<div role="status">
       <small>{answer.assisted?(en?"AI interpretation · guide data":"Interpretación con IA · datos de la guía"):(en?"Local guide":"Guía local")}</small>
       <p>{answer.message}</p>
+      {answer.suggestion&&<button type="button" className="pilot-shortcut" onClick={()=>{const q=answer.suggestion!;setText(q);void ask(q);}}>
+        {en?"Yes, search that":"Sí, busca eso"}</button>}
       {answer.path&&<Link className="pilot-shortcut" to={answer.path}>{answer.action} →</Link>}
     </div>}
   </form>
