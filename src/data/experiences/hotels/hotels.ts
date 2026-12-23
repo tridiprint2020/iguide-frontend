@@ -1,5 +1,7 @@
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import wankaPalace from "../../../assets/optimized/hotel-wanka-palace.webp";
+import amazonCentric from "../../../assets/optimized/amazon-centric-hotel.webp";
 
 export const hotels: Experience[] = [
   // Fichas históricas de demostración. Se conservan como referencia,
@@ -106,8 +108,8 @@ export const hotels: Experience[] = [
     arrivalLongitude: -75.20685820349878,
     certificationRadiusMeters: 20,
     tags: ["hotel"],
-    image: placeholder,
-    coverImage: placeholder,
+    image: wankaPalace,
+    coverImage: wankaPalace,
     isActive: true,
     lastUpdated: "2026-08-19",
   },
@@ -226,8 +228,8 @@ export const hotels: Experience[] = [
     arrivalLongitude: -75.20848514547697,
     certificationRadiusMeters: 20,
     tags: ["hotel"],
-    image: placeholder,
-    coverImage: placeholder,
+    image: amazonCentric,
+    coverImage: amazonCentric,
     isActive: true,
     lastUpdated: "2026-08-19",
   },
