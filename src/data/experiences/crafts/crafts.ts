@@ -1,3 +1,4 @@
+import mercadoImage from "../../../assets/optimized/mercado-huamanmarca.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
 export const crafts: Experience[] = [
@@ -90,7 +91,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image:"",
+    image: mercadoImage,
 
     description:"Mercado de artesanías junto a la Plaza Huamanmarca, a pocas cuadras de la Plaza Constitución por la Calle Real.",
 
@@ -111,10 +112,10 @@ estimatedVisitMinutes: 60
     address:"Jr. Ancash 902, Huancayo",
     openingHours:"09:00-20:00",
 
-coverImage: placeholder,
+coverImage: mercadoImage,
 gallery: [],
 isActive: true,
-lastUpdated:"2026-12-22",
+lastUpdated:"2026-12-23",
 estimatedVisitMinutes: 45
 
 }

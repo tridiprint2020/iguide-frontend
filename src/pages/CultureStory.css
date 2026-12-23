@@ -47,3 +47,6 @@
 .culture-feedback { flex-basis: 100%; text-align: center; color: rgba(255, 255, 255, .8); font-size: .85rem; text-decoration: underline; }
 .culture-talk .culture-actions { flex-wrap: wrap; }
 .culture-actions > .culture-feedback { flex: 0 0 100%; min-height: auto; background: none; border: 0; font-weight: 500; }
+
+/* La estatua queda visible arriba; abajo oscurece para leer a Nori. */
+.culture-photo { top: 84px; height: 62%; object-position: 50% 0; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }

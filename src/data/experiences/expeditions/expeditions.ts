@@ -1,6 +1,7 @@
 import cerritoImage from "../../../assets/optimized/cerrito-libertad.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+const castillaImage = "/images/ramon-castilla.webp";
 export const expeditions: Experience[] = [
   {
     experienceId: "EXP-0001",
@@ -196,8 +197,8 @@ export const expeditions: Experience[] = [
       gastronomy: 60,
       nightlife: 20,
     },
-    image: placeholder,
-    coverImage: placeholder,
+    image: castillaImage,
+    coverImage: castillaImage,
     gallery: [],
     isActive: true,
     lastUpdated: "2026-12-21",

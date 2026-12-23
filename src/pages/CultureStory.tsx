@@ -38,7 +38,9 @@ export default function CultureStory() {
 
   return (
     <main className="culture-story">
-      <div className="culture-backdrop" aria-hidden="true" />
+      {story.photo
+        ? <img className="culture-backdrop culture-photo" src={story.photo} alt="" />
+        : <div className="culture-backdrop" aria-hidden="true" />}
       <header className="culture-head">
         <Link to="/" className="culture-close" aria-label={tx("Cerrar")}>×</Link>
         <div>

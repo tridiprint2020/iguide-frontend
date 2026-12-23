@@ -7,6 +7,8 @@ export type CultureStory = {
   id: string;
   title: string;
   place: string;
+  /** Foto del lugar, de fondo. */
+  photo?: string;
   /** Burbujas de Nori, en orden. Cortas: se leen frente a la escultura. */
   bubbles: string[];
   effect: CultureEffect;
@@ -23,6 +25,7 @@ export const cultureStories: CultureStory[] = [
     id: "ramon-castilla",
     title: "Ramón Castilla",
     place: "Plaza Constitución · Huancayo",
+    photo: "/images/ramon-castilla.webp",
     bubbles: [
       "¡Psst! Sí, tú. Soy Nori. ¿Ves esta escultura? Es Ramón Castilla, y en Huancayo se mandó con algo grande.",
       "El 3 de diciembre de 1854, aquí en Huancayo, firmó el decreto que abolió la esclavitud en el Perú.",
