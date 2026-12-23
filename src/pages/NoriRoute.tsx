@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import NoriStar from "../components/nori/NoriStar";
-import { findNoriRoute, listenLinks, type NoriStop } from "../data/noriRoutes";
+import { findNoriRoute, listenLinks, stopSpot, type NoriStop } from "../data/noriRoutes";
+import { completeExpedition } from "../data/user";
+import { catalog } from "../data/catalog";
 import { calculateArDistanceMeters } from "../engine/arGeoEngine";
 import { sensoryFeedbackEngine } from "../engine/sensoryFeedbackEngine";
 import { tx } from "../i18n";
 import "./NoriRoute.css";
 
 type Presence = "checking" | "inside" | "outside" | "unavailable";
+type Fix = { latitude: number; longitude: number; accuracy: number };
 
 function stampKey(routeId: string) {
   return "iguide.noriRoute." + routeId;
@@ -21,14 +24,15 @@ function loadStamps(routeId: string): string[] {
 }
 
 /**
- * «Ruta de Nori»: el GPS confirma que estás en el parque y la persona elige la estatua
- * que tiene delante. Cada historia escuchada en el parque da un sello.
+ * «Ruta de Nori»: el GPS confirma que estás en el lugar y la persona elige la parada
+ * que tiene delante. Cada historia escuchada allí da un sello. En las rutas por la ciudad
+ * cada parada tiene su propio punto y se puede empezar por cualquiera.
  */
 export default function NoriRoute() {
   const { id } = useParams();
   const route = findNoriRoute(id);
-  const [presence, setPresence] = useState<Presence>("checking");
-  const [distance, setDistance] = useState<number | null>(null);
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [stamps, setStamps] = useState<string[]>(() => (route ? loadStamps(route.id) : []));
   const [stop, setStop] = useState<NoriStop | null>(null);
   const [bubble, setBubble] = useState(0);
@@ -36,21 +40,16 @@ export default function NoriRoute() {
   useEffect(() => {
     if (!route) return;
     if (!("geolocation" in navigator)) {
-      const timer = window.setTimeout(() => setPresence("unavailable"), 0);
+      const timer = window.setTimeout(() => setUnavailable(true), 0);
       return () => window.clearTimeout(timer);
     }
     const watch = navigator.geolocation.watchPosition(
       position => {
-        const meters = calculateArDistanceMeters(
-          { latitude: position.coords.latitude, longitude: position.coords.longitude },
-          { latitude: route.latitude, longitude: route.longitude },
-        );
-        setDistance(meters);
-        // El margen del GPS cuenta a favor, con tope para no regalar sellos desde lejos.
-        const slack = Math.min(position.coords.accuracy ?? 0, 40);
-        setPresence(meters <= route.radiusMeters + slack ? "inside" : "outside");
+        const { latitude, longitude, accuracy } = position.coords;
+        setUnavailable(false);
+        setFix({ latitude, longitude, accuracy: accuracy ?? 0 });
       },
-      () => setPresence("unavailable"),
+      () => setUnavailable(true),
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
     );
     return () => navigator.geolocation.clearWatch(watch);
@@ -65,6 +64,20 @@ export default function NoriRoute() {
   }
 
   const done = route.stops.every(s => stamps.includes(s.id));
+  const isWalk = Boolean(route.missionXp);
+  const metersTo = (s: NoriStop) => fix ? calculateArDistanceMeters(fix, stopSpot(route, s)) : null;
+  function presenceAt(s: NoriStop): Presence {
+    const meters = metersTo(s);
+    if (unavailable) return "unavailable";
+    if (meters === null || !fix || !route) return "checking";
+    // El margen del GPS cuenta a favor, con tope para no regalar sellos desde lejos.
+    return meters <= stopSpot(route, s).radiusMeters + Math.min(fix.accuracy, 40) ? "inside" : "outside";
+  }
+  // La parada pendiente más cercana manda el mensaje; en el parque todas comparten el mismo punto.
+  const pending = route.stops.filter(s => !stamps.includes(s.id));
+  const nearest = [...(pending.length ? pending : route.stops)].sort((a, b) => (metersTo(a) ?? 0) - (metersTo(b) ?? 0))[0];
+  const presence = presenceAt(nearest);
+  const distance = metersTo(nearest);
 
   function open(next: NoriStop) {
     setStop(next);
@@ -74,18 +87,30 @@ export default function NoriRoute() {
   function advance() {
     if (!stop || !route) return;
     if (bubble < stop.bubbles.length - 1) { setBubble(bubble + 1); return; }
-    if (presence === "inside" && !stamps.includes(stop.id)) {
+    if (presenceAt(stop) === "inside" && !stamps.includes(stop.id)) {
       const next = [...stamps, stop.id];
       setStamps(next);
       try { localStorage.setItem(stampKey(route.id), JSON.stringify(next)); } catch { /* sin almacenamiento */ }
       sensoryFeedbackEngine.placeNearby(0);
+      if (route.missionXp && route.stops.every(s => next.includes(s.id))) {
+        const mission = catalog.find(e => e.slug === route.experienceSlug);
+        // Suma la visita y el XP una sola vez, aunque la ruta se repita.
+        if (mission) completeExpedition(mission.experienceId, route.missionXp);
+      }
     }
     setStop(null);
   }
 
-  const presenceText =
-    presence === "inside" ? tx("Estás en el parque: cada historia te da un sello.")
-    : presence === "outside" ? tx("Estás a {{m}} m del parque. Puedes leer las historias, pero los sellos se ganan allí.", { m: Math.round(distance ?? 0) })
+  const meters = Math.round(distance ?? 0);
+  const walkText =
+    done ? tx("Ya tienes todos los sellos. Puedes volver a leer las historias.")
+    : presence === "inside" ? tx("Estás en «{{title}}». Toca la parada, escucha a Nori y gana el sello.", { title: tx(nearest.title) })
+    : presence === "outside" ? tx("Tu sello más cercano: «{{title}}», a {{m}} m.", { title: tx(nearest.title), m: meters })
+    : presence === "unavailable" ? tx("Activa tu ubicación para ganar los sellos. Las historias se pueden leer igual.")
+    : tx("Buscando tu ubicación…");
+  const presenceText = isWalk ? walkText
+    : presence === "inside" ? tx("Estás en el parque: cada historia te da un sello.")
+    : presence === "outside" ? tx("Estás a {{m}} m del parque. Puedes leer las historias, pero los sellos se ganan allí.", { m: meters })
     : presence === "unavailable" ? tx("Activa tu ubicación para ganar sellos en el parque.")
     : tx("Buscando tu ubicación…");
 
@@ -109,6 +134,12 @@ export default function NoriRoute() {
             <small>{bubble < stop.bubbles.length - 1 ? tx("Toca para seguir") : tx("Toca para terminar")} · {bubble + 1}/{stop.bubbles.length}</small>
           </button>
           </div>
+          {isWalk && !stamps.includes(stop.id) && presenceAt(stop) !== "inside" && (
+            <p className="nori-route-far">
+              {tx("El sello se gana en el lugar.")}{" "}
+              <a href={`https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${stopSpot(route, stop).latitude},${stopSpot(route, stop).longitude}`} target="_blank" rel="noreferrer">{tx("Cómo llegar")}</a>
+            </p>
+          )}
           {stop.listen && (
             <div className="nori-route-listen">
               <span>🎵 {tx("Escúchalo en")}</span>
@@ -129,7 +160,9 @@ export default function NoriRoute() {
               <li key={s.id}>
                 <button type="button" onClick={() => open(s)}>
                   <span className="nori-route-stamp" aria-hidden="true">{stamps.includes(s.id) ? "✓" : "★"}</span>
-                  <span><strong>{tx(s.title)}</strong><small>{tx(s.subtitle)}</small></span>
+                  <span><strong>{tx(s.title)}</strong><small>{tx(s.subtitle)}</small>
+                    {isWalk && !stamps.includes(s.id) && metersTo(s) !== null && <small className="nori-route-distance">{presenceAt(s) === "inside" ? tx("¡Estás aquí!") : tx("A {{m}} m", { m: Math.round(metersTo(s)!) })}</small>}
+                  </span>
                 </button>
               </li>
             ))}
@@ -138,7 +171,9 @@ export default function NoriRoute() {
             <section className="nori-route-done">
               <strong>{tx("¡Ruta completa! 🎉")}</strong>
               {route.guardianName && <p>{tx("Ahora tómate la foto con el guardián {{name}} del parque.", { name: tx(route.guardianName) })}</p>}
-              <Link to="/guardianes">{tx("Ir a mis guardianes")}</Link>
+              {route.farewell && <p>{tx(route.farewell)}</p>}
+              {route.missionXp && <p><strong>{tx("Misión cumplida · {{xp}} XP", { xp: route.missionXp })}</strong></p>}
+              {route.guardianName ? <Link to="/guardianes">{tx("Ir a mis guardianes")}</Link> : <Link to="/perfil">{tx("Ver mi perfil")}</Link>}
             </section>
           ) : route.guardianName ? (
             <p className="nori-route-hint">{tx("Al final, foto con el guardián {{name}} de este parque.", { name: tx(route.guardianName) })}</p>

@@ -8,6 +8,9 @@ import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
 import { placeCode } from "../engine/memoryPlaceLink";
 import { findNoriRouteForExperience } from "../data/noriRoutes";
+import { authorizeMissionStart } from "../engine/missionStartPolicy";
+import { useWeather } from "../context/useWeather";
+import NoriRouteLink from "../components/nori/NoriRouteLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
@@ -164,6 +167,7 @@ function Expedition() {
     startWalking,
     resumeWalking,
   } = useJourney();
+  const { weatherAt, isLoading: weatherLoading, error: weatherError } = useWeather();
 
   const expedition =
     catalog.find(
@@ -519,6 +523,16 @@ function Expedition() {
   const confirmedExpedition: Experience =
     expedition;
 
+  // Misión de sellos: no hay un punto de partida ni una meta fija. Se avisa igual que en las demás.
+  const stampRoute = findNoriRouteForExperience(slug);
+  if (!withAR && stampRoute?.missionXp) {
+    const text = (message: string) => message.split("\n").map(line => tx(line)).join("\n");
+    if (authorizeMissionStart(confirmedExpedition, weatherLoading || weatherError ? null : weatherAt(confirmedExpedition), new Date(), {
+      block: message => window.alert(text(message)), confirm: message => window.confirm(text(message)),
+    })) navigate("/ruta/" + stampRoute.id);
+    return;
+  }
+
   const missionStarted =
     startWalking(
       confirmedExpedition
@@ -555,15 +569,7 @@ function Expedition() {
       >
         <PageHeader contextual />
 
-        {findNoriRouteForExperience(slug) && (
-          <Link to={"/ruta/" + findNoriRouteForExperience(slug)!.id} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, padding: "12px 14px", minHeight: 56, borderRadius: 16, background: "linear-gradient(135deg, #2b3c9a, #141a4a)", color: "#fff", textDecoration: "none", border: "1px solid rgba(255,212,121,.45)" }}>
-            <span aria-hidden="true" style={{ fontSize: 26 }}>⭐</span>
-            <span style={{ display: "grid" }}>
-              <strong>{tx("Ruta de Nori")}</strong>
-              <small style={{ color: "#ffd479" }}>{tx("Historias de las estatuas, con sellos y música")}</small>
-            </span>
-          </Link>
-        )}
+        <NoriRouteLink slug={slug} />
 
         {invited && <p className="invite-welcome" role="status">
           {tx("🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».")}</p>}
