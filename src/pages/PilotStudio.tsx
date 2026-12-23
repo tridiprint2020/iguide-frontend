@@ -3,7 +3,7 @@ import {forInbox} from "../components/pilot/results";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {Circle,CircleMarker,MapContainer,TileLayer,useMap,useMapEvents} from "react-leaflet";
-import {ChartNoAxesColumn, ArrowLeft, Lock, KeyRound, MessageSquareText, Pencil, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store} from "lucide-react";
+import {ChartNoAxesColumn, ArrowLeft, Lock, KeyRound, MessageSquareText, Pencil, CheckCircle, Download, Gift, ImagePlus, MapPin, RotateCcw, Store, MapPinPlus} from "lucide-react";
 import "leaflet/dist/leaflet.css";
 import {catalog,originalPlace} from "../data/catalog";
 import {arrivalRadius,getMissionArrivalPoint} from "../engine/missionArrival";
@@ -13,6 +13,7 @@ import {compressPhotoFile} from "../engine/photoProcessing";
 import {editableHours,parseSpot,readDraft,saveDraft,validateDraft,type PlaceDraft,type Spot} from "../engine/pilotDraft";
 import type {Experience} from "../types/experience/experience";
 import Inbox from "../components/pilot/Inbox";
+import Proposals from "../components/pilot/Proposals";
 import {downloadJson, Locked, normalize, owner, remember, sessionToken, shortCode} from "../components/pilot/owner";
 import type {Ticket} from "../components/pilot/reportScreen";
 import "./PilotStudio.css";
@@ -244,7 +245,7 @@ export default function PilotStudio(){
   const [activeId,select]=useState(entry);
   const active=venues.find(p=>p.experienceId===activeId);
   const [source,setSource]=useState<Ticket>();
-  const [section,show]=useState<"places"|"results"|"inbox">(active?"places":"inbox");
+  const [section,show]=useState<"places"|"results"|"inbox"|"proposals">(active?"places":"inbox");
   const places=section==="places";
   const [focus,filter]=useState<{screen:string;version:string}>();
   const [error,showError]=useState("");
@@ -323,9 +324,10 @@ export default function PilotStudio(){
         <nav className="studio-tabs" aria-label="Administrar">
           <button type="button" aria-pressed={section==="inbox"} onClick={()=>screen("inbox")}><MessageSquareText size={19}/>Sugerencias {pending?("("+pending+")"):""}</button>
           <button type="button" aria-pressed={places} onClick={()=>screen("places")}><Store size={19}/>Locales y destinos</button>
+          <button type="button" aria-pressed={section==="proposals"} onClick={()=>screen("proposals")}><MapPinPlus size={19}/>Lugares propuestos</button>
           <button type="button" aria-pressed={section==="results"} onClick={()=>screen("results")}><ChartNoAxesColumn size={19}/>Resultados</button>
         </nav>
-        {places?<Places select={edit}/>:section==="results"?<>
+        {places?<Places select={edit}/>:section==="proposals"?<Proposals/>:section==="results"?<>
           {error&&<p role="alert">{error}</p>}
           {!!desk.queue.skipped&&<p role="alert">Hay {desk.queue.skipped} archivos sin leer. Los totales pueden estar incompletos.</p>}
           <Insights items={desk.queue.items} refresh={()=>{showError("");void refresh().catch(problem)}}

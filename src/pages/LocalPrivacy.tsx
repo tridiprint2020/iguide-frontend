@@ -11,6 +11,8 @@ export default function LocalPrivacy() {
         <PageHeader />
         <h1>{tr("Aviso de privacidad", "Privacy notice")}</h1>
         {import.meta.env.VITE_PILOT_WEB === "1" ? (<>
+          <p>{tr("Lugares propuestos: si recomiendas un lugar o presentas tu establecimiento, envías su nombre, ubicación, tus comentarios y, si la adjuntas, una foto. Solo los usamos para evaluar el lugar y, si se aprueba, publicarlo. No envíes fotos con personas reconocibles.",
+            "Suggested places: if you recommend a place or add your business, you send its name, location, your comments and, if you attach one, a photo. We use them only to review the place and, if approved, publish it. Don’t send photos with recognizable people.")}</p>
           {import.meta.env.VITE_VERCEL_ENV === "production" &&
             <p>{tr("Medición de visitas: Vercel Web Analytics cuenta las visitas de forma anónima y sin cookies (páginas vistas, de qué enlace o QR llegaste y tipo de dispositivo). No recibe tu nombre ni tu ubicación GPS.",
               "Visit measurement: Vercel Web Analytics counts visits anonymously and without cookies (pages viewed, which link or QR brought you, and device type). It does not receive your name or GPS location.")}</p>}

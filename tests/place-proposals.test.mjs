@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test, before, after } from "node:test";
 import { createServer } from "vite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 let vite, m;
 before(async () => {
@@ -58,4 +60,21 @@ test("reglas iniciales: 5 = prioridad, 10 = aprobable sin visita", () => {
 test("un informe incompleto o de otro tipo se ignora", () => {
   assert.equal(m.parseProposals("I·GUIDE 2.0-abc · Inicio · ES\nAlgo falló\nhola\n#IG-ABCDEF12").length, 0);
   assert.equal(m.parseProposals("I·GUIDE 2.0-abc · Lugar propuesto · ES\nNombre: X\n#LP-ABCDEF12").length, 0);
+});
+
+test("la bandeja del Fundador agrupa lo pegado, muestra el estado y avisa si falta el pin", async () => {
+  const store = {};
+  globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const fans = [1, 2, 3].map(i => ({ ...base, code: "1000000" + i, name: "Huarique de Doña Rosa", latitude: -12.07, longitude: -75.2 }));
+  const owner = { ...base, kind: "local", code: "20000001", name: "Galería Central", special: "Arte wanka contemporáneo", invites: true };
+  store["iguide.proposals.v1"] = JSON.stringify({ proposals: m.parseProposals([...fans, owner].map(p => m.proposalText(p, "2.0-abc")).join("\n")), decisions: { "Galería Central": "visita" } });
+  const { default: Proposals } = await vite.ssrLoadModule("/src/components/pilot/Proposals.tsx");
+  const html = renderToStaticMarkup(createElement(Proposals));
+  assert.match(html, /Huarique de Doña Rosa/);
+  assert.match(html, /En evaluación · 3 recomendación/);
+  assert.match(html, /Galería Central/);
+  assert.match(html, /te invita/);
+  assert.match(html, /Falta un pin/);
+  assert.match(html, /value="visita" selected/);
+  delete globalThis.localStorage;
 });
