@@ -354,11 +354,8 @@ function Expedition() {
     readTextField(
       expedition,
       "hospes"
-    ) ??
-    readTextField(
-      expedition,
-      "description"
     );
+  // Sin consejo propio no hay «Dato local»: repetir la descripción se veía como un error.
 
   const information:
     InfoItem[] = [
