@@ -305,6 +305,7 @@ const en: Record<string, string> = {
   "Ir a I·GUIDE": "Go to I·GUIDE",
   "Toca para seguir": "Tap to continue",
   "Explorar más": "Explore more",
+  "¿No está «{{name}}»? Propónlo y lo evaluamos": "Is “{{name}}” missing? Suggest it and we’ll review it",
   "Restaurante campestre con gastronomía del Valle del Mantaro: pachamanca, carnero al palo y trucha. Lo más wanka que puedes vivir en Huancayo.": "Country-style restaurant with Mantaro Valley food: pachamanca, spit-roasted lamb and trout. The most Wanka experience you can have in Huancayo.",
   "Pide humitas extra; las adorarás. Este local de Calle Real tiene la mejor decoración y música de la cadena.": "Order extra humitas; you will love them. This Calle Real location has the best decor and music in the chain.",
   "¿Qué hago con el soroche (mal de altura)?": "What should I do about altitude sickness (soroche)?",

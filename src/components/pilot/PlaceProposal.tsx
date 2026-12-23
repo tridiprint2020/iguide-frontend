@@ -27,11 +27,11 @@ async function shrink(file: File): Promise<File> {
  * «Conozco un lugar increíble» y «Quiero presentar mi establecimiento».
  * Nada se publica: el texto (y la foto, si la eligen) llega al Fundador, que decide.
  */
-export default function PlaceProposal({ kind, en, close }: { kind: ProposalKind; en: boolean; close?: () => void }) {
+export default function PlaceProposal({ kind, en, close, initialName = "" }: { kind: ProposalKind; en: boolean; close?: () => void; initialName?: string }) {
   const tr = (es: string, english: string) => (en ? english : es);
   const owner = kind === "local";
   const [code] = useState(() => crypto.randomUUID().slice(0, 8));
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [category, setCategory] = useState<ProposalCategory>("comida");
   const [pinText, setPinText] = useState("");
   const [address, setAddress] = useState("");

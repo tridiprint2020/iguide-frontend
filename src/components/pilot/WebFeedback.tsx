@@ -31,7 +31,12 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
   const route=new URLSearchParams(search);
   const [kind,choose]=useState<Kind>(initialTrial?"prueba":"error");
   // «Conozco un lugar» / «Presentar mi local»: mismo botón Opinar, formulario propio.
-  const [proposal,propose]=useState<ProposalKind|null>(null);
+  // Desde «¿No está?» del buscador llega ?propuesta=lugar&nombre=…
+  const [proposal,propose]=useState<ProposalKind|null>(()=>{
+    const asked=typeof window==="undefined"?null:new URLSearchParams(window.location.search).get("propuesta");
+    return asked==="lugar"||asked==="local"?asked:null;
+  });
+  const [proposedName]=useState(()=>typeof window==="undefined"?"":(new URLSearchParams(window.location.search).get("nombre")??"").slice(0,80));
   const survey=kind==="prueba";
   const key=survey?"inicio":screenKey(screen??route.get("pantalla")??"");
   const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
@@ -136,7 +141,7 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
             <Store size={19}/>{tr("Presentar mi establecimiento","Add my business")}</button>
         </>}
       </div>
-      {proposal?<PlaceProposal key={proposal} kind={proposal} en={en} close={close}/>:<>
+      {proposal?<PlaceProposal key={proposal} kind={proposal} en={en} close={close} initialName={proposedName}/>:<>
       {survey?<><TrialFields en={en} busy={busy} trial={trial} {...answers} change={(k,v)=>{
         setAnswers({...answers,[k]:k==="include"?Boolean(v):v});changed();
       }}/>
