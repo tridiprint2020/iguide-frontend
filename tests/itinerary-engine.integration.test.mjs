@@ -1432,7 +1432,7 @@ test("Huaytapallana requiere organizarse el día anterior y no se ofrece como mi
   assert.equal(hasRecommendableSchedule(catalog.find((item) => item.slug === "cerrito-libertad")), true);
 });
 
-test("Salesiano: viernes en dos turnos y sábado por la mañana; no declara entrada gratuita", () => {
+test("Salesiano: dos turnos de lunes a viernes, sábado por la mañana; no declara entrada gratuita", () => {
   const museum = catalog.find((item) => item.experienceId === "MUS-0001");
   assert.ok(museum);
   assert.equal(museum.admissionFee, undefined);
@@ -1445,7 +1445,10 @@ test("Salesiano: viernes en dos turnos y sábado por la mañana; no declara entr
   assert.equal(at(18, 18).isOpen, false, "viernes al cierre");
   assert.equal(at(19, 12).isOpen, true, "sábado por la mañana");
   assert.equal(at(19, 15).isOpen, false, "sábado sin turno de tarde");
-  assert.equal(at(14, 10).isOpen, false, "lunes");
+  assert.equal(at(14, 10).isOpen, true, "lunes por la mañana");
+  assert.equal(at(14, 16, 30).isOpen, true, "lunes por la tarde");
+  assert.equal(at(14, 17).isOpen, false, "lunes cierra a las 17:00");
+  assert.equal(at(20, 10).isOpen, false, "domingo cerrado");
 });
 
 test("un museo sin horario confirmado queda informativo", async () => {

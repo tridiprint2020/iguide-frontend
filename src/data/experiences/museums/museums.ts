@@ -36,13 +36,17 @@ export const museums: Experience[] = [
     weatherSensitivity:"low",
     terrain:"paved",
 
-    // Horario confirmado por el Fundador (22/12/2026). Lunes a jueves: pendiente de confirmar.
+    // Horario confirmado por el Fundador (22/12/2026): mañanas de lunes a sábado;
+    // tardes de lunes a jueves hasta las 17:00 y el viernes hasta las 18:00; domingo cerrado.
     openingHours:"09:00-13:00",
     weeklySchedule:{
-      days:[5,6],
+      days:[1,2,3,4,5,6],
       opensAt:"09:00",
       closesAt:"13:00",
-      additionalPeriods:[{ days:[5], opensAt:"15:00", closesAt:"18:00" }],
+      additionalPeriods:[
+        { days:[1,2,3,4], opensAt:"15:00", closesAt:"17:00" },
+        { days:[5], opensAt:"15:00", closesAt:"18:00" },
+      ],
     },
     guidedTours: false,
 exhibitions: ["Colección Permanente"],
