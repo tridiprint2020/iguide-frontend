@@ -200,7 +200,7 @@ export const noriRoutes: NoriRoute[] = [
       { id: "reforma", stopId: "mercado-artesanias", title: "La reforma agraria", when: "1969 · Gobierno de Velasco",
         text: "Las grandes haciendas pasaron a cooperativas y comunidades. Unos la recuerdan como justicia; otros, como el inicio de la crisis del campo. Todavía se discute." },
       { id: "violencia-cambio", stopId: "mercado-artesanias", title: "Terrorismo y cambio", when: "Años 80 y 90 · Gobierno de Fujimori desde 1990",
-        text: "Sendero Luminoso y el MRTA se alzaron contra el Estado y sembraron el terror. En Junín, Sendero mató a maestros, autoridades y familias asháninkas. También hubo abusos de fuerzas del Estado. En los 90 cayeron los líderes terroristas, terminó la hiperinflación y llegó la Constitución de 1993. Unos se lo agradecen a Fujimori; otros le reprochan los abusos y la corrupción." },
+        text: "Sendero Luminoso y el MRTA se alzaron contra el Estado y sembraron el terror. En Junín, Sendero mató a maestros, autoridades y familias asháninkas. Militares, policías, ronderos y comunidades les hicieron frente, y muchos dieron la vida. En los 90 cayeron los líderes terroristas, terminó la hiperinflación y llegó la Constitución de 1993. Unos se lo agradecen a Fujimori; otros le reprochan los abusos y la corrupción." },
     ],
     sources: [
       "Diagnóstico territorial de Huancayo: hombre de Callavallauri, 10 000 años; aldeas del valle",
