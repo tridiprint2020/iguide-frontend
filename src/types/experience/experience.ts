@@ -246,6 +246,8 @@ export interface MuseumExperience extends PublishableExperience {
   /** Ausente cuando la tarifa no está confirmada; cero significa gratuita. */
   admissionFee?: number;
   openingHours: string;   
+  /** Turnos por día; manda sobre openingHours cuando existe. */
+  weeklySchedule?: WeeklyOpeningSchedule;
   guidedTours: boolean;   
   exhibitions: string[];  
 }

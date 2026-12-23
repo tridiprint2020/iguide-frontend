@@ -345,11 +345,22 @@ function limitCloseBeforeHoliday(
 
 function getWeeklyOpeningWindow(
   weekly: WeeklyOpeningSchedule,
-  date: Date
+  date: Date,
+  atMinutes?: number
 ): ExperienceOpeningWindow {
   const weekday = date.getDay() as Weekday;
-  const period = [weekly, ...(weekly.additionalPeriods ?? [])]
-    .find(shift => shift.days.includes(weekday));
+  // Un día puede tener dos turnos (p. ej., 9:00–13:00 y 15:00–18:00).
+  // Sin hora se usa el primero; con hora, el turno en curso o el siguiente.
+  const shifts = [weekly, ...(weekly.additionalPeriods ?? [])]
+    .filter(shift => shift.days.includes(weekday))
+    .sort((a, b) => (parseClock(a.opensAt) ?? 0) - (parseClock(b.opensAt) ?? 0));
+  const closeOf = (shift: typeof weekly | (typeof shifts)[number]) => {
+    const open = parseClock(shift.opensAt) ?? 0, close = parseClock(shift.closesAt) ?? 0;
+    return close <= open ? close + 24 * 60 : close;
+  };
+  const period = atMinutes === undefined
+    ? shifts[0]
+    : shifts.find(shift => atMinutes < closeOf(shift)) ?? shifts.at(-1);
   const opensAt = parseClock((period ?? weekly).opensAt);
   const rawClose = parseClock((period ?? weekly).closesAt);
 
@@ -388,10 +399,10 @@ function getWeeklyWindowAtDateTime(
 
   if (!weekly) return null;
 
-  const today = getWeeklyOpeningWindow(weekly, currentDate);
   const currentMinutes =
     currentDate.getHours() * 60 +
     currentDate.getMinutes();
+  const today = getWeeklyOpeningWindow(weekly, currentDate, currentMinutes);
 
   if (!today.hasSchedule) {
     return { ...today, isOpen: true, currentMinutes };
@@ -403,7 +414,8 @@ function getWeeklyWindowAtDateTime(
 
   const yesterday = new Date(currentDate);
   yesterday.setDate(yesterday.getDate() - 1);
-  const previous = getWeeklyOpeningWindow(weekly, yesterday);
+  // El turno que pudo cruzar la medianoche es el último del día anterior.
+  const previous = getWeeklyOpeningWindow(weekly, yesterday, 24 * 60 - 1);
   if (previous.isScheduledToday && currentMinutes < previous.closesAt - 24 * 60) {
     return {
       ...previous, isOpen: true, currentMinutes,

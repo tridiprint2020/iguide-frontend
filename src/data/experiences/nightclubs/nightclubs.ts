@@ -21,10 +21,11 @@ export const nightclubs: Experience[] = [
     weatherSensitivity: "low",
     terrain: "paved",
     priceRange: "mid",
+    // Horario confirmado por el Fundador (22/12/2026).
     weeklySchedule: {
-      days: [0, 2, 3, 4, 5, 6],
-      opensAt: "20:00",
-      closesAt: "03:00",
+      days: [5, 6],
+      opensAt: "22:00",
+      closesAt: "04:00",
       closedOnHolidays: false,
     },
     averagePricePen: 100,
@@ -36,12 +37,12 @@ export const nightclubs: Experience[] = [
     coverImage: placeholder,
     gallery: [],
     isActive: true,
-    lastUpdated: "2026-09-11",
+    lastUpdated: "2026-12-22",
     operationalVerification: {
-      verifiedAt: "2026-06",
-      precision: "month",
+      verifiedAt: "2026-12-22",
+      precision: "day",
       evidenceSource:
-        "Puerta, horario y datos confirmados personalmente por el Fundador aproximadamente tres meses antes del 2026-09-11.",
+        "Horario confirmado por el Fundador el 2026-12-22.",
     },
     listingStatus: "editorial",
     estimatedVisitMinutes: 180,
@@ -64,10 +65,11 @@ export const nightclubs: Experience[] = [
     weatherSensitivity: "low",
     terrain: "paved",
     priceRange: "premium",
+    // Horario confirmado por el Fundador (22/12/2026).
     weeklySchedule: {
-      days: [4, 5, 6],
-      opensAt: "21:00",
-      closesAt: "05:00",
+      days: [5, 6],
+      opensAt: "19:00",
+      closesAt: "04:00",
       closedOnHolidays: false,
     },
     averagePricePen: 150,
@@ -79,12 +81,12 @@ export const nightclubs: Experience[] = [
     coverImage: placeholder,
     gallery: [],
     isActive: true,
-    lastUpdated: "2026-09-11",
+    lastUpdated: "2026-12-22",
     operationalVerification: {
-      verifiedAt: "2026-09-04",
+      verifiedAt: "2026-12-22",
       precision: "day",
       evidenceSource:
-        "Horario, puerta y datos confirmados por amistades del Fundador aproximadamente una semana antes del 2026-09-11.",
+        "Horario confirmado por el Fundador el 2026-12-22.",
     },
     listingStatus: "editorial",
     estimatedVisitMinutes: 180,

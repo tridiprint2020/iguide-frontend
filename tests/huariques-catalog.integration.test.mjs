@@ -108,7 +108,7 @@ test("la Ruta del lechón conserva su identidad colectiva y su precio desde cinc
   assert.equal(route.estimatedVisitMinutes, 120);
   assert.equal(
     getExperienceScheduleLabel(route),
-    "Sáb–Dom · 07:00–14:00 · hasta agotar existencias"
+    "Sáb · 06:00–11:00 · hasta agotar existencias"
   );
 });
 
@@ -156,7 +156,7 @@ test("la Ruta del lechón entra el sábado por la mañana y queda fuera un marte
   );
 });
 
-test("la Ruta del lechón todavía puede organizarse al mediodía si quedan existencias", () => {
+test("la Ruta del lechón se organiza el sábado temprano (6:00–11:00, confirmado 22/12/2026)", () => {
   const route = catalog.find(
     (experience) => experience.slug === "ruta-del-lechon-de-chupaca"
   );
@@ -165,8 +165,8 @@ test("la Ruta del lechón todavía puede organizarse al mediodía si quedan exis
   const plan = buildItineraryPlan(
     createContext({
       selectedDate: "2026-09-05",
-      selectedHour: 11,
-      endMinutes: 14 * 60,
+      selectedHour: 8,
+      endMinutes: 11 * 60,
       location: {
         latitude: route.latitude,
         longitude: route.longitude,

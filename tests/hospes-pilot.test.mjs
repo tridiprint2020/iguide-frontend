@@ -15,7 +15,7 @@ after(async()=>vite?.close());
 const expected=[
   /gastronomy,culture/,/Imaginarte.*Salesiano/,/domingo.*cerrado|Closed on Sundays/,/libre.*costo|free.*cost/,
   /no hace reservas|cannot make reservations|does not (make|take|handle) (reservations|bookings)|doesn.t (make|take) (bookings|reservations)/i,
-  /verificar el horario|unverified/,/prometer|promise/,/planificación previa|advance planning/,
+  /09:00–13:00/,/prometer|promise/,/planificación previa|advance planning/,
   /martes no|unavailable on Tuesdays/,/domingos está cerrado|Closed on Sundays/,
   /calcular tu distancia|calculate your distance/,/margen de error|margin of error/,
   /al menos dos|at least two/,/Cada viajero|Each traveler/,/nombre del lugar|name of the place/

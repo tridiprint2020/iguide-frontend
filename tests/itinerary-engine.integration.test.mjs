@@ -745,11 +745,11 @@ test("Taj Mahal, Insomnio y Mr. Juerga conservan los datos operativos verificado
         -12.075932451832939,
         -75.21127489404162,
       ],
-      days: [0, 2, 3, 4, 5, 6],
-      opensAt: "20:00",
-      closesAt: "03:00",
+      days: [5, 6],
+      opensAt: "22:00",
+      closesAt: "04:00",
       averagePricePen: 100,
-      verifiedAt: "2026-06",
+      verifiedAt: "2026-12-22",
     },
     {
       id: "NGT-0002",
@@ -757,11 +757,11 @@ test("Taj Mahal, Insomnio y Mr. Juerga conservan los datos operativos verificado
         -12.073339811248584,
         -75.20938519728494,
       ],
-      days: [4, 5, 6],
-      opensAt: "21:00",
-      closesAt: "05:00",
+      days: [5, 6],
+      opensAt: "19:00",
+      closesAt: "04:00",
       averagePricePen: 150,
-      verifiedAt: "2026-09-04",
+      verifiedAt: "2026-12-22",
     },
     {
       id: "NGT-0003",
@@ -830,13 +830,18 @@ test("un turno nocturno sigue abierto después de medianoche si comenzó el día
   assert.ok(tajMahal);
   assert.ok(insomnio);
 
-  // Lunes 00:00 todavía pertenece al turno dominical de Taj Mahal.
+  // Sábado 00:00 todavía pertenece al turno del viernes de Taj Mahal (22:00–04:00).
   assert.equal(
     canCompleteVisitNow(
       tajMahal,
-      new Date(2026, 8, 14, 0, 0)
+      new Date(2026, 8, 19, 0, 0)
     ),
     true
+  );
+  // Lunes 00:00 ya no: Taj Mahal no abre los domingos (confirmado 22/12/2026).
+  assert.equal(
+    getExperienceOpeningStatus(tajMahal, new Date(2026, 8, 14, 0, 0)).isOpen,
+    false
   );
 
   // Domingo 00:30 todavía pertenece al turno sabatino de Insomnio.
@@ -883,8 +888,8 @@ test("feriados cierran Polares en ficha, recomendación e itinerario", () => {
 test("al llegar la hora exacta de cierre la ficha ya no dice abierto", () => {
   const taj = nightclubs.find((item) => item.experienceId === "NGT-0001");
   assert.ok(taj);
-  assert.equal(getExperienceOpeningStatus(taj, new Date(2026, 8, 14, 2, 59)).isOpen, true);
-  assert.equal(getExperienceOpeningStatus(taj, new Date(2026, 8, 14, 3, 0)).isOpen, false);
+  assert.equal(getExperienceOpeningStatus(taj, new Date(2026, 8, 20, 3, 59)).isOpen, true);
+  assert.equal(getExperienceOpeningStatus(taj, new Date(2026, 8, 20, 4, 0)).isOpen, false);
 });
 
 test("un turno que cierra feriados no atraviesa el día cerrado ni revive al siguiente", () => {
@@ -1268,7 +1273,7 @@ test("el motor general comparte clima, horario y cercanía con Hospes", () => {
         (experience) =>
           experience.experienceId
       ),
-    ["NGT-0001", "NGT-0002", "NGT-0003"]
+    ["NGT-0002", "NGT-0003"]
   );
 
   const cava = catalog.find(
@@ -1425,10 +1430,24 @@ test("Huaytapallana requiere organizarse el día anterior y no se ofrece como mi
   assert.equal(hasRecommendableSchedule(catalog.find((item) => item.slug === "cerrito-libertad")), true);
 });
 
-test("Salesiano sin horario confirmado queda informativo y no declara entrada gratuita", async () => {
+test("Salesiano: viernes en dos turnos y sábado por la mañana; no declara entrada gratuita", () => {
   const museum = catalog.find((item) => item.experienceId === "MUS-0001");
   assert.ok(museum);
   assert.equal(museum.admissionFee, undefined);
+  assert.equal(getScheduleReadiness(museum), "ready");
+  const at = (d, h, m = 0) => getExperienceOpeningStatus(museum, new Date(2026, 8, d, h, m));
+  assert.equal(at(18, 10).isOpen, true, "viernes por la mañana");
+  assert.equal(at(18, 14).isOpen, false, "viernes al mediodía, entre turnos");
+  assert.equal(at(18, 14).opensAt, "15:00", "avisa que reabre a las 15:00");
+  assert.equal(at(18, 15, 30).isOpen, true, "viernes por la tarde");
+  assert.equal(at(18, 18).isOpen, false, "viernes al cierre");
+  assert.equal(at(19, 12).isOpen, true, "sábado por la mañana");
+  assert.equal(at(19, 15).isOpen, false, "sábado sin turno de tarde");
+  assert.equal(at(14, 10).isOpen, false, "lunes");
+});
+
+test("un museo sin horario confirmado queda informativo", async () => {
+  const museum = { ...catalog.find((item) => item.experienceId === "MUS-0001"), openingHours: "", weeklySchedule: undefined };
   assert.equal(getScheduleReadiness(museum), "unverified");
   const { selectHomeExperience } = await server.ssrLoadModule(
     "/src/engine/homeRecommendationEngine.ts"
@@ -1453,7 +1472,7 @@ function rainyLunch(date, places, endMinutes = 17 * 60) {
 test("PLAN · si caben un almuerzo y una visita cultural, invertir el catálogo conserva ambos", () => {
   const byId = id => catalog.find(p=>p.experienceId===id);
   const lunch=byId("RES-0001"), cafe=byId("CAF-0001");
-  const museum={...byId("MUS-0001"), title:"Museo de prueba", experienceId:"MUS-TEST", environment:"indoor",openingHours:"09:00-17:00"};
+  const museum={...byId("MUS-0001"), title:"Museo de prueba", experienceId:"MUS-TEST", environment:"indoor",openingHours:"09:00-17:00",weeklySchedule:undefined};
   for (const list of [[lunch,cafe,museum], [lunch,museum,cafe], [cafe,museum,lunch]]) {
     const plan = rainyLunch("2026-12-13",list);
     assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001","MUS-TEST"]);
