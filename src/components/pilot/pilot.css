@@ -147,3 +147,15 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .proposal-missing.is-tried { border: 2px solid #c2410c; }
 .proposal-send { display: grid; gap: 8px; }
 .proposal-form button[aria-disabled="true"] { opacity: .6; }
+
+/* Pregunta y respuesta de Hospes: el mismo magenta las une. */
+.ask-hospes { --hospes: #b0085f; --hospes-tint: rgba(176, 8, 95, .07); --hospes-dot: rgba(176, 8, 95, .16); }
+:root:not([data-skin="claro"]) .ask-hospes { --hospes: #ff5fae; --hospes-tint: rgba(255, 95, 174, .12); --hospes-dot: rgba(255, 95, 174, .2); }
+.ask-hospes textarea#question { border: 2px solid var(--hospes); }
+.ask-hospes [role="status"].hospes-reply {
+  margin: 14px 0; padding: 14px 16px 16px; border: 2px solid var(--hospes); border-left-width: 8px; border-radius: 16px;
+  background: radial-gradient(var(--hospes-dot) 1.2px, transparent 1.4px) right top / 12px 12px, var(--hospes-tint);
+}
+.ask-hospes .hospes-reply small { color: var(--hospes); font-weight: 800; }
+.ask-hospes .hospes-reply p { margin: 6px 0 0; font-weight: 600; }
+.ask-hospes .hospes-reply .pilot-shortcut { margin-top: 12px; }

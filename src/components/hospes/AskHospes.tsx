@@ -50,19 +50,19 @@ export default function AskHospes(){
       {en?" Send only my question to OpenAI to interpret it. Omit personal details.":" Enviar solo mi pregunta a OpenAI para interpretarla. Evita datos personales."}</label>:
       <small>{en?"Local guide · AI disabled":"Guía local · IA desactivada"}</small>}
     <button type="submit" className="pilot-shortcut" disabled={busy||!text.trim()}>{busy?(en?"Checking…":"Consultando…"):(en?"Ask Hospes":"Consultar a Hospes")}</button>
+    {answer&&<div role="status" className="hospes-reply">
+      <small>{answer.assisted?(en?"AI interpretation · guide data":"Interpretación con IA · datos de la guía"):(en?"Hospes replies":"Hospes responde")}</small>
+      <p>{answer.message}</p>
+      {answer.suggestion&&<button type="button" className="pilot-shortcut" onClick={()=>{const q=answer.suggestion!;setText(q);void ask(q);}}>
+        {en?"Yes, search that":"Sí, busca eso"}</button>}
+      {answer.path&&<Link className="pilot-shortcut" to={answer.path}>{answer.action} →</Link>}
+    </div>}
     <div className="local-prompts">{examples.map(example=><button key={example} type="button" disabled={busy} onClick={()=>{
       noteTrial("hospes");
       refresh(n=>n+1);setText(example);setAnswer({...localAnswer(example),assisted:false});
     }}>{example}</button>)}
       <button type="button" onClick={()=>document.getElementById("hospes-search")?.focus()}>{en?"App help":"Ayuda con la app"} ↓</button>
     </div>
-    {answer&&<div role="status">
-      <small>{answer.assisted?(en?"AI interpretation · guide data":"Interpretación con IA · datos de la guía"):(en?"Local guide":"Guía local")}</small>
-      <p>{answer.message}</p>
-      {answer.suggestion&&<button type="button" className="pilot-shortcut" onClick={()=>{const q=answer.suggestion!;setText(q);void ask(q);}}>
-        {en?"Yes, search that":"Sí, busca eso"}</button>}
-      {answer.path&&<Link className="pilot-shortcut" to={answer.path}>{answer.action} →</Link>}
-    </div>}
   </form>
     <Region english={en} compact query={answer?.guide} key={answer?.guide ? submission : "browse"}/>
     </>;
