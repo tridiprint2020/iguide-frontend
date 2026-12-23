@@ -52,11 +52,13 @@ export default function CultureStory() {
       {showEffect && story.effect === "chains-to-doves" && <ChainsToDoves />}
 
       <section className="culture-talk">
-        <div className="culture-nori"><NoriStar size={112} talking /></div>
+        <div className="nori-says">
+          <NoriStar size={68} talking />
         <button type="button" className="culture-bubble" onClick={next} aria-live="polite">
           <p>{tx(story.bubbles[step])}</p>
           {!last && <small>{tx("Toca para seguir")} · {step + 1}/{story.bubbles.length}</small>}
         </button>
+        </div>
         {last && (
           <div className="culture-actions">
             {missionActive
