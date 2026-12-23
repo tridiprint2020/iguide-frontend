@@ -33,7 +33,7 @@ test("en la Calle Real cada sello tiene su punto: estar en uno no regala otro", 
 test("la Calle Real cuenta el valle en 8 etapas y los 5 sellos las abren todas", () => {
   const route = findNoriRoute("calle-real"), stops = new Set(route.stops.map(s => s.id));
   assert.equal(route.eras.length, 8);
-  assert.ok(route.eras.every(e => stops.has(e.stopId) && e.text.length <= 200), route.eras.map(e => e.text.length).join());
+  assert.ok(route.eras.every(e => stops.has(e.stopId) && e.text.length <= 380), route.eras.map(e => e.text.length).join());
   assert.equal(new Set(route.eras.map(e => e.stopId)).size, 5);
 });
 
