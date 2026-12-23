@@ -3,7 +3,9 @@ import {formatSurvey} from "../../../server/survey.mjs";
 import {readTrial} from "../../engine/trial";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ClipboardCheck, CheckCircle2, Copy, Lightbulb, Mail, MapPin, MessageCircle, MessageCircleWarning, Send, Share2 } from "lucide-react";
+import { ClipboardCheck, CheckCircle2, Copy, Lightbulb, Mail, MapPin, MapPinPlus, MessageCircle, MessageCircleWarning, Send, Share2, Store } from "lucide-react";
+import PlaceProposal from "./PlaceProposal";
+import type { ProposalKind } from "../../engine/placeProposals";
 import { hasPrivateDetails } from "../../../server/privacy.mjs";
 import { getAppLanguage } from "../../i18n";
 import { getExperienceById, getExperienceBySlug } from "../../repository/catalogRepository";
@@ -28,6 +30,13 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
   const {pathname,search}=useLocation();
   const route=new URLSearchParams(search);
   const [kind,choose]=useState<Kind>(initialTrial?"prueba":"error");
+  // «Conozco un lugar» / «Presentar mi local»: mismo botón Opinar, formulario propio.
+  // Desde «¿No está?» del buscador llega ?propuesta=lugar&nombre=…
+  const [proposal,propose]=useState<ProposalKind|null>(()=>{
+    const asked=typeof window==="undefined"?null:new URLSearchParams(window.location.search).get("propuesta");
+    return asked==="lugar"||asked==="local"?asked:null;
+  });
+  const [proposedName]=useState(()=>typeof window==="undefined"?"":(new URLSearchParams(window.location.search).get("nombre")??"").slice(0,80));
   const survey=kind==="prueba";
   const key=survey?"inicio":screenKey(screen??route.get("pantalla")??"");
   const slug=/^\/expedition\/([^/]+)\/?$/.exec(pathname)?.[1];
@@ -107,7 +116,7 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
   }
   const native=typeof navigator.share==="function";
   const form=<form className={close?"report-form":"pilot-dialog report-form"}
-    onSubmit={e=>{e.preventDefault();if(!web)void save();else if(mail)openMail();else if(whatsapp)openChat();else void share(native)}}>
+    onSubmit={e=>{e.preventDefault();if(proposal)return;if(!web)void save();else if(mail)openMail();else if(whatsapp)openChat();else void share(native)}}>
     {!close&&<Link to="/">{tr("Volver al inicio","Back home")}</Link>}
     <h2>{tr("Sugerencias y quejas","Feedback and complaints")}</h2>
     <p className="pilot-hint">{label}</p>
@@ -122,10 +131,17 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
       <div className="report-kinds" role="group" aria-label={tr("Tipo de comentario","Feedback type")}>
         {(Object.keys(kinds) as Kind[]).map(k=>{
           const Icon=icons[k];
-          return <button type="button" key={k} disabled={busy} aria-pressed={k===kind}
-            onClick={()=>{choose(k);setAnswers({...answers,include:false});changed()}}><Icon size={19}/>{kinds[k][en?1:0]}</button>;
+          return <button type="button" key={k} disabled={busy} aria-pressed={!proposal&&k===kind}
+            onClick={()=>{propose(null);choose(k);setAnswers({...answers,include:false});changed()}}><Icon size={19}/>{kinds[k][en?1:0]}</button>;
         })}
+        {web&&<>
+          <button type="button" disabled={busy} aria-pressed={proposal==="lugar"} onClick={()=>propose("lugar")}>
+            <MapPinPlus size={19}/>{tr("Conozco un lugar increíble","I know a great place")}</button>
+          <button type="button" disabled={busy} aria-pressed={proposal==="local"} onClick={()=>propose("local")}>
+            <Store size={19}/>{tr("Presentar mi establecimiento","Add my business")}</button>
+        </>}
       </div>
+      {proposal?<PlaceProposal key={proposal} kind={proposal} en={en} close={close} initialName={proposedName}/>:<>
       {survey?<><TrialFields en={en} busy={busy} trial={trial} {...answers} change={(k,v)=>{
         setAnswers({...answers,[k]:k==="include"?Boolean(v):v});changed();
       }}/>
@@ -169,6 +185,7 @@ export default function WebFeedback({screen,place,close,initialTrial}:{initialTr
       {status==="shared"&&<p role="status">{tr("Comprueba el envío en la aplicación que elegiste.","Check that your message was sent in the app you chose.")}</p>}
       {status==="failed"&&<p role="alert">{tr("No pude confirmar la recepción. Reintenta o copia el informe.","Receipt not confirmed. Retry or copy your report.")}</p>}
       {manual&&<label>{tr("Selecciona y copia el informe","Select and copy your report")}<textarea rows={5} readOnly value={manual} onFocus={e=>e.target.select()}/></label>}
+    </>}
     </>}
   </form>;
   return close?form:<main className="web-report">{form}</main>;

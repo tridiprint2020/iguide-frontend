@@ -1,6 +1,6 @@
 // Entiende pedidos como «armame un itinerario de 11 am a 7 pm para el domingo»
 // sin IA externa. Devuelve el día y la franja para abrir el planificador ya listo.
-export type PlanRequest = { date?: string; startHour?: number; endMinutes?: number };
+export type PlanRequest = { date?: string; startHour?: number; endMinutes?: number; requestedStartMinutes?: number };
 
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
   .replace(/a\.\s?m\.?/g, "am").replace(/p\.\s?m\.?/g, "pm").replace(/[^a-z0-9:]+/g, " ").trim();
@@ -28,7 +28,7 @@ function toHour(hour: number, marker: string | undefined, fallback: "am" | "pm" 
   return hour;
 }
 
-function readRange(q: string): Pick<PlanRequest, "startHour" | "endMinutes"> {
+function readRange(q: string): Pick<PlanRequest, "startHour" | "endMinutes" | "requestedStartMinutes"> {
   const m = RANGE.exec(q);
   if (!m) return {};
   const [, h1, m1, k1, h2, m2, k2] = m;
@@ -41,8 +41,13 @@ function readRange(q: string): Pick<PlanRequest, "startHour" | "endMinutes"> {
   const startMinutes = start * 60 + Number(m1 ?? 0);
   const endMinutes = end * 60 + Number(m2 ?? 0);
   if (start > 23 || end > 24 || endMinutes <= startMinutes || endMinutes > 24 * 60) return {};
-  // El planificador trabaja con horas enteras de inicio.
-  return { startHour: start, endMinutes };
+  // El planificador trabaja con horas enteras de inicio. Nunca adelanta la salida:
+  // «11:30» se ofrece como 12:00 y Hospes avisa del cambio.
+  const startHour = Math.ceil(startMinutes / 60);
+  if (startHour > 23 || endMinutes <= startHour * 60) return {};
+  return startMinutes % 60
+    ? { startHour, endMinutes, requestedStartMinutes: startMinutes }
+    : { startHour, endMinutes };
 }
 
 function readDay(q: string, now: Date): string | undefined {

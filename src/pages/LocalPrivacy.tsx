@@ -10,10 +10,15 @@ export default function LocalPrivacy() {
       <article className="privacy-notice">
         <PageHeader />
         <h1>{tr("Aviso de privacidad", "Privacy notice")}</h1>
-        {import.meta.env.VITE_PILOT_WEB === "1" ? (
+        {import.meta.env.VITE_PILOT_WEB === "1" ? (<>
+          <p>{tr("Lugares propuestos: si recomiendas un lugar o presentas tu establecimiento, envías su nombre, ubicación, tus comentarios y, si la adjuntas, una foto. Solo los usamos para evaluar el lugar y, si se aprueba, publicarlo. No envíes fotos con personas reconocibles.",
+            "Suggested places: if you recommend a place or add your business, you send its name, location, your comments and, if you attach one, a photo. We use them only to review the place and, if approved, publish it. Don’t send photos with recognizable people.")}</p>
+          {import.meta.env.VITE_VERCEL_ENV === "production" &&
+            <p>{tr("Medición de visitas: Vercel Web Analytics cuenta las visitas de forma anónima y sin cookies (páginas vistas, de qué enlace o QR llegaste y tipo de dispositivo). No recibe tu nombre ni tu ubicación GPS.",
+              "Visit measurement: Vercel Web Analytics counts visits anonymously and without cookies (pages viewed, which link or QR brought you, and device type). It does not receive your name or GPS location.")}</p>}
           <p>{tr("Si abres esta prueba privada en Vercel, ese servicio verifica el acceso y puede registrar tu dirección IP y las páginas solicitadas. Usa un apodo y datos de prueba. Las invitaciones a grupos están desactivadas. El informe de sugerencias se prepara en tu dispositivo. Si decides abrirlo en WhatsApp, copiarlo o compartirlo, incluye tu texto, categoría, versión, pantalla, idioma, un código y el lugar de la ficha si corresponde. No adjunta fotos ni tu GPS. El botón de WhatsApp, cuando está disponible, lleva a I·GUIDE. El equipo puede guardar el informe en su bandeja local para darle seguimiento.",
             "When you open this private pilot on Vercel, Vercel verifies access and may log your IP address and page requests. Use a nickname and sample data. Group invitations are disabled. Feedback is prepared on this device. If you copy or share it, the report includes your text, category, version, screen, language, a reference code and any relevant listing. No photos or GPS are attached. The WhatsApp button, when available, opens the I·GUIDE chat. The team may save the report in its local inbox to follow up.")}</p>
-        ) : <>
+        </>) : <>
         <p>{tr("Piloto privado de I·GUIDE en esta computadora. Usa un apodo y datos de prueba. Los borradores de administración se guardan en este navegador y se pueden quitar desde el editor.",
           "Private I·GUIDE pilot on this computer. Use a nickname and sample data. Editor drafts are kept in this browser and can be removed in the editor.")}</p>
         <section>

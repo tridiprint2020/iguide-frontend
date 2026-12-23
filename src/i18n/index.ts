@@ -6,8 +6,19 @@ import {
   initReactI18next,
 } from "react-i18next";
 
-import en from "./en";
-import pilotEn from "./pilotEn";
+import type { BackendModule } from "i18next";
+
+// El diccionario de inglés (~48 KB comprimido) se descarga solo si alguien usa inglés.
+const englishBackend: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language, _namespace, done) {
+    if (!language.startsWith("en")) { done(null, {}); return; }
+    Promise.all([import("./en"), import("./pilotEn")])
+      .then(([en, pilotEn]) => done(null, import.meta.env?.MODE === "piloto" ? { ...en.default, ...pilotEn.default } : en.default))
+      .catch(error => done(error as Error, null));
+  },
+};
 
 export type AppLanguage =
   | "es"
@@ -34,17 +45,12 @@ function getInitialLanguage(): AppLanguage {
 const initialLanguage =
   getInitialLanguage();
 
-void i18n
+/** Se resuelve cuando el idioma inicial está listo (inmediato en español). */
+export const i18nReady = i18n
+  .use(englishBackend)
   .use(initReactI18next)
   .init({
-    resources: {
-      es: {
-        translation: {},
-      },
-      en: {
-        translation: import.meta.env?.MODE === "piloto" ? { ...en, ...pilotEn } : en,
-      },
-    },
+    react: { useSuspense: false },
     lng: initialLanguage,
     fallbackLng: "es",
     supportedLngs: [

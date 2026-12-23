@@ -16,6 +16,13 @@ export default function Guardians() {
   const selectedCollection = collectibleCollections.find((item) => item.id === searchParams.get("coleccion")) ?? collectibleCollections[0];
   const { guardians: collection, stickers } = useCollectibleCollection(selectedCollection.id);
   const collected = collection.filter((guardian) => guardian.collected).length;
+  // Un guardián está disponible si su misión existe y está activa.
+  const startable = (experienceId: string) => {
+    const place = getExperienceById(experienceId);
+    return !!place && place.isActive !== false;
+  };
+  const reachable = collection.filter((guardian) => guardian.collected || startable(guardian.experienceId)).length;
+  const upcoming = collection.length - reachable;
   const [selectedSticker, setSelectedSticker] = useState<CollectibleSticker | null>(null);
 
   useEffect(() => {
@@ -42,8 +49,9 @@ export default function Guardians() {
             ))}
           </nav>
           {collection.length > 0 && <div className="guardians-progress">
-            <label htmlFor="guardian-progress">{tx("{{count}} de {{total}} guardianes coleccionados", { count: collected, total: collection.length })}</label>
-            <progress id="guardian-progress" value={collected} max={collection.length} />
+            <label htmlFor="guardian-progress">{tx("{{count}} de {{total}} disponibles coleccionados", { count: collected, total: reachable })}
+              {upcoming > 0 && <> · {tx("{{count}} próximamente", { count: upcoming })}</>}</label>
+            <progress id="guardian-progress" value={collected} max={reachable} />
           </div>}
         </header>
 
@@ -53,13 +61,14 @@ export default function Guardians() {
           {collection.map((guardian, index) => {
             const experience = getExperienceById(guardian.experienceId);
             const available = experience && experience.isActive !== false;
+            const soon = !guardian.collected && !startable(guardian.experienceId);
             return (
               <li key={guardian.id} className={`guardian-card guardian-card--${guardian.id}${guardian.collected ? " guardian-card--collected" : ""}`}>
                 <div className="guardian-card__top">
                   <span className="guardian-number">{String(index + 1).padStart(2, "0")}</span>
                   <span className="guardian-status">
                     {guardian.collected ? <Check size={14} aria-hidden="true" /> : <LockKeyhole size={13} aria-hidden="true" />}
-                    {tx(guardian.collected ? "Coleccionado" : "Por descubrir")}
+                    {tx(guardian.collected ? "Coleccionado" : soon ? "Próximamente" : "Por descubrir")}
                   </span>
                 </div>
                 <div className="guardian-art"><GuardianEmblem id={guardian.id} /></div>
@@ -69,7 +78,7 @@ export default function Guardians() {
                 {available ? (
                   <Link className="guardian-mission" to={`/expedition/${experience.slug}`}>
                     {tx(guardian.collected ? "Volver al lugar" : import.meta.env.MODE!=="piloto" ? "Conocer su misión" :
-                      experience.type==="expedition" && experience.advancePlanning ? "Ver cómo planificar" : "Ir a la misión")} <ArrowUpRight size={16} aria-hidden="true" />
+                      soon ? "Ver la ficha" : experience.type==="expedition" && experience.advancePlanning ? "Ver cómo planificar" : "Ir a la misión")} <ArrowUpRight size={16} aria-hidden="true" />
                   </Link>
                 ) : <p className="guardian-unavailable">{tx("Misión temporalmente no disponible")}</p>}
               </li>

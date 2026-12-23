@@ -171,6 +171,7 @@ function HomeLayout() {
     weather: liveWeather,
     isLoading: weatherLoading,
     error: weatherError,
+    refreshWeather,
   } = useWeather();
   // Hospes solo comenta el clima con datos reales. El respaldo (nublado, 55 % de lluvia)
   // sigue protegiendo la elección de misiones, pero no se presenta como observación.
@@ -406,6 +407,8 @@ function HomeLayout() {
         isWeatherLoading={
           weatherLoading
         }
+        weatherUnconfirmed={Boolean(weatherError)}
+        onRetryWeather={() => void refreshWeather()}
       />
 
       <HospesBanner

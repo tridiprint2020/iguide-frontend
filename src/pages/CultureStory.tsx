@@ -1,45 +1,22 @@
-import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { useJourney } from "../context/useJourney";
 import NoriStar from "../components/nori/NoriStar";
 import { findCultureStory } from "../data/cultureStories";
-import { requestRearCameraStream, stopArCameraStream } from "../engine/arSensorEngine";
 import { sensoryFeedbackEngine } from "../engine/sensoryFeedbackEngine";
 import { tx } from "../i18n";
 import "./CultureStory.css";
 
 /**
- * «Cultura divertida»: se abre al escanear el QR pegado en una escultura.
- * La persona ya está frente a ella, así que el AR no necesita brújula ni GPS.
+ * «Cultura divertida»: Nori cuenta la historia de una escultura.
+ * Sin cámara ni foto: la persona ya está frente a ella; basta con leer y mirar.
  */
 export default function CultureStory() {
   const { id } = useParams();
   const story = findCultureStory(id);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const noriRef = useRef<HTMLDivElement | null>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [cameraFailed, setCameraFailed] = useState(false);
   const [step, setStep] = useState(0);
-  const [shot, setShot] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    let opened: MediaStream | null = null;
-    requestRearCameraStream()
-      .then(media => {
-        if (!active) { stopArCameraStream(media); return; }
-        opened = media;
-        setStream(media);
-      })
-      .catch(() => { if (active) setCameraFailed(true); });
-    return () => { active = false; stopArCameraStream(opened); };
-  }, []);
-
-  useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
-      void videoRef.current.play().catch(() => undefined);
-    }
-  }, [stream]);
+  const { journey } = useJourney();
+  const missionActive = ["WALKING", "CAMERA_OPEN", "POINT_SAVED"].includes(journey.state);
 
   if (!story) {
     return <main className="culture-story is-missing">
@@ -59,49 +36,9 @@ export default function CultureStory() {
     setStep(upcoming);
   }
 
-  async function takePhoto() {
-    const video = videoRef.current;
-    const svg = noriRef.current?.querySelector("svg");
-    const canvas = document.createElement("canvas");
-    const w = video?.videoWidth || 1080, h = video?.videoHeight || 1440;
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    if (video && stream) ctx.drawImage(video, 0, 0, w, h);
-    else { ctx.fillStyle = "#16204a"; ctx.fillRect(0, 0, w, h); }
-    if (svg) {
-      const data = new XMLSerializer().serializeToString(svg);
-      const img = new Image();
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(data);
-      await img.decode().catch(() => undefined);
-      const size = Math.round(Math.min(w, h) * 0.38);
-      ctx.drawImage(img, w * 0.04, h - size - h * 0.04, size, size);
-    }
-    ctx.fillStyle = "rgba(10,12,30,.7)";
-    ctx.fillRect(0, 0, w, Math.round(h * 0.09));
-    ctx.fillStyle = "#fff";
-    ctx.font = `700 ${Math.round(h * 0.035)}px system-ui, sans-serif`;
-    ctx.fillText("I·GUIDE · " + story!.title, w * 0.04, h * 0.06);
-    setShot(canvas.toDataURL("image/jpeg", 0.9));
-  }
-
-  async function sharePhoto() {
-    if (!shot || !story) return;
-    const blob = await (await fetch(shot)).blob();
-    const file = new File([blob], "IGUIDE-" + story.id + ".jpg", { type: "image/jpeg" });
-    const text = tx("Nori me contó la historia de {{title}} en {{place}}. ¡Búscala con I·GUIDE!", { title: story.title, place: story.place });
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], text }).catch(() => undefined);
-    } else {
-      const a = document.createElement("a");
-      a.href = shot; a.download = file.name; a.click();
-    }
-  }
-
   return (
     <main className="culture-story">
-      {stream && <video ref={videoRef} className="culture-video" playsInline muted autoPlay />}
-      {!stream && <div className="culture-backdrop" aria-hidden="true" />}
+      <div className="culture-backdrop" aria-hidden="true" />
       <header className="culture-head">
         <Link to="/" className="culture-close" aria-label={tx("Cerrar")}>×</Link>
         <div>
@@ -109,33 +46,28 @@ export default function CultureStory() {
           <span>{story.place}</span>
         </div>
       </header>
-      {cameraFailed && <p className="culture-note">{tx("Sin cámara: igual puedes escuchar a Nori.")}</p>}
 
       {showEffect && story.effect === "chains-to-doves" && <ChainsToDoves />}
 
-      {shot ? (
-        <section className="culture-shot">
-          <img src={shot} alt={tx("Tu foto con Nori")} />
+      <section className="culture-talk">
+        <div className="culture-nori"><NoriStar size={112} talking /></div>
+        <button type="button" className="culture-bubble" onClick={next} aria-live="polite">
+          <p>{tx(story.bubbles[step])}</p>
+          {!last && <small>{tx("Toca para seguir")} · {step + 1}/{story.bubbles.length}</small>}
+        </button>
+        {last && (
           <div className="culture-actions">
-            <button type="button" onClick={() => void sharePhoto()}>{tx("Compartir foto")}</button>
-            <button type="button" className="is-ghost" onClick={() => setShot(null)}>{tx("Otra foto")}</button>
+            {missionActive
+              ? <Link to="/journey">{tx("Volver a mi misión")}</Link>
+              : story.next
+                ? <Link to={story.next.path}>{tx(story.next.label)}</Link>
+                : <Link to="/">{tx("Explorar más")}</Link>}
+            {!missionActive && story.next && <Link to="/" className="is-ghost">{tx("Explorar más")}</Link>}
+            {import.meta.env.MODE === "piloto" &&
+              <Link to={"/comentarios?pantalla=q"} className="culture-feedback">{tx("Opinar sobre esta historia")}</Link>}
           </div>
-        </section>
-      ) : (
-        <section className="culture-talk">
-          <div ref={noriRef} className="culture-nori"><NoriStar size={112} talking /></div>
-          <button type="button" className="culture-bubble" onClick={next} aria-live="polite">
-            <p>{tx(story.bubbles[step])}</p>
-            {!last && <small>{tx("Toca para seguir")} · {step + 1}/{story.bubbles.length}</small>}
-          </button>
-          {last && (
-            <div className="culture-actions">
-              <button type="button" onClick={() => void takePhoto()}>{tx("Foto con Nori")}</button>
-              <Link to="/" className="is-ghost">{tx("Explorar más")}</Link>
-            </div>
-          )}
-        </section>
-      )}
+        )}
+      </section>
     </main>
   );
 }

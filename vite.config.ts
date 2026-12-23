@@ -27,6 +27,8 @@ export default defineConfig(({mode})=>{
       "import.meta.env.PILOT_EMAIL": JSON.stringify(email),
       "import.meta.env.VITE_PILOT_REVISION": JSON.stringify(revision()),
       "import.meta.env.VITE_PILOT_WEB": JSON.stringify(web ? "1" : "0"),
+      // Solo el nombre del entorno de Vercel (production / preview): enciende el medidor de visitas en producción.
+      "import.meta.env.VITE_VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV || ""),
     },
     server:{
       host:"127.0.0.1",

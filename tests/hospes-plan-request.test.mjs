@@ -9,7 +9,7 @@ test("Hospes entiende la franja horaria del itinerario en español e inglés",()
     ["armame un itinerario de 11 am a 7 pm",11,19*60],
     ["quiero un itinerario de 11 a 19",11,19*60],
     ["hazme un plan de 11 de la mañana a 7 de la noche",11,19*60],
-    ["itinerario desde las 10:30 hasta las 6 de la tarde",10,18*60],
+    ["itinerario desde las 10:30 hasta las 6 de la tarde",11,18*60],
     ["de 3 a 7 pm itinerario",15,19*60],
     ["Plan my day from 11am to 7pm",11,19*60],
   ]) {
@@ -40,4 +40,8 @@ test("El planificador recibe solo valores que puede usar",()=>{
   assert.equal(readPlanHandoff("dia=2026-13-45&desde=20&hasta=600"),null);
   assert.deepEqual(readPlanHandoff("dia=2026-12-20&desde=25&hasta=1140"),{date:"2026-12-20",selectedHour:undefined,endMinutes:undefined});
   assert.equal(readPlanHandoff("intereses=culture"),null);
+});
+test("Hospes nunca adelanta la hora pedida: 11:30 se ofrece como 12:00 y lo avisa",()=>{
+  assert.deepEqual(readPlanRequest("Arma un itinerario de 11:30 a 14:00"),{startHour:12,endMinutes:840,requestedStartMinutes:690});
+  assert.deepEqual(readPlanRequest("Arma un itinerario de 11:30 a 12:00"),{});
 });

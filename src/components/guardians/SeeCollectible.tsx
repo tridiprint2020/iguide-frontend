@@ -9,12 +9,16 @@ const Viewer = import.meta.env.MODE === "piloto" ? lazy(() => import("./Collecti
 const Photo = import.meta.env.MODE === "piloto" ? lazy(() => import("./GuardianPhoto")) : null;
 
 
-export default function SeeCollectible({id,name,place,collected=false}: {id: string; name: string; place?: string; collected?: boolean}) {
+export default function SeeCollectible({id,name,place,collected=false,primary=false}: {id: string; name: string; place?: string; collected?: boolean; primary?: boolean}) {
   const [open,setOpen] = useState<"viewer" | "photo" | null>(null);
   const allowed = canPose(id, collected);
   if (!Viewer) return null;
   return <>
-    {place ? <MissionARButton place={place} onClick={() => setOpen("viewer")}/> :
+    {primary && allowed ? <button type="button" className="figure-photo figure-photo--primary" aria-haspopup="dialog"
+        onClick={() => setOpen("photo")}>
+        <Camera size={22} aria-hidden="true"/>{tx("Foto con {{name}}", { name: tx(name) })}
+      </button> :
+    place ? <MissionARButton place={place} onClick={() => setOpen("viewer")}/> :
       <div className="figure-actions">
         {!collected && <small className="figure-access">{tx(allowed ? "Foto de bienvenida" : "Foto al llegar")}</small>}
         {allowed && <button type="button" className="figure-photo" aria-haspopup="dialog"

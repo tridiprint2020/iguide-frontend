@@ -50,3 +50,22 @@ test("IA simulada · omite texto libre y usa solo categorías reconocidas",async
   assert.deepEqual(result,{topic:"plan",tone:"uncertain",interests:["culture"]});
   assert.equal(localAnswer("Quiero saber más",result).path,"/itinerario?intereses=culture");
 });
+test("Hospes · el nombre exacto del catálogo manda: Huamanmarca no es la Feria Dominical",async()=>{
+  await i18n.changeLanguage("es");
+  const a=localAnswer("¿Dónde está el Mercado de artesanías de Huamanmarca?");
+  assert.match(a.message,/Huamanmarca/);assert.doesNotMatch(a.message,/Feria Dominical/);
+  assert.match(a.message,/09:00–20:00/);
+  assert.equal(localAnswer("¿Dónde está el QR de Ramón Castilla?").path,"/q/ramon-castilla");
+});
+test("Hospes · el soroche tiene respuesta propia con señales de alarma, en ES y EN",async()=>{
+  for(const [lang,q,re] of [["es","¿Qué hago si me da soroche?",/no subas más.*emergencia/],["en","How do I acclimatize?",/don't go higher.*emergency/]]){
+    await i18n.changeLanguage(lang);
+    const a=localAnswer(q);
+    assert.match(a.message,re);
+  }
+  await i18n.changeLanguage("es");
+});
+test("Hospes · el oxímetro ayuda, pero los síntomas mandan",async()=>{
+  await i18n.changeLanguage("es");
+  assert.match(localAnswer("¿Sirve un oxímetro para Huaytapallana?").message,/oxímetro.*los síntomas mandan/);
+});

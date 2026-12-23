@@ -86,3 +86,23 @@ test("GPS automático · ignora muestras imprecisas y confirma una sola vez con 
    if(gps)Object.defineProperty(navigator,"geolocation",gps);else delete navigator.geolocation;
  }
 });
+test("Calle Real · la salida no cuenta como llegada; la meta es Huamanmarca, una sola vez",()=>{
+ const id="EXP-0005",p=catalog.find(x=>x.experienceId===id);
+ const start={latitude:p.latitude,longitude:p.longitude};
+ assert.equal(assessMissionArrival(p,start,5),"distance");
+ tracking.createStartPoint(id,start.latitude,start.longitude);
+ const certifyAt=(lat,lng)=>tracking.certifyArrivalAtPosition(id,{coords:{latitude:lat,longitude:lng,accuracy:5},timestamp:Date.now()});
+ assert.equal(certifyAt(start.latitude,start.longitude).success,false);
+ assert.equal(tracking.canCompleteJourney(id).success,false);
+ const market=catalog.find(x=>x.experienceId==="CRA-0005");
+ assert.equal(p.arrivalLatitude,market.latitude);assert.equal(p.arrivalLongitude,market.longitude);
+ assert.equal(certifyAt(p.arrivalLatitude,p.arrivalLongitude).success,true);
+ certifyAt(p.arrivalLatitude,p.arrivalLongitude);
+ tracking.clearTrackingCache();
+ assert.equal(tracking.loadTrack(id).timeline.filter(t=>t.type==="finish").length,1);
+});
+test("Lalo's · el slug limpio es «lalos» y el enlace viejo con acento grave sigue llevando a su ficha",async()=>{
+ const repo=await vite.ssrLoadModule("/src/repository/catalogRepository.ts");
+ assert.equal(repo.getExperienceBySlug("lalos")?.experienceId,"RES-0003");
+ assert.equal(repo.getExperienceBySlug("lalo`s")?.experienceId,"RES-0003");
+});

@@ -78,5 +78,45 @@ isActive: true,
 estimatedVisitMinutes: 60
 
 }
+,
+{
+    experienceId:"CRA-0005",
+
+    slug:"mercado-artesanias-huamanmarca",
+
+    title:"Mercado de artesanías de Huamanmarca",
+
+    type:"craft",
+
+    city:"Huancayo",
+
+    image:"",
+
+    description:"Mercado de artesanías junto a la Plaza Huamanmarca, a pocas cuadras de la Plaza Constitución por la Calle Real.",
+
+    latitude:-12.071061460767067,
+    longitude:-75.20770557819725,
+    link:"https://www.google.com/maps/dir/?api=1&destination=-12.071061460767067,-75.20770557819725",
+    certificationRadiusMeters: 30,
+
+    tags:["artesanía", "souvenir", "mercado"],
+
+    environment:"mixed",
+    weatherSensitivity:"low",
+    terrain:"paved",
+
+    specialty:"Artesanía del Valle del Mantaro",
+
+    // Horario y dirección confirmados por el Fundador (22/12/2026).
+    address:"Jr. Ancash 902, Huancayo",
+    openingHours:"09:00-20:00",
+
+coverImage: placeholder,
+gallery: [],
+isActive: true,
+lastUpdated:"2026-12-22",
+estimatedVisitMinutes: 45
+
+}
 
 ];

@@ -526,10 +526,10 @@ export default function JourneyCompletedView() {
         </p>
 
         <div style={{ marginBottom: 20 }}>
+          <GuardianCollectionLink experienceId={activeExperience?.experienceId} />
           {ShareArrival && activeExperience && <Suspense fallback={null}><ShareArrival id={activeExperience.experienceId}/></Suspense>}
           {import.meta.env.MODE === "piloto" && <a className="pilot-shortcut" href="/memory-cards">{tx("Volver a ver mis recuerdos")}</a>}
           {import.meta.env.MODE==="piloto" && <FeedbackButton variant="long" place={activeExperience?.experienceId}/>}
-          <GuardianCollectionLink experienceId={activeExperience?.experienceId} />
         </div>
 
         {/* Resumen único, sin repetir dentro y fuera varias veces */}

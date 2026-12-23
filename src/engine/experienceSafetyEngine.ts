@@ -155,8 +155,19 @@ export function getExperienceSafetyReason(
   const isNight =
     hour >= 18 || hour < 6;
 
+  // Las salidas planificadas de madrugada (Huaytapallana: 5:00–6:30) no son «nocturnas».
+  const minutes = hour * 60 + currentDate.getMinutes();
+  const planned = experience.type === "expedition" ? experience.advancePlanning : undefined;
+  const toMinutes = (hhmm?: string) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm ?? "");
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  };
+  const inPlannedDeparture = !!planned &&
+    minutes >= toMinutes(planned.departureFrom) && minutes <= toMinutes(planned.departureUntil);
+
   if (
     isNight &&
+    !inPlannedDeparture &&
     !isNightCompatible(experience)
   ) {
     return "night-incompatible";

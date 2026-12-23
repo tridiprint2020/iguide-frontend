@@ -15,8 +15,21 @@ export function getMissionStartDecision(experience: Experience, weather: Weather
   { kind: "allow" } | { kind: "block" | "confirm"; message: string } {
   const reason = getExperienceSafetyReason(experience, weather, now);
   if (reason) return { kind: "block", message: safetyMessages[reason] };
+  // Anticipar, no bloquear: la persona decide con la información completa.
   if (experience.type === "expedition" && experience.advancePlanning) {
-    return { kind: "block", message: "Esta salida requiere planificación previa. Consulta la ficha y organiza el viaje antes de iniciar una misión." };
+    const plan = experience.advancePlanning;
+    const [h, m] = (plan.departureUntil ?? "").split(":").map(Number);
+    const late = Number.isFinite(h) && now.getHours() * 60 + now.getMinutes() > h * 60 + (m || 0);
+    const window = plan.departureFrom && plan.departureUntil ? ` entre las ${plan.departureFrom} y las ${plan.departureUntil}` : "";
+    // Una idea por línea: cada línea se traduce por separado.
+    return { kind: "confirm", message: [
+      late ? `Ya pasó la hora de salida recomendada (${plan.departureUntil}). Subir tarde aumenta el riesgo de mal clima en la montaña.`
+        : `Salida de alta montaña: lo recomendable es salir${window}.`,
+      "Si vas en tour, el boleto se compra con anticipación (lo ideal, el día anterior). Si vas en tu movilidad, ve con alguien que conozca la ruta.",
+      "Pasa al menos uno o dos días en Huancayo antes de subir. Si sientes dolor de cabeza con náusea o mareo, no sigas subiendo; si empeora, baja. Confusión, torpeza o falta de aire en reposo son una emergencia.",
+      "Si tienes un oxímetro de dedo, o tu tour lleva uno, mídete en Huancayo antes de subir y durante el paseo. En altura la lectura siempre es más baja que en la costa; si es mucho más baja que la de tus acompañantes, no subas. Ojo: los síntomas mandan, una buena lectura no descarta el soroche.",
+      "Lleva abrigo, agua y bloqueador. ¿Quieres iniciar la misión?",
+    ].join("\n") };
   }
   const readiness = getScheduleReadiness(experience);
   if (readiness !== "ready") return { kind: "confirm", message: readiness === "variable"

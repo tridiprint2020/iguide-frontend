@@ -110,7 +110,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
           <h2 id="figure-title">{tx(item.name)}</h2>
           <p>{place && place.title}</p>
           {!item.collected && <p>{tx(planned
-            ? "Solo vista previa. Esta salida requiere planificación previa."
+            ? "Para obtenerlo, completa su misión con GPS. Planifica la salida con anticipación."
             : "Para obtenerlo, completa su misión con GPS.")}</p>}
         </div>
         {graphics && <section>

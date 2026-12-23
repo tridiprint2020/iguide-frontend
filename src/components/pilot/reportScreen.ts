@@ -4,7 +4,7 @@ const labels: Record<string,[string,string]> = {
   favoritos:["Favoritos","Favorites"],guardianes:["Colección","Collection"],itinerario:["Itinerario","Itinerary"],
   hospes:["Hospes","Hospes"],expedition:["Ficha del lugar","Listing"],journey:["Misión","Mission"],
   grupo:["Grupos","Groups"],"memory-cards":["Recuerdos","Memories"],ar:["Cámara AR","AR camera"],
-  privacidad:["Privacidad","Privacy"],otra:["Otra pantalla","Other screen"],
+  privacidad:["Privacidad","Privacy"],q:["Historia QR","QR story"],ruta:["Ruta de Nori","Nori route"],otra:["Otra pantalla","Other screen"],
 };
 export function screenKey(route:string) {
   return Object.hasOwn(labels,route)?route:"otra";

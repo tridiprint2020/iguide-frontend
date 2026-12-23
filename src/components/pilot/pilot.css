@@ -80,12 +80,12 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .report-form .pilot-shortcut {justify-content:center;font-size:15px;min-height:50px}
 .report-form textarea {margin-bottom:0;line-height:1.35}
 .report-meta{justify-content:space-between;color:var(--sub);font-size:13px}
-.report-meta a,.pilot-privacy-link,.test-guide a{color:var(--accent);font-weight:680;display:inline-flex;align-items:center;min-height:34px}
+.report-meta a,.pilot-privacy-link,.test-guide a{color:var(--accent);font-weight:680;display:inline-flex;align-items:center;min-height:44px}
 .report-form [role="status"]{color:var(--accent);text-align:center;font-weight:650}
 .report-saved{padding-top:20px}
 .report-saved strong{display:block;margin-bottom:15px}
 .report-saved h3{margin:6px 0}
-.pilot-privacy-link {font-size:13px}
+.pilot-privacy-link {font-size:13px;min-height:44px;padding:0 4px}
 .pilot-start{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 15px;text-align:left;font-size:14px;line-height:1.45}
 .pilot-start .test-guide{flex:1 1 auto;min-width:min(100%,150px);color:var(--c-text)}
 .pilot-start .test-guide[open]{flex-basis:100%;padding:4px 12px 10px;border-radius:16px;background:var(--c-surface);border:1px solid var(--c-border-medium)}
@@ -131,3 +131,15 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .trial-share input{margin:0;width:21px;height:21px;flex:none;accent-color:#b41270}
 .trial-preview{font-size:13px;overflow-wrap:anywhere;margin-top:12px}
 .trial-start p,.trial-preview p{margin:6px 0 10px}
+
+/* Lugares propuestos */
+.proposal-form { display: grid; gap: 12px; }
+.proposal-form label { display: grid; gap: 6px; }
+.proposal-form input, .proposal-form select, .proposal-form textarea { min-height: 44px; font: inherit; padding: 8px 12px; box-sizing: border-box; }
+.proposal-pin { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.proposal-pin legend { font-weight: 700; margin-bottom: 6px; }
+.proposal-check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px !important; }
+.proposal-check input { min-height: auto; width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.proposal-photo { display: flex !important; align-items: center; gap: 10px !important; min-height: 48px; padding: 10px 14px; border: 1px dashed currentColor; border-radius: 14px; cursor: pointer; }
+.proposal-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.proposal-form .report-kinds span { grid-column: 1 / -1; flex-basis: 100%; }

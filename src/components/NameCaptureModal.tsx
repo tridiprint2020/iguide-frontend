@@ -558,7 +558,7 @@ export function NameCaptureModal({
             }}
           >
             {import.meta.env.MODE==="piloto"?
-              <a href="/privacidad" target="_blank" rel="noreferrer" style={{color:"var(--nav-cyan)",fontWeight:700}}>{tx("Aviso de privacidad")}</a>
+              <a href="/privacidad" target="_blank" rel="noreferrer" style={{color:"var(--nav-cyan)",fontWeight:700,display:"inline-flex",alignItems:"center",minHeight:44}}>{tx("Aviso de privacidad")}</a>
               :tx("Podrás cambiar tu nombre más adelante desde Perfil.")}
           </p>
         </div>

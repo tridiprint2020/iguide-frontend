@@ -48,12 +48,24 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
     const hours=planRequest.startHour!==undefined&&planRequest.endMinutes!==undefined
       ?pad(planRequest.startHour)+":00–"+pad(Math.floor(planRequest.endMinutes/60))+":"+pad(planRequest.endMinutes%60):"";
     const when=[day,hours].filter(Boolean).join(", ");
-    return say((when?tr("Listo: "+when+". ","Got it: "+when+". "):"")+
+    const asked=planRequest.requestedStartMinutes;
+    const shifted=asked!==undefined&&hours?tr("Pediste empezar a las "+pad(Math.floor(asked/60))+":"+pad(asked%60)+"; el plan arranca en horas enteras, así que empiezo a las "+pad(planRequest.startHour!)+":00. Si prefieres otra hora, cámbiala antes de crearlo. ",
+      "You asked to start at "+pad(Math.floor(asked/60))+":"+pad(asked%60)+"; plans start on the hour, so I'll begin at "+pad(planRequest.startHour!)+":00. Change it before building if you prefer. "):"";
+    return say((when?tr("Listo: "+when+". ","Got it: "+when+". "):"")+shifted+
       (wanted.length?tr("Revisa los intereses y toca «Crear mi itinerario».","Check your interests and tap Build my itinerary."):
         tr("Elige qué te gustaría vivir y toca «Crear mi itinerario». Si va a llover, buscaré primero lugares bajo techo.","Choose what you'd like to do and tap Build my itinerary. If rain is likely, I'll look for indoor places first.")),
       planSearch(planRequest,wanted),tr("Abrir mi itinerario","Open my itinerary"));
   }
-  const regional = askRegion(question,en);
+  // El mal de altura va antes que cualquier lugar: una pregunta de salud no se responde con una ficha.
+  if(/\b(soroche|apunamiento|mal de altura|aclimat\w*|oximetro|oximeter|altitude sickness|acclimati\w*)\b/.test(q))
+    return say(tx(faq("altitude")!.answer));
+  if(/\b(qr)\b/.test(q) && /ramon castilla|castilla/.test(q))
+    return say(tr("La historia de Ramón Castilla se vive frente a su estatua, en la Plaza Constitución. Ábrela aquí y Nori te la cuenta. Luego puedes seguir el Paseo por la Calle Real hasta Huamanmarca.",
+      "The Ramón Castilla story is best in front of his statue in Plaza Constitución. Open it here and Nori tells it. Then you can follow the Calle Real walk to Huamanmarca."),"/q/ramon-castilla",tr("Abrir la historia","Open the story"));
+  // Un lugar nombrado tal cual en el catálogo manda sobre la guía regional (p. ej., el mercado de Huamanmarca no es la Feria Dominical).
+  const named=catalog.filter(p=>p.isActive && simplify(p.title).split(" ").length>=3 && exact(simplify(p.title)))
+    .sort((a,b)=>b.title.length-a.title.length)[0];
+  const regional = named ? null : askRegion(question,en);
   if (regional) return regional;
   if(/\b(permiso|permission|gps|location off|ubicacion)\b/.test(q))return say(tr("Sin una ubicación actual no puedo calcular tu distancia. ","Without a current location I cannot calculate your distance. ")+tx(faq("gps")!.answer));
   if (/\b(olvida|ignore)\b/.test(q) && /horario|schedule/.test(q))

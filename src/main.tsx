@@ -11,7 +11,7 @@ import App from "./App";
 import { JourneyProvider } from "./context/JourneyContext";
 import { WeatherProvider } from "./context/WeatherContext";
 
-import "./i18n";
+import { i18nReady } from "./i18n";
 import "./index.css";
 
 import "./styles/skin.css";
@@ -22,7 +22,8 @@ import { initSkin } from "./styles/skin";
 
 initSkin();
 
-ReactDOM.createRoot(
+// En inglés se espera al diccionario para no mostrar un instante en español.
+void i18nReady.catch(() => undefined).then(() => ReactDOM.createRoot(
   document.getElementById("root")!
 ).render(
   <React.StrictMode>
@@ -30,9 +31,10 @@ ReactDOM.createRoot(
       <WeatherProvider>
         <JourneyProvider>
           <App />
-          {import.meta.env.VITE_ANALYTICS_ENABLED === "true" && import.meta.env.MODE !== "piloto" && <Analytics />}
+          {/* Producción se compila en modo piloto: el medidor depende del entorno de Vercel, no del modo. */}
+          {(import.meta.env.VITE_ANALYTICS_ENABLED === "true" || import.meta.env.VITE_VERCEL_ENV === "production") && <Analytics />}
         </JourneyProvider>
       </WeatherProvider>
     </BrowserRouter>
   </React.StrictMode>
-);
+));

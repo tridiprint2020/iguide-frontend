@@ -1,3 +1,4 @@
+import { currentSlug } from "./data/legacySlugs";
 import { noteTrial } from "./engine/trial.ts";
 import {
   useEffect,
@@ -28,6 +29,7 @@ const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/Mem
 const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
 const CultureStory = lazy(() => import("./pages/CultureStory"));
+const NoriRoute = lazy(() => import("./pages/NoriRoute"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const ItineraryPage = lazy(() => import("./pages/ItineraryPage"));
 const Hospes = lazy(() => import("./pages/Hospes"));
@@ -116,7 +118,7 @@ function JourneyUiCoordinator() {
     hasActiveJourney &&
     !isJourneyRoute && location.pathname.replace(/\/$/,"") !== "/ar" &&
     // Las historias de los QR ocupan toda la pantalla con Nori.
-    !location.pathname.startsWith("/q/");
+    !location.pathname.startsWith("/q/") && !location.pathname.startsWith("/ruta/");
 
   return showGlobalBubble
     ? <ActiveJourneyBubble />
@@ -164,6 +166,12 @@ function App() {
           element={<MainContainer />}
         />
 
+        {/* QR con procedencia: /desde/lalos abre el inicio y la visita queda contada como «desde Lalo's». */}
+        <Route
+          path="/desde/:source"
+          element={<MainContainer />}
+        />
+
         <Route
           path="/journey"
           element={journey.screen === "idle" ? <Navigate replace to="/" /> : <WalkingView />}
@@ -171,7 +179,7 @@ function App() {
 
         <Route
           path="/expedition/:slug"
-          element={<Expedition />}
+          element={<ExpeditionRoute />}
         />
 
         <Route
@@ -182,6 +190,11 @@ function App() {
         <Route
           path="/q/:id"
           element={<CultureStory />}
+        />
+
+        <Route
+          path="/ruta/:id"
+          element={<NoriRoute />}
         />
 
         <Route
@@ -231,7 +244,7 @@ function App() {
         />
       </Routes>
       </Suspense>
-      {PilotPanel && pathname !== "/" && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
+      {PilotPanel && pathname !== "/" && !pathname.startsWith("/desde/") && !/^\/(q|ruta)\//.test(pathname) && !/^\/(ar|comentarios|admin\/piloto|privacidad)\/?$/.test(pathname) &&
         <Suspense fallback={null}><PilotPanel key={pathname}/></Suspense>}
       {(LocalPrivacy || privacyContact) && !/^\/(privacidad|ar)\/?$/.test(pathname) && (!PilotPanel || pathname.startsWith("/admin/")) && (
         <footer className="privacy-footer">
@@ -243,6 +256,13 @@ function App() {
 }
 
 export default App;
+
+/** Los slugs antiguos redirigen al nuevo; el resto abre la ficha. */
+function ExpeditionRoute() {
+  const { slug } = useParams();
+  const current = currentSlug(slug);
+  return current !== slug ? <Navigate replace to={`/expedition/${encodeURIComponent(current!)}`} /> : <Expedition />;
+}
 
 /** Enlace corto compartido: /m/<slug> abre la misión. */
 function ShortMissionLink() {

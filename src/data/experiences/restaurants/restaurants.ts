@@ -98,9 +98,9 @@ estimatedVisitMinutes: 60
 {
     experienceId:"RES-0003",
 
-    slug:"lalo`s",
+    slug:"lalos",
 
-    title:"Lalo`s",
+    title:"Lalo's",
 
     type:"restaurant",
 
@@ -109,7 +109,7 @@ estimatedVisitMinutes: 60
     image: placeholder,
 
     description:
-      "Restaurante pizzeria panaderia reconocido por su prestigio el Valle del Mantaro.",
+      "Pizzería, panadería y restaurante con prestigio en el Valle del Mantaro.",
 
     latitude:-12.066936474802029, 
 
