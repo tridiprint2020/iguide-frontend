@@ -2,11 +2,24 @@ import {askRegion,type Selection} from "./hospesRegion";
 import {planSearch, readPlanRequest} from "./hospesPlanRequest";
 import {catalog} from "../data/catalog";
 import {findHospesHelp} from "./hospesHelp";
-import {getExperienceScheduleLabel, getScheduleReadiness} from "./experienceScheduleEngine";
+import {getExperienceOpeningStatus, getExperienceScheduleLabel, getScheduleReadiness} from "./experienceScheduleEngine";
+import {correctQuestion, findNamedPlace, fixDays, plainWords} from "./hospesUnderstand";
+import {regionalGuide, towns} from "../data/hospesRegion";
 import {getAppLanguage,tx} from "../i18n";
 
 type Intent = {topic:string; tone:string; interests:string[]};
-export type Answer = {message:string; guide?:Selection; path?:string; action?:string};
+/** `suggestion`: pregunta corregida que la persona puede tocar. `unknown`: Hospes no entendió. */
+export type Answer = {message:string; guide?:Selection; path?:string; action?:string; suggestion?:string; unknown?:boolean};
+let words:Set<string>|undefined;
+/** Palabras que Hospes conoce: lugares, pueblos, comidas, fiestas y ayuda. */
+const vocabulary=()=>words??=new Set([
+  ...catalog.map(p=>p.title),...Object.values(towns).map(t=>t.name),
+  ...regionalGuide.flatMap(r=>[...r.name,...r.tags]),...findHospesHelp("").map(t=>t.keywords),
+  "comida comer almorzar almuerzo cena desayuno restaurante cultura museo historia galeria aventura artesania discoteca mirador fotografia",
+  "mercado feria ferias fiesta fiestas plaza pueblo pueblos significa itinerario reserva lunes martes miercoles jueves viernes sabado domingo",
+  "donde cuando quiero puedo queda horario abierto cerrado lugar lugares visitar conocer tengo hacer cerca",
+  "lunch dinner museum market fairs festival where when open closed visit monday tuesday wednesday thursday friday saturday sunday",
+].flatMap(plainWords));
 const simplify=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
 const hints:Record<string,RegExp>={
   gastronomy:/\b(comida|comer|se come|comemos|puedo probar pachamanca|can i try pachamanca|almorzar|almuerzo|cena|gastronomia|desayuno|cafe|cafes|restaurant|lunch|eat|food|dinner)\b/,
@@ -15,10 +28,23 @@ const hints:Record<string,RegExp>={
   festivals:/\b(festival|fiestas|festivals)\b/,nightlife:/\b(discoteca|nightlife|bar)\b/,
   photography:/\b(miradores|mirador|fotografia|photography|viewpoint)\b/
 };
+/** «¿Dónde hay un hotel?», «quiero una cerveza»: se contesta con lugares, no con un formulario. */
+const categories:{ask:RegExp; type:string; label:[string,string]}[]=[
+  {ask:/\b(hotel(es)?|hospedaje|hostal(es)?|hostel|alojamiento|donde dormir|lodging|where to stay)\b/,type:"hotel",label:["Para hospedarte","To stay"]},
+  {ask:/\b(discotecas?|bailar esta noche|donde bailar|salir a bailar|nightclubs?|clubbing)\b/,type:"nightclub",label:["Para bailar","To dance"]},
+  {ask:/\b(cervezas?|tragos?|bar(es)?|cocteles?|beers?|drinks?|cocktails?)\b/,type:"bar",label:["Para tomar algo","For a drink"]},
+  {ask:/\b(cafeterias?|tomar (un )?cafe|un cafe|coffee)\b/,type:"cafe",label:["Para un café","For coffee"]},
+  {ask:/\b(artesanias?|souvenirs?|recuerdos? para llevar|crafts?)\b/,type:"craft",label:["Artesanía","Crafts"]},
+  {ask:/\b(museos?|museums?)\b/,type:"museum",label:["Museos","Museums"]},
+  {ask:/\b(comer|almorzar|cenar|restaurantes?|restaurants?|eat|lunch|dinner)\b/,type:"restaurant",label:["Para comer","To eat"]},
+];
+// Un plato, un pueblo o una fecha concreta los contesta mejor la guía regional o el planificador.
+const askRegionFirst=/\b(pachamanca|papa|trucha|cuy|lechon|mercados?|ferias?|fiestas?|festival\w*|itinerario|pueblo|jauja|concepcion|chupaca|tarma|san jeronimo|sapallanga|domingo|lunes|martes|miercoles|jueves|viernes|sabado|manana)\b/;
 export const validInterests=(xs: string[])=>Object.keys(hints).filter(k=>xs.includes(k));
-export function localAnswer(question:string, intent?:Intent|null):Answer {
+export function localAnswer(question:string, intent?:Intent|null, now=new Date(), corrected=false):Answer {
   const en=getAppLanguage()==="en";
   const tr=(es:string,english:string)=>en?english:es;
+  question=fixDays(question);
   const q=simplify(question);
   const exact=(word:string)=>(" "+q+" ").includes(" "+word+" ");
   const topic=intent?.topic;
@@ -26,6 +52,15 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
   const intro=frustrated?tr("Entiendo la molestia. Vamos a revisarlo. ","I understand how frustrating that is. Let’s take another look. "):"";
   const say=(message:string,path?:string,action?:string)=>({message:intro+message,path,action});
   const faq=(id:string)=>findHospesHelp("").find(t=>t.id===id);
+  // Lo urgente va primero. Fuente: gob.pe y El Peruano (105, 106, 116), consultado el 23/12/2026.
+  if(/\b(emergencias?|auxilio|policia|ambulancia|bomberos|me robaron|robo|asalto|accidente|hospital|emergency|police|ambulance|robbed|stolen|accident)\b/.test(q))
+    return say(tr("Si es una emergencia, llama ahora: Policía 105 · SAMU (ambulancia) 106 · Bomberos 116. Si el 106 no responde en tu zona, llama al 116 o ve al hospital más cercano.",
+      "In an emergency, call now: Police 105 · SAMU (ambulance) 106 · Firefighters 116. If 106 does not answer in your area, call 116 or go to the nearest hospital."));
+  if(/^(hola|buenas|buenos dias|buenas (tardes|noches)|hello|hi|hey|good (morning|afternoon|evening))( hospes)?$/.test(q))
+    return say(tr("¡Hola! Soy Hospes, tu guía local. Pregúntame por un lugar, una comida, una feria o qué hacer hoy en Huancayo.",
+      "Hi! I’m Hospes, your local guide. Ask me about a place, a dish, a fair or what to do in Huancayo today."));
+  if(/^(muchas )?(gracias|thanks|thank you)( hospes)?$/.test(q))
+    return say(tr("¡Con gusto! Disfruta Huancayo.","You’re welcome! Enjoy Huancayo."));
   const locationPrivacy = topic === "privacy" ||
     (/\b(amiga|amigo|friend|track them)\b/.test(q) && /ubicacion|localiz|location|rastre/.test(q));
   const group = topic === "group" || /\b(grupos?|groups?|por todos|for everyone|de tres|of three)\b/.test(q);
@@ -63,8 +98,33 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
     return say(tr("La historia de Ramón Castilla se vive frente a su estatua, en la Plaza Constitución. Ábrela aquí y Nori te la cuenta. Luego puedes seguir el Paseo por la Calle Real hasta Huamanmarca.",
       "The Ramón Castilla story is best in front of his statue in Plaza Constitución. Open it here and Nori tells it. Then you can follow the Calle Real walk to Huamanmarca."),"/q/ramon-castilla",tr("Abrir la historia","Open the story"));
   // Un lugar nombrado tal cual en el catálogo manda sobre la guía regional (p. ej., el mercado de Huamanmarca no es la Feria Dominical).
-  const named=catalog.filter(p=>p.isActive && simplify(p.title).split(" ").length>=3 && exact(simplify(p.title)))
+  // Tampoco hace falta escribirlo perfecto: «mercado artesanías huamanmarca» también lo nombra.
+  const active=catalog.filter(p=>p.isActive);
+  const literal=active.filter(p=>simplify(p.title).split(" ").length>=3 && exact(simplify(p.title)))
     .sort((a,b)=>b.title.length-a.title.length)[0];
+  const guess=literal?null:findNamedPlace(question,active);
+  const named=literal ?? (guess?.strong?guess.place:undefined);
+  const suggest=(fixed:string):Answer=>({...say(tr("No entendí bien tu pregunta. ¿Quisiste decir «"+fixed+"»?","I didn’t quite get that. Did you mean “"+fixed+"”?")),suggestion:fixed});
+  // «pachamanka», «chupaka»: antes de responder otra cosa, pregunta por el plato o pueblo que quiso escribir.
+  if(!named && !corrected && !askRegionFirst.test(q)){
+    const fixed=correctQuestion(question,vocabulary());
+    if(fixed && askRegionFirst.test(fixed))return suggest(fixed);
+  }
+  const wantedType=named||guess?undefined:categories.find(c=>c.ask.test(q));
+  if(wantedType && !topic && !frustrated && Object.keys(hints).filter(k=>hints[k].test(q)).length<=1 &&
+    !askRegionFirst.test(q) && !/\b(plan|itinerary|llueve|lluvia|rain)\b/.test(q)){
+    const cheap=/\b(barat[oa]s?|economic[oa]s?|cheap|budget)\b/.test(q);
+    const options=active.filter(p=>p.type===wantedType.type).map(p=>({p,
+      open:getScheduleReadiness(p)==="ready"&&getExperienceOpeningStatus(p,now).isOpen,
+      budget:"priceRange" in p&&p.priceRange==="budget", pick:"founderPick" in p&&!!p.founderPick,
+    })).sort((a,b)=>(cheap?Number(b.budget)-Number(a.budget):0)||Number(b.open)-Number(a.open)||Number(b.pick)-Number(a.pick));
+    if(options.length){
+      const list=options.slice(0,3).map(o=>o.p.title+(o.open?tr(" (abierto ahora)"," (open now)"):"")+(o.pick?tr(" ★ del Fundador"," ★ Founder’s pick"):"")).join(" · ");
+      const note=cheap&&!options.some(o=>o.budget)?tr(" Aún no tengo precios confirmados para comparar."," I don’t have confirmed prices to compare yet."):"";
+      return say(wantedType.label[en?1:0]+": "+list+"."+note,"/explorer?types="+wantedType.type,
+        options.length>1?tr("Ver los "+options.length,"See all "+options.length):tr("Ver","View"));
+    }
+  }
   const regional = named ? null : askRegion(question,en);
   if (regional) return regional;
   if(/\b(permiso|permission|gps|location off|ubicacion)\b/.test(q))return say(tr("Sin una ubicación actual no puedo calcular tu distancia. ","Without a current location I cannot calculate your distance. ")+tx(faq("gps")!.answer));
@@ -77,7 +137,8 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
   }
   const matches=catalog.filter(p=>p.isActive && (exact(simplify(p.title)) ||
     ["salesiano","wariwillka","huaytapallana","padrinazo"].some(word=>exact(word)&&simplify(p.title).includes(word))));
-  const place=matches.sort((a,b)=>b.title.length-a.title.length)[0];
+  const place=named ?? matches.sort((a,b)=>b.title.length-a.title.length)[0] ?? guess?.place;
+  const typo=!!guess?.typo && place===guess.place;
   if(place){
     const schedule=getScheduleReadiness(place)==="ready"?getExperienceScheduleLabel(place):null;
     const info=place.type==="expedition" && place.advancePlanning
@@ -87,7 +148,14 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
       ![place.weeklySchedule,...(place.weeklySchedule.additionalPeriods??[])].some(period=>period.days.includes(0))
       ? tr("Los domingos está cerrado. ","Closed on Sundays. "):"";
     const cost=place.experienceId==="CAF-0103"?tr(" El ingreso es libre. Las actividades pueden tener costo."," Entry is free. Activities may cost extra."):"";
-    return say(place.title+" · "+sunday+info+cost,"/expedition/"+encodeURIComponent(place.slug),tr("Consultar la ficha","Check the listing"));
+    // «¿Dónde queda?» y «¿está abierto?» se contestan de frente.
+    const address=/\b(donde|queda|ubicad[oa]|direccion|llego|llegar|where|address|find)\b/.test(q) && "address" in place && place.address
+      ? place.address+". ":/\b(donde|queda|direccion|llego|llegar|where|address)\b/.test(q)
+        ? tr("Abre la ficha para verlo en el mapa. ","Open the listing to see it on the map. "):"";
+    const status=schedule && /\b(abiert[oa]|abre|ahora|open|now)\b/.test(q) && !/domingo|sunday/.test(q)
+      ? getExperienceOpeningStatus(place,now).isOpen?tr("Ahora está abierto. ","Open now. "):tr("Ahora está cerrado. ","Closed now. "):"";
+    const meant=typo?tr("¿Quisiste decir «"+place.title+"»? ","Did you mean “"+place.title+"”? "):place.title+" · ";
+    return say(meant+address+status+sunday+info+cost,"/expedition/"+encodeURIComponent(place.slug),tr("Consultar la ficha","Check the listing"));
   }
   if(/(no carga|aseguras|promise|forecast is down|seguro que no llueve)/.test(q))
     return say(tr("No puedo prometerte que no va a llover. Si falta el pronóstico, conviene elegir un lugar bajo techo.","I can't promise dry weather. When the forecast is missing, an indoor stop is a good choice."));
@@ -110,6 +178,19 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
       tr("Elige el día, las horas y cómo te moverás. Te avisaré si falta una opción compatible.","Choose a day, time window and travel method. I'll flag any interest I can't fit."),
       "/itinerario?intereses="+interests.join(","),tr("Preparar mi plan","Prepare my plan"));
   }
+  if(/\b(nin[oa]s?|hij[oa]s?|familia|kids?|children|family)\b/.test(q))
+    return say(tr("Con niños, prueba a buscar a los Guardianes: cada misión desbloquea uno y pueden posar con él en realidad aumentada. El Parque de la Identidad Wanka es un buen comienzo.",
+      "With kids, try finding the Guardians: each mission unlocks one and they can pose with it in augmented reality. Parque de la Identidad Wanka is a good start."),"/guardianes",tr("Ver los Guardianes","See the Guardians"));
+  if(/\b(banos?|farmacias?|boticas?|cajeros?|wifi|bancos?|grifos?|lavanderias?|toilets?|restrooms?|pharmacy|atm|bank)\b/.test(q))
+    return say(tr("Todavía no tengo ese servicio en la guía. Búscalo en Google Maps, que muestra lo más cercano a ti.",
+      "I don’t have that service in the guide yet. Google Maps can show the closest one to you."));
   const hit=faq(topic??"")??findHospesHelp(q)[0];
-  return hit?say(tx(hit.answer)):say(tr("Me falta un dato para ayudarte. ¿Qué lugar de Huancayo quieres visitar o qué te gustaría hacer?","I need one more detail. Which place in Huancayo would you like to visit or what would you like to do?"));
+  if(hit)return say(tx(hit.answer));
+  if(!corrected){
+    const fixed=correctQuestion(question,vocabulary());
+    if(fixed && !localAnswer(fixed,intent,now,true).unknown)
+      return suggest(fixed);
+  }
+  return {...say(tr("No comprendí tu pregunta. Escríbela de otra forma: el nombre de un lugar, una comida, un pueblo o un día. Por ejemplo: «ferias los jueves».",
+    "I didn’t understand your question. Try the name of a place, a dish, a town or a day. For example: “Thursday fairs”.")),unknown:true};
 }

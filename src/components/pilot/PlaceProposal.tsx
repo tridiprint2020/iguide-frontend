@@ -10,6 +10,8 @@ const whatsapp = /^[1-9]\d{7,14}$/.test(phone);
 const inbox = String(import.meta.env.PILOT_EMAIL || "");
 const mail = validEmail(inbox);
 
+const MIN_SPECIAL = 10;
+
 /** Reduce la foto antes de compartirla: 1600 px como máximo, JPEG. */
 async function shrink(file: File): Promise<File> {
   try {
@@ -25,7 +27,7 @@ async function shrink(file: File): Promise<File> {
 
 /**
  * «Conozco un lugar increíble» y «Quiero presentar mi establecimiento».
- * Nada se publica: el texto (y la foto, si la eligen) llega al Fundador, que decide.
+ * Nada se publica: el texto y la foto llegan al Fundador, que decide. Sin foto no se puede evaluar.
  */
 export default function PlaceProposal({ kind, en, close, initialName = "" }: { kind: ProposalKind; en: boolean; close?: () => void; initialName?: string }) {
   const tr = (es: string, english: string) => (en ? english : es);
@@ -45,14 +47,25 @@ export default function PlaceProposal({ kind, en, close, initialName = "" }: { k
   const [photo, setPhoto] = useState<File | null>(null);
   const [status, setStatus] = useState<"draft" | "locating" | "sent" | "copied" | "manual">("draft");
   const [manual, setManual] = useState("");
+  const [byShare, setByShare] = useState(false);
 
   const pin = readPin(pinText);
   const free = [name, address, special, order, hours];
   const privateText = free.some(text => hasPrivateDetails(text));
   const socialOk = !social || /^[\p{L}\p{N} ._@/-]{2,60}$/u.test(social);
   const located = !!pin || address.trim().length >= 6;
-  const ready = name.trim().length >= 2 && special.trim().length >= 10 && located && !privateText && socialOk &&
-    (!photo || rights) && status !== "locating";
+  // Lo que falta se dice siempre: un botón apagado sin explicación parece un error.
+  const missing = [
+    name.trim().length < 2 && tr("el nombre del lugar", "the place name"),
+    !located && tr("la ubicación (pin o dirección)", "the location (pin or address)"),
+    special.trim().length < MIN_SPECIAL && tr("contar qué lo hace especial (al menos " + MIN_SPECIAL + " letras)", "what makes it special (at least " + MIN_SPECIAL + " characters)"),
+    !photo && tr("una foto", "a photo"),
+    !!photo && !rights && tr("marcar la casilla de la foto", "ticking the photo box"),
+    privateText && tr("quitar teléfonos, correos o enlaces de los textos", "removing phone numbers, email or links from the text"),
+    !socialOk && tr("corregir las redes sociales", "fixing the social media field"),
+  ].filter((x): x is string => !!x);
+  const ready = !missing.length && status !== "locating";
+  const [tried, setTried] = useState(false);
 
   const proposal = (): Proposal => ({
     code, kind, language: en ? "en" : "es", name, category,
@@ -62,6 +75,7 @@ export default function PlaceProposal({ kind, en, close, initialName = "" }: { k
     photo: !!photo,
   });
   const text = () => proposalText(proposal(), version);
+  const subject = () => "I·GUIDE · " + (owner ? tr("Mi establecimiento", "My business") : tr("Lugar propuesto", "Suggested place")) + " · " + name.trim() + " · #LP-" + code.toUpperCase();
 
   function locate() {
     if (!navigator.geolocation) return;
@@ -70,37 +84,42 @@ export default function PlaceProposal({ kind, en, close, initialName = "" }: { k
       p => { setPinText(p.coords.latitude.toFixed(6) + ", " + p.coords.longitude.toFixed(6)); setStatus("draft"); },
       () => setStatus("draft"), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
+  /** Al tocar enviar con datos pendientes, se resalta lo que falta en vez de no hacer nada. */
+  const check = () => { if (!ready) setTried(true); return ready; };
   function send() {
-    if (!ready) return;
+    if (!check()) return;
     const body = text();
-    const subject = "I·GUIDE · " + (owner ? tr("Mi establecimiento", "My business") : tr("Lugar propuesto", "Suggested place")) + " · " + name.trim() + " · #LP-" + code.toUpperCase();
+    setByShare(false);
     try {
-      if (mail) window.location.href = "mailto:" + inbox + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      if (mail) window.location.href = "mailto:" + inbox + "?subject=" + encodeURIComponent(subject()) + "&body=" + encodeURIComponent(body);
       else if (whatsapp) window.open("https://wa.me/" + phone + "?" + new URLSearchParams({ text: body }).toString().replaceAll("+", "%20"), "_blank", "noopener,noreferrer");
       else { setManual(body); setStatus("manual"); return; }
       setStatus("sent");
     } catch { setManual(body); setStatus("manual"); }
   }
   async function shareWithPhoto() {
-    if (!ready || !photo) return;
-    const file = await shrink(photo);
-    try { await navigator.share({ text: text(), files: [file] }); setStatus("sent"); }
+    if (!check() || !photo) return;
+    setByShare(true);
+    // El menú de compartir no permite poner el destinatario: se deja copiado para pegarlo.
+    if (mail) await navigator.clipboard?.writeText(inbox).catch(() => undefined);
+    try { await navigator.share({ title: subject(), text: text(), files: [photo] }); setStatus("sent"); }
     catch (e) { if (!(e instanceof Error && e.name === "AbortError")) { setManual(text()); setStatus("manual"); } }
   }
   async function copy() {
-    if (!ready) return;
+    if (!check()) return;
     try { await navigator.clipboard.writeText(text()); setStatus("copied"); } catch { setManual(text()); setStatus("manual"); }
   }
-  const canShareFiles = !!photo && typeof navigator.canShare === "function" &&
+  const canShareFiles = typeof navigator.canShare === "function" &&
     navigator.canShare({ files: [new File([""], "x.jpg", { type: "image/jpeg" })] });
 
   if (status === "sent") return <div className="report-saved" role="status">
     <CheckCircle2 size={36} /><h3>{tr("¡Gracias, descubridor!", "Thanks, explorer!")}</h3>
     <p>{owner ? tr("Revisaremos tu establecimiento y te escribiremos para coordinar.", "We will review your business and contact you.")
       : tr("Si varios lo recomiendan o lo visitamos, entrará a la guía.", "If several people recommend it or we visit it, it will join the guide.")}</p>
-    {photo && !canShareFiles && <p>{tr("Recuerda adjuntar la foto antes de enviar.", "Remember to attach the photo before sending.")}</p>}
+    {!byShare && <p><b>{tr("Último paso: adjunta la foto en el mensaje y toca Enviar.", "Last step: attach the photo to the message and tap Send.")}</b></p>}
     <strong>#LP-{code.toUpperCase()}</strong>
     {close && <button type="button" className="pilot-shortcut" onClick={close}>{tr("Listo", "Done")}</button>}
+    <button type="button" className="report-copy" onClick={() => setStatus("draft")}>{tr("¿No se envió? Volver", "Not sent? Go back")}</button>
   </div>;
 
   return <div className="proposal-form">
@@ -125,7 +144,9 @@ export default function PlaceProposal({ kind, en, close, initialName = "" }: { k
     <label>{tr("Dirección o referencia", "Address or landmark")}
       <input value={address} maxLength={120} onChange={e => setAddress(e.target.value)} placeholder={tr("Jr. Ancash 902, frente al parque", "Jr. Ancash 902, by the park")} /></label>
     <label>{tr("¿Qué lo hace especial?", "What makes it special?")}
-      <textarea rows={3} maxLength={280} value={special} onChange={e => setSpecial(e.target.value)} /></label>
+      <textarea rows={3} maxLength={280} value={special} onChange={e => setSpecial(e.target.value)}
+        placeholder={tr("La mejor patasca del barrio, atendida por su dueña", "The best patasca in the area, served by its owner")} />
+      {!!special.trim() && special.trim().length < MIN_SPECIAL && <small>{tr("Cuéntanos un poco más: faltan ", "Tell us a bit more: ") + (MIN_SPECIAL - special.trim().length) + tr(" letras.", " more characters.")}</small>}</label>
     <label>{owner ? tr("Especialidades y precios aproximados (opcional)", "Specialties and approximate prices (optional)") : tr("¿Qué recomiendas pedir o hacer? (opcional)", "What should people order or do? (optional)")}
       <input value={order} maxLength={160} onChange={e => setOrder(e.target.value)} /></label>
     {owner ? <>
@@ -142,23 +163,31 @@ export default function PlaceProposal({ kind, en, close, initialName = "" }: { k
       <button type="button" aria-pressed={visited === false} onClick={() => setVisited(false)}>{tr("No", "No")}</button>
     </div>}
     <label className="proposal-photo"><Camera size={18} aria-hidden />
-      {photo ? photo.name : tr("Agregar una foto (opcional)", "Add a photo (optional)")}
-      <input type="file" accept="image/*" onChange={e => { setPhoto(e.target.files?.[0] ?? null); setRights(false); }} /></label>
+      {photo ? tr("Foto lista ✓ · toca para cambiarla", "Photo ready ✓ · tap to change") : tr("Agregar una foto del lugar (necesaria)", "Add a photo of the place (required)")}
+      <input type="file" accept="image/*" onChange={e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        setRights(false);
+        void shrink(file).then(setPhoto);
+      }} /></label>
     {photo && <label className="proposal-check"><input type="checkbox" checked={rights} onChange={e => setRights(e.target.checked)} />
       {owner ? tr("Autorizo a I·GUIDE a usar esta foto en la guía y la app.", "I authorize I·GUIDE to use this photo in the guide and app.")
         : tr("La tomé yo y no muestra rostros reconocibles.", "I took it and it shows no recognizable faces.")}</label>}
     {privateText && <p role="alert">{tr("Quita teléfonos, correos y enlaces de los textos. El pin va solo en «Ubicación».", "Remove phone numbers, email and links from the text. The pin goes only in “Location”.")}</p>}
-    <p className="pilot-hint">{mail ? tr("Tu correo abrirá la propuesta para I·GUIDE; al enviarla veremos tu correo.", "Your email app will open the proposal; we will see your address when you send it.")
-      : whatsapp ? tr("WhatsApp abrirá la propuesta para I·GUIDE; al enviarla veremos tu número.", "WhatsApp will open the proposal; we will see your number when you send it.")
-      : tr("Copia la propuesta y envíala a quien te invitó.", "Copy the proposal and send it to whoever invited you.")}
-      {photo && " " + (canShareFiles ? tr("Para enviar la foto, usa «Compartir con foto».", "To send the photo, use “Share with photo”.") : tr("Adjunta la foto en el mensaje antes de enviar.", "Attach the photo to the message before sending."))}</p>
-    <button type="button" className={"pilot-shortcut" + (!mail && whatsapp ? " report-whatsapp" : "")} disabled={!ready} onClick={send}>
-      {mail ? <Mail size={20} /> : whatsapp ? <MessageCircle size={20} /> : <Copy size={18} />}
-      {mail ? tr("Enviar por correo", "Send by email") : whatsapp ? tr("Enviar por WhatsApp", "Send on WhatsApp") : tr("Preparar propuesta", "Prepare proposal")}</button>
-    <div className="report-options">
-      {canShareFiles && <button type="button" className="report-copy report-share" disabled={!ready} onClick={() => void shareWithPhoto()}>
-        <Share2 size={16} />{tr("Compartir con foto", "Share with photo")}</button>}
-      <button type="button" className="report-copy" disabled={!ready} onClick={() => void copy()}><Copy size={16} />{tr("Copiar", "Copy")}</button>
+    {!!missing.length && <p className={"proposal-missing" + (tried ? " is-tried" : "")} role={tried ? "alert" : undefined}>
+      <b>{tr("Para enviar falta:", "Still needed:")}</b> {missing.join(" · ")}</p>}
+    <p className="pilot-hint">{canShareFiles && mail
+      ? tr("Elige Gmail u otro correo y pega el destinatario: ", "Choose Gmail or another email app and paste the recipient: ") + inbox + tr(" (se copia solo). Veremos tu correo.", " (copied for you). We will see your address.")
+      : mail ? tr("Tu correo abrirá la propuesta para I·GUIDE; adjunta la foto antes de enviar. Veremos tu correo.", "Your email app will open the proposal; attach the photo before sending. We will see your address.")
+      : whatsapp ? tr("WhatsApp abrirá la propuesta para I·GUIDE; adjunta la foto en el mismo chat. Veremos tu número.", "WhatsApp will open the proposal; attach the photo in the same chat. We will see your number.")
+      : tr("Copia la propuesta y envíala con la foto a quien te invitó.", "Copy the proposal and send it with the photo to whoever invited you.")}</p>
+    {canShareFiles && mail && <button type="button" className="pilot-shortcut" aria-disabled={!ready} onClick={() => void shareWithPhoto()}>
+      <Share2 size={20} />{tr("Enviar con la foto", "Send with the photo")}</button>}
+    <div className={canShareFiles && mail ? "report-options" : "proposal-send"}>
+      <button type="button" className={canShareFiles && mail ? "report-copy" : "pilot-shortcut" + (!mail && whatsapp ? " report-whatsapp" : "")} aria-disabled={!ready} onClick={send}>
+        {mail ? <Mail size={18} /> : whatsapp ? <MessageCircle size={20} /> : <Copy size={18} />}
+        {mail ? tr("Abrir mi correo", "Open my email") : whatsapp ? tr("Enviar por WhatsApp", "Send on WhatsApp") : tr("Preparar propuesta", "Prepare proposal")}</button>
+      <button type="button" className="report-copy" aria-disabled={!ready} onClick={() => void copy()}><Copy size={16} />{tr("Copiar", "Copy")}</button>
     </div>
     {status === "copied" && <p role="status">{tr("Copiado. Pégalo en el chat o correo de I·GUIDE.", "Copied. Paste it into the I·GUIDE chat or email.")}</p>}
     {manual && <label>{tr("Selecciona y copia la propuesta", "Select and copy the proposal")}<textarea rows={6} readOnly value={manual} onFocus={e => e.target.select()} /></label>}
