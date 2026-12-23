@@ -642,12 +642,13 @@ test("vida nocturna lluviosa conserva Cava, Galileo y Azotea porque son interior
     ),
     ["BAR-0001", "BAR-0002", "BAR-0003"]
   );
+  // Imaginarte ya es un bar (22/12/2026) y los domingos cierra: se descarta con razón clara.
   assert.deepEqual(
     plan.exclusions.map((item) => [
       item.experienceId,
       item.explanation.reasonCode,
     ]),
-    []
+    [["CAF-0103", "outside-opening-hours"]]
   );
 });
 
@@ -908,7 +909,8 @@ test("Imaginarte respeta ambos cierres de atención y el domingo cerrado", () =>
   const place = catalog.find(experience => experience.slug === "imaginarte");
   assert.ok(place);
   assert.equal(place.listingStatus, "pilot_partner");
-  assert.equal(place.placeCategory, "gallery_cafe");
+  assert.equal(place.type, "bar", "bar artesanal, no cultural (22/12/2026)");
+  assert.equal(place.placeCategory, undefined);
   assert.equal(place.certificationRadiusMeters, 20);
   assert.equal(place.reservationRequired, false);
   assert.equal(place.admissionRequired, false);
@@ -1430,7 +1432,7 @@ test("Huaytapallana requiere organizarse el día anterior y no se ofrece como mi
   assert.equal(hasRecommendableSchedule(catalog.find((item) => item.slug === "cerrito-libertad")), true);
 });
 
-test("Salesiano: viernes en dos turnos y sábado por la mañana; no declara entrada gratuita", () => {
+test("Salesiano: dos turnos de lunes a viernes, sábado por la mañana; no declara entrada gratuita", () => {
   const museum = catalog.find((item) => item.experienceId === "MUS-0001");
   assert.ok(museum);
   assert.equal(museum.admissionFee, undefined);
@@ -1443,7 +1445,10 @@ test("Salesiano: viernes en dos turnos y sábado por la mañana; no declara entr
   assert.equal(at(18, 18).isOpen, false, "viernes al cierre");
   assert.equal(at(19, 12).isOpen, true, "sábado por la mañana");
   assert.equal(at(19, 15).isOpen, false, "sábado sin turno de tarde");
-  assert.equal(at(14, 10).isOpen, false, "lunes");
+  assert.equal(at(14, 10).isOpen, true, "lunes por la mañana");
+  assert.equal(at(14, 16, 30).isOpen, true, "lunes por la tarde");
+  assert.equal(at(14, 17).isOpen, false, "lunes cierra a las 17:00");
+  assert.equal(at(20, 10).isOpen, false, "domingo cerrado");
 });
 
 test("un museo sin horario confirmado queda informativo", async () => {
@@ -1485,9 +1490,11 @@ test("PLAN · si caben un almuerzo y una visita cultural, invertir el catálogo 
 test("PLAN · domingo de lluvia sin cultura disponible no se rellena con dos comidas",()=>{
   const plan=rainyLunch("2026-12-13",catalog);
   assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001"]);
-  for(const id of ["MUS-0001","MUS-0002","CAF-0103"])assert.ok(plan.exclusions.some(e=>e.experienceId===id));
+  for(const id of ["MUS-0001","MUS-0002"])assert.ok(plan.exclusions.some(e=>e.experienceId===id));
+  // Imaginarte es un bar artesanal: nunca cuenta como cultura, ni el domingo ni el lunes.
   const monday=rainyLunch("2026-12-14",catalog);
-  assert.deepEqual(monday.stops.map(s=>s.experience.experienceId),["RES-0001","CAF-0103"]);
+  assert.ok(!monday.stops.some(s=>s.experience.experienceId==="CAF-0103"));
+  assert.equal(monday.stops[0]?.experience.type,"restaurant");
 });
 
 test("con cielo cubierto Hospes no propone primero cerros ni senderos de barro", () => {

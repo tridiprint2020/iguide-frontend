@@ -273,15 +273,15 @@ estimatedVisitMinutes: 60
   slug: "imaginarte",
   certificationRadiusMeters: 20,
   title: "Imaginarte",
-  type: "cafe",
-  placeCategory: "gallery_cafe",
+  // Bar artesanal, no un lugar cultural (corrección del Fundador, 22/12/2026).
+  type: "bar",
   listingStatus: "pilot_partner",
   city: "Huancayo",
   address: "San Judas Tadeo 545, San Carlos",
   latitude: -12.050103736925946,
   longitude: -75.19981733542967,
-  description: "El único lugar donde tendrás experiencias culturales y artísticas. El lugar adecuado para todos.",
-  tags: ["cultura", "arte", "galería café"],
+  description: "Bar artesanal en San Carlos, con actividades que se anuncian en su página.",
+  tags: ["bar", "bar artesanal"],
   environment: "indoor",
   weatherSensitivity: "low",
   weeklySchedule: {
@@ -300,11 +300,11 @@ estimatedVisitMinutes: 60
   image: "",
   coverImage: "",
   isActive: true,
-  lastUpdated: "2026-12-02",
+  lastUpdated: "2026-12-22",
   operationalVerification: {
     verifiedAt: "2026-12-02",
     precision: "day",
-    evidenceSource: "El fundador confirmó la galería café, su ubicación, el horario, el cierre dominical, la atención bajo techo sin reserva, el ingreso libre y las actividades con precio aparte.",
+    evidenceSource: "El fundador confirmó el local, su ubicación, el horario, el cierre dominical, la atención bajo techo sin reserva, el ingreso libre y las actividades con precio aparte. El 22/12/2026 aclaró que es un bar artesanal, no un lugar cultural.",
   },
 }
 
