@@ -13,7 +13,7 @@ before(async()=>{
 });
 after(async()=>vite?.close());
 const expected=[
-  /gastronomy,culture/,/Imaginarte.*Salesiano/,/domingo.*cerrado|Closed on Sundays/,/libre.*costo|free.*cost/,
+  /gastronomy,culture/,/Salesiano.*Parque de la Identidad/,/domingo.*cerrado|Closed on Sundays/,/libre.*costo|free.*cost/,
   /no hace reservas|cannot make reservations|does not (make|take|handle) (reservations|bookings)|doesn.t (make|take) (bookings|reservations)/i,
   /09:00–13:00/,/prometer|promise/,/planificación previa|advance planning/,
   /martes no|unavailable on Tuesdays/,/domingos está cerrado|Closed on Sundays/,

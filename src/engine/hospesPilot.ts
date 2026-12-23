@@ -94,17 +94,15 @@ export function localAnswer(question:string, intent?:Intent|null):Answer {
   const interests=validInterests([...(Array.isArray(intent?.interests)?intent.interests:[]),
     ...Object.keys(hints).filter(k=>hints[k].test(q))]);
   if(frustrated && /domingo|sunday/.test(q) && interests.includes("culture")){
-    const gallery=catalog.find(p=>p.experienceId==="CAF-0103"&&p.isActive);
+    // Imaginarte es un bar artesanal, no cultura. El domingo la opción cultural es el Parque de la Identidad.
     const museum=catalog.find(p=>p.experienceId==="MUS-0001"&&p.isActive);
-    const closedSunday=(p:typeof gallery)=>!!p && "weeklySchedule" in p && !!p.weeklySchedule &&
-      ![p.weeklySchedule,...(p.weeklySchedule.additionalPeriods??[])].some(period=>period.days.includes(0));
-    if(closedSunday(gallery) && museum && (getScheduleReadiness(museum)!=="ready" || closedSunday(museum)))
-      return say(getScheduleReadiness(museum)!=="ready"
-        ? tr("Dos cafés no cubren tu pedido de cultura. Imaginarte cierra el domingo y falta confirmar el horario del Salesiano. ¿Probamos otro día?",
-          "Two cafés missed your request for culture. Imaginarte closes on Sundays and the Salesiano museum hours are unverified. Shall we try another day?")
-        : tr("Dos cafés no cubren tu pedido de cultura. Imaginarte y el Museo Salesiano cierran los domingos. ¿Probamos un viernes o sábado?",
-          "Two cafés missed your request for culture. Imaginarte and the Salesiano museum close on Sundays. Shall we try a Friday or Saturday?"),
-        "/itinerario?intereses=gastronomy,culture",tr("Cambiar el día","Change the day"));
+    const park=catalog.find(p=>p.slug==="parque-identidad"&&p.isActive);
+    const museumSunday=!!museum && "weeklySchedule" in museum && !!museum.weeklySchedule &&
+      [museum.weeklySchedule,...(museum.weeklySchedule.additionalPeriods??[])].some(period=>period.days.includes(0));
+    if(museum && !museumSunday && park)
+      return say(tr("Dos cafés no cubren tu pedido de cultura. El Museo Salesiano cierra los domingos; te propongo el Parque de la Identidad Wanka, al aire libre.",
+        "Two cafés missed your request for culture. The Salesiano museum closes on Sundays; try the Parque de la Identidad Wanka, outdoors."),
+        "/expedition/"+park.slug,tr("Ver el parque","See the park"));
   }
   if(topic==="plan"||interests.length>0){
     const mixed=interests.includes("gastronomy")&&interests.includes("culture");
