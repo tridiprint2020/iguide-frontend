@@ -8,6 +8,16 @@ import type {
   WeatherStatus,
 } from "./weatherEngine";
 
+/** Un clima para todo, o el clima de la zona de cada destino. */
+export type WeatherSource =
+  | WeatherStatus
+  | null
+  | ((experience: Experience) => WeatherStatus | null);
+
+export function weatherFor(source: WeatherSource, experience: Experience): WeatherStatus | null {
+  return typeof source === "function" ? source(experience) : source;
+}
+
 export type ExperienceSafetyReason =
   | "inactive"
   | "weather-wet-risk"
@@ -182,14 +192,14 @@ export function getExperienceSafetyReason(
  */
 export function filterSafeExperiences(
   experiences: Experience[],
-  weather: WeatherStatus | null,
+  weather: WeatherSource,
   currentDate: Date
 ): Experience[] {
   return experiences.filter(
     (experience) =>
       getExperienceSafetyReason(
         experience,
-        weather,
+        weatherFor(weather, experience),
         currentDate
       ) === null
   );
@@ -203,7 +213,7 @@ export function getSafeCandidates(
   experiences: Experience[],
   context: {
     profile: UserProfile;
-    weather: WeatherStatus | null;
+    weather: WeatherSource;
     currentDate?: Date;
   }
 ): Experience[] {

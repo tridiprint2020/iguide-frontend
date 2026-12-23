@@ -89,7 +89,7 @@ test('real JourneyProvider blocks before feedback, GPS and persisted state on re
           useState: (v) => [typeof v === 'function' ? v() : v, () => effects.push('state')], useEffect() {} };
         if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }) };
         if (name === './useJourney') return { JourneyContext: { Provider: 'provider' } };
-        if (name === './useWeather') return { useWeather: () => ({ weather: { ...clear, condition: 'rain' }, isLoading: false, error: null }) };
+        if (name === './useWeather') return { useWeather: () => ({ weatherAt: () => ({ ...clear, condition: 'rain' }), isLoading: false, error: null }) };
         if (name === '../engine/missionStartPolicy') return { authorizeMissionStart: authorize };
         if (name === '../i18n') return { tx: (s) => s };
         if (name === '../engine/locationTracker') return { locationTracker: { prepareFeedback() { effects.push('feedback'); } } };

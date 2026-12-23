@@ -3,6 +3,7 @@ import type {
   WeatherForecastDay,
   WeatherStatus,
 } from "./weatherEngine";
+import { climateZones, homeZone, type ClimateZone } from "../data/climateZones";
 
 type OpenMeteoCurrent = {
   time: string;
@@ -80,11 +81,6 @@ function getUpcomingRainProbability(
   );
 }
 
-const HUANCAYO_COORDINATES = {
-  latitude: -12.06513,
-  longitude: -75.20486,
-};
-
 const OPEN_METEO_FORECAST_URL =
   "https://api.open-meteo.com/v1/forecast";
 
@@ -93,15 +89,8 @@ const FORECAST_DAYS = 7;
 const FORECAST_CACHE_TTL_MS =
   3 * 60 * 60 * 1000;
 
-let forecastCache:
-  | {
-      expiresAt: number;
-      value: WeatherForecast;
-    }
-  | null = null;
-
-let forecastRequest:
-  Promise<WeatherForecast> | null = null;
+const forecastCache = new Map<string, { expiresAt: number; value: WeatherForecast }>();
+const forecastRequests = new Map<string, Promise<WeatherForecast>>();
 
 function mapWeatherCode(
   code: number
@@ -297,7 +286,8 @@ function getForecastPeriod(
 
 function mapDailyForecast(
   data: OpenMeteoResponse,
-  fetchedAt: number
+  fetchedAt: number,
+  city: string
 ): WeatherForecast {
   const daily = data.daily;
   const dates = daily?.time ?? [];
@@ -384,7 +374,7 @@ function mapDailyForecast(
 
           return {
             date,
-            city: "Huancayo",
+            city,
             condition,
             temperatureMin:
               Math.round(temperatureMin),
@@ -431,7 +421,7 @@ function mapDailyForecast(
       );
 
   return {
-    city: "Huancayo",
+    city,
     timezone:
       data.timezone ?? "America/Lima",
     fetchedAt,
@@ -439,15 +429,15 @@ function mapDailyForecast(
   };
 }
 
-async function requestSevenDayForecast(): Promise<WeatherForecast> {
+async function requestSevenDayForecast(zone: ClimateZone): Promise<WeatherForecast> {
   const parameters =
     new URLSearchParams({
       latitude: String(
-        HUANCAYO_COORDINATES.latitude
+        zone.latitude
       ),
 
       longitude: String(
-        HUANCAYO_COORDINATES.longitude
+        zone.longitude
       ),
 
       daily: [
@@ -498,52 +488,39 @@ async function requestSevenDayForecast(): Promise<WeatherForecast> {
 
   return mapDailyForecast(
     data,
-    Date.now()
+    Date.now(),
+    zone.name
   );
 }
 
 export async function fetchSevenDayForecast(
   options?: {
     forceRefresh?: boolean;
+    zone?: ClimateZone;
   }
 ): Promise<WeatherForecast> {
-  const now = Date.now();
+  const zone = options?.zone ?? homeZone;
 
-  if (
-    !options?.forceRefresh &&
-    forecastCache &&
-    forecastCache.expiresAt > now
-  ) {
-    return forecastCache.value;
+  if (!options?.forceRefresh) {
+    const cached = forecastCache.get(zone.id);
+    if (cached && cached.expiresAt > Date.now()) return cached.value;
+    const pending = forecastRequests.get(zone.id);
+    if (pending) return pending;
   }
 
-  if (
-    !options?.forceRefresh &&
-    forecastRequest
-  ) {
-    return forecastRequest;
-  }
-
-  const request =
-    requestSevenDayForecast()
-      .then((forecast) => {
-        forecastCache = {
-          value: forecast,
-          expiresAt:
-            forecast.fetchedAt +
-            FORECAST_CACHE_TTL_MS,
-        };
-
-        return forecast;
-      })
-      .finally(() => {
-        if (forecastRequest === request) {
-          forecastRequest = null;
-        }
+  const request = requestSevenDayForecast(zone)
+    .then((forecast) => {
+      forecastCache.set(zone.id, {
+        value: forecast,
+        expiresAt: forecast.fetchedAt + FORECAST_CACHE_TTL_MS,
       });
+      return forecast;
+    })
+    .finally(() => {
+      if (forecastRequests.get(zone.id) === request) forecastRequests.delete(zone.id);
+    });
 
-  forecastRequest = request;
-
+  forecastRequests.set(zone.id, request);
   return request;
 }
 
@@ -561,16 +538,18 @@ export async function getForecastForDate(
   );
 }
 
-export async function fetchCurrentWeather(): Promise<WeatherStatus> {
+export type ZoneWeather = Record<string, WeatherStatus>;
+
+/**
+ * Clima actual de todas las zonas en una sola consulta. Se envían los centros
+ * de las zonas, nunca la posición de la persona.
+ */
+export async function fetchZoneWeather(): Promise<ZoneWeather> {
   const parameters =
     new URLSearchParams({
-      latitude: String(
-        HUANCAYO_COORDINATES.latitude
-      ),
+      latitude: climateZones.map((zone) => zone.latitude).join(","),
 
-      longitude: String(
-        HUANCAYO_COORDINATES.longitude
-      ),
+      longitude: climateZones.map((zone) => zone.longitude).join(","),
 
       current: [
         "temperature_2m",
@@ -600,9 +579,18 @@ export async function fetchCurrentWeather(): Promise<WeatherStatus> {
     );
   }
 
-  const data =
-    (await response.json()) as OpenMeteoResponse;
+  const list = (await response.json()) as OpenMeteoResponse[];
 
+  if (!Array.isArray(list) || list.length !== climateZones.length) {
+    throw new Error("Open-Meteo no devolvió el clima de todas las zonas.");
+  }
+
+  return Object.fromEntries(
+    climateZones.map((zone, index) => [zone.id, mapCurrentWeather(list[index], zone.name)])
+  );
+}
+
+function mapCurrentWeather(data: OpenMeteoResponse, city: string): WeatherStatus {
   if (!data.current) {
     throw new Error(
       "Open-Meteo no devolvió las condiciones meteorológicas actuales."
@@ -631,7 +619,7 @@ export async function fetchCurrentWeather(): Promise<WeatherStatus> {
 
     condition,
 
-    city: "Huancayo",
+    city,
 
     isHighMountainSafe:
       (condition === "sunny" || condition === "cloudy") &&

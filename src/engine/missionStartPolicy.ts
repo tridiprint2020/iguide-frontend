@@ -6,7 +6,7 @@ import { getExperienceOpeningStatus, getScheduleReadiness } from "./experienceSc
 const INACTIVE = "Este lugar ya no está disponible para iniciar una misión.";
 /** Hospes no recomienda estas salidas, pero no las prohíbe: avisa y la persona decide. */
 const warnings: Record<Exclude<ExperienceSafetyReason, "inactive">, string> = {
-  "weather-wet-risk": "Llueve o puede llover en Huancayo. Lleva impermeable y cuida tu celular: el piso mojado resbala.",
+  "weather-wet-risk": "Llueve o puede llover en tu destino. Lleva impermeable y cuida tu celular: el piso mojado resbala.",
   "weather-unknown-risk": "Ahora no podemos confirmar el clima. Mira el cielo antes de salir y lleva abrigo.",
   "high-mountain-weather": "⚠️ Mal clima para la alta montaña: puede haber neblina, nieve o rayos, y perderse ahí es peligroso. No vayas sin un guía que conozca la ruta y avisa a alguien a dónde vas.",
   "night-incompatible": "Es de noche: hay menos luz y menos gente en la ruta. Mejor acompañado y por calles iluminadas.",

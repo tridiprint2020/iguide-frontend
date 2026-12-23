@@ -10,6 +10,8 @@ import {
 import {
   getSafeCandidates,
   isWetRisky,
+  weatherFor,
+  type WeatherSource,
 } from "./experienceSafetyEngine";
 import {
   canCompleteVisitNow,
@@ -18,13 +20,10 @@ import {
 import {
   getHaversineDistanceKm,
 } from "./itineraryTravelEngine";
-import type {
-  WeatherStatus,
-} from "./weatherEngine";
 
 export interface RecommendationOptions {
   experiences?: Experience[];
-  weather?: WeatherStatus | null;
+  weather?: WeatherSource;
   currentDate?: Date;
 }
 
@@ -163,7 +162,7 @@ function rankExperiences(
       // Cielo cubierto: Hospes no propone cerros ni senderos de barro; prefiere
       // parques y paseos por la ciudad. Siguen disponibles si la persona los elige.
       if (
-        options.weather?.condition === "cloudy" &&
+        weatherFor(options.weather ?? null, experience)?.condition === "cloudy" &&
         isWetRisky(experience)
       ) {
         score -= 200;

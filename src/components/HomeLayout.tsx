@@ -171,6 +171,8 @@ function HomeLayout() {
 
   const {
     weather: liveWeather,
+    weatherAt,
+    reportPosition,
     isLoading: weatherLoading,
     error: weatherError,
     refreshWeather,
@@ -185,11 +187,11 @@ function HomeLayout() {
   useEffect(() => {
     let active = true;
     navigator.geolocation?.getCurrentPosition(
-      ({ coords }) => { if (active) setPosition({ latitude: coords.latitude, longitude: coords.longitude }); },
+      ({ coords }) => { if (active) setPosition({ latitude: coords.latitude, longitude: coords.longitude }); reportPosition(coords); },
       () => {}, { maximumAge: 60000, timeout: 8000, enableHighAccuracy: true }
     );
     return () => { active = false; };
-  }, []);
+  }, [reportPosition]);
   const origin = position ?? (returnPoint ? { latitude: returnPoint.lat, longitude: returnPoint.lng } : null);
 
 
@@ -200,7 +202,7 @@ function HomeLayout() {
         location: origin ?? undefined,
       },
       {
-        weather: liveWeather,
+        weather: weatherAt,
       }
     );
 
@@ -213,6 +215,7 @@ function HomeLayout() {
       experiences:
         availableExperiences,
 
+      // El destino ya se filtró con su clima; aquí manda el cielo que la persona tiene encima.
       weather:
         liveWeather,
     });
@@ -376,7 +379,7 @@ function HomeLayout() {
         actionLabel: ready ? tx("Iniciar misión") : tx("Ver detalles"),
         onClick: () => {
           if (!ready) { openExperience(experience); return; }
-          const eligible = getRecommendations({ profile, location: origin ?? undefined }, { weather: liveWeather, experiences: [experience] });
+          const eligible = getRecommendations({ profile, location: origin ?? undefined }, { weather: weatherAt, experiences: [experience] });
           if (!eligible.length) { openExperience(experience); return; }
           if (startWalking(experience)) navigate("/journey");
         },
