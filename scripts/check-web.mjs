@@ -27,6 +27,8 @@ const isProduction = process.env.VERCEL_ENV === "production";
 assert(isProduction ? !output.includes("Prueba privada") && !output.includes("Private test")
   : output.includes("Prueba privada") && output.includes("Private test"), "Etiqueta de prueba según el entorno");
 assert(index.includes('property="og:image"'), "Falta la imagen para compartir");
+for (const tag of ["og:title", "og:description", "og:image"])
+  assert(index.split('"' + tag + '"').length === 2, "Etiqueta repetida o ausente: " + tag + " (WhatsApp usa la última)");
 const business=process.env.IGUIDE_PILOT_WHATSAPP?.trim().replace(/^\+/,"");
 const mailbox=process.env.IGUIDE_PILOT_EMAIL?.trim();
 if(process.env.VERCEL_GIT_COMMIT_REF==="piloto"||process.env.VERCEL_ENV==="production")
