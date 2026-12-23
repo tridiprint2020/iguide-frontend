@@ -60,6 +60,15 @@ test("saluda, orienta a familias y atiende lo urgente primero", () => {
   assert.equal(ask("lugares para niños").path, "/guardianes");
   assert.match(ask("quiero comer pachamanka").message, /pachamanca/);
 });
+test("feria navideña y tráfico: avisan en fecha y se quitan solos después del 1 de enero", async () => {
+  const s = await vite.ssrLoadModule("/src/data/seasonNotices.ts");
+  const eve = new Date(2026, 11, 24, 12), last = new Date(2027, 0, 1, 23, 59), after = new Date(2027, 0, 2, 0, 0);
+  for (const d of [eve, last]) { assert.equal(s.noticesForPlace("EXP-0005", d).length, 1); assert.equal(s.noticesForHome(d).length, 1); }
+  assert.equal(s.noticesForPlace("EXP-0005", after).length + s.noticesForHome(after).length, 0);
+  assert.match(ask("¿dónde está la feria navideña?", null, eve).message, /Calle Real\. Hasta el 1 de enero/);
+  assert.doesNotMatch(ask("feria navideña", null, after).message, /Hasta el 1 de enero/);
+  assert.match(ask("¿hay mucho tráfico?", null, after).message, /siempre hay más tráfico/);
+});
 test("la pantalla usa el mismo motor que estas pruebas", () => {
   const screen = readFileSync("src/components/hospes/AskHospes.tsx", "utf8");
   assert.doesNotMatch(screen, /askRegion/); assert.match(screen, /localAnswer\(question\)/);

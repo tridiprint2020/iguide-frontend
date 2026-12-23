@@ -1,6 +1,8 @@
 import { noteTrial } from "../engine/trial.ts";
 import { readDraft } from "../engine/pilotDraft";
 import InviteFriends from "../components/journey/InviteFriends";
+import SeasonNotices from "../components/places/SeasonNotices";
+import { noticesForPlace } from "../data/seasonNotices";
 import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
@@ -565,6 +567,8 @@ function Expedition() {
 
         {invited && <p className="invite-welcome" role="status">
           {tx("🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».")}</p>}
+
+        <SeasonNotices notices={noticesForPlace(expedition.experienceId)} />
 
         {/* BLOQUE PRINCIPAL COMPACTO: lugar + Hospes + acción */}
         <section

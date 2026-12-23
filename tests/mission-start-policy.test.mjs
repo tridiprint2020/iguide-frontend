@@ -16,17 +16,23 @@ const clear = { condition: 'clear', isHighMountainSafe: true };
 const indoor = { experienceId: 'cafe', type: 'cafe', title: 'Cafe', environment: 'indoor', isActive: true,
   weeklySchedule: { days: [0,1,2,3,4,5,6], opensAt: '09:00', closesAt: '18:00', closedOnHolidays: false } };
 const trail = { experienceId: 'trail', type: 'expedition', title: 'Trail', isActive: true, environment: 'outdoor', terrain: 'trail' };
-test('rain, missing weather, night, mountain risk and withdrawn places cannot be overridden', () => {
-  for (const [place, weather, now] of [
-    [trail, { ...clear, condition: 'rain' }, noon], [trail, null, noon],
-    [trail, clear, new Date(2026,8,25,22)],
-    [{ ...trail, terrain: 'mountain' }, { ...clear, isHighMountainSafe: false }, noon],
-    [{ ...indoor, isActive: false }, clear, noon],
-  ]) {
-    let blocks = 0;
-    assert.equal(authorize(place, weather, now, { block() { blocks++; }, confirm() { throw Error('must not offer override'); } }), false);
-    assert.equal(blocks, 1);
+test('rain, missing weather, night and mountain risk warn; only withdrawn places are blocked', () => {
+  for (const [place, weather, now, text] of [
+    [trail, { ...clear, condition: 'rain' }, noon, /Llueve o puede llover/], [trail, null, noon, /confirmar el clima/],
+    [trail, clear, new Date(2026,8,25,22), /Es de noche/],
+    [{ ...trail, terrain: 'mountain' }, { ...clear, isHighMountainSafe: false }, noon, /alta montaña.*rayos/],
+  ]) for (const accepted of [true, false]) {
+    let prompt = '';
+    assert.equal(authorize(place, weather, now, { block() { throw Error('nothing is forbidden'); }, confirm(m) { prompt = m; return accepted; } }), accepted);
+    assert.match(prompt, text);
   }
+  let blocks = 0;
+  assert.equal(authorize({ ...indoor, isActive: false }, clear, noon, { block() { blocks++; }, confirm() { throw Error('no'); } }), false);
+  assert.equal(blocks, 1);
+});
+test('rain at night shows both warnings and asks once', () => {
+  const m = decide(trail, { ...clear, condition: 'rain' }, new Date(2026,8,25,22)).message;
+  assert.match(m, /Llueve/); assert.match(m, /Es de noche/); assert.equal(m.split('¿Quieres').length, 2);
 });
 test('closed indoor venue requires explicit acceptance; cancellation denies start', () => {
   const night = new Date(2026,8,25,22);
@@ -53,8 +59,9 @@ test('advance-planned mountain trip anticipates instead of blocking', () => {
   const late = decide(place, clear, noon);
   assert.equal(late.kind, 'confirm');
   assert.match(late.message, /Ya pasó la hora de salida/);
-  assert.equal(decide(place, clear, new Date(2026, 8, 25, 4, 0)).kind, 'block', 'antes de la ventana sigue siendo de noche');
-  assert.equal(decide(place, { ...clear, isHighMountainSafe: false }, new Date(2026, 8, 25, 5, 15)).kind, 'block', 'el clima de montaña sigue mandando');
+  assert.equal(decide(place, clear, new Date(2026, 8, 25, 4, 0)).kind, 'confirm', 'antes de la ventana avisa que es de noche');
+  assert.equal(decide(place, { ...clear, isHighMountainSafe: false }, new Date(2026, 8, 25, 5, 15)).kind, 'confirm', 'el mal clima de montaña avisa fuerte');
+  assert.match(decide(place, { ...clear, isHighMountainSafe: false }, new Date(2026, 8, 25, 5, 15)).message, /⚠️[^]*05:00 y las 06:30/);
 });
 test('overnight service stays open after midnight; exact closing asks confirmation', () => {
   const club = { ...indoor, type: 'nightclub', weeklySchedule: { ...indoor.weeklySchedule, days: [4], opensAt: '21:00', closesAt: '05:00' } };

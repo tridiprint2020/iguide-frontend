@@ -1,3 +1,5 @@
+import SeasonNotices from "./places/SeasonNotices";
+import { noticesForHome } from "../data/seasonNotices";
 import "./home/HomeTheme.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { getCategorySlides } from "./home/categorySlides";
@@ -441,6 +443,8 @@ function HomeLayout() {
           )
         }
       />
+
+      <SeasonNotices notices={noticesForHome()} />
 
       <QuickActionsGrid
         actions={

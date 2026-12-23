@@ -101,12 +101,14 @@ export default function NoriRoute() {
 
       {stop ? (
         <section className="nori-route-story">
-          <NoriStar size={110} talking />
           <h2>{tx(stop.title)}</h2>
+          <div className="nori-says">
+            <NoriStar size={68} talking />
           <button type="button" className="nori-route-bubble" onClick={advance} aria-live="polite">
             <p>{tx(stop.bubbles[bubble])}</p>
             <small>{bubble < stop.bubbles.length - 1 ? tx("Toca para seguir") : tx("Toca para terminar")} · {bubble + 1}/{stop.bubbles.length}</small>
           </button>
+          </div>
           {stop.listen && (
             <div className="nori-route-listen">
               <span>🎵 {tx("Escúchalo en")}</span>
@@ -117,8 +119,8 @@ export default function NoriRoute() {
         </section>
       ) : (
         <>
-          <section className="nori-route-welcome">
-            <NoriStar size={96} />
+          <section className="nori-route-welcome nori-says">
+            <NoriStar size={68} />
             <p>{tx(route.welcome)}</p>
           </section>
           <p className={"nori-route-presence is-" + presence} role="status">{presenceText}</p>

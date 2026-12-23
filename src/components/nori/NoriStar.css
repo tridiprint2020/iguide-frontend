@@ -7,3 +7,10 @@
 @media (prefers-reduced-motion: reduce) {
   .nori-star, .nori-star__eyes, .nori-star.is-talking .nori-star__mouth { animation: none; }
 }
+
+/* Nori se asoma por la esquina del mensaje, mitad dentro y mitad fuera; el texto la rodea. */
+.nori-says { position: relative; width: 100%; box-sizing: border-box; padding-top: 34px; }
+.nori-says > .nori-star { position: absolute; top: 0; left: 8px; z-index: 1; pointer-events: none; }
+.nori-says > button { width: 100%; box-sizing: border-box; }
+.nori-says p { text-align: left; }
+.nori-says p::before { content: ""; float: left; width: 58px; height: 26px; }

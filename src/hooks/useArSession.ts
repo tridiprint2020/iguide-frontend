@@ -26,8 +26,10 @@ import {
 import type { ArCoordinates, ArOrientationSample, ArSensorSnapshot } from "../types/ar";
 import { calculateArBearingDegrees, calculateArDistanceMeters, getSignedAngleDifference, normalizeDegrees } from "../engine/arGeoEngine";
 import { getArParisGpsMode, shouldHoldPreciseFix } from "../engine/arParisGpsQuality";
-import { addWalkFix, createWalkState, getCompassCorrection } from "../engine/arWalkGuide";
+import { addWalkFix, createWalkState, getCompassCorrection, WALK_PAUSE_RESET_MS } from "../engine/arWalkGuide";
 import { tx } from "../i18n";
+
+let lastWalk = createWalkState();
 
 const INITIAL_STATE: ArSensorSnapshot = {
   phase: "idle",
@@ -120,7 +122,10 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     let mismatch: CompassMismatchState = { since: null, degrees: null };
     let revision = 0;
     let gyroSeen = false;
-    let walk = createWalkState();
+    // Al cerrar y abrir la cámara se conserva lo medido; tras 2 minutos sin caminar se descarta solo.
+    let walk = lastWalk;
+    if (walk.trusted !== null && performance.now() - (walk.courseAtMs ?? -Infinity) < WALK_PAUSE_RESET_MS)
+      patch({ compassCorrection: getCompassCorrection(walk) });
 
     function patch(update: Partial<ArSensorSnapshot>) {
       if (active) setSnapshot(current => ({ ...current, ...update }));
@@ -372,6 +377,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           const before = walk;
           walk = addWalkFix(walk, { ...raw, atMs: measuredAt,
             compassDegrees: !reference?.alignment && hasAbsoluteReading ? displayHeading : null });
+          lastWalk = walk;
           if (walk !== before && walk.courseAtMs === measuredAt) {
             patch({ walkCourseDegrees: walk.courseDegrees, compassCorrection: getCompassCorrection(walk) });
           }

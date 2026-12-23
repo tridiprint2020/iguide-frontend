@@ -45,16 +45,16 @@ test("una caminata recta fija el rumbo sin usar la brújula", () => {
   assert.ok(Math.abs(state.courseDegrees - 240) <= 1.5, "rumbo " + state.courseDegrees);
 });
 
-test("mide el sesgo de la brújula y solo da certeza tras varios tramos coherentes", () => {
+test("mide el sesgo de la brújula: fuera de la cuadrícula, la certeza pide dos tramos coherentes", () => {
   let state = walk.createWalkState();
   let at = home;
   let t = 0;
-  ({ state, at } = walkLine(state, at, 240, 12, { bias: 50, startMs: t }));
+  ({ state, at } = walkLine(state, at, 195, 12, { bias: 50, startMs: t }));
   t += 12000;
   let c = walk.getCompassCorrection(state);
   assert.ok(c && !c.confident, "un tramo no basta");
   for (let i = 0; i < 1; i++) {
-    ({ state, at } = walkLine(state, at, 240, 12, { bias: 50, startMs: t }));
+    ({ state, at } = walkLine(state, at, 195, 12, { bias: 50, startMs: t }));
     t += 12000;
   }
   c = walk.getCompassCorrection(state);
@@ -127,4 +127,20 @@ test("tras una pausa de más de dos minutos, la corrección de brújula se vuelv
   assert.ok(walk.getCompassCorrection(state)?.confident, "antes de la pausa ya había certeza");
   ({ state } = walkLine(state, at, 330, 3, { bias: -90, startMs: 60_000 + walk.WALK_PAUSE_RESET_MS + 1000 }));
   assert.equal(walk.getCompassCorrection(state), null, "la certeza vieja no sobrevive a la pausa");
+});
+
+test("un solo tramo limpio por una calle conocida enciende el faro en unos 15 metros", () => {
+  const { state } = walkLine(walk.createWalkState(), home, 240, 12, { bias: 50 });
+  const c = walk.getCompassCorrection(state);
+  assert.ok(c.confident); assert.ok(Math.abs(c.offsetDegrees + 50) <= 3);
+});
+
+test("encendido, el faro no parpadea por un tramo raro; dos seguidos que lo contradicen lo apagan", () => {
+  let { state, at } = walkLine(walk.createWalkState(), home, 240, 12, { bias: 50 });
+  ({ state, at } = walkLine(state, at, 240, 11, { bias: 100, startMs: 12_000 }));
+  assert.equal(state.offsets.length, 2);
+  assert.ok(walk.getCompassCorrection(state).confident, "un tramo raro no lo apaga");
+  assert.ok(Math.abs(walk.getCompassCorrection(state).offsetDegrees + 50) <= 3, "y conserva la corrección buena");
+  ({ state } = walkLine(state, at, 240, 11, { bias: 170, startMs: 23_000 }));
+  assert.equal(walk.getCompassCorrection(state).confident, false);
 });

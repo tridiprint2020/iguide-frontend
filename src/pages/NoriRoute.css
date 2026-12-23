@@ -9,8 +9,6 @@
 .nori-route-head span { font-size: 13px; color: #ffd479; font-weight: 700; }
 .nori-route-back { color: #fff; text-decoration: none; font-size: 30px; line-height: 1; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .nori-route-welcome, .nori-route-presence, .nori-route-stops, .nori-route-done, .nori-route-hint, .nori-route-story { max-width: 640px; margin-left: auto; margin-right: auto; }
-.nori-route-welcome { display: flex; gap: 12px; align-items: center; }
-.nori-route-welcome .nori-star { flex: none; }
 .nori-route-welcome p { margin: 0; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: #fff; color: #141a33; font-size: 15px; line-height: 1.4; }
 .nori-route-presence { margin-top: 12px; margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: rgba(255, 255, 255, .08); }
 .nori-route-presence.is-inside { background: rgba(65, 226, 138, .16); color: #9ff3c4; }
