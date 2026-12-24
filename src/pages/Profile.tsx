@@ -12,7 +12,6 @@ import {
   Loader2,
   Navigation,
   Sparkles,
-  UserRound,
   Volume2,
   VolumeX,
   type LucideIcon,
@@ -36,6 +35,7 @@ import {
   saveReturnPoint,
 } from "../engine/returnPointEngine";
 
+import ProfilePhoto from "../components/profile/ProfilePhoto";
 import LocalityIndexCard from "../components/profile/LocalityIndexCard";
 import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import "./Profile.css";
@@ -348,38 +348,7 @@ function Profile() {
               "var(--day-shadow, 0 16px 35px rgba(0,0,0,0.22))",
           }}
         >
-          <div
-            aria-hidden="true"
-            style={{
-              width: "68px",
-
-              height: "68px",
-
-              flexShrink: 0,
-
-              display: "flex",
-
-              alignItems: "center",
-
-              justifyContent:
-                "center",
-
-              borderRadius: "22px",
-
-              background:
-                "var(--day-action, linear-gradient(145deg, #FF00FF, #C60073))",
-
-              color: "#FFFFFF",
-
-              boxShadow:
-                "var(--day-shadow, 0 10px 28px rgba(255,0,122,0.30))",
-            }}
-          >
-            <UserRound
-              size={31}
-              strokeWidth={2}
-            />
-          </div>
+          <ProfilePhoto />
 
           <div
             style={{

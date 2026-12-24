@@ -1,4 +1,4 @@
-.profile-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.profile-mine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; margin-bottom: 18px; }
 .profile-mine a { display: flex; align-items: center; gap: 9px; min-height: 60px; padding: 10px 12px; box-sizing: border-box; border-radius: 18px;
   border: 1px solid var(--line, rgba(255, 255, 255, .1)); background: var(--c-surface); color: var(--c-text); font-size: 15px; font-weight: 750; text-decoration: none; text-align: left; }
 .profile-mine svg { flex: none; color: var(--c-primary); }
