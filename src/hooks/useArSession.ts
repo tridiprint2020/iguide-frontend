@@ -8,6 +8,7 @@ import {
   getHeadingFromOrientation,
   getStableArReferenceHeading,
   requestArOrientationPermission,
+  getCameraProblem,
   requestRearCameraStream,
   smoothArHeading,
   getGyroPredictedHeading,
@@ -449,10 +450,16 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
     } catch (error) {
       if (!active) return;
       stop();
-      const code = error instanceof Error ? error.message : "unknown";
+      const code = getCameraProblem(error) ?? (error instanceof Error ? error.message : "unknown");
       const errorMessage =
         code === "secure-context-required"
           ? tx("La vista AR necesita una conexión HTTPS segura.")
+          : code === "camera-denied"
+            ? tx("La cámara está bloqueada para I·GUIDE. Toca el ícono junto a la dirección web, entra a Permisos, permite la Cámara y vuelve a intentar.")
+          : code === "camera-busy"
+            ? tx("Otra app o pestaña está usando la cámara. Ciérrala y toca «Activar vista AR» otra vez.")
+          : code === "camera-missing"
+            ? tx("No encontramos una cámara disponible en este teléfono. Puedes seguir la misión con el mapa.")
           : code === "orientation-denied"
             ? tx("I·GUIDE necesita permiso de movimiento y orientación para colocar los pines.")
             : code === "location-not-supported"

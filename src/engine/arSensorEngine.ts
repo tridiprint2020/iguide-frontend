@@ -237,27 +237,36 @@ export function createArPositionFilter() {
   };
 }
 
-export async function requestRearCameraStream(): Promise<MediaStream> {
+export type CameraProblem = "camera-denied" | "camera-busy" | "camera-missing";
+
+/** Por qué el teléfono no entregó la cámara; null si el fallo no viene de ella. */
+export function getCameraProblem(error: unknown): CameraProblem | null {
+  switch ((error as { name?: string } | null)?.name) {
+    case "NotAllowedError": case "SecurityError": return "camera-denied";
+    case "NotReadableError": case "AbortError": return "camera-busy";
+    case "NotFoundError": case "OverconstrainedError": return "camera-missing";
+    default: return null;
+  }
+}
+
+export async function requestRearCameraStream(retryDelayMs = 700): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error(
       "camera-not-supported"
     );
   }
 
-  return navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: {
-        ideal: "environment",
-      },
-      width: {
-        ideal: 1280,
-      },
-      height: {
-        ideal: 720,
-      },
-    },
-  });
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+  } catch (error) {
+    // Android tarda un momento en soltar la cámara que usaba otra app o pestaña: se intenta una vez más.
+    if (getCameraProblem(error) !== "camera-busy") throw error;
+    await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } });
+  }
 }
 
 export function stopArCameraStream(

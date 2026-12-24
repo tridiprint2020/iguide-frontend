@@ -157,5 +157,8 @@ const pilotEn: Record<string,string> = {
   "Abrir AR · orientación experimental": "Open AR · experimental directions",
   "Volver a ver mis recuerdos": "Reopen my memories",
   "MISIÓN · {{title}}": "MISSION · {{title}}",
+  "La cámara está bloqueada para I·GUIDE. Toca el ícono junto a la dirección web, entra a Permisos, permite la Cámara y vuelve a intentar.": "The camera is blocked for I·GUIDE. Tap the icon next to the web address, open Permissions, allow the Camera, and try again.",
+  "Otra app o pestaña está usando la cámara. Ciérrala y toca «Activar vista AR» otra vez.": "Another app or tab is using the camera. Close it and tap the AR button again.",
+  "No encontramos una cámara disponible en este teléfono. Puedes seguir la misión con el mapa.": "We couldn't find an available camera on this phone. You can follow the mission on the map.",
 };
 export default pilotEn;
