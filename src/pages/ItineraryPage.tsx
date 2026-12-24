@@ -18,6 +18,8 @@ import {
   Clock,
   CircleHelp,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import {
@@ -213,6 +215,8 @@ function formatHandoffDate(
   );
 }
 
+const MAX_MONTHS_AHEAD = 11;
+
 function buildMonthGrid(
   reference: Date
 ): (Date | null)[] {
@@ -323,10 +327,6 @@ function ItineraryPage() {
     []
   );
 
-  const monthCells = useMemo(
-    () => buildMonthGrid(today),
-    [today]
-  );
 
   const todayIso = toIsoDate(today);
   const weekdayLabels =
@@ -410,6 +410,18 @@ function ItineraryPage() {
 
   const [showFullMonth, setShowFullMonth] =
     useState(false);
+  // Mes a la vista: 0 es el actual. Se abre en el mes del día elegido y llega hasta un año.
+  const [monthOffset, setMonthOffset] = useState(() => {
+    if (!selectedDate) return 0;
+    const [year, month] = selectedDate.split("-").map(Number);
+    const offset = (year - today.getFullYear()) * 12 + month - 1 - today.getMonth();
+    return Math.min(MAX_MONTHS_AHEAD, Math.max(0, offset));
+  });
+  const viewedMonth = useMemo(
+    () => new Date(today.getFullYear(), today.getMonth() + monthOffset, 1),
+    [today, monthOffset]
+  );
+  const monthCells = useMemo(() => buildMonthGrid(viewedMonth), [viewedMonth]);
 
   const [transport, setTransport] =
     useState<
@@ -1079,12 +1091,14 @@ function ItineraryPage() {
               color="var(--day-pink, #FF00C8)"
             />
             <strong
+              aria-live="polite"
               style={{
+                flex: 1,
                 color: "var(--c-text)",
                 fontSize: "max(13px, var(--floor-secondary))",
               }}
             >
-              {today.toLocaleDateString(
+              {viewedMonth.toLocaleDateString(
                 getAppLanguage() === "en" ? "en-US" : "es-PE",
                 {
                   month: "long",
@@ -1092,6 +1106,18 @@ function ItineraryPage() {
                 }
               )}
             </strong>
+            {([[-1, "Mes anterior", ChevronLeft], [1, "Mes siguiente", ChevronRight]] as const).map(([step, label, Icon]) => {
+              const disabled = step < 0 ? monthOffset === 0 : monthOffset === MAX_MONTHS_AHEAD;
+              return (
+                <button key={label} type="button" aria-label={tx(label)} disabled={disabled}
+                  onClick={() => setMonthOffset(offset => offset + step)}
+                  style={{ width: "44px", height: "44px", display: "grid", placeItems: "center", padding: 0, borderRadius: "12px",
+                    border: "1px solid var(--line, rgba(255,255,255,0.14))", background: "var(--day-inset, rgba(255,255,255,0.05))",
+                    color: "var(--c-text)", opacity: disabled ? 0.35 : 1, cursor: disabled ? "default" : "pointer" }}>
+                  <Icon size={22} aria-hidden="true" />
+                </button>
+              );
+            })}
           </div>
 
           <div

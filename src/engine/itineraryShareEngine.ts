@@ -9,6 +9,7 @@ import {
   hydrateItinerarySnapshot,
   parseItinerarySnapshot,
 } from "./itineraryPersistenceEngine";
+import { decodeShortItinerary, encodeShortItinerary } from "./itineraryShortCode";
 import { packItinerary, unpackItinerary } from "./itineraryCompactCodec";
 
 const SHARE_QUERY_KEY = "plan";
@@ -159,6 +160,9 @@ export function buildItineraryShareUrl(
   snapshot: NormalizedItineraryPlanSnapshot,
   origin = window.location.origin
 ): string {
+  const short = encodeShortItinerary(snapshot);
+  if (short) return new URL("/i/" + short, origin).toString();
+
   const url = new URL(
     "/itinerario",
     origin
@@ -177,6 +181,11 @@ export function readSharedItinerary(
 ): SharedItineraryReadResult {
   try {
     const url = new URL(urlValue);
+    const short = /^\/i\/([^/]*)\/?$/.exec(url.pathname);
+    if (short) {
+      const plan = decodeShortItinerary(short[1]);
+      return plan ? { status: "ready", snapshot: plan } : { status: "invalid" };
+    }
     const encoded =
       url.searchParams.get(
         SHARE_QUERY_KEY
