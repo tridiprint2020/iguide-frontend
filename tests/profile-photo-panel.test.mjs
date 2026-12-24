@@ -27,13 +27,13 @@ test("el Perfil público no muestra el acceso de edición de fotos en ES ni EN",
     const { default: Profile } = await server.ssrLoadModule("/src/pages/Profile.tsx");
     const { default: i18n } = await server.ssrLoadModule("/src/i18n/index.ts");
 
-    for (const [language, missionsLabel] of [
-      ["es", "Explorar nuevas misiones"],
-      ["en", "Explore new missions"],
+    for (const [language, ownLabel] of [
+      ["es", "Coleccionables"],
+      ["en", "Collectibles"],
     ]) {
       await i18n.changeLanguage(language);
       const markup = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Profile)));
-      assert.ok(markup.includes(missionsLabel), `Perfil renderizado en ${language}`);
+      assert.ok(markup.includes(ownLabel), `Perfil renderizado en ${language}`);
       assert.ok(!/Administrar fotos de locales|Manage business photos|\/admin\/locales/i.test(markup),
         `El Perfil en ${language} muestra el acceso al panel de fotos`);
     }

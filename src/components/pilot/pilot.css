@@ -170,3 +170,6 @@ body:has(dialog.pilot-dialog[open]){overflow:hidden}
 .invite-preview { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0; padding: 12px 14px; border-left: 6px solid #b0085f; border-radius: 12px;
   background: var(--input); color: var(--ink); font: inherit; font-size: 14px; }
 .invite-welcome { margin: 0 0 12px; padding: 12px 14px; border: 2px solid #b0085f; border-radius: 14px; background: rgba(176, 8, 95, .1); color: var(--c-text); font-weight: 650; line-height: 1.45; }
+
+/* Un solo «Opinar» por pantalla: si ya está arriba o en la barra, no se repite al pie. */
+#root:has(.opinion-short, .opinion-side) .opinion-long { display: none; }

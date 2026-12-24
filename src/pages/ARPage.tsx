@@ -1064,7 +1064,8 @@ function ARPage({ onPortrait }: { onPortrait: (photo: FieldPortrait) => void }) 
                   background:
                     "rgba(255,138,0,0.1)",
                   color: "#FFBC72",
-                  fontSize: "11px",
+                  fontSize: "14px",
+                  lineHeight: 1.45,
                 }}
               >
                 {errorMessage} <Link className="ar-help-link" to="/mapa">{tx("Ver mapa")}</Link>

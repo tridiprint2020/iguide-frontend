@@ -367,7 +367,7 @@ export function PointSavedView() {
         <div style={{ width: "100%" }}>
           <HospesBanner
             message={hospesBannerMessage}
-            noriState="memory-saved"
+            compassState="memory-saved"
           />
         </div>
 

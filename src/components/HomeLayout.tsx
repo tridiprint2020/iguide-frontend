@@ -1,5 +1,3 @@
-import SeasonNotices from "./places/SeasonNotices";
-import { noticesForHome } from "../data/seasonNotices";
 import "./home/HomeTheme.css";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { getCategorySlides } from "./home/categorySlides";
@@ -48,7 +46,7 @@ import Hero from "./Hero";
 const PilotBar = import.meta.env.MODE === "piloto" ? lazy(() => import("./pilot/Panel")) : null;
 import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
-import GuardianCollectionLink from "./guardians/GuardianCollectionLink";
+import ProgressPill from "./home/ProgressPill";
 
 
 import {
@@ -255,28 +253,6 @@ function HomeLayout() {
       profile.visitedExperiences
     ).size;
 
-  const progressPercent =
-    totalExperiences > 0
-      ? Math.min(
-          100,
-          Math.round(
-            (
-              visitedCount /
-              totalExperiences
-            ) * 100
-          )
-        )
-      : 0;
-
-  const currentLevelXp =
-    profile.experience % 300;
-
-  const xpToNextLevel =
-    currentLevelXp === 0 &&
-    profile.experience > 0
-      ? 300
-      : 300 -
-        currentLevelXp;
 
   function openExperience(
     experience:
@@ -405,6 +381,7 @@ function HomeLayout() {
 
   return (
     <div className="guide-dashboard">
+      <ProgressPill profile={profile} visited={visitedCount} total={totalExperiences} />
       <Hero
         weather={
           liveWeather
@@ -424,37 +401,13 @@ function HomeLayout() {
         onAction={
           handleHospesAction
         }
-        progress={{
-          level:
-            profile.level,
-
-          xp:
-            profile.experience,
-
-          xpToNextLevel,
-
-          progressPercent,
-
-          visitedCount,
-
-          totalCount:
-            totalExperiences,
-        }}
-        onProgressClick={() =>
-          navigate(
-            "/perfil"
-          )
-        }
       />
-
-      <SeasonNotices notices={noticesForHome()} />
 
       <QuickActionsGrid
         actions={
           quickActions
         }
       />
-      <GuardianCollectionLink />
       {PilotBar && <Suspense fallback={null}><PilotBar home /></Suspense>}
     </div>
   );

@@ -1,3 +1,8 @@
+.guide-sidebar {
+  position: fixed; inset: 0 auto 0 0; width: 64px; z-index: 1000; box-sizing: border-box; padding: 14px 0;
+  background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border); box-shadow: var(--sidebar-shadow);
+}
+.guide-sidebar.is-home { padding: 84px 0 calc(94px + max(18px, env(safe-area-inset-bottom))); }
 .sidebar-links {
   box-sizing: border-box; height: 100%; padding: 4px 0;
   display: flex; flex-direction: column; gap: 9px; align-items: center;
@@ -6,8 +11,11 @@
 .sidebar-link--cyan { --nav-accent: var(--nav-cyan); }
 .sidebar-link--magenta { --nav-accent: var(--nav-magenta); }
 .sidebar-link {
-  width: 50px;
-  height: 50px;
+  width: 58px;
+  min-height: 58px;
+  padding: 7px 0 6px;
+  flex-direction: column;
+  gap: 4px;
   flex-shrink: 0;
   box-sizing: border-box;
   display: flex;
@@ -54,9 +62,14 @@
   .sidebar-link, .sidebar-link__icon { transition: none; }
 }
 
-/* Home keeps the icon glow without a surrounding tile. */
-.sidebar-link.sidebar-link--home {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+.sidebar-link__name { font-size: 11px; line-height: 1.1; font-weight: 700; color: var(--c-text); white-space: nowrap; }
+
+/* En el celular los nombres se ven siempre. Con mouse, la barra se abre al acercarse. */
+@media (hover: hover) and (min-width: 760px) {
+  .guide-sidebar { transition: width 200ms ease; overflow: hidden; }
+  .sidebar-link { flex-direction: row; justify-content: flex-start; gap: 14px; width: calc(100% - 12px); min-height: 50px; padding: 0 0 0 13px; }
+  .sidebar-link__name { font-size: 15px; opacity: 0; transition: opacity 160ms ease; }
+  .guide-sidebar:is(:hover, :focus-within) { width: 176px; }
+  .guide-sidebar:is(:hover, :focus-within) .sidebar-link__name { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .guide-sidebar, .sidebar-link__name { transition: none; } }

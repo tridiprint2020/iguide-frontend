@@ -26,7 +26,7 @@ export function getTimeOfDay(): TimeOfDay {
 }
 
 /**
- * Retorna una recomendación textual basada en la hora para que Hospes o NORI
+ * Retorna una recomendación textual basada en la hora para que Hospes
  * la inyecten de forma contextual en las tarjetas o diálogos.
  */
 export function getTimeTip(context: TimeContext): string {

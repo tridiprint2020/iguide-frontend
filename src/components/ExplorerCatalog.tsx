@@ -31,7 +31,6 @@ export default function ExplorerCatalog() {
       <button aria-pressed={huariques} onClick={() => update("huariques", huariques ? "" : "1")}>{tx("Huariques")}</button>
       <button onClick={() => setParams({}, {replace:true})}>{tx("Limpiar filtros")}</button>
     </div>
-    <Link className="explorer-map-link" to={`/mapa?${params.toString()}`}>{tx("Ver en mapa")} →</Link>
     {!entries.length && <p role="status">{tx("No hay lugares con estos filtros.")}</p>}
     {!entries.length && canPropose && wanted.length >= 3 && <Link className="explorer-propose"
       to={"/comentarios?" + new URLSearchParams({ propuesta: "lugar", nombre: wanted.slice(0, 80) }).toString()}>

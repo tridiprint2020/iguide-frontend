@@ -1,0 +1,9 @@
+.profile-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.profile-mine a { display: flex; align-items: center; gap: 9px; min-height: 60px; padding: 10px 12px; box-sizing: border-box; border-radius: 18px;
+  border: 1px solid var(--line, rgba(255, 255, 255, .1)); background: var(--c-surface); color: var(--c-text); font-size: 15px; font-weight: 750; text-decoration: none; text-align: left; }
+.profile-mine svg { flex: none; color: var(--c-primary); }
+.profile-mine span { min-width: 0; line-height: 1.2; }
+.profile-mine small { display: block; margin-top: 2px; font-size: 13px; font-weight: 650; color: var(--c-primary); }
+.profile-mine a:focus-visible { outline: 2px solid var(--nav-cyan); outline-offset: 2px; }
+@media (max-width: 350px) { .profile-mine { grid-template-columns: 1fr; } }
+.profile-mine a:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -5,7 +5,7 @@ import { useAppBack } from "../../hooks/useAppBack";
 import { tx } from "../../i18n";
 import BrandLogo from "../BrandLogo";
 import "./PageHeader.css";
-export default function PageHeader({ contextual = false, mapHref }: { contextual?: boolean; mapHref?: string }) {
+export default function PageHeader({ contextual = false, inProfile = false }: { contextual?: boolean; inProfile?: boolean }) {
   const { goHome, goBack } = useAppBack();
   return <nav className="page-header" aria-label={tx("Navegación de página")}>
     <button type="button" onClick={contextual ? goBack : goHome}>
@@ -13,7 +13,7 @@ export default function PageHeader({ contextual = false, mapHref }: { contextual
     </button>
     {import.meta.env.MODE==="piloto" && <FeedbackButton/>}
     <div className="page-header__right">
-      {mapHref && <Link to={mapHref}>{tx("Ver en mapa")}</Link>}
+      {inProfile && <Link to="/perfil">{tx("Perfil")}</Link>}
       {contextual && <button type="button" onClick={goHome}>{tx("Inicio")}</button>}
       <BrandLogo alt="I·GUIDE" />
     </div>

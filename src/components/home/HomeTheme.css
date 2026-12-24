@@ -12,7 +12,6 @@
 .welcome-tagline { white-space: pre-line; }
 .weather-card { left: -10px; top: -18px; }
 .hospes-message-grid { grid-template-columns: 54px minmax(0,1fr); gap: 13px; }
-.hospes-progress { line-height: 1.32; }
 @media (max-width:560px) {
   .guide-welcome { padding-left: 0; padding-top: 72px; }
   .weather-card { left: 0; top: 0; }
@@ -40,8 +39,8 @@
 [data-skin="claro"] .sidebar-link--active svg { stroke-width: 2.25; }
 [data-skin="claro"] .hospes-message-grid { grid-template-columns: 46px minmax(0,1fr); gap: 12px; }
 [data-skin="claro"] .hospes-message-grid > div:first-child { width: 46px !important; height: 46px !important; }
-[data-skin="claro"] .nori-compass { filter: none; }
-[data-skin="claro"] .nori-compass__ring { fill: #0a1e3a; stroke: #17838c; }
+[data-skin="claro"] .hospes-compass { filter: none; }
+[data-skin="claro"] .hospes-compass__ring { fill: #0a1e3a; stroke: #17838c; }
 [data-skin="claro"] .hospes-heading a { color: var(--link); }
 .guide-dashboard > .pilot-bar { order: 5; }
 .hospes-expand { display: none; }
@@ -94,3 +93,8 @@
 @media(min-width:980px) and (max-width:1260px) {
   .guide-dashboard { padding-left: 48px; }
 }
+@media (max-width: 979px) {
+  .guide-welcome .skin-toggle button span { display: none; }
+  .guide-welcome .skin-toggle button { padding-inline: 11px; }
+}
+.home-action__description { overflow-wrap: anywhere; hyphens: auto; }

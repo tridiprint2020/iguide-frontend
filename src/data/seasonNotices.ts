@@ -43,4 +43,22 @@ const live = (n: SeasonNotice, now: Date) => n.from <= day(now) && day(now) <= n
 export const noticesForPlace = (experienceId: string, now = new Date()) =>
   seasonNotices.filter(n => live(n, now) && n.places?.includes(experienceId));
 export const noticesForHome = (now = new Date()) => seasonNotices.filter(n => live(n, now) && !n.places);
+/**
+ * Aviso flotante de Inicio: cada aviso sale una vez al día, hasta que la persona lo cierra.
+ * Uno nuevo (otro id u otra fecha de inicio) sale el mismo día aunque ya se haya cerrado otro.
+ */
+const SEEN_KEY = "iguide.avisosCerrados";
+export const noticeKey = (n: SeasonNotice) => n.id + "@" + n.from;
+function closedToday(now: Date): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "null");
+    return saved?.day === day(now) && Array.isArray(saved.keys) ? saved.keys : [];
+  } catch { return []; }
+}
+export const pendingNotices = (now = new Date()) =>
+  noticesForHome(now).filter(n => !closedToday(now).includes(noticeKey(n)));
+export function closeNotice(n: SeasonNotice, now = new Date()) {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ day: day(now), keys: [...closedToday(now), noticeKey(n)] })); }
+  catch { /* Sin almacenamiento, el aviso solo se cierra en esta visita. */ }
+}
 export const noticeById = (id: string, now = new Date()) => seasonNotices.find(n => n.id === id && live(n, now));

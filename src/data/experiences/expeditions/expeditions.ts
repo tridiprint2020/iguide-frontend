@@ -168,7 +168,7 @@ export const expeditions: Experience[] = [
     title: "Paseo por la Calle Real",
     type: "expedition",
     city: "Huancayo",
-    description: "Junta los 5 sellos de Nori en el corazón de Huancayo: la capilla de La Merced, Ramón Castilla, la Calle Real, la Plaza Huamanmarca y el mercado de artesanías. Empieza por donde quieras, a pie y sin apuro.",
+    description: "Junta 5 sellos en el corazón de Huancayo: la capilla de La Merced, Ramón Castilla, la Calle Real, la Plaza Huamanmarca y el mercado de artesanías. Empieza por donde quieras, a pie y sin apuro.",
     latitude: -12.06796967378847,
     longitude: -75.21006762901632,
     link: "https://www.google.com/maps/dir/?api=1&destination=-12.06796967378847,-75.21006762901632",
@@ -182,7 +182,7 @@ export const expeditions: Experience[] = [
     duration: "1 hora",
     difficulty: "easy",
     price: "Gratis",
-    hospes: "Cinco paradas, cinco secretos. Empieza por la que tengas más cerca: Nori te da un sello en cada una.",
+    hospes: "Cinco paradas, cinco secretos. Empieza por la que tengas más cerca: te llevas un sello en cada una.",
     // Salida: Ramón Castilla (latitude/longitude). Meta: mercado de artesanías de Huamanmarca (CRA-0005).
     arrivalLatitude: -12.071061460767067,
     arrivalLongitude: -75.20770557819725,

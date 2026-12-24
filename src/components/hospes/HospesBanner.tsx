@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import { fs } from "../../styles/typeScale";
 import {
   ArrowRight,
-  TrendingUp,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -10,23 +9,14 @@ import type {
   HospesMessage,
 } from "../../types/hospes";
 
-import NoriCompass from "../nori/NoriCompass";
+import HospesCompass from "./HospesCompass";
 import type {
-  NoriMotionState,
-} from "../nori/NoriCompass";
+  CompassState,
+} from "./HospesCompass";
 
 import {
   tx,
 } from "../../i18n";
-
-type ProgressData = {
-  level: number;
-  xp: number;
-  xpToNextLevel: number;
-  progressPercent: number;
-  visitedCount: number;
-  totalCount: number;
-};
 
 type Props = {
   message: HospesMessage;
@@ -34,31 +24,14 @@ type Props = {
   onAction?: () => void;
   showHelp?: boolean;
 
-  progress?: ProgressData;
-
-  onProgressClick?: () => void;
-
-  noriState?: NoriMotionState;
+  compassState?: CompassState;
 };
-
-function clamp(
-  value: number,
-  minimum: number,
-  maximum: number
-): number {
-  return Math.min(
-    Math.max(value, minimum),
-    maximum
-  );
-}
 
 export default function HospesBanner({
   message,
   onAction,
   showHelp = false,
-  progress,
-  onProgressClick,
-  noriState = "idle",
+  compassState = "idle",
 }: Props) {
   const canShowAction =
     Boolean(message.action) &&
@@ -70,14 +43,6 @@ export default function HospesBanner({
   const collapsible = showHelp && canShowAction && message.tone === "brand"
     && message.action?.type === "start-journey" && message.message.length > 145;
 
-  const progressValue =
-    progress
-      ? clamp(
-          progress.progressPercent,
-          0,
-          100
-        )
-      : 0;
 
   return (
     <section className="hospes-banner"
@@ -150,8 +115,8 @@ export default function HospesBanner({
             justifyContent: "center",
           }}
         >
-          <NoriCompass
-            state={noriState}
+          <HospesCompass
+            state={compassState}
             size={54}
             label={tx("Hospes · brújula de I·GUIDE")}
           />
@@ -279,178 +244,6 @@ export default function HospesBanner({
             )}
         </div>
       </div>
-
-      {/* PROGRESO COMPACTO */}
-      {progress && (
-        <button
-          type="button"
-          onClick={onProgressClick}
-          disabled={!onProgressClick}
-          className="hospes-progress"
-          aria-label={tx("Abrir mi progreso")}
-          style={{
-            position: "relative",
-            zIndex: 2,
-
-            width: "100%",
-
-            marginTop: "15px",
-            padding: "11px 12px",
-
-            display: "block",
-
-            borderRadius: "15px",
-
-            border:
-              "var(--card-panel-border)",
-
-            background:
-              "var(--card-panel-bg)",
-
-            color: "var(--card-text-strong)",
-
-            textAlign: "left",
-
-            cursor:
-              onProgressClick
-                ? "pointer"
-                : "default",
-
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-
-              alignItems: "center",
-              justifyContent:
-                "space-between",
-
-              gap: "10px",
-
-              flexWrap: "wrap",
-              marginBottom: "8px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-
-                alignItems: "center",
-
-                gap: "7px",
-              }}
-            >
-              <TrendingUp
-                size={15}
-                strokeWidth={2.1}
-                color="var(--card-accent)"
-                style={{
-                  filter: "var(--day-glow, drop-shadow(0 0 6px rgba(0,230,255,0.66)))",
-                }}
-              />
-
-              <span
-                style={{
-                  color:
-                    "var(--card-text-mid)",
-
-                  fontSize: fs(10, "micro"),
-                  fontWeight: 750,
-
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {tx("Progreso local")}
-              </span>
-            </div>
-
-            <strong
-              style={{
-                color: "var(--card-accent)",
-
-                fontSize: fs(11, "micro"),
-
-                textShadow: "var(--day-glow, 0 0 8px rgba(0,230,255,0.38))",
-              }}
-            >
-              {tx("Nivel {{level}}", {
-                level: progress.level,
-              })}
-            </strong>
-          </div>
-
-          <div
-            style={{
-              width: "100%",
-              height: "6px",
-
-              overflow: "hidden",
-
-              borderRadius: "999px",
-
-              background:
-                "var(--card-track)",
-            }}
-          >
-            <div
-              style={{
-                width:
-                  `${progressValue}%`,
-
-                height: "100%",
-
-                borderRadius: "999px",
-
-                background:
-                  "var(--progress-fill, linear-gradient(90deg, #00E6FF, #3B82F6))",
-
-                boxShadow:
-                  "var(--day-glow, 0 0 10px rgba(0,230,255,0.48))",
-
-                transition:
-                  "width 0.35s ease",
-              }}
-            />
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-
-              justifyContent:
-                "space-between",
-
-              flexWrap: "wrap",
-
-              gap: "2px 10px",
-
-              marginTop: "7px",
-
-              color:
-                "var(--card-text-faint)",
-
-              fontSize: fs(9, "secondary"),
-            }}
-          >
-            <span>
-              {tx("{{visited}}/{{total}} descubrimientos", {
-                visited: progress.visitedCount,
-                total: progress.totalCount,
-              })}
-            </span>
-
-            <span>
-              {tx("{{xp}} XP · {{remaining}} para subir", {
-                xp: progress.xp,
-                remaining: progress.xpToNextLevel,
-              })}
-            </span>
-          </div>
-        </button>
-      )}
     </section>
   );
 }

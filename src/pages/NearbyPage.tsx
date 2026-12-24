@@ -1,3 +1,4 @@
+import ExploreTabs from "../components/ui/ExploreTabs";
 import { useAppBack } from "../hooks/useAppBack";
 import PageHeader from "../components/ui/PageHeader";
 import { latLng } from "leaflet";
@@ -79,7 +80,8 @@ export default function NearbyPage() {
     </article>)}</div>;
   }
   return <main className="nearby-page">
-    <PageHeader mapHref="/mapa" />
+    <PageHeader />
+    <ExploreTabs />
     <header><h1>{tx("Cerca de ti")}</h1><p>{tx("Elige qué hacer ahora alrededor de tu ubicación")}</p></header>
     <section className="nearby-controls" aria-label={tx("Ubicación y distancia")}>
       {locating ? <p role="status">{tx("Buscando tu ubicación…")}</p> : <button onClick={locate}>{tx("Actualizar mi ubicación")}</button>}

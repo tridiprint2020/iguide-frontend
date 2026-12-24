@@ -1,4 +1,4 @@
-import { Users, Images } from "lucide-react";
+import { Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getAppLanguage } from "../../i18n";
 import FeedbackButton from "./FeedbackButton";
@@ -18,7 +18,6 @@ export default function Panel({home=false}:{home?:boolean}) {
     </div>
     <div className="pilot-bar-row">
       <FeedbackButton variant="long"/>
-      {home&&<Link to="/memory-cards"><Images size={17}/>{tr("Mis recuerdos","My memories")}</Link>}
       {home&&!web&&<Link to="/grupo/"><Users size={17}/>{tr("Misiones en grupo","Group missions")}</Link>}
     </div>
     <Link className="pilot-privacy-link" to="/privacidad">{tr("Aviso de privacidad","Privacy notice")}</Link>

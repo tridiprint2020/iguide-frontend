@@ -1,0 +1,28 @@
+/* Pequeño pero llamativo: arriba, al medio, entre el logo y el botón de tema. */
+.progress-pill { position: absolute; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px;
+  height: 48px; padding: 0 14px 0 4px; box-sizing: border-box; border-radius: 999px; border: 2px solid #ffd34d; color: #fff; text-decoration: none; white-space: nowrap;
+  background: linear-gradient(115deg, #c4087c 0%, #8a1fb8 60%, #4b2bb5 100%); box-shadow: 0 5px 16px rgba(150, 20, 150, .42), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.progress-pill__medal { position: relative; display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%;
+  background: conic-gradient(#ffd34d var(--ring), rgba(255, 255, 255, .28) 0); }
+.progress-pill__medal > span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: #2a1258; font-size: 16px; line-height: 1; }
+.progress-pill__score { display: grid; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.progress-pill__score b { font-size: 16px; font-weight: 850; letter-spacing: -.02em; color: #ffe07a; }
+.progress-pill__score small { font-size: 12px; font-weight: 750; color: #fff; }
+.progress-pill__gain { position: absolute; right: -4px; top: 34px; padding: 3px 8px; border-radius: 999px; background: #ffd34d; color: #2a1258; font-size: 14px; font-weight: 850; opacity: 0; pointer-events: none; }
+.progress-pill:active { filter: brightness(.92); }
+.progress-pill:focus-visible { outline: 3px solid var(--nav-cyan); outline-offset: 2px; }
+@media (max-width: 345px) { .progress-pill { left: 47%; gap: 5px; padding-right: 10px; } .progress-pill__score b { font-size: 14px; } }
+/* En pantallas anchas va junto al botón de tema, sin pisar las fotos. */
+@media (min-width: 980px) { .guide-dashboard { position: relative; } .progress-pill { left: 218px; transform: none; top: 10px; } }
+@media (min-width: 980px) and (max-width: 1260px) {
+  .guide-welcome .skin-toggle button span { display: none; }
+  .progress-pill { left: 160px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress-pill__medal > span { animation: medal-hello 700ms ease-out 500ms 1; }
+  .is-gain .progress-pill__medal { animation: medal-win 900ms ease-out 300ms 2; }
+  .is-gain .progress-pill__gain { animation: xp-gain 2.6s ease-out 300ms 1; }
+  @keyframes medal-hello { 25% { transform: rotate(-18deg) scale(1.12); } 60% { transform: rotate(14deg) scale(1.12); } }
+  @keyframes medal-win { 40% { transform: scale(1.28); box-shadow: 0 0 0 7px rgba(255, 211, 77, .45); } }
+  @keyframes xp-gain { 0% { opacity: 0; transform: translateY(8px) scale(.7); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+}
