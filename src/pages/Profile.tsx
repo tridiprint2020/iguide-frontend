@@ -6,20 +6,21 @@ import {
 } from "react";
 
 import {
-  Award,
+  CalendarDays,
   Heart,
   House,
+  Images,
   Loader2,
-  MapPin,
   Navigation,
   Sparkles,
-  Star,
   UserRound,
   Volume2,
   VolumeX,
+  type LucideIcon,
 } from "lucide-react";
 
 import {
+  Link,
   useNavigate,
 } from "react-router-dom";
 
@@ -37,7 +38,8 @@ import {
 } from "../engine/returnPointEngine";
 
 import LocalityIndexCard from "../components/profile/LocalityIndexCard";
-import GuardianCollectionLink from "../components/guardians/GuardianCollectionLink";
+import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
+import "./Profile.css";
 
 import SkinToggle from "../components/SkinToggle";
 import BrandLogo from "../components/BrandLogo";
@@ -141,44 +143,11 @@ function Profile() {
       profile.visitedExperiences
     ).size;
 
+  const { guardians, stickers } = useCollectibleCollection();
+  const collectedCount = [...guardians, ...stickers].filter(item => item.collected).length;
+
   const favoriteCount =
     profile.favorites.length;
-
-  const achievementCount =
-    profile.achievements.length;
-
-  const currentLevelXp =
-    profile.experience % 300;
-
-  const xpToNextLevel =
-    currentLevelXp === 0 &&
-    profile.experience > 0
-      ? 300
-      : 300 - currentLevelXp;
-
-  const levelProgress =
-    Math.min(
-      Math.round(
-        (
-          currentLevelXp /
-          300
-        ) * 100
-      ),
-      100
-    );
-
-  const cityProgress =
-    totalActiveExperiences > 0
-      ? Math.min(
-          Math.round(
-            (
-              visitedCount /
-              totalActiveExperiences
-            ) * 100
-          ),
-          100
-        )
-      : 0;
 
   const displayName =
     profile.name?.trim() ||
@@ -475,11 +444,29 @@ function Profile() {
                 fontSize: "max(12px, var(--floor-secondary))",
               }}
             >
-              {tx("Nivel")} {profile.level} ·{" "}
-              {profile.experience} XP
+              {tx("{{visited}}/{{total}} descubrimientos", { visited: visitedCount, total: totalActiveExperiences })} · {profile.experience} XP
             </p>
           </div>
         </section>
+
+        {/* ÍNDICE DE LOCALIDAD */}
+        <div
+          style={{
+            marginBottom: "18px",
+          }}
+        >
+          <LocalityIndexCard
+            profile={profile}
+          />
+        </div>
+
+        {/* MIS COSAS */}
+        <nav className="profile-mine" aria-label={tx("Mis cosas")}>
+          <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
+          <MineLink to="/guardianes" icon={Sparkles} label={tx("Coleccionables")} detail={`${collectedCount}/${guardians.length + stickers.length}`} />
+          {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
+          <MineLink to="/itinerario" icon={CalendarDays} label={tx("Itinerario")} />
+        </nav>
 
         {/* PUNTO DE REGRESO */}
         <section
@@ -735,285 +722,10 @@ function Profile() {
           </strong>
         </button>
 
-        {/* ÍNDICE DE LOCALIDAD */}
-        <div
-          style={{
-            marginBottom: "18px",
-          }}
-        >
-          <LocalityIndexCard
-            profile={profile}
-          />
-        </div>
-
-        {/* XP */}
-        <section
-          style={{
-            marginBottom: "18px",
-
-            padding: "17px",
-
-            borderRadius: "20px",
-
-            background:
-              Theme.Colors.surface,
-
-            border:
-              "1px solid var(--line, rgba(255,255,255,0.07))",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-
-              alignItems: "center",
-
-              justifyContent:
-                "space-between",
-
-              gap: "12px",
-
-              marginBottom: "10px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-
-                alignItems: "center",
-
-                gap: "8px",
-              }}
-            >
-              <Star
-                size={18}
-                strokeWidth={2.2}
-                color={
-                  Theme.Colors.primary
-                }
-              />
-
-              <span
-                style={{
-                  color: "var(--c-text)",
-
-                  fontSize: "max(13px, var(--floor-secondary))",
-
-                  fontWeight: 800,
-                }}
-              >
-                {tx("Progreso XP")}
-              </span>
-            </div>
-
-            <strong
-              style={{
-                color:
-                  Theme.Colors.primary,
-
-                fontSize: "max(12px, var(--floor-secondary))",
-              }}
-            >
-              {tx("Nivel")} {profile.level}
-            </strong>
-          </div>
-
-          <div
-            style={{
-              width: "100%",
-
-              height: "9px",
-
-              overflow: "hidden",
-
-              borderRadius: "999px",
-
-              background:
-                "var(--day-inset, rgba(255,255,255,0.08))",
-            }}
-          >
-            <div
-              style={{
-                width:
-                  `${levelProgress}%`,
-
-                height: "100%",
-
-                borderRadius:
-                  "999px",
-
-                background:
-                  "linear-gradient(90deg, #FF00FF, #FF007A)",
-
-                transition:
-                  "width 0.35s ease",
-              }}
-            />
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-
-              justifyContent:
-                "space-between",
-
-              gap: "10px",
-
-              marginTop: "8px",
-
-              color:
-                Theme.Colors.textSoft,
-
-              fontSize: "max(10px, var(--floor-micro))",
-            }}
-          >
-            <span>
-              {profile.experience} {tx("XP acumulados")}
-            </span>
-
-            <span>
-              {xpToNextLevel} {tx("XP para subir")}
-            </span>
-          </div>
-        </section>
-
-        {/* ESTADÍSTICAS */}
-        <section className="profile-stats"
-          style={{
-            display: "grid",
-
-            gridTemplateColumns:
-              "repeat(2, minmax(0, 1fr))",
-
-            gap: "10px",
-
-            marginBottom: "18px",
-          }}
-        >
-          <StatCard
-            icon={MapPin}
-            label={tx("Descubrimientos")}
-            value={`${visitedCount}`}
-            detail={tx("{{progress}}% de la ciudad", { progress: cityProgress })}
-          />
-
-          <StatCard
-            icon={Heart}
-            label={tx("Favoritos")}
-            value={`${favoriteCount}`}
-            detail={tx("Lugares guardados")}
-          />
-
-          <StatCard
-            icon={Award}
-            label={tx("Insignias")}
-            value={`${achievementCount}`}
-            detail={tx("Logros obtenidos")}
-          />
-
-          <StatCard
-            icon={Sparkles}
-            label={tx("Experiencias")}
-            value={`${totalActiveExperiences}`}
-            detail={tx("Disponibles ahora")}
-          />
-        </section>
-
-        {/* EXPLORACIÓN */}
-        <div style={{ marginBottom: 18 }}><GuardianCollectionLink /></div>
-
-        <section
-          style={{
-            padding: "18px",
-
-            borderRadius: "20px",
-
-            background:
-              "var(--day-surface, linear-gradient(145deg, rgba(255,0,255,0.10), rgba(255,255,255,0.035)))",
-
-            border:
-              "1px solid var(--tinted-line, rgba(255,0,255,0.20))",
-
-            textAlign: "center",
-          }}
-        >
-          <Sparkles
-            size={24}
-            strokeWidth={2}
-            color={
-              Theme.Colors.primary
-            }
-          />
-
-          <h2
-            style={{
-              margin:
-                "9px 0 5px",
-
-              color: "var(--c-text)",
-
-              fontSize: "17px",
-            }}
-          >
-            {tx("Sigue aumentando tu localidad")}
-          </h2>
-
-          <p
-            style={{
-              margin:
-                "0 0 14px",
-
-              color:
-                Theme.Colors.textSoft,
-
-              fontSize: "max(11px, var(--floor-secondary))",
-
-              lineHeight: 1.5,
-            }}
-          >
-            {tx("Completa nuevas misiones, descubre lugares y vive Huancayo como alguien de aquí.")}
-          </p>
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/explorer")
-            }
-            style={{
-              width: "100%",
-
-              minHeight: "46px",
-
-              border: "none",
-
-              borderRadius: "13px",
-
-              background:
-                "var(--day-action, linear-gradient(145deg, #FF00FF, #E0008A))",
-
-              color: "#FFFFFF",
-
-              fontSize: "max(12px, var(--floor-secondary))",
-
-              fontWeight: 850,
-
-              cursor: "pointer",
-
-              boxShadow:
-                "var(--day-shadow, 0 9px 24px rgba(255,0,122,0.26))",
-            }}
-          >
-            {tx("Explorar nuevas misiones")} →
-          </button>
-        </section>
       </div>
     </main>
   );
 }
-
-type StatIcon =
-  typeof MapPin;
 
 const returnPointButtonStyle = {
   minHeight: "42px",
@@ -1028,94 +740,11 @@ const returnPointButtonStyle = {
   cursor: "pointer",
 } as const;
 
-type StatCardProps = {
-  icon: StatIcon;
-  label: string;
-  value: string;
-  detail: string;
-};
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  detail,
-}: StatCardProps) {
-  return (
-    <article
-      style={{
-        minHeight: "120px",
-
-        boxSizing: "border-box",
-
-        padding: "15px",
-
-        borderRadius: "18px",
-
-        background:
-          Theme.Colors.surface,
-
-        border:
-          "1px solid var(--line, rgba(255,255,255,0.07))",
-
-        boxShadow:
-          "var(--day-shadow, 0 12px 26px rgba(0,0,0,0.17))",
-      }}
-    >
-      <Icon
-        size={18}
-        strokeWidth={2.1}
-        color={
-          Theme.Colors.primary
-        }
-      />
-
-      <strong
-        style={{
-          display: "block",
-
-          marginTop: "11px",
-
-          color: "var(--c-text)",
-
-          fontSize: "22px",
-        }}
-      >
-        {value}
-      </strong>
-
-      <span
-        style={{
-          display: "block",
-
-          marginTop: "2px",
-
-          color: "var(--c-text)",
-
-          fontSize: "max(11px, var(--floor-secondary))",
-
-          fontWeight: 750,
-        }}
-      >
-        {label}
-      </span>
-
-      <span
-        style={{
-          display: "block",
-
-          marginTop: "4px",
-
-          color:
-            Theme.Colors.textSoft,
-
-          fontSize: "max(9px, var(--floor-micro))",
-        }}
-      >
-        {detail}
-      </span>
-    </article>
-  );
+function MineLink({ to, icon: Icon, label, detail }: { to: string; icon: LucideIcon; label: string; detail?: string }) {
+  return <Link to={to}>
+    <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
+    <span>{label}{detail && <small>{detail}</small>}</span>
+  </Link>;
 }
 
 export default Profile;

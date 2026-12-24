@@ -41,7 +41,8 @@ export default function FirstSteps(){
       {web&&<p>{tr("Los enlaces que compartes se ven largos porque esta es la versión de prueba. Con el dominio propio de I·GUIDE serán cortos.",
         "Shared links look long because this is the test version. With I·GUIDE’s own domain they will be short.")}</p>}
     </details>
-    <FeedbackButton variant="trial"/>
+    {/* «Mi prueba» solo aparece si la persona activó el conteo. */}
+    {counting&&<FeedbackButton variant="trial"/>}
     {counting&&<button className="trial-stop" type="button" onClick={toggle}>{tr("Conteo activo · Detener y borrar","Counting on · Stop and erase")}</button>}
     {!web&&<Link to="/admin/piloto"><Settings2 size={16}/>{tr("Administrar prueba","Manage pilot")}</Link>}
   </div>;
