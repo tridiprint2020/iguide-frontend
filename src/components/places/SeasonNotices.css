@@ -3,3 +3,16 @@
 .season-notice strong { display: block; font-size: 15px; }
 .season-notice p { margin: 4px 0 0; font-size: 14px; color: inherit; }
 .season-notice a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; }
+
+.notice-popup { position: fixed; z-index: 1200; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(400px, calc(100vw - 88px)); box-sizing: border-box;
+  padding: 14px 16px 10px; border: 1px solid #c98a12; border-left-width: 6px; border-radius: 16px; background: #fff6e0; color: #2b1c00;
+  box-shadow: 0 14px 40px rgba(5, 8, 25, .38); text-align: left; line-height: 1.4; }
+.notice-popup button { float: right; display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px 0 6px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.notice-popup strong { font-size: 16px; }
+.notice-popup p { margin: 4px 0 0; font-size: 15px; color: inherit; }
+.notice-popup a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #8a0f5c; }
+.notice-popup :focus-visible { outline: 2px solid #8a0f5c; outline-offset: 2px; border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .notice-popup { animation: notice-in 260ms ease-out; }
+  @keyframes notice-in { from { opacity: 0; transform: translateY(16px); } }
+}

@@ -77,3 +77,24 @@ test("la pantalla usa el mismo motor que estas pruebas", () => {
   const screen = readFileSync("src/components/hospes/AskHospes.tsx", "utf8");
   assert.doesNotMatch(screen, /askRegion/); assert.match(screen, /localAnswer\(question\)/);
 });
+
+test("El aviso flotante sale una vez al día, y uno nuevo sale aunque ya se cerrara otro", async () => {
+  const s = await import("../src/data/seasonNotices.ts");
+  const box = new Map(), before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)) };
+  try {
+    const morning = new Date(2026, 11, 24, 9), noon = new Date(2026, 11, 24, 12), tomorrow = new Date(2026, 11, 25, 9);
+    const [traffic] = s.pendingNotices(morning);
+    assert.equal(traffic.id, "trafico-fiestas-2026");
+    assert.equal(s.pendingNotices(noon).length, 1, "sin cerrar, sigue saliendo");
+    s.closeNotice(traffic, morning);
+    assert.equal(s.pendingNotices(noon).length, 0);
+    s.seasonNotices.push({ ...traffic, id: "noticia-urgente" });
+    assert.deepEqual(s.pendingNotices(noon).map(n => n.id), ["noticia-urgente"]);
+    s.seasonNotices.pop();
+    assert.equal(s.pendingNotices(tomorrow).length, 1, "al día siguiente vuelve");
+    assert.equal(s.pendingNotices(new Date(2027, 0, 2, 9)).length, 0, "vencido, no sale");
+    box.set("iguide.avisosCerrados", "{roto");
+    assert.equal(s.pendingNotices(morning).length, 1);
+  } finally { globalThis.localStorage = before; }
+});

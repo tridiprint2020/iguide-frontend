@@ -3,6 +3,7 @@ import {
 } from "react";
 
 import Sidebar from "../components/Sidebar";
+import NoticePopup from "../components/places/NoticePopup";
 import BrandMark from "../components/BrandMark";
 import HomeLayout from "../components/HomeLayout";
 import LanguageToggle from "../components/LanguageToggle";
@@ -145,6 +146,8 @@ function Home() {
           key={`${profile.name}-${profile.firstVisit}`}
         />
       </main>
+
+      {!showNameModal && !showReturnPointModal && <NoticePopup />}
 
       {showNameModal && (
         <NameCaptureModal
