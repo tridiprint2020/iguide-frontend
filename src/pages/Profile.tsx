@@ -6,7 +6,6 @@ import {
 } from "react";
 
 import {
-  CalendarDays,
   Heart,
   House,
   Images,
@@ -465,7 +464,6 @@ function Profile() {
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
           <MineLink to="/guardianes" icon={Sparkles} label={tx("Coleccionables")} detail={`${collectedCount}/${guardians.length + stickers.length}`} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
-          <MineLink to="/itinerario" icon={CalendarDays} label={tx("Itinerario")} />
         </nav>
 
         {/* PUNTO DE REGRESO */}

@@ -1,5 +1,5 @@
 import FeedbackButton from "./pilot/FeedbackButton";
-import { Binoculars, House, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Binoculars, CalendarDays, House, UserRound, Users, type LucideIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import "./Sidebar.css";
 import { tx } from "../i18n";
@@ -17,7 +17,8 @@ type NavigationItem = {
 const NAVIGATION_ITEMS: NavigationItem[] = [
   { to: "/", icon: House, label: "Inicio", owns: ["/desde"], tone: "magenta" },
   { to: "/explorer", icon: Binoculars, label: "Explorar", owns: ["/mapa"], tone: "cyan" },
-  { to: "/perfil", icon: UserRound, label: "Perfil", owns: ["/favoritos", "/itinerario", "/guardianes", "/memory-cards"], tone: "magenta" },
+  { to: "/itinerario", icon: CalendarDays, label: "Itinerario", owns: [], tone: "magenta" },
+  { to: "/perfil", icon: UserRound, label: "Perfil", owns: ["/favoritos", "/guardianes", "/memory-cards"], tone: "cyan" },
 ];
 
 if (import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1") {

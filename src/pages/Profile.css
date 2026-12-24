@@ -6,3 +6,4 @@
 .profile-mine small { display: block; margin-top: 2px; font-size: 13px; font-weight: 650; color: var(--c-primary); }
 .profile-mine a:focus-visible { outline: 2px solid var(--nav-cyan); outline-offset: 2px; }
 @media (max-width: 350px) { .profile-mine { grid-template-columns: 1fr; } }
+.profile-mine a:last-child:nth-child(odd) { grid-column: 1 / -1; }
