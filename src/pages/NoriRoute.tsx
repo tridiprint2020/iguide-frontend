@@ -4,6 +4,7 @@ import NoriStar from "../components/nori/NoriStar";
 import { findNoriRoute, listenLinks, stopSpot, type NoriStop } from "../data/noriRoutes";
 import { completeExpedition } from "../data/user";
 import { catalog } from "../data/catalog";
+import { loadStamps, stampKey } from "../engine/noriStamps";
 import { calculateArDistanceMeters } from "../engine/arGeoEngine";
 import { sensoryFeedbackEngine } from "../engine/sensoryFeedbackEngine";
 import { tx } from "../i18n";
@@ -11,17 +12,6 @@ import "./NoriRoute.css";
 
 type Presence = "checking" | "inside" | "outside" | "unavailable";
 type Fix = { latitude: number; longitude: number; accuracy: number };
-
-function stampKey(routeId: string) {
-  return "iguide.noriRoute." + routeId;
-}
-
-function loadStamps(routeId: string): string[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(stampKey(routeId)) ?? "[]");
-    return Array.isArray(saved) ? saved.filter((v): v is string => typeof v === "string") : [];
-  } catch { return []; }
-}
 
 /**
  * «Ruta de Nori»: el GPS confirma que estás en el lugar y la persona elige la parada
