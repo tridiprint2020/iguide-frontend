@@ -97,3 +97,4 @@
   .guide-welcome .skin-toggle button span { display: none; }
   .guide-welcome .skin-toggle button { padding-inline: 11px; }
 }
+.home-action__description { overflow-wrap: anywhere; hyphens: auto; }
