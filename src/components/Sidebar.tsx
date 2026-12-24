@@ -16,7 +16,7 @@ type NavigationItem = {
 // Pocas puertas y con nombre: lo demás vive dentro de Explorar o de Perfil.
 const NAVIGATION_ITEMS: NavigationItem[] = [
   { to: "/", icon: House, label: "Inicio", owns: ["/desde"], tone: "magenta" },
-  { to: "/explorer", icon: Binoculars, label: "Explorar", owns: ["/mapa"], tone: "cyan" },
+  { to: "/mapa", icon: Binoculars, label: "Explorar", owns: ["/explorer"], tone: "cyan" },
   { to: "/itinerario", icon: CalendarDays, label: "Itinerario", owns: [], tone: "magenta" },
   { to: "/perfil", icon: UserRound, label: "Perfil", owns: ["/favoritos", "/guardianes", "/memory-cards"], tone: "cyan" },
 ];

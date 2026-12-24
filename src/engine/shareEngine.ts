@@ -1,3 +1,4 @@
+import { region } from "../data/region";
 import type {
   MemoryCardData,
 } from "../types/memoryCard";
@@ -71,7 +72,7 @@ export function buildShareText(
       const url = origin ? buildMissionShareUrl(cardData.experienceId, origin) : null;
       return url ? tx("¿Te animas? Vive esta misión: {{url}}", { url }) : null;
     })(),
-    tx("No visites. Pertenece. Vive la ciudad como un local."),
+    tx("No visites. Pertenece. Vive el {{region}} como un local.", { region: tx(region.name) }),
     "#IGuide #LiveLikeLocal #FeelTheCity",
   ];
 
@@ -291,7 +292,7 @@ export const shareEngine = {
       title:
         tx("Explorador de {{title}}", { title }),
       text:
-        `${description}\n\n${tx("No visites. Pertenece. Vive la ciudad como un local.")}\n\n#IGuide #LiveLikeLocal`,
+        `${description}\n\n${tx("No visites. Pertenece. Vive el {{region}} como un local.", { region: tx(region.name) })}\n\n#IGuide #LiveLikeLocal`,
     });
   },
 };

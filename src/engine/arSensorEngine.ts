@@ -249,7 +249,7 @@ export function getCameraProblem(error: unknown): CameraProblem | null {
   }
 }
 
-export async function requestRearCameraStream(retryDelayMs = 700): Promise<MediaStream> {
+export async function requestCameraStream(facing: "environment" | "user", retryDelayMs = 700): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error(
       "camera-not-supported"
@@ -259,15 +259,17 @@ export async function requestRearCameraStream(retryDelayMs = 700): Promise<Media
   try {
     return await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
     });
   } catch (error) {
-    // Android tarda un momento en soltar la cámara que usaba otra app o pestaña: se intenta una vez más.
+    // Android tarda un momento en soltar la cámara que usaba otra app, pestaña o la otra cámara: se intenta una vez más.
     if (getCameraProblem(error) !== "camera-busy") throw error;
     await new Promise(resolve => setTimeout(resolve, retryDelayMs));
-    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" } } });
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing } } });
   }
 }
+
+export const requestRearCameraStream = (retryDelayMs?: number) => requestCameraStream("environment", retryDelayMs);
 
 export function stopArCameraStream(
   stream: MediaStream | null

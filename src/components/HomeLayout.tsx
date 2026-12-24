@@ -28,6 +28,7 @@ import {
 
 import {
   getHospesMessage,
+  WALK_KM,
 } from "../engine/hospesContextEngine";
 
 import {
@@ -155,6 +156,9 @@ function findSurpriseExperience(
   );
 }
 
+/** Más lejos ya no se habla de cercanía. */
+const IN_VALLEY_KM = 15;
+
 function HomeLayout() {
   const publishedCovers = usePlaceCovers();
   const navigate =
@@ -170,6 +174,7 @@ function HomeLayout() {
   const {
     weather: liveWeather,
     weatherAt,
+    zone,
     reportPosition,
     isLoading: weatherLoading,
     error: weatherError,
@@ -229,6 +234,13 @@ function HomeLayout() {
         observedWeather,
 
       suggestedExperience,
+
+      nearby: position ? availableExperiences
+        .filter(item => item.type !== "hotel" && item.experienceId !== suggestedExperience?.experienceId)
+        .map(item => ({ title: item.title, distanceKm: getHaversineDistanceKm(position, item) }))
+        .filter(item => item.distanceKm <= IN_VALLEY_KM)
+        .sort((a, b) => a.distanceKm - b.distanceKm)
+        .filter((item, index) => index === 0 || (index === 1 && item.distanceKm <= WALK_KM)) : [],
     });
 
   const cornerExperience =
@@ -375,7 +387,7 @@ function HomeLayout() {
       image: pachamancaImage, slides: slides(category(isVerifiedHuarique)),
       onClick: () => navigate("/mapa?nearby=huariques") },
     { id: "surprise", direction: "down" as const, title: tx("Sorpresa local"),
-      subtitle: tx("Algo que Huancayo está viviendo hoy"), tone: "magenta" as const,
+      subtitle: tx("Algo que el Valle está viviendo hoy"), tone: "magenta" as const,
       image: santiagoImage, slides: slides(surprises), onClick: () => openExperience(surpriseExperience) },
   ];
 
@@ -386,6 +398,7 @@ function HomeLayout() {
         weather={
           liveWeather
         }
+        zoneName={zone.name}
         isWeatherLoading={
           weatherLoading
         }

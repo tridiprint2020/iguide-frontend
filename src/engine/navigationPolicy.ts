@@ -3,7 +3,7 @@ export function getDetailReturnPath(state: unknown): string {
   const from = state && typeof state === "object" ? (state as { from?: unknown }).from : null;
   if (typeof from !== "string" || !from.startsWith("/") || from.startsWith("//") || /[\\\s]/.test(from)) return "/explorer";
   const pathname = from.split(/[?#]/)[0];
-  return origins.has(pathname) ? from : "/explorer";
+  return origins.has(pathname) || /^\/i\/[\w-]+$/.test(pathname) ? from : "/explorer";
 }
 export const browseCategories = [
   ["expedition", "Circuito turístico"], ["restaurant", "Restaurantes"], ["cafe", "Cafés"],

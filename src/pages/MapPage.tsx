@@ -973,7 +973,7 @@ function MapExplorerPage() {
             ? tx("Huariques del Valle del Mantaro")
             : foodNearbyMode
             ? tx("¿Dónde comer algo rico cerca?")
-            : tx("Explora el mapa de Huancayo")}
+            : tx("Explora el mapa del Valle")}
         </h1>
 
         <p

@@ -17,8 +17,8 @@ export default function ExploreTabs() {
   }
   const query = kept.size ? "?" + kept.toString() : "";
   const tabs = [
-    { id: "list", to: "/explorer" + query, label: "Lista", icon: <Binoculars size={18} aria-hidden="true" /> },
     { id: "map", to: "/mapa" + query, label: "Mapa", icon: <Map size={18} aria-hidden="true" /> },
+    { id: "list", to: "/explorer" + query, label: "Lista", icon: <Binoculars size={18} aria-hidden="true" /> },
     { id: "near", to: "/mapa?nearby=all", label: "Cerca de ti", icon: <NearbyIcon /> },
   ];
   return <nav className="explore-tabs" aria-label={tx("Formas de explorar")}>

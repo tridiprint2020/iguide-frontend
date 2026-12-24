@@ -131,7 +131,7 @@ function App() {
   useEffect(()=>{
     if(import.meta.env.MODE!=="piloto")return;
     if(pathname==="/mapa")noteTrial("map");
-    if(pathname==="/itinerario")noteTrial("plan");
+    if(pathname==="/itinerario"||pathname.startsWith("/i/"))noteTrial("plan");
   },[pathname]);
   const { journey } = useJourney();
   const [portrait, setPortrait] = useState<FieldPortrait | null>(null);
@@ -221,6 +221,9 @@ function App() {
           path="/itinerario"
           element={<ItineraryPage />}
         />
+
+        {/* Enlace corto de un itinerario compartido. */}
+        <Route path="/i/:code" element={<ItineraryPage />} />
 
         <Route
           path="/hospes"

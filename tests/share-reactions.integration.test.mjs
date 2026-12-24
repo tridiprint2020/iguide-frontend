@@ -39,8 +39,13 @@ test("el enlace nuevo conserva fecha, horarios, preferencias y paradas sin depen
   storage.clear();
   const result = sharing.readSharedItinerary(url);
   assert.equal(result.status, "ready");
-  assert.deepEqual(result.snapshot, { ...snapshot, exclusions: [] });
-  assert.equal(new URL(url).pathname, "/itinerario");
+  assert.match(new URL(url).pathname, /^\/i\/[\w-]+$/);
+  for (const key of ["selectedDate", "selectedHour", "endMinutes", "availableMinutes", "totalDurationMinutes", "preferences"])
+    assert.deepEqual(result.snapshot[key], snapshot[key], key);
+  const { periods, ...sky } = snapshot.forecast;
+  assert.ok(periods); assert.deepEqual(result.snapshot.forecast, sky);
+  const times = s => [s.experienceId, s.startMinutes, s.endMinutes, s.visitMinutes, s.travelMinutes, s.explanation.reasonCode];
+  assert.deepEqual(result.snapshot.stops.map(times), snapshot.stops.map(times));
 });
 
 test("enlaces corruptos y demasiado largos se rechazan sin lanzar excepciones", () => {
@@ -83,6 +88,29 @@ test("formato compacto incompleto o desconocido no produce un itinerario", () =>
   assert.equal(sharing.decodeItinerarySnapshot("c2.W10"), null);
 });
 
+test("enlace corto: mucho más breve, no se abre si está dañado, y un plan que no cabe usa el enlace largo", async () => {
+  const { shortLinkCovers } = await server.ssrLoadModule("/src/engine/itineraryShortCode.ts");
+  assert.ok(shortLinkCovers());
+  const snapshot = migrate(FIXTURE_V1_X8B), origin = "https://example.test";
+  const two = sharing.buildItineraryShareUrl({ ...snapshot, stops: snapshot.stops.slice(0, 2) }, origin);
+  const code = two.split("/i/")[1];
+  assert.ok(code.length <= 45, "dos paradas: " + code.length);
+  console.log("Código corto, 2 paradas:", code.length, "· 8 paradas:", sharing.buildItineraryShareUrl(snapshot, origin).split("/i/")[1].length);
+  for (let i = 0; i < code.length; i++) {
+    const broken = code.slice(0, i) + (code[i] === "A" ? "B" : "A") + code.slice(i + 1);
+    const read = sharing.readSharedItinerary(origin + "/i/" + broken);
+    // Los últimos bits pueden ser relleno: ahí el plan sigue siendo el mismo.
+    if (read.status === "ready") assert.deepEqual(read, sharing.readSharedItinerary(two));
+  }
+  for (const bad of ["", code.slice(0, -1), code + "A", "x".repeat(500), "%F0"]) assert.equal(sharing.readSharedItinerary(origin + "/i/" + bad).status, "invalid", bad.slice(0, 50));
+  const odd = { ...snapshot, stops: [{ ...snapshot.stops[0], experienceId: "lugar-especial" }], exclusions: [] };
+  const long = sharing.buildItineraryShareUrl(odd, origin);
+  assert.ok(long.includes("/itinerario?plan=c1."));
+  assert.deepEqual(sharing.readSharedItinerary(long).snapshot, odd);
+  const dry = { ...snapshot, forecast: null, selectedForecastPeriod: null };
+  assert.equal(sharing.readSharedItinerary(sharing.buildItineraryShareUrl(dry, origin)).snapshot.forecast, null);
+});
+
 test("compartir y copiar entregan una sola URL compacta y cancelación no copia", async () => {
   const snapshot = migrate(FIXTURE_V1_X8B);
   let sent;
@@ -90,7 +118,7 @@ test("compartir y copiar entregan una sola URL compacta y cancelación no copia"
   navigator.share = async (data) => { sent = data; };
   navigator.clipboard = { writeText: async (value) => { copied = value; } };
   assert.equal(await sharing.shareItinerary(snapshot, "https://example.test"), "shared");
-  assert.ok(new URL(sent.url).searchParams.get("plan").startsWith("c1."));
+  assert.match(sent.url, /\/i\/[\w-]+$/);
   assert.equal(sharing.readSharedItinerary(sent.url).status, "ready");
   assert.equal(copied, undefined);
   navigator.share = async () => { throw new DOMException("Cancelado", "AbortError"); };

@@ -37,3 +37,11 @@ test("Sin datos reales del clima, Hospes no comenta lluvia ni cielo",()=>{
   const none=say(undefined);
   assert.doesNotMatch(none,/lluvi|llovizna|nublado|despejado/i);
 });
+
+test("Con ubicación, Hospes empieza por lo que está cerca",()=>{
+  const m=nearby=>getHospesMessage({screen:"home",userName:"Chris",nearby,currentDate:new Date("2026-12-17T15:00:00-05:00")}).message;
+  assert.match(m([{title:"Café A",distanceKm:.31},{title:"Museo B",distanceKm:1.24}]),/^Buenas tardes, Chris\. Cerca de ti: Café A \(300 m\) y Museo B \(1\.2 km\)\./);
+  assert.match(m([{title:"Café A",distanceKm:.01}]),/Cerca de ti: Café A \(50 m\)\./);
+  assert.match(m([{title:"Café A",distanceKm:8.44}]),/Lo más cercano a ti es Café A \(8\.4 km\)\./);
+  assert.doesNotMatch(m([]),/Cerca de ti/);
+});

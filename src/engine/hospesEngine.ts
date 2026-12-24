@@ -107,10 +107,10 @@ export function getHospesMessage(
   const timeContext = getCurrentTimeContext();
 
   const greeting =
-    tx(weather.city === VALLEY ? "{{greeting}} {{name}}. Bienvenido al {{city}}." : "{{greeting}} {{name}}. Bienvenido a {{city}}.", {
+    tx("{{greeting}} {{name}}. Bienvenido al {{city}}.", {
       greeting: tx(getGreeting()),
       name: user.name,
-      city: tx(weather.city || currentCity),
+      city: tx(VALLEY),
     });
 
   const context: ExplorerContext = {

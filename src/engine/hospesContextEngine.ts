@@ -40,8 +40,14 @@ export type HospesContext = {
 
   progress?: HospesProgress;
 
+  /** Lugares abiertos y seguros ahora, del más cercano al más lejano. */
+  nearby?: { title: string; distanceKm: number }[];
+
   currentDate?: Date;
 };
+
+/** Hasta dónde Hospes dice «cerca de ti»: una caminata corta. */
+export const WALK_KM = 2;
 
 const BRAND_COLOR =
   "#FF00FF";
@@ -128,6 +134,8 @@ export function getHospesMessage(
     progress,
 
     weather,
+
+    nearby = [],
 
     currentDate =
       new Date(),
@@ -226,7 +234,14 @@ export function getHospesMessage(
       const city = weather?.city || homeZone.name;
       const weatherPlace = city === VALLEY ? tx("el Valle") : tx(city);
 
-      if (
+      if (nearby.length) {
+        const [first, second] = nearby.map(({ title, distanceKm }) =>
+          `${title} (${distanceKm < 1 ? Math.max(50, Math.round(distanceKm * 20) * 50) + " m" : distanceKm.toFixed(1) + " km"})`);
+        opening = personalGreeting + " " + (nearby[0].distanceKm > WALK_KM
+          ? tx("Lo más cercano a ti es {{first}}.", { first })
+          : second ? tx("Cerca de ti: {{first}} y {{second}}.", { first, second })
+          : tx("Cerca de ti: {{first}}.", { first }));
+      } else if (
         city !== homeZone.name
       ) {
         opening =
@@ -414,7 +429,7 @@ export function getHospesMessage(
                   "/explorer",
 
                 label:
-                  tx("Explorar Huancayo"),
+                  tx("Explorar el Valle"),
               },
       };
     }
