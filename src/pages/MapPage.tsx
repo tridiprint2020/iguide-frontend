@@ -1,3 +1,4 @@
+import ExploreTabs from "../components/ui/ExploreTabs";
 import { useAppBack } from "../hooks/useAppBack";
 import { readBrowseTypes } from "../engine/navigationPolicy";
 import PageHeader from "../components/ui/PageHeader";
@@ -927,6 +928,7 @@ function MapExplorerPage() {
       }}
     >
       <PageHeader />
+      <ExploreTabs />
 
       <header
         style={{

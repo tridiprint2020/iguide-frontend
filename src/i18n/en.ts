@@ -1279,6 +1279,11 @@ const en: Record<string, string> = {
   "Si ya llegaste, puedes solicitar otra lectura de tu GPS.": "If you have arrived, you can request another GPS reading.",
   "Grupos": "Groups",
   "Invitar a mi grupo": "Invite my group",
+  "Lista": "List",
+  "Formas de explorar": "Ways to explore",
+  "Mis cosas": "My things",
+  "Me gusta": "Liked",
+  "Mis fotos": "My photos",
 };
 
 export default en;

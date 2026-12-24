@@ -941,7 +941,7 @@ function ItineraryPage() {
         }}
       >
         {/* ENCABEZADO */}
-        <PageHeader />
+        <PageHeader inProfile />
 
         {/* TÍTULO */}
         <div

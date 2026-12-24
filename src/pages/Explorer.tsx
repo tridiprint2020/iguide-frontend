@@ -1,3 +1,4 @@
+import ExploreTabs from "../components/ui/ExploreTabs";
 import PageHeader from "../components/ui/PageHeader";
 import {
   useState,
@@ -60,8 +61,6 @@ import {
 import {
   tx,
 } from "../i18n";
-
-const CYAN_ACCENT = "var(--link, #39E7FF)";
 
 function Explorer() {
   const [
@@ -126,15 +125,6 @@ function Explorer() {
       (experience) =>
         experience.isActive !== false
     ).length;
-
-  const progressPercent =
-    totalActiveExperiences > 0
-      ? Math.round(
-          (visitedCount /
-            totalActiveExperiences) *
-            100
-        )
-      : 0;
 
   const baseHospesBannerMessage =
   getHospesMessage({
@@ -242,6 +232,7 @@ const hospesBannerMessage:
       >
         {/* ÚNICO ENCABEZADO */}
         <PageHeader />
+        <ExploreTabs />
         <ExplorerCatalog />
 
         {/* B) NOTA DE HOSPES */}
@@ -311,139 +302,6 @@ const hospesBannerMessage:
             </div>
           </div>
         </div>
-
-        {/* C) PASAPORTE COMPACTO */}
-        <section
-          aria-label={tx("Pasaporte del explorador")}
-          style={{
-            minHeight: "108px",
-            boxSizing: "border-box",
-            marginBottom: "14px",
-            padding: "13px 15px",
-            borderRadius: "19px",
-            background:
-              "var(--day-surface, linear-gradient(145deg, rgba(22,22,39,0.98), rgba(13,14,28,0.98)))",
-            border:
-              "1px solid var(--cool-line, rgba(57,231,255,0.16))",
-            boxShadow:
-              "var(--day-shadow, 0 14px 32px rgba(0,0,0,0.24))",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "10px",
-            }}
-          >
-            <strong
-              style={{
-                minWidth: 0,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                color: "var(--c-text)",
-                fontSize: "19px",
-              }}
-            >
-              {user.name}
-            </strong>
-
-            <span
-              style={{
-                flexShrink: 0,
-                padding: "6px 10px",
-                borderRadius: "999px",
-                background:
-                  "var(--day-action, linear-gradient(135deg, #FF00C8, #B500FF))",
-                color: "#FFFFFF",
-                fontSize: "max(11px, var(--floor-secondary))",
-                fontWeight: 850,
-                boxShadow:
-                  "var(--day-shadow, 0 0 18px rgba(255,0,200,0.24))",
-              }}
-            >
-              {tx("NIVEL {{level}}", {
-                level: user.level,
-              })}
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(3, minmax(0, 1fr))",
-              gap: "8px",
-              marginTop: "10px",
-              color: "var(--day-soft, rgba(255,255,255,0.58))",
-              fontSize: "max(9px, var(--floor-micro))",
-              textTransform: "uppercase",
-              letterSpacing: "0.05em",
-            }}
-          >
-            <span>
-              XP{" "}
-              <strong
-                style={{
-                  color: "var(--c-text)",
-                  fontSize: "max(13px, var(--floor-secondary))",
-                }}
-              >
-                {user.experience}
-              </strong>
-            </span>
-
-            <span style={{ textAlign: "center" }}>
-              Local{" "}
-              <strong
-                style={{
-                  color: CYAN_ACCENT,
-                  fontSize: "max(13px, var(--floor-secondary))",
-                }}
-              >
-                {progressPercent}%
-              </strong>
-            </span>
-
-            <span style={{ textAlign: "right" }}>
-              {tx("Lugares")}{" "}
-              <strong
-                style={{
-                  color: "var(--c-text)",
-                  fontSize: "max(13px, var(--floor-secondary))",
-                }}
-              >
-                {visitedCount}/{totalActiveExperiences}
-              </strong>
-            </span>
-          </div>
-
-          <div
-            style={{
-              height: "5px",
-              marginTop: "10px",
-              overflow: "hidden",
-              borderRadius: "999px",
-              background:
-                "var(--day-inset, rgba(255,255,255,0.08))",
-            }}
-          >
-            <div
-              style={{
-                width: `${Math.max(3, progressPercent)}%`,
-                height: "100%",
-                borderRadius: "999px",
-                background: `linear-gradient(90deg, ${CYAN_ACCENT}, #00BFFF)`,
-                boxShadow:
-                  `var(--day-shadow, 0 0 14px ${CYAN_ACCENT})`,
-              }}
-            />
-          </div>
-        </section>
-
-
 
         {/* D) BOTÓN SORPRÉNDEME DEBAJO DEL CATÁLOGO */}
         <div

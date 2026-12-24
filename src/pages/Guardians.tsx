@@ -32,7 +32,7 @@ export default function Guardians() {
   return (
     <main className="guardians-page">
       <div className="guardians-content">
-        <PageHeader />
+        <PageHeader inProfile />
         <header className="guardians-intro">
           <p className="guardians-eyebrow"><Compass size={14} aria-hidden="true" /> I·GUIDE · {tx("Tu colección")}</p>
           <h1>{tx(selectedCollection.title)}</h1>
