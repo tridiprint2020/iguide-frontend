@@ -10,10 +10,10 @@ import type {
   HospesMessage,
 } from "../../types/hospes";
 
-import NoriCompass from "../nori/NoriCompass";
+import HospesCompass from "./HospesCompass";
 import type {
-  NoriMotionState,
-} from "../nori/NoriCompass";
+  CompassState,
+} from "./HospesCompass";
 
 import {
   tx,
@@ -38,7 +38,7 @@ type Props = {
 
   onProgressClick?: () => void;
 
-  noriState?: NoriMotionState;
+  compassState?: CompassState;
 };
 
 function clamp(
@@ -58,7 +58,7 @@ export default function HospesBanner({
   showHelp = false,
   progress,
   onProgressClick,
-  noriState = "idle",
+  compassState = "idle",
 }: Props) {
   const canShowAction =
     Boolean(message.action) &&
@@ -150,8 +150,8 @@ export default function HospesBanner({
             justifyContent: "center",
           }}
         >
-          <NoriCompass
-            state={noriState}
+          <HospesCompass
+            state={compassState}
             size={54}
             label={tx("Hospes · brújula de I·GUIDE")}
           />

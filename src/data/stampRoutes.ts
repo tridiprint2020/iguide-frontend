@@ -1,8 +1,8 @@
-// «Ruta de Nori»: historias cortas por estatua dentro de un parque. El GPS confirma que
+// «Ruta de sellos»: historias cortas por estatua dentro de un parque. El GPS confirma que
 // estás en el parque; la persona elige la estatua que tiene delante (el GPS no distingue
 // estatuas a pocos metros). Cada parada da un sello. Los datos llevan fuente.
 
-export type NoriStop = {
+export type StampStop = {
   id: string;
   title: string;
   subtitle: string;
@@ -16,9 +16,9 @@ export type NoriStop = {
 };
 
 /** Una etapa de la línea de tiempo: el título se ve siempre; el texto se abre con el sello de su parada. */
-export type NoriEra = { id: string; title: string; when: string; text: string; stopId: string };
+export type StampEra = { id: string; title: string; when: string; text: string; stopId: string };
 
-export type NoriRoute = {
+export type StampRoute = {
   id: string;
   title: string;
   /** Misión del parque en el catálogo. */
@@ -38,20 +38,20 @@ export type NoriRoute = {
   /** Cierre de una ruta sin guardián. */
   farewell?: string;
   /** Pincelada de historia que se va abriendo con los sellos. */
-  eras?: NoriEra[];
-  stops: NoriStop[];
+  eras?: StampEra[];
+  stops: StampStop[];
   sources: string[];
 };
 
-export const noriRoutes: NoriRoute[] = [
+export const stampRoutes: StampRoute[] = [
   {
     id: "parque-identidad",
-    title: "Ruta de Nori · Parque de la Identidad",
+    title: "Ruta de sellos · Parque de la Identidad",
     experienceSlug: "parque-identidad",
     latitude: -12.049023174423558,
     longitude: -75.19757160263275,
     radiusMeters: 120,
-    welcome: "¡Llegaste al parque más wanka del Perú! Yo soy Nori. Elige la estatua que tienes delante y te cuento su secreto.",
+    welcome: "¡Llegaste al parque más wanka del Perú! Elige la estatua que tienes delante y te cuento su secreto.",
     guardianId: "picaflor",
     guardianName: "Picaflor",
     teaser: "Historias de las estatuas, con sellos y música",
@@ -117,12 +117,12 @@ export const noriRoutes: NoriRoute[] = [
   },
   {
     id: "calle-real",
-    title: "Ruta de Nori · Calle Real",
+    title: "Ruta de sellos · Calle Real",
     experienceSlug: "paseo-calle-real",
     latitude: -12.0694,
     longitude: -75.2095,
     radiusMeters: 80,
-    welcome: "¡Hola! Soy Nori. Escondí 5 sellos en el centro de Huancayo. Empieza por donde quieras: lo que vale es reunirlos todos.",
+    welcome: "¡Hola! Hay 5 sellos escondidos en el centro de Huancayo. Empieza por donde quieras: lo que vale es reunirlos todos.",
     teaser: "Junta 5 sellos y empieza por donde quieras",
     missionXp: 150,
     farewell: "Recorriste el corazón de Huancayo y ahora conoces sus secretos. ¡Cuéntaselos a alguien!",
@@ -225,18 +225,18 @@ export const noriRoutes: NoriRoute[] = [
 ];
 
 /** Punto y radio donde se gana el sello de una parada. */
-export function stopSpot(route: NoriRoute, stop: NoriStop): { latitude: number; longitude: number; radiusMeters: number } {
+export function stopSpot(route: StampRoute, stop: StampStop): { latitude: number; longitude: number; radiusMeters: number } {
   return stop.latitude !== undefined && stop.longitude !== undefined
     ? { latitude: stop.latitude, longitude: stop.longitude, radiusMeters: stop.radiusMeters ?? 50 }
     : { latitude: route.latitude, longitude: route.longitude, radiusMeters: route.radiusMeters };
 }
 
-export function findNoriRoute(id: string | undefined): NoriRoute | null {
-  return noriRoutes.find(route => route.id === id) ?? null;
+export function findStampRoute(id: string | undefined): StampRoute | null {
+  return stampRoutes.find(route => route.id === id) ?? null;
 }
 
-export function findNoriRouteForExperience(slug: string | undefined): NoriRoute | null {
-  return noriRoutes.find(route => route.experienceSlug === slug) ?? null;
+export function findStampRouteForExperience(slug: string | undefined): StampRoute | null {
+  return stampRoutes.find(route => route.experienceSlug === slug) ?? null;
 }
 
 export function listenLinks(query: string): { spotify: string; youtube: string } {

@@ -102,8 +102,8 @@ export function localAnswer(question:string, intent?:Intent|null, now=new Date()
   if(/\b(soroche|apunamiento|mal de altura|aclimat\w*|oximetro|oximeter|altitude sickness|acclimati\w*)\b/.test(q))
     return say(tx(faq("altitude")!.answer));
   if(/\b(qr)\b/.test(q) && /ramon castilla|castilla/.test(q))
-    return say(tr("La historia de Ramón Castilla se vive frente a su estatua, en la Plaza Constitución. Ábrela aquí y Nori te la cuenta. Luego puedes seguir el Paseo por la Calle Real hasta Huamanmarca.",
-      "The Ramón Castilla story is best in front of his statue in Plaza Constitución. Open it here and Nori tells it. Then you can follow the Calle Real walk to Huamanmarca."),"/q/ramon-castilla",tr("Abrir la historia","Open the story"));
+    return say(tr("La historia de Ramón Castilla se vive frente a su estatua, en la Plaza Constitución. Ábrela aquí y te la cuento. Luego puedes seguir el Paseo por la Calle Real hasta Huamanmarca.",
+      "The Ramón Castilla story is best in front of his statue in Plaza Constitución. Open it here and I'll tell you. Then you can follow the Calle Real walk to Huamanmarca."),"/q/ramon-castilla",tr("Abrir la historia","Open the story"));
   // Un lugar nombrado tal cual en el catálogo manda sobre la guía regional (p. ej., el mercado de Huamanmarca no es la Feria Dominical).
   // Tampoco hace falta escribirlo perfecto: «mercado artesanías huamanmarca» también lo nombra.
   const active=catalog.filter(p=>p.isActive);

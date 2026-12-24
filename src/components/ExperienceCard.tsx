@@ -20,7 +20,7 @@ import {
 
 import {
   getPlaceHint,
-} from "../engine/noriEngine";
+} from "../engine/placeHintEngine";
 
 import {
   useJourney,

@@ -1,14 +1,14 @@
 import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 import { useJourney } from "../context/useJourney";
-import NoriStar from "../components/nori/NoriStar";
+import HospesCompass from "../components/hospes/HospesCompass";
 import { findCultureStory } from "../data/cultureStories";
 import { sensoryFeedbackEngine } from "../engine/sensoryFeedbackEngine";
 import { tx } from "../i18n";
 import "./CultureStory.css";
 
 /**
- * «Cultura divertida»: Nori cuenta la historia de una escultura.
+ * «Cultura divertida»: Hospes cuenta la historia de una escultura.
  * Sin cámara ni foto: la persona ya está frente a ella; basta con leer y mirar.
  */
 export default function CultureStory() {
@@ -20,7 +20,7 @@ export default function CultureStory() {
 
   if (!story) {
     return <main className="culture-story is-missing">
-      <NoriStar size={110} />
+      <HospesCompass size={88} label="Hospes" />
       <p>{tx("Este QR no tiene una historia todavía.")}</p>
       <Link to="/">{tx("Ir a I·GUIDE")}</Link>
     </main>;
@@ -52,8 +52,8 @@ export default function CultureStory() {
       {showEffect && story.effect === "chains-to-doves" && <ChainsToDoves />}
 
       <section className="culture-talk">
-        <div className="nori-says">
-          <NoriStar size={68} talking />
+        <div className="hospes-says">
+          <HospesCompass size={58} label="Hospes" />
         <button type="button" className="culture-bubble" onClick={next} aria-live="polite">
           <p>{tx(story.bubbles[step])}</p>
           {!last && <small>{tx("Toca para seguir")} · {step + 1}/{story.bubbles.length}</small>}

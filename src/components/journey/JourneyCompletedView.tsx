@@ -1,5 +1,5 @@
-import NoriRouteLink from "../nori/NoriRouteLink";
-import { findNoriRouteForExperience } from "../../data/noriRoutes";
+import StampRouteLink from "../routes/StampRouteLink";
+import { findStampRouteForExperience } from "../../data/stampRoutes";
 import FeedbackButton from "../pilot/FeedbackButton";
 import { lazy, Suspense } from "react";
 import {
@@ -498,7 +498,7 @@ export default function JourneyCompletedView() {
           message={
             hospesBannerMessage
           }
-          noriState="arrival"
+          compassState="arrival"
         />
 
         <h1
@@ -528,7 +528,7 @@ export default function JourneyCompletedView() {
         </p>
 
         <div style={{ marginBottom: 20 }}>
-          {findNoriRouteForExperience(journey.experience?.slug)?.missionXp && <NoriRouteLink slug={journey.experience?.slug} arrived />}
+          {findStampRouteForExperience(journey.experience?.slug)?.missionXp && <StampRouteLink slug={journey.experience?.slug} arrived />}
         <GuardianCollectionLink experienceId={activeExperience?.experienceId} />
           {ShareArrival && activeExperience && <Suspense fallback={null}><ShareArrival id={activeExperience.experienceId}/></Suspense>}
           {import.meta.env.MODE === "piloto" && <a className="pilot-shortcut" href="/memory-cards">{tx("Volver a ver mis recuerdos")}</a>}

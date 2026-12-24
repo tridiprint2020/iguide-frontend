@@ -1,0 +1,49 @@
+.stamp-route { min-height: 100vh; padding: 14px 14px 32px; box-sizing: border-box; color: #fff;
+  background: radial-gradient(circle at 50% 0%, #2b3c9a, #0b0f24 65%); font-family: inherit; }
+.stamp-route.is-missing { display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
+.stamp-route.is-missing a { color: #55e6ff; font-weight: 700; }
+.stamp-route-head { display: flex; gap: 10px; align-items: center; max-width: 640px; margin: 0 auto 14px; padding: 10px 14px;
+  border-radius: 16px; background: rgba(10, 12, 30, .7); }
+.stamp-route-head div { display: grid; }
+.stamp-route-head strong { font-size: 16px; }
+.stamp-route-head span { font-size: 13px; color: #ffd479; font-weight: 700; }
+.stamp-route-back { color: #fff; text-decoration: none; font-size: 30px; line-height: 1; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.stamp-route-welcome, .stamp-route-presence, .stamp-route-stops, .stamp-route-done, .stamp-route-hint, .stamp-route-story { max-width: 640px; margin-left: auto; margin-right: auto; }
+.stamp-route-welcome p { margin: 0; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: #fff; color: #141a33; font-size: 15px; line-height: 1.4; }
+.stamp-route-presence { margin-top: 12px; margin-bottom: 12px; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: rgba(255, 255, 255, .08); }
+.stamp-route-presence.is-inside { background: rgba(65, 226, 138, .16); color: #9ff3c4; }
+.stamp-route-presence.is-outside, .stamp-route-presence.is-unavailable { color: #ffd479; }
+.stamp-route-stops { list-style: none; padding: 0; display: grid; gap: 10px; }
+.stamp-route-stops button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; min-height: 56px;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(10, 12, 30, .72); color: #fff; font: inherit; cursor: pointer; }
+.stamp-route-stops button span:last-child { display: grid; }
+.stamp-route-stops small { color: rgba(255, 255, 255, .7); font-size: 13px; }
+.stamp-route-stamp { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(216, 0, 151, .25); color: #ff8fd8; font-weight: 800; }
+.stamp-route-done { margin-top: 16px; padding: 16px; border-radius: 18px; background: rgba(65, 226, 138, .14); border: 1px solid rgba(65, 226, 138, .45); display: grid; gap: 8px; }
+.stamp-route-done p { margin: 0; }
+.stamp-route-done a { justify-self: start; display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 12px; background: #d80097; color: #fff; font-weight: 700; text-decoration: none; }
+.stamp-route-hint { margin-top: 14px; font-size: 13px; color: rgba(255, 255, 255, .75); }
+.stamp-route-story { display: grid; justify-items: center; gap: 12px; padding-top: 8px; text-align: center; }
+.stamp-route-story h2 { margin: 0; font-size: 20px; }
+.stamp-route-bubble { width: 100%; border: 0; cursor: pointer; text-align: left; padding: 14px 16px; border-radius: 18px; background: #fff; color: #141a33; font: inherit; }
+.stamp-route-bubble p { margin: 0; font-size: 17px; line-height: 1.4; }
+.stamp-route-bubble small { display: block; margin-top: 8px; color: #b0008a; font-weight: 700; font-size: 12px; }
+.stamp-route-listen { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 14px; }
+.stamp-route-listen a { padding: 10px 14px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: rgba(10, 12, 30, .8);
+  border: 1px solid rgba(255, 255, 255, .3); color: #fff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
+.stamp-route-stops .stamp-route-distance { color: #ffd479; font-weight: 700; }
+.stamp-route-far { margin: 0; font-size: 14px; color: #ffd479; }
+.stamp-route-far a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 700; }
+.stamp-route-opened { max-width: 640px; margin: 0 auto 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 212, 121, .16); color: #ffd479; font-weight: 700; font-size: 14px; }
+.stamp-route-eras { max-width: 640px; margin: 24px auto 0; text-align: left; }
+.stamp-route-eras h2 { margin: 0 0 12px; font-size: 19px; }
+.stamp-route-eras ol { list-style: none; margin: 0; padding: 0; counter-reset: era; }
+.stamp-route-eras li { counter-increment: era; position: relative; padding: 0 0 18px 46px; }
+.stamp-route-eras li::before { content: counter(era); position: absolute; left: 0; top: 0; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: #1a2147; border: 1px solid rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .8); font-weight: 800; font-size: 14px; box-sizing: border-box; }
+.stamp-route-eras li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: rgba(255, 255, 255, .2); }
+.stamp-route-eras li.is-open::before { background: #ffd479; border-color: #ffd479; color: #141a33; }
+.stamp-route-eras strong { display: block; font-size: 16px; }
+.stamp-route-eras small { color: #ffd479; font-size: 13px; }
+.stamp-route-eras p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .75); }
+.stamp-route-eras li.is-open p { color: #fff; }

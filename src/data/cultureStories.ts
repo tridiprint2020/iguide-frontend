@@ -1,4 +1,4 @@
-// «Cultura divertida»: historias cortas que Nori cuenta al escanear el QR de una escultura.
+// «Cultura divertida»: historias cortas que Hospes cuenta al escanear el QR de una escultura.
 // Cada dato está verificado; el tono es pícaro, nunca inventado.
 
 export type CultureEffect = "chains-to-doves";
@@ -9,7 +9,7 @@ export type CultureStory = {
   place: string;
   /** Foto del lugar, de fondo. */
   photo?: string;
-  /** Burbujas de Nori, en orden. Cortas: se leen frente a la escultura. */
+  /** Burbujas de la historia, en orden. Cortas: se leen frente a la escultura. */
   bubbles: string[];
   effect: CultureEffect;
   /** Burbuja en la que ocurre el efecto AR (índice). */
@@ -27,7 +27,7 @@ export const cultureStories: CultureStory[] = [
     place: "Plaza Constitución · Huancayo",
     photo: "/images/ramon-castilla.webp",
     bubbles: [
-      "¡Psst! Sí, tú. Soy Nori. ¿Ves esta escultura? Es Ramón Castilla, y en Huancayo se mandó con algo grande.",
+      "¡Psst! Sí, tú. ¿Ves esta escultura? Es Ramón Castilla, y en Huancayo se mandó con algo grande.",
       "El 3 de diciembre de 1854, aquí en Huancayo, firmó el decreto que abolió la esclavitud en el Perú.",
       "Ojo: mucho antes, las personas esclavizadas ya habían luchado por su libertad. ¡Mira cómo se rompen las cadenas!",
       "Cuando pases por esta plaza, acuérdate: desde Huancayo se decretó la libertad de miles de personas. ¿Seguimos caminando?",

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 // ✅ CORREGIDO: Importación de la unión genérica desde el archivo central unificado
 import type { Experience } from "../types/experience/experience";
-import { getPlaceHint } from "../engine/noriEngine";
+import { getPlaceHint } from "../engine/placeHintEngine";
 import { Theme } from "../styles/theme";
 import { tx } from "../i18n";
 

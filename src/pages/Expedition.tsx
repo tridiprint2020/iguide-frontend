@@ -7,10 +7,10 @@ import SeeCollectible from "../components/guardians/SeeCollectible";
 import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
 import { placeCode } from "../engine/memoryPlaceLink";
-import { findNoriRouteForExperience } from "../data/noriRoutes";
+import { findStampRouteForExperience } from "../data/stampRoutes";
 import { authorizeMissionStart } from "../engine/missionStartPolicy";
 import { useWeather } from "../context/useWeather";
-import NoriRouteLink from "../components/nori/NoriRouteLink";
+import StampRouteLink from "../components/routes/StampRouteLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
 import {
@@ -524,7 +524,7 @@ function Expedition() {
     expedition;
 
   // Misión de sellos: no hay un punto de partida ni una meta fija. Se avisa igual que en las demás.
-  const stampRoute = findNoriRouteForExperience(slug);
+  const stampRoute = findStampRouteForExperience(slug);
   if (!withAR && stampRoute?.missionXp) {
     const text = (message: string) => message.split("\n").map(line => tx(line)).join("\n");
     if (authorizeMissionStart(confirmedExpedition, weatherLoading || weatherError ? null : weatherAt(confirmedExpedition), new Date(), {
@@ -569,7 +569,7 @@ function Expedition() {
       >
         <PageHeader contextual />
 
-        <NoriRouteLink slug={slug} />
+        <StampRouteLink slug={slug} />
 
         {invited && <p className="invite-welcome" role="status">
           {tx("🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».")}</p>}

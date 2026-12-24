@@ -1,6 +1,6 @@
-import "./NoriCompass.css";
+import "./HospesCompass.css";
 
-export type NoriMotionState =
+export type CompassState =
   | "idle"
   | "locating"
   | "mission-start"
@@ -9,19 +9,19 @@ export type NoriMotionState =
   | "error";
 
 type Props = {
-  state?: NoriMotionState;
+  state?: CompassState;
   size?: number;
   label?: string;
 };
 
-export default function NoriCompass({
+export default function HospesCompass({
   state = "idle",
   size = 54,
   label,
 }: Props) {
   return (
     <span
-      className={`nori-compass nori-compass--${state}`}
+      className={`hospes-compass hospes-compass--${state}`}
       style={{
         width: `${size}px`,
         height: `${size}px`,
@@ -31,18 +31,18 @@ export default function NoriCompass({
       role={label ? "img" : undefined}
     >
       <span
-        className="nori-compass__pulse"
+        className="hospes-compass__pulse"
         aria-hidden="true"
       />
 
       <svg
-        className="nori-compass__svg"
+        className="hospes-compass__svg"
         viewBox="0 0 64 64"
         focusable="false"
         aria-hidden="true"
       >
         <circle
-          className="nori-compass__ring"
+          className="hospes-compass__ring"
           cx="32"
           cy="32"
           r="27"
@@ -52,7 +52,7 @@ export default function NoriCompass({
           strokeDasharray="39 5"
         />
 
-        <g className="nori-compass__needle">
+        <g className="hospes-compass__needle">
           <path
             d="M32 7.5 37.2 29.2 32 33.2 26.8 29.2Z"
             fill="#FF3DE8"
@@ -82,7 +82,7 @@ export default function NoriCompass({
         </g>
 
         <circle
-          className="nori-compass__north"
+          className="hospes-compass__north"
           cx="32"
           cy="2.8"
           r="2.25"

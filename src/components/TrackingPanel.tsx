@@ -9,7 +9,7 @@ import {
   createStartPoint,
 } from "../engine/trackingEngine";
 import { completeExpedition } from "../data/user";
-import { getProximityHint } from "../engine/noriEngine";
+import { getProximityHint } from "../engine/placeHintEngine";
 import type { ExpeditionTrack } from "../types/tracking/tracking";
 import { Theme } from "../styles/theme";
 import { useJourney } from "../context/useJourney";

@@ -29,11 +29,11 @@ export function getPlaceHint(experience: Experience): string {
   return traitHints[topTrait] ?? "Una experiencia que vale la pena descubrir.";
 }
 
-// 🎯 Tipos estrictos en inglés para los contextos lógicos de NORI
-export type NoriContextId = "welcome_new" | "first_discovery" | "halfway" | "almost_done" | "high_level";
+// 🎯 Tipos estrictos en inglés para los contextos lógicos de Hospes
+export type PlaceContextId = "welcome_new" | "first_discovery" | "halfway" | "almost_done" | "high_level";
 
 // 🗺️ Diccionario de traducción exclusivo para el componente visual (UI)
-export const noriLabels: Record<NoriContextId, string> = {
+export const placeContextLabels: Record<PlaceContextId, string> = {
   welcome_new: "¡Hola! Todavía no has explorado ningún rincón del mapa. ¡Elige tu primera aventura abajo! ✨",
   first_discovery: "¡Eso es! Ya diste tus primeros pasos. La ciudad empieza a recordar tus huellas. 🐾",
   halfway: "¡Impresionante! Ya conquistaste cerca de la mitad del Valle del Mantaro. ¡Sigue así! 🌎",
@@ -42,10 +42,10 @@ export const noriLabels: Record<NoriContextId, string> = {
 };
 
 /**
- * Analiza el perfil del explorador y determina qué mensaje contextual debe decir NORI.
- * Retorna el identificador en inglés (NoriContextId).
+ * Analiza el perfil del explorador y determina qué mensaje contextual debe decir Hospes.
+ * Retorna el identificador en inglés (PlaceContextId).
  */
-export function getNoriContextMessage(user: UserProfile): NoriContextId {
+export function getPlaceContextMessage(user: UserProfile): PlaceContextId {
   // CORRECCIÓN CLAVE: Pasamos números contables, no el objeto entero del usuario
   const visitedCount = user.visitedExperiences?.length || 0;
   const totalCount = expeditions?.length || 1;

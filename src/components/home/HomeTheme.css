@@ -40,8 +40,8 @@
 [data-skin="claro"] .sidebar-link--active svg { stroke-width: 2.25; }
 [data-skin="claro"] .hospes-message-grid { grid-template-columns: 46px minmax(0,1fr); gap: 12px; }
 [data-skin="claro"] .hospes-message-grid > div:first-child { width: 46px !important; height: 46px !important; }
-[data-skin="claro"] .nori-compass { filter: none; }
-[data-skin="claro"] .nori-compass__ring { fill: #0a1e3a; stroke: #17838c; }
+[data-skin="claro"] .hospes-compass { filter: none; }
+[data-skin="claro"] .hospes-compass__ring { fill: #0a1e3a; stroke: #17838c; }
 [data-skin="claro"] .hospes-heading a { color: var(--link); }
 .guide-dashboard > .pilot-bar { order: 5; }
 .hospes-expand { display: none; }

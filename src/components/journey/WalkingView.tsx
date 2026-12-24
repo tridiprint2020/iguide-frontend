@@ -1,4 +1,4 @@
-import NoriRouteLink from "../nori/NoriRouteLink";
+import StampRouteLink from "../routes/StampRouteLink";
 import FeedbackButton from "../pilot/FeedbackButton";
 import MissionARButton from "../ar/MissionARButton";
 import { Navigate, useLocation } from "react-router-dom";
@@ -273,7 +273,7 @@ export function WalkingView() {
       estimatedWalkingMinutes,
     ]);
 
-  const noriState =
+  const compassState =
     journey.startedAt === null
       ? "locating"
       : journey.timeline.length <= 1
@@ -452,7 +452,7 @@ export function WalkingView() {
           </span>
         </header>
 
-        <NoriRouteLink slug={journey.experience?.slug} />
+        <StampRouteLink slug={journey.experience?.slug} />
 
         <main
           style={{
@@ -534,7 +534,7 @@ export function WalkingView() {
             message={
               hospesBannerMessage
             }
-            noriState={noriState}
+            compassState={compassState}
           />
 
           <section
