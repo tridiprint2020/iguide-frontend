@@ -1,0 +1,22 @@
+/* Mismos colores y medalla que el marcador de XP (ProgressPill.css). */
+.collect-tile { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 12px 10px 12px 12px; box-sizing: border-box; border-radius: 24px; border: 2px solid #ffd34d;
+  color: #fff; text-align: left; text-decoration: none; background: linear-gradient(115deg, #c4087c 0%, #8a1fb8 60%, #4b2bb5 100%);
+  box-shadow: 0 8px 22px rgba(150, 20, 150, .38), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.collect-tile > svg { flex: none; color: #ffd34d; }
+.collect-tile__medal { flex: none; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(#ffd34d var(--ring), rgba(255, 255, 255, .28) 0); }
+.collect-tile__medal > span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #2a1258; font-size: 32px; line-height: 1; }
+.collect-tile__text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.collect-tile__title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 17px; line-height: 1.15; }
+.collect-tile__title b { font-weight: 850; }
+.collect-tile__title strong { font-weight: 850; color: #ffe07a; font-variant-numeric: tabular-nums; }
+.collect-tile small { font-size: 14px; font-weight: 650; color: #fff; }
+.collect-tile__row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.collect-tile__row i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(20, 6, 48, .55); font-style: normal; font-size: 15px; line-height: 1; filter: grayscale(1) brightness(.75); }
+.collect-tile__row i.is-won { background: #ffd34d; filter: none; }
+.collect-tile:active { filter: brightness(.92); }
+.collect-tile:focus-visible { outline: 3px solid var(--nav-cyan); outline-offset: 3px; }
+@media (max-width: 345px) { .collect-tile { gap: 9px; } .collect-tile__row i { width: 22px; height: 22px; font-size: 13px; } .collect-tile__medal { width: 56px; height: 56px; } .collect-tile__medal > span { width: 44px; height: 44px; font-size: 26px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .collect-tile__medal > span { animation: collect-peek 4.5s ease-in-out 1s 3; }
+  @keyframes collect-peek { 0%, 24%, 100% { transform: none; } 6% { transform: rotate(-14deg) scale(1.1); } 12% { transform: rotate(12deg) scale(1.1); } 18% { transform: rotate(-6deg); } }
+}

@@ -13,7 +13,7 @@ const copy = {
         title: "Ubicación, recorridos y recuerdos",
         paragraphs: [
           "Con el permiso de tu navegador, I·GUIDE usa tu ubicación para mostrar lugares cercanos y registrar el recorrido de una misión. La cámara se usa cuando eliges tomar una foto. Puedes gestionar esos permisos en el navegador y explorar el catálogo sin concederlos.",
-          "Los favoritos, itinerarios, recorridos y recuerdos que guardas se conservan en este navegador hasta que los elimines desde la app o borres los datos del sitio. Cuando compartes un plan o recuerdo, el contenido llega al destino que elijas. Quien reciba el enlace de un plan puede leerlo.",
+          "Los favoritos, itinerarios, recorridos, recuerdos y la foto de tu perfil se conservan en este navegador hasta que los elimines desde la app o borres los datos del sitio. Cuando compartes un plan o recuerdo, el contenido llega al destino que elijas. Quien reciba el enlace de un plan puede leerlo.",
         ],
       },
       {
@@ -46,7 +46,7 @@ const copy = {
         title: "Location, routes and memories",
         paragraphs: [
           "With your browser's permission, I·GUIDE uses your location to show nearby places and record the route of a mission. Your camera is used when you choose to take a photo. You can manage these permissions in your browser and explore the catalogue without granting them.",
-          "Your saved favourites, itineraries, routes and memories stay in this browser until you remove them in the app or clear the site's data. When you share a plan or memory, the content goes to the destination you choose. Anyone who receives a plan link can read it.",
+          "Your saved favourites, itineraries, routes, memories and profile photo stay in this browser until you remove them in the app or clear the site's data. When you share a plan or memory, the content goes to the destination you choose. Anyone who receives a plan link can read it.",
         ],
       },
       {

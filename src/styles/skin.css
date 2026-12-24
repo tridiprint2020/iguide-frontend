@@ -175,8 +175,6 @@
 }
 
 /* Los niveles y las reacciones necesitan espacio para las etiquetas en ambos idiomas. */
-.profile-tiers { display: flex !important; flex-wrap: wrap; }
-.profile-tiers > div { flex: 1 1 74px; }
 [data-skin="claro"] .map-return { flex-wrap: wrap; }
 [data-skin="claro"] .map-return > div { flex-basis: 180px !important; }
 [data-skin="claro"] .map-return > div > * { white-space: normal !important; line-height: 1.4; }

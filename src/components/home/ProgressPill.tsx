@@ -1,11 +1,11 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { getLocalityProgress, type LocalityTierId } from "../../engine/localityIndexEngine";
+import { getLocalityProgress } from "../../engine/localityIndexEngine";
+import { localityMedals } from "../../data/localityMedals";
 import type { UserProfile } from "../../types/user/user";
 import { tx } from "../../i18n";
 import "./ProgressPill.css";
 
-const MEDALS: Record<LocalityTierId, string> = { visitor: "🎒", curious: "🔎", explorer: "🧭", neighbor: "🏡", honorary: "💖" };
 const SEEN_KEY = "iguide.xpVisto";
 
 function gainedSince(xp: number): number {
@@ -27,7 +27,7 @@ export default function ProgressPill({ profile, visited, total }: { profile: Use
   return <Link to="/perfil" className={"progress-pill" + (gained ? " is-gain" : "")}
     aria-label={`${tx("Abrir mi progreso")}: ${tx(locality.currentTier.label)}, ${xp} XP, ${visited}/${total}`}>
     <span className="progress-pill__medal" aria-hidden="true" style={{ "--ring": `${locality.tierProgressPercent}%` } as CSSProperties}>
-      <span>{MEDALS[locality.currentTier.id]}</span>
+      <span>{localityMedals[locality.currentTier.id]}</span>
     </span>
     <span className="progress-pill__score" aria-hidden="true"><b>{xp} XP</b><small>{visited}/{total}</small></span>
     {gained > 0 && <span className="progress-pill__gain" aria-hidden="true">+{gained}</span>}

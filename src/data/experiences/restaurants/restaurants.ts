@@ -41,7 +41,8 @@ certificationRadiusMeters: 20,
 admissionFee: 0,
 coverImage: placeholder, // O string vacío ""
 gallery: [],
-isActive: true,
+// Reemplazado por Café Colonial el 24/12/2026. Se conserva para no romper planes y recuerdos guardados.
+isActive: false,
 estimatedVisitMinutes: 60
 
 },
@@ -600,4 +601,42 @@ estimatedVisitMinutes: 60
     evidenceSource:"Confirmación del Fundador basada en visita personal realizada aproximadamente una semana antes del 2026-09-05."
   }
 },
+
+  {
+    experienceId: "RES-0013",
+    slug: "cafe-colonial",
+    title: "Café Colonial",
+    type: "restaurant",
+    city: "Huancayo",
+    address: "Jirón Puno 482, Huancayo",
+    image: placeholder,
+    description:
+      "Ambiente elegante y buena atmósfera, a un paso de la Plaza Constitución. La carta tiene de todo un poco: desayunos, almuerzos, cenas, postres y bebidas. Música en vivo desde las 6 de la tarde. Calcula entre S/ 40 y S/ 60 por persona.",
+    // Coordenadas y horario del Fundador (24/12/2026); el horario coincide con cafecolonial.pe.
+    latitude: -12.067717889753867,
+    longitude: -75.21047436707832,
+    certificationRadiusMeters: 20,
+    tags: ["café", "desayuno", "almuerzo", "cena", "música en vivo"],
+    environment: "indoor",
+    weatherSensitivity: "low",
+    terrain: "paved",
+    cuisine: "cafetería y carta",
+    priceRange: "mid",
+    // El Fundador indicó S/ 40-60 por persona.
+    averagePricePen: 50,
+    openingHours: "08:00-01:00",
+    weeklySchedule: {
+      days: [0, 1, 2, 3, 4, 5, 6],
+      opensAt: "08:00",
+      closesAt: "01:00",
+      closedOnHolidays: false,
+    },
+    hasDelivery: true,
+    admissionFee: 0,
+    coverImage: placeholder,
+    gallery: [],
+    isActive: true,
+    lastUpdated: "2026-12-24",
+    estimatedVisitMinutes: 60,
+  },
 ];

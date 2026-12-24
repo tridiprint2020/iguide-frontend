@@ -11,8 +11,6 @@ import {
   Images,
   Loader2,
   Navigation,
-  Sparkles,
-  UserRound,
   Volume2,
   VolumeX,
   type LucideIcon,
@@ -36,6 +34,8 @@ import {
   saveReturnPoint,
 } from "../engine/returnPointEngine";
 
+import ProfilePhoto from "../components/profile/ProfilePhoto";
+import CollectTile from "../components/profile/CollectTile";
 import LocalityIndexCard from "../components/profile/LocalityIndexCard";
 import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import "./Profile.css";
@@ -143,7 +143,6 @@ function Profile() {
     ).size;
 
   const { guardians, stickers } = useCollectibleCollection();
-  const collectedCount = [...guardians, ...stickers].filter(item => item.collected).length;
 
   const favoriteCount =
     profile.favorites.length;
@@ -348,38 +347,7 @@ function Profile() {
               "var(--day-shadow, 0 16px 35px rgba(0,0,0,0.22))",
           }}
         >
-          <div
-            aria-hidden="true"
-            style={{
-              width: "68px",
-
-              height: "68px",
-
-              flexShrink: 0,
-
-              display: "flex",
-
-              alignItems: "center",
-
-              justifyContent:
-                "center",
-
-              borderRadius: "22px",
-
-              background:
-                "var(--day-action, linear-gradient(145deg, #FF00FF, #C60073))",
-
-              color: "#FFFFFF",
-
-              boxShadow:
-                "var(--day-shadow, 0 10px 28px rgba(255,0,122,0.30))",
-            }}
-          >
-            <UserRound
-              size={31}
-              strokeWidth={2}
-            />
-          </div>
+          <ProfilePhoto />
 
           <div
             style={{
@@ -448,6 +416,8 @@ function Profile() {
           </div>
         </section>
 
+        <CollectTile items={[...guardians, ...stickers]} />
+
         {/* ÍNDICE DE LOCALIDAD */}
         <div
           style={{
@@ -462,7 +432,6 @@ function Profile() {
         {/* MIS COSAS */}
         <nav className="profile-mine" aria-label={tx("Mis cosas")}>
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
-          <MineLink to="/guardianes" icon={Sparkles} label={tx("Coleccionables")} detail={`${collectedCount}/${guardians.length + stickers.length}`} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
         </nav>
 
