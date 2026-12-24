@@ -34,3 +34,6 @@
 @media(max-width: 340px) {
   .place-with-ar .mission-ar { flex-direction: column; font-size: 13px; padding: 7px 10px }
 }
+/* Donde el botón principal es otro (ruta de sellos), el AR queda como opción secundaria. */
+.place-with-ar--small .mission-ar { min-height: 44px; padding: 6px 10px; font-size: 13px; background: none; color: var(--c-text); border: 1px solid var(--line, #888); box-shadow: none; }
+.place-with-ar--small .mission-ar__lens { color: inherit; }

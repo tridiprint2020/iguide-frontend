@@ -8,6 +8,7 @@ import { figureForMission } from "../engine/arCollection";
 import MissionARButton from "../components/ar/MissionARButton";
 import { placeCode } from "../engine/memoryPlaceLink";
 import { findStampRouteForExperience } from "../data/stampRoutes";
+import { loadStamps } from "../engine/stampStorage";
 import { authorizeMissionStart } from "../engine/missionStartPolicy";
 import { useWeather } from "../context/useWeather";
 import StampRouteLink from "../components/routes/StampRouteLink";
@@ -543,6 +544,12 @@ function Expedition() {
   }
 }
 
+  // La misión de sellos tiene un solo botón grande, que además cuenta lo que falta.
+  const routeHere = findStampRouteForExperience(slug);
+  const stampMission = routeHere?.missionXp ? routeHere : undefined;
+  const stampsWon = stampMission ? stampMission.stops.filter(s => loadStamps(stampMission.id).includes(s.id)).length : 0;
+  const stampsLeft = stampMission ? stampMission.stops.length - stampsWon : undefined;
+
   return (
     <div
       style={{
@@ -569,7 +576,7 @@ function Expedition() {
       >
         <PageHeader contextual />
 
-        <StampRouteLink slug={slug} />
+        {!stampMission && <StampRouteLink slug={slug} />}
 
         {invited && <p className="invite-welcome" role="status">
           {tx("🗺️ Te invitaron a esta misión. Cuando estén todos en el punto de encuentro, toquen «Comenzar misión».")}</p>}
@@ -649,7 +656,7 @@ function Expedition() {
             )}
           </div>
 
-          <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" : undefined}>
+          <div className={import.meta.env.MODE === "piloto" ? "place-with-ar" + (stampMission ? " place-with-ar--small" : "") : undefined}>
           <h1 className="guide-title"
             style={{
               margin: 0,
@@ -673,6 +680,46 @@ function Expedition() {
                 onClick={handleAR} />
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={
+              isTrackingActive
+                ? () =>
+                    navigate(
+                      "/journey"
+                    )
+                : () => handleStart()
+            }
+            style={{
+              width: "100%",
+              minHeight:
+                "48px",
+              marginTop:
+                "11px",
+              border: "none",
+              borderRadius:
+                "14px",
+              background:
+                `var(--day-action, linear-gradient(135deg, ${MAGENTA}, #D5009D))`,
+              color:
+                "#FFFFFF",
+              fontSize:
+                "max(13px, var(--floor-secondary))",
+              fontWeight:
+                900,
+              cursor:
+                "pointer",
+              boxShadow:
+                "var(--day-shadow, 0 10px 26px rgba(255,0,255,0.22))",
+            }}
+          >
+            {isTrackingActive
+              ? `${tx("Misión activa · Ver recorrido")} →`
+              : stampsLeft === 0 ? `${tx("¡Ya tienes todos los sellos!")} →`
+              : stampsWon ? `${stampsLeft === 1 ? tx("Te falta 1 sello") : tx("Te faltan {{n}} sellos", { n: stampsLeft })} →`
+              : `${tx("Comenzar misión")} →`}
+          </button>
 
           {import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" && expedition.city === "Huancayo" && expedition.isActive && (
             <button type="button" className="pilot-shortcut" onClick={() =>
@@ -824,43 +871,6 @@ function Expedition() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={
-              isTrackingActive
-                ? () =>
-                    navigate(
-                      "/journey"
-                    )
-                : () => handleStart()
-            }
-            style={{
-              width: "100%",
-              minHeight:
-                "48px",
-              marginTop:
-                "11px",
-              border: "none",
-              borderRadius:
-                "14px",
-              background:
-                `var(--day-action, linear-gradient(135deg, ${MAGENTA}, #D5009D))`,
-              color:
-                "#FFFFFF",
-              fontSize:
-                "max(13px, var(--floor-secondary))",
-              fontWeight:
-                900,
-              cursor:
-                "pointer",
-              boxShadow:
-                "var(--day-shadow, 0 10px 26px rgba(255,0,255,0.22))",
-            }}
-          >
-            {isTrackingActive
-              ? `${tx("Misión activa · Ver recorrido")} →`
-              : `${tx("Comenzar misión")} →`}
-          </button>
         </section>
 
         {/* EL MAPA ES EL PROTAGONISTA */}
