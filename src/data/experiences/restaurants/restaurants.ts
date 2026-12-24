@@ -611,7 +611,7 @@ estimatedVisitMinutes: 60
     address: "Jirón Puno 482, Huancayo",
     image: placeholder,
     description:
-      "Cafetería, restaurante y café-bar a un paso de la Plaza Constitución. Atiende desde el desayuno hasta la madrugada, con platos a la carta, postres y bebidas frías y calientes. Tiene música en vivo desde las 6 de la tarde.",
+      "Ambiente elegante y buena atmósfera, a un paso de la Plaza Constitución. La carta tiene de todo un poco: desayunos, almuerzos, cenas, postres y bebidas. Música en vivo desde las 6 de la tarde. Calcula entre S/ 40 y S/ 60 por persona.",
     // Coordenadas y horario del Fundador (24/12/2026); el horario coincide con cafecolonial.pe.
     latitude: -12.067717889753867,
     longitude: -75.21047436707832,
@@ -622,6 +622,8 @@ estimatedVisitMinutes: 60
     terrain: "paved",
     cuisine: "cafetería y carta",
     priceRange: "mid",
+    // El Fundador indicó S/ 40-60 por persona.
+    averagePricePen: 50,
     openingHours: "08:00-01:00",
     weeklySchedule: {
       days: [0, 1, 2, 3, 4, 5, 6],

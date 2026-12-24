@@ -276,7 +276,7 @@ const en: Record<string, string> = {
   "Puedes elegir una foto, tomar otra o editar el texto antes de compartir.": "You can choose a photo, take another one or edit the text before sharing.",
   "Agregar foto": "Add photo",
   "Cambiar foto": "Change photo",
-  "Cafetería, restaurante y café-bar a un paso de la Plaza Constitución. Atiende desde el desayuno hasta la madrugada, con platos a la carta, postres y bebidas frías y calientes. Tiene música en vivo desde las 6 de la tarde.": "Coffee shop, restaurant and café-bar a step away from Plaza Constitución. Open from breakfast until after midnight, with à la carte dishes, desserts, and hot and cold drinks. Live music from 6 p.m.",
+  "Ambiente elegante y buena atmósfera, a un paso de la Plaza Constitución. La carta tiene de todo un poco: desayunos, almuerzos, cenas, postres y bebidas. Música en vivo desde las 6 de la tarde. Calcula entre S/ 40 y S/ 60 por persona.": "Elegant setting and great atmosphere, a step away from Plaza Constitución. The menu has a bit of everything: breakfast, lunch, dinner, desserts and drinks. Live music from 6 p.m. Expect to spend S/ 40 to S/ 60 per person.",
   "Quitar foto": "Remove photo",
   "¡Sal a buscarlos!": "Go find them!",
   "¡Los tienes todos!": "You have them all!",
