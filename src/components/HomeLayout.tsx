@@ -46,7 +46,7 @@ import Hero from "./Hero";
 const PilotBar = import.meta.env.MODE === "piloto" ? lazy(() => import("./pilot/Panel")) : null;
 import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
-import { Link } from "react-router-dom";
+import ProgressPill from "./home/ProgressPill";
 
 
 import {
@@ -381,10 +381,7 @@ function HomeLayout() {
 
   return (
     <div className="guide-dashboard">
-      {/* Solo la cuenta; el detalle vive en Perfil. */}
-      <Link to="/perfil" className="progress-pill" aria-label={tx("Abrir mi progreso")}>
-        {visitedCount}/{totalExperiences} · {profile.experience} XP
-      </Link>
+      <ProgressPill profile={profile} visited={visitedCount} total={totalExperiences} />
       <Hero
         weather={
           liveWeather

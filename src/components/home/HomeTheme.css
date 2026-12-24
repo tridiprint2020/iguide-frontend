@@ -93,15 +93,7 @@
 @media(min-width:980px) and (max-width:1260px) {
   .guide-dashboard { padding-left: 48px; }
 }
-/* Ventanita de avance: arriba, al medio, entre el logo y el botón de tema. */
-.progress-pill { position: absolute; z-index: 5; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; box-sizing: border-box;
-  border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.18)); background: var(--c-surface); color: var(--c-text); font-size: 13px; font-weight: 750; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
-.progress-pill:focus-visible { outline: 2px solid var(--nav-cyan); outline-offset: 2px; }
 @media (max-width: 979px) {
   .guide-welcome .skin-toggle button span { display: none; }
   .guide-welcome .skin-toggle button { padding-inline: 11px; }
 }
-@media (max-width: 345px) { .progress-pill { left: 47%; padding: 0 9px; font-size: 12px; } }
-/* En pantallas anchas va junto al botón de tema, sin pisar las fotos. */
-@media (min-width: 980px) { .guide-dashboard { position: relative; } .progress-pill { left: 218px; transform: none; top: 12px; } }
-@media (min-width: 980px) and (max-width: 1260px) { .progress-pill { left: 246px; } }
