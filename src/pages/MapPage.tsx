@@ -1192,7 +1192,7 @@ function MapExplorerPage() {
                 event.target.value
               )
             }
-            placeholder={tx("Buscar Don Juko, París, café, museo...")}
+            placeholder={tx("Buscar Don Juko, Café Colonial, museo...")}
             aria-label={tx("Buscar lugar por nombre o categoría")}
             style={{
               flex: 1,

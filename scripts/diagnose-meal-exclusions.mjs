@@ -19,7 +19,7 @@ try {
     travelMode: "solo", interests: [], level: 1, experience: 0,
     visitedExperiences: [], achievements: [], favorites: [],
   };
-  const paris = catalog.find((item) => item.slug === "paris");
+  const paris = catalog.find((item) => item.slug === "cafe-colonial");
   const bicho = catalog.find((item) => item.slug === "bicho");
   const bakery = catalog.find((item) => item.slug === "la-petite-bakery");
   assert.ok(paris && bicho && bakery);

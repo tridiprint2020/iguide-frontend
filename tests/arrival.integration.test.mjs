@@ -14,8 +14,8 @@ before(async()=>{
  catalog=(await vite.ssrLoadModule("/src/data/catalog/index.ts")).catalog;
 });
 after(async()=>vite?.close());
-test("PARÍS · la llegada guarda el margen real, sobrevive a recarga y cuenta en grupo",()=>{
- const id="RES-0001",p=catalog.find(x=>x.experienceId===id);
+test("CAFÉ COLONIAL · la llegada guarda el margen real, sobrevive a recarga y cuenta en grupo",()=>{
+ const id="RES-0013",p=catalog.find(x=>x.experienceId===id);
  const lat=p.arrivalLatitude??p.latitude,lng=p.arrivalLongitude??p.longitude;
  const a=tracking.createStartPoint(id,lat-0.001,lng);
  const certify=(accuracy,age=0)=>tracking.certifyArrivalAtPosition(id,{coords:{latitude:lat,longitude:lng,accuracy},timestamp:Date.now()-age});
@@ -34,7 +34,7 @@ test("PARÍS · la llegada guarda el margen real, sobrevive a recarga y cuenta e
  assert.equal(certify(5).success,false);
 });
 test("GPS · el borde usa distancia y margen, respeta cada radio del catálogo",()=>{
- for(const [id,r] of [["RES-0001",20],["CAF-0103",20],["EXP-0001",80],["FRT-0001",60]]){
+ for(const [id,r] of [["RES-0013",20],["CAF-0103",20],["EXP-0001",80],["FRT-0001",60]]){
    const place=catalog.find(p=>p.experienceId===id);
    const testAt=(meters,accuracy)=>assessMissionArrival(place,{latitude:(place.arrivalLatitude??place.latitude)+meters/6371000*180/Math.PI,longitude:place.arrivalLongitude??place.longitude},accuracy);
    assert.equal(testAt(r-5,5),"inside");assert.equal(testAt(r-5,8),"gps");assert.equal(testAt(r+1,1),"distance");

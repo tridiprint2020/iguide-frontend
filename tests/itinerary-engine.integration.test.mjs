@@ -1386,7 +1386,7 @@ test("la ubicación conocida calcula también el primer traslado de una expedici
 });
 
 test("P0-1 distingue franja cubierta, próxima franja fuera del plan y falta real de tiempo", () => {
-  const paris = catalog.find((item) => item.slug === "paris");
+  const paris = catalog.find((item) => item.slug === "cafe-colonial");
   const bicho = catalog.find((item) => item.slug === "bicho");
   const bakery = catalog.find((item) => item.slug === "la-petite-bakery");
   function planFor(experiences, hour, endMinutes, location) {
@@ -1476,11 +1476,11 @@ function rainyLunch(date, places, endMinutes = 17 * 60) {
 }
 test("PLAN · si caben un almuerzo y una visita cultural, invertir el catálogo conserva ambos", () => {
   const byId = id => catalog.find(p=>p.experienceId===id);
-  const lunch=byId("RES-0001"), cafe=byId("CAF-0001");
+  const lunch=byId("RES-0013"), cafe=byId("CAF-0001");
   const museum={...byId("MUS-0001"), title:"Museo de prueba", experienceId:"MUS-TEST", environment:"indoor",openingHours:"09:00-17:00",weeklySchedule:undefined};
   for (const list of [[lunch,cafe,museum], [lunch,museum,cafe], [cafe,museum,lunch]]) {
     const plan = rainyLunch("2026-12-13",list);
-    assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001","MUS-TEST"]);
+    assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0013","MUS-TEST"]);
     assert.ok(plan.stops[0].endMinutes + plan.stops[1].travelMinutes <= plan.stops[1].startMinutes);
   }
   const short=rainyLunch("2026-12-13",[lunch,cafe,museum],13*60+15);
@@ -1489,7 +1489,7 @@ test("PLAN · si caben un almuerzo y una visita cultural, invertir el catálogo 
 });
 test("PLAN · domingo de lluvia sin cultura disponible no se rellena con dos comidas",()=>{
   const plan=rainyLunch("2026-12-13",catalog);
-  assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0001"]);
+  assert.deepEqual(plan.stops.map(s=>s.experience.experienceId),["RES-0002"]);
   for(const id of ["MUS-0001","MUS-0002"])assert.ok(plan.exclusions.some(e=>e.experienceId===id));
   // Imaginarte es un bar artesanal: nunca cuenta como cultura, ni el domingo ni el lunes.
   const monday=rainyLunch("2026-12-14",catalog);

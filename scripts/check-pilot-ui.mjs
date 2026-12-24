@@ -86,7 +86,7 @@ try{
    assert(privacy.includes('PN-2026-853'),'aviso sin el código del banco de datos');
    const plan=render(together,'/grupo/');
    assert(plan.includes('href="/privacidad"'));
-   assert(plan.includes('París')&&plan.includes('Imaginarte')&&plan.includes('kiya'));
+   assert(plan.includes('Café Colonial')&&!plan.includes('París')&&plan.includes('Imaginarte')&&plan.includes('kiya'));
    assert(render(ask,'/hospes').includes(lang==='es'?'Guía local':'Local guide'));
    assert(render(album,'/memory-cards').includes('Memory Cards'));
    console.log(lang,'OK · aviso de privacidad local, formulario sin claves, invitación, consulta de Hospes y álbum');
