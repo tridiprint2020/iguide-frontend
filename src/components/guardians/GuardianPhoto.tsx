@@ -62,7 +62,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const [savedFor, setSavedFor] = useState<{ pose: typeof pose; shot: Shot | null } | null>(null);
   const saved = !!shot && savedFor?.shot === shot && savedFor.pose === pose;
   const [landscape, setLandscape] = useState(() => matchMedia("(orientation: landscape)").matches);
-  const {video: videoRef, state, selfie, restart} = usePortraitCamera(mission?.stream, Boolean(shot) || graphics === false);
+  const {video: videoRef, state, selfie, restart, problem} = usePortraitCamera(mission?.stream, Boolean(shot) || graphics === false);
   const ratio = shot ? shot.frame.width/shot.frame.height : landscape ? 4/3 : 3/4;
   const current = fitPose(pose, ratio);
   const ready = state === "ready";
@@ -153,7 +153,10 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const opinion=<FeedbackButton photo variant="camera" place={figures.find(f=>f.id===id)?.experienceId}/>;
   const error = graphics === false ? tx("El navegador no pudo dibujar la figura 3D.") :
     ended ? tx(shot ? "La cámara se cerró. Aún puedes guardar tu foto." : "La cámara se cerró. Vuelve a la misión.") :
-    !shot && state === "error" ? tx("Cámara no disponible") : "";
+    !shot && state === "error" ? tx(
+      problem === "camera-denied" ? "La cámara está bloqueada para I·GUIDE. Toca el ícono junto a la dirección web, entra a Permisos, permite la Cámara y vuelve a intentar."
+      : problem === "camera-busy" ? "Otra app o pestaña está usando la cámara. Ciérrala y toca Reintentar."
+      : "Cámara no disponible") : "";
   return <dialog className="gp" ref={dialog} aria-label={title}
     onCancel={e => { e.preventDefault(); if (!busy) close(); }}>
     <div className="gp-shell">
