@@ -11,7 +11,6 @@ import {
   Images,
   Loader2,
   Navigation,
-  Sparkles,
   Volume2,
   VolumeX,
   type LucideIcon,
@@ -36,6 +35,7 @@ import {
 } from "../engine/returnPointEngine";
 
 import ProfilePhoto from "../components/profile/ProfilePhoto";
+import CollectTile from "../components/profile/CollectTile";
 import LocalityIndexCard from "../components/profile/LocalityIndexCard";
 import { useCollectibleCollection } from "../hooks/useCollectibleCollection";
 import "./Profile.css";
@@ -143,7 +143,6 @@ function Profile() {
     ).size;
 
   const { guardians, stickers } = useCollectibleCollection();
-  const collectedCount = [...guardians, ...stickers].filter(item => item.collected).length;
 
   const favoriteCount =
     profile.favorites.length;
@@ -417,6 +416,8 @@ function Profile() {
           </div>
         </section>
 
+        <CollectTile items={[...guardians, ...stickers]} />
+
         {/* ÍNDICE DE LOCALIDAD */}
         <div
           style={{
@@ -431,7 +432,6 @@ function Profile() {
         {/* MIS COSAS */}
         <nav className="profile-mine" aria-label={tx("Mis cosas")}>
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
-          <MineLink to="/guardianes" icon={Sparkles} label={tx("Coleccionables")} detail={`${collectedCount}/${guardians.length + stickers.length}`} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
         </nav>
 
