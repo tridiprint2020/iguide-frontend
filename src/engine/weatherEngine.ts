@@ -5,7 +5,6 @@ import {
   getTimeOfDay,
 } from "./timeEngine";
 
-import { currentCity } from "../data/currentCity";
 
 export interface WeatherStatus {
   temperature: number;
@@ -184,7 +183,7 @@ export function getWeatherAlertForHospes(
   const greeting =
     `${greetings[timeOfDay]}, ` +
     `${user.name}. ` +
-    `Bienvenido a ${currentCity}.`;
+    "Bienvenido al Valle del Mantaro.";
 
   if (
     timeContext.isNight

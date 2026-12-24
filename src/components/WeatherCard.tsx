@@ -27,6 +27,7 @@ type WeatherCondition =
 
 type Props = {
   temperature: number;
+  zoneName: string;
 
   weather: {
     condition:
@@ -105,6 +106,7 @@ function getWeatherPresentation(
 
 function WeatherCard({
   temperature,
+  zoneName,
   weather,
   onClick,
   expanded,
@@ -180,6 +182,7 @@ function WeatherCard({
       >
         {temperature}°
       </h2>
+      <small className="weather-zone">{tx("Zona {{zone}}", { zone: tx(zoneName) })}</small>
 
         <div
         style={{

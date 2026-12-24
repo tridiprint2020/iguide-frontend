@@ -29,7 +29,7 @@ function IguideMapPinStyles() {
             transparent
           );
           filter: blur(5px);
-          opacity: 0.62;
+          opacity: 0.35;
           transition:
             opacity 0.18s ease,
             transform 0.18s ease;
@@ -50,23 +50,7 @@ function IguideMapPinStyles() {
           filter:
             drop-shadow(0 0 2px rgba(0,0,0,0.95))
             drop-shadow(0 0 3px rgba(255,255,255,0.95))
-            drop-shadow(0 0 7px var(--pin-color))
-            drop-shadow(
-              0 0 16px
-              color-mix(
-                in srgb,
-                var(--pin-color) 88%,
-                transparent
-              )
-            )
-            drop-shadow(
-              0 0 16px
-              color-mix(
-                in srgb,
-                var(--pin-color) 48%,
-                transparent
-              )
-            );
+            drop-shadow(0 0 3px var(--pin-color));
           transition:
             transform 0.18s ease,
             filter 0.18s ease;

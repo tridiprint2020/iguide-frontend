@@ -1,9 +1,10 @@
+import { region } from "./region.ts";
 // Zonas de clima del Valle del Mantaro y nombres para el saludo.
 // Coordenadas de los pueblos: GeoNames. Huancayo y Huaytapallana: las del catálogo.
 export type Point = { latitude: number; longitude: number };
 export type ClimateZone = Point & { id: string; name: string; /** Alcance propio (km), para la montaña. */ reachKm?: number };
 
-export const VALLEY = "Valle del Mantaro";
+export const VALLEY = region.name;
 
 export const climateZones: ClimateZone[] = [
   { id: "huancayo", name: "Huancayo", latitude: -12.06513, longitude: -75.20486 },

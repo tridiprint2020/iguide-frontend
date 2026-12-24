@@ -20,6 +20,8 @@ import type { WeatherStatus } from "../engine/weatherEngine";
 
 type Props = {
   weather: WeatherStatus;
+  /** Zona climática de donde sale la temperatura. */
+  zoneName: string;
   isWeatherLoading?: boolean;
   /** Si la consulta falló, el respaldo no se muestra como dato actual. */
   weatherUnconfirmed?: boolean;
@@ -28,6 +30,7 @@ type Props = {
 
 function Hero({
   weather,
+  zoneName,
   isWeatherLoading = false,
   weatherUnconfirmed = false,
   onRetryWeather,
@@ -69,11 +72,11 @@ function Hero({
           </p>
 
           <h1>
-            {weather.city === VALLEY ? tx("Bienvenido al") : tx("Bienvenido a")}
+            {tx("Bienvenido al")}
             <br />
 
-            <span className={weather.city.length > 10 ? "is-long" : undefined}>
-              {tx(weather.city)}
+            <span className="is-long">
+              {tx(VALLEY)}
             </span>
           </h1>
 
@@ -95,7 +98,7 @@ function Hero({
             }}
           >
             {
-              tx("No visites.\nPertenece.\nVive la ciudad como un local.")
+              tx("No visites.\nPertenece.\nVive el {{region}} como un local.", { region: tx(VALLEY) })
             }
           </p>
         </div>
@@ -138,6 +141,7 @@ function Hero({
             condition:
               weather.condition,
           }}
+          zoneName={zoneName}
           onClick={() =>
             setIsWeatherOpen(true)
           }
