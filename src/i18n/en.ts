@@ -782,7 +782,6 @@ const en: Record<string, string> = {
   "Ya alcanzaste el máximo nivel de pertenencia.": "You have reached the highest level of belonging.",
   "Tu transformación": "Your transformation",
   "Índice de Localidad": "Locality Index",
-  "Nivel de pertenencia": "Belonging level",
   "Visitante": "Visitor",
   "Curioso": "Curious",
   "Vecino": "Neighbor",
