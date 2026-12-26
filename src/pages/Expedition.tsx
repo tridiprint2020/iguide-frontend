@@ -13,6 +13,7 @@ import { authorizeMissionStart } from "../engine/missionStartPolicy";
 import { useWeather } from "../context/useWeather";
 import StampRouteLink from "../components/routes/StampRouteLink";
 import PageHeader from "../components/ui/PageHeader";
+import SponsoredTag from "../components/places/SponsoredTag";
 import PlaceGallery from "../components/places/PlaceGallery";
 import ClientExtras from "../components/places/ClientExtras";
 import {
@@ -628,10 +629,12 @@ function Expedition() {
                   "uppercase",
               }}
             >
-              {isGalleryCafe && expedition.listingStatus
+              {isGalleryCafe && expedition.listingStatus && expedition.listingStatus !== "sponsored"
                 ? getMemoryCardDescriptor(expedition.placeCategory ?? expedition.type, expedition.listingStatus)
                 : typeLabel}
             </span>
+
+            <SponsoredTag place={expedition} />
 
             {isTrackingActive && (
               <span

@@ -1,3 +1,4 @@
+import SponsoredTag from "./places/SponsoredTag";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { catalog } from "../data/catalog";
 import { isVerifiedHuarique } from "../engine/huariqueEngine";
@@ -42,6 +43,6 @@ function CatalogCard({experience,from}: {experience:Experience;from:string}) {
   const { src: photo, onError } = usePlaceCoverImage(experience);
   return <Link className="explorer-catalog-card" to={`/expedition/${experience.slug}`} state={{from}}>
     {photo ? <img src={photo} alt="" loading="lazy" onError={onError} /> : <div className="explorer-catalog-photo">{tx("Foto del lugar pendiente")}</div>}
-    <div><h2>{experience.title}</h2><p>{experience.description}</p><span>{tx("Ver detalles")} →</span></div>
+    <div><h2>{experience.title}</h2><SponsoredTag place={experience} /><p>{experience.description}</p><span>{tx("Ver detalles")} →</span></div>
   </Link>;
 }
