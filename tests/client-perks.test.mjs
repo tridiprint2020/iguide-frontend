@@ -24,3 +24,12 @@ test("la galería llega a 5 fotos con la portada y no repite", () => {
   assert.deepEqual(perks.extraPhotos({ listingStatus: "editorial", coverImage: "portada", gallery }), []);
   assert.deepEqual(perks.extraPhotos({ listingStatus: "sponsored", coverImage: "", gallery }), []);
 });
+
+test("la promoción se retira sola al día siguiente, en hora de Perú", () => {
+  const monthlyOffer = { kind: "promo", title: "Prueba", until: "2027-01-31" };
+  const on = (iso, extra = {}) => perks.currentOffer({ listingStatus: "sponsored", monthlyOffer, ...extra }, new Date(iso));
+  assert.ok(on("2027-01-31T23:59:00-05:00"));
+  assert.equal(on("2027-02-01T00:01:00-05:00"), null);
+  assert.equal(on("2027-01-10T12:00:00-05:00", { listingStatus: "editorial" }), null);
+  assert.equal(on("2027-01-10T12:00:00-05:00", { monthlyOffer: { ...monthlyOffer, until: "31/01/2027" } }), null);
+});

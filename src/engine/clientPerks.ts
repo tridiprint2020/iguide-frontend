@@ -1,4 +1,4 @@
-import type { BaseExperience } from "../types/experience";
+import type { BaseExperience, MonthlyOffer } from "../types/experience";
 
 type Place = Pick<BaseExperience, "listingStatus" | "title"> & { whatsapp?: string };
 
@@ -21,4 +21,12 @@ export const MAX_CLIENT_PHOTOS = 5;
 export function extraPhotos(place: Pick<BaseExperience, "listingStatus"> & { coverImage?: string; gallery?: string[] }): string[] {
   if (!hasClientPerks(place) || !place.coverImage) return [];
   return [...new Set(place.gallery ?? [])].filter(src => src && src !== place.coverImage).slice(0, MAX_CLIENT_PHOTOS - 1);
+}
+
+/** La carta o promoción vigente. Vencida o con la fecha mal escrita, no se muestra. */
+export function currentOffer(place: Pick<BaseExperience, "listingStatus" | "monthlyOffer">, now = new Date()): MonthlyOffer | null {
+  const offer = place.monthlyOffer;
+  if (!offer || !hasClientPerks(place) || !/^\d{4}-\d{2}-\d{2}$/.test(offer.until)) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return today <= offer.until ? offer : null;
 }

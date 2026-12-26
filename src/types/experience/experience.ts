@@ -110,6 +110,17 @@ export interface AffinityScores {
 }
 
 // 🏛️ Base primigenia de datos integrada aquí para eliminar la importación circular
+/** Carta o promoción del mes de un cliente. Se retira sola al terminar «until». */
+export interface MonthlyOffer {
+  kind: "menu" | "promo";
+  title: string;
+  detail?: string;
+  /** Último día en que vale, AAAA-MM-DD (hora de Perú). */
+  until: string;
+  /** Enlace https a la carta, si el local tiene una. */
+  link?: string;
+}
+
 export interface BaseExperience {
   experienceId: string;
   slug: string;
@@ -141,6 +152,7 @@ export interface BaseExperience {
   listingStatus?: ListingStatus;
   /** WhatsApp del local, solo cifras con código de país (51…). Se muestra a clientes y aliados. */
   whatsapp?: string;
+  monthlyOffer?: MonthlyOffer;
   operationalVerification?: OperationalVerification;
   
   // 🚀 EVOLUCIÓN ARQUITECTÓNICA: Cualquier experiencia puede responder a múltiples perfiles o intereses
