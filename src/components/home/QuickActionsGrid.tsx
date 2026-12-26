@@ -1,3 +1,4 @@
+import SponsoredTag from "../places/SponsoredTag";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
@@ -6,7 +7,7 @@ import "./QuickActionsGrid.css";
 import { getCardSwipeStep } from "./cardSwipe";
 
 type Direction = "up" | "right" | "down" | "left";
-type Slide = { id: string; title: string; subtitle: string; image?: string; actionLabel?: string; onClick: () => void };
+type Slide = { id: string; title: string; subtitle: string; image?: string; actionLabel?: string; sponsored?: boolean; onClick: () => void };
 type QuickAction = Slide & { tone: "magenta" | "cyan"; direction: Direction; slides: Slide[] };
 const arrows = { up: ArrowUp, right: ArrowRight, down: ArrowDown, left: ArrowLeft };
 const vectors = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
@@ -101,6 +102,7 @@ function CardFace({ page, isDestination, entering = false }: { page: Slide; isDe
     {page.image && failed !== page.image && <img className="home-action__image" src={page.image} alt="" draggable={false} onError={() => setFailed(page.image)} />}
     <span className="home-action__shade" />
     <span className="home-action__content">
+      {page.sponsored && <SponsoredTag place={{ listingStatus: "sponsored" }} />}
       <span className="home-action__title">{page.title}</span>
       <span className="home-action__description">{page.subtitle}</span>
       {isDestination && <span className="home-action__mission">{page.actionLabel ?? tx("Iniciar misión")} →</span>}
