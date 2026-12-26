@@ -9,7 +9,7 @@
 .home-action__mission { font-size:max(calc(12px * var(--text-scale)), var(--floor-secondary)); font-weight:700; }
 .home-action__photo-note { font-size:max(calc(10px * var(--text-scale)), var(--floor-micro)); color:#d5d8e0; }
 .home-action__toggle { position:absolute; z-index:3; width:44px; height:44px; display:grid; place-items:center; color:#fff; opacity:.75; padding:0; border:0; background:transparent; cursor:pointer; }
-.home-action__toggle:hover,.home-action__toggle:focus-visible { opacity:1; }
+.home-action__toggle:focus-visible { opacity:1; }
 .home-action__toggle--up { top:0; left:calc(50% - 22px); }
 .home-action__toggle--down { bottom:0; left:calc(50% - 22px); }
 .home-action__toggle--left { left:0; top:calc(50% - 22px); }
@@ -85,3 +85,6 @@
   }
   [data-skin="claro"] .home-action__face[data-place="false"] .home-action__description { display: block; }
 }
+
+/* Sin flechas a la vista: se desliza con el dedo. Reaparecen solo al llegar con teclado; el lector de pantalla las conserva. */
+.home-action .home-action__toggle:not(:focus-visible) { opacity: 0; pointer-events: none; }
