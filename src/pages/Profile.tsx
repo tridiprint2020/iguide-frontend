@@ -1,3 +1,4 @@
+import FirstSteps from "../components/pilot/FirstSteps";
 import FeedbackButton from "../components/pilot/FeedbackButton";
 import {
   useEffect,
@@ -689,6 +690,7 @@ function Profile() {
           </strong>
         </button>
 
+        {import.meta.env.MODE === "piloto" && <div style={{ marginTop: 14 }}><FirstSteps /></div>}
       </div>
     </main>
   );
