@@ -1,0 +1,7 @@
+.place-gallery { margin: 12px 0; }
+.place-gallery__strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 16px; }
+.place-gallery__strip::-webkit-scrollbar { display: none; }
+/* La foto siguiente asoma para que se note que hay más. */
+.place-gallery__strip > img { flex: 0 0 88%; width: 88% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
+.place-gallery__strip:focus-visible { outline: 3px solid var(--link, #39e7ff); outline-offset: 2px; }
+.place-gallery figcaption { margin-top: 6px; color: var(--day-soft, rgba(255, 255, 255, .7)); font-size: 13px; text-align: center; }

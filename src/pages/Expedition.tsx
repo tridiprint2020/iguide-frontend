@@ -13,7 +13,7 @@ import { authorizeMissionStart } from "../engine/missionStartPolicy";
 import { useWeather } from "../context/useWeather";
 import StampRouteLink from "../components/routes/StampRouteLink";
 import PageHeader from "../components/ui/PageHeader";
-import PlaceCoverImage from "../components/places/PlaceCoverImage";
+import PlaceGallery from "../components/places/PlaceGallery";
 import ClientExtras from "../components/places/ClientExtras";
 import {
   useState, useEffect,
@@ -746,7 +746,7 @@ function Expedition() {
             </p>
           )}
 
-          <PlaceCoverImage place={expedition} matchPublishedFrame style={{ margin: "12px 0" }} />
+          <PlaceGallery place={expedition} />
           <ClientExtras place={expedition} />
 
           {localDraft && <aside className="pilot-draft-notice">

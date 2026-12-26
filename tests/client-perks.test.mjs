@@ -17,3 +17,10 @@ test("Hospes y los recomendadores no miran quién paga", () => {
   assert.ok(files.length > 3);
   for (const file of files) assert.doesNotMatch(readFileSync("src/engine/" + file, "utf8"), /listingStatus|clientPerks|sponsored/, file);
 });
+
+test("la galería llega a 5 fotos con la portada y no repite", () => {
+  const gallery = ["a", "b", "b", "portada", "c", "d", "e", ""];
+  assert.deepEqual(perks.extraPhotos({ listingStatus: "sponsored", coverImage: "portada", gallery }), ["a", "b", "c", "d"]);
+  assert.deepEqual(perks.extraPhotos({ listingStatus: "editorial", coverImage: "portada", gallery }), []);
+  assert.deepEqual(perks.extraPhotos({ listingStatus: "sponsored", coverImage: "", gallery }), []);
+});

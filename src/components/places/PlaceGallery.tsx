@@ -1,0 +1,21 @@
+import { useState } from "react";
+import { extraPhotos } from "../../engine/clientPerks";
+import { tx } from "../../i18n";
+import type { Experience } from "../../types/experience";
+import PlaceCoverImage from "./PlaceCoverImage";
+import "./PlaceGallery.css";
+
+/** La portada de siempre; si el cliente tiene más fotos, se deslizan con el dedo. */
+export default function PlaceGallery({ place }: { place: Experience }) {
+  const [broken, setBroken] = useState<string[]>([]);
+  const photos = extraPhotos(place).filter(src => !broken.includes(src));
+  if (!photos.length) return <PlaceCoverImage place={place} matchPublishedFrame style={{ margin: "12px 0" }} />;
+  return <figure className="place-gallery">
+    <div className="place-gallery__strip" tabIndex={0} role="group" aria-label={tx("Fotos de {{place}}", { place: place.title })}>
+      <PlaceCoverImage place={place} matchPublishedFrame />
+      {photos.map((src, i) => <img key={src} src={src} loading="lazy" alt={tx("{{place}}, foto {{n}}", { place: place.title, n: i + 2 })}
+        onError={() => setBroken(list => [...list, src])} />)}
+    </div>
+    <figcaption>{tx("Desliza para ver {{n}} fotos", { n: photos.length + 1 })}</figcaption>
+  </figure>;
+}
