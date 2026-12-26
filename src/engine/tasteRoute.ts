@@ -1,6 +1,7 @@
 /**
- * Ruta del Sabor: el cajero anota el DNI en la hoja del local y escribe su PIN en el celular del visitante.
- * El DNI nunca pasa por la app. El PIN se guarda cifrado (hash); sin servidor, el control real es la hoja.
+ * Ruta del Sabor: los premios van a nombre de una persona. El cajero mira su DNI, compara el nombre
+ * con el de la pantalla y escribe su PIN. Nadie anota el DNI y la app no lo pide.
+ * El PIN se guarda como hash. Sin servidor, borrar los datos del teléfono permite empezar de nuevo.
  */
 export type TasteStop = {
   id: string;
@@ -39,14 +40,26 @@ export function loadRedeemed(routeId: string): Redeemed {
   } catch { return {}; }
 }
 
+/** Nombre del ganador, solo en este teléfono. Queda fijo desde el primer premio. */
+export function loadHolder(routeId: string): string {
+  try { return localStorage.getItem(key(routeId) + ".nombre") ?? ""; } catch { return ""; }
+}
+
+export function saveHolder(routeId: string, name: string): boolean {
+  const clean = name.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!/\p{L}{2,}\P{L}+\p{L}{2,}/u.test(clean) || (loadHolder(routeId) && Object.keys(loadRedeemed(routeId)).length)) return false;
+  try { localStorage.setItem(key(routeId) + ".nombre", clean); return true; } catch { return false; }
+}
+
 export const allStamped = (route: TasteRoute, done: Redeemed) => route.stops.every(s => done[s.id]);
 
-export type RedeemResult = "ok" | "wrong-pin" | "already" | "not-ready" | "not-saved";
+export type RedeemResult = "ok" | "no-name" | "wrong-pin" | "already" | "not-ready" | "not-saved";
 
 /** Entrega un premio una sola vez por teléfono. «Entregado» solo se dice si quedó guardado. */
 export async function redeem(route: TasteRoute, target: string, pin: string, now = new Date()): Promise<RedeemResult> {
   const stop = route.stops.find(s => s.id === (target === FINAL ? route.final.stopId : target));
   if (!stop || (target === FINAL && !allStamped(route, loadRedeemed(route.id)))) return "not-ready";
+  if (!loadHolder(route.id)) return "no-name";
   if (await hashPin(stop.id, pin) !== stop.pinHash) return "wrong-pin";
   // Se lee después del PIN: dos toques seguidos no entregan dos veces.
   const done = loadRedeemed(route.id);
