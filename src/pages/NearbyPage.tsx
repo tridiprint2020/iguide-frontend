@@ -1,3 +1,4 @@
+import SponsoredTag from "../components/places/SponsoredTag";
 import ExploreTabs from "../components/ui/ExploreTabs";
 import { useAppBack } from "../hooks/useAppBack";
 import PageHeader from "../components/ui/PageHeader";
@@ -136,7 +137,7 @@ function NearbyPlaceCard({ experience, primaryActionLabel, onPrimaryAction, onVi
   return <div className="nearby-place">
     {photo ? <img src={photo} alt={alt || experience.title} loading="lazy" onError={onError} />
       : <div className="nearby-photo-placeholder">{tx("Foto del lugar pendiente")}</div>}
-    <div className="nearby-place-body"><h3>{experience.title}</h3><p>{experience.description}</p>
+    <div className="nearby-place-body"><h3>{experience.title}</h3><SponsoredTag place={experience} /><p>{experience.description}</p>
       <button className="nearby-start" onClick={onPrimaryAction}>{primaryActionLabel} →</button>
       {primaryActionLabel !== tx("Ver detalles") && <button className="nearby-details" onClick={onViewDetails}>{tx("Ver detalles")}</button>}
     </div>

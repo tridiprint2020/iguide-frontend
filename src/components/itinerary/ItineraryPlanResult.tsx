@@ -1,3 +1,4 @@
+import SponsoredTag from "../places/SponsoredTag";
 import {
   Wind,
 } from "lucide-react";
@@ -473,6 +474,7 @@ export function ItineraryPlanResult({
                 >
                   {experience.title}
                 </strong>
+                <SponsoredTag place={experience} />
                 <span
                   style={{
                     display: "block",

@@ -41,7 +41,10 @@ try{
  for(const lang of ['es','en']){
   await i18n.changeLanguage(lang);
   const home=render(Home);
-  assert(home.includes('href="/hospes"') && home.includes('href="/guardianes"'));
+  // «¿Qué puedo probar?» vive en Perfil; Inicio queda limpio.
+  const {default:Profile}=await read('pages/Profile.tsx');
+  assert(!home.includes('class="test-guide"'));
+  assert(render(Profile,'/perfil').includes('class="test-guide"'));
   const faq=render(Hospes,'/hospes');
   assert.equal((faq.match(/<details/g)||[]).length,9);
   const guardians=render(Guardians,'/guardianes');

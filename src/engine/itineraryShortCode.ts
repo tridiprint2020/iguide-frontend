@@ -16,7 +16,8 @@ const reasons: ItineraryReasonCode[] = ["interest-match", "weather-compatible", 
   "high-mountain-weather", "night-incompatible", "transport-incompatible", "schedule-unverified", "schedule-variable",
   "outside-opening-hours", "after-sunset-outdoor", "meal-window-unavailable", "full-day-conflict", "not-enough-time"];
 const skies: ItineraryWeatherSnapshot["condition"][] = ["sunny", "cloudy", "drizzle", "rain", "snow"];
-const cities = ["Huancayo", "Chupaca", "Sapallanga", "San Jerónimo de Tunán", "Ingenio", "Concepción", "Jauja", "Huaytapallana", VALLEY];
+const cities = ["Huancayo", "Chupaca", "Sapallanga", "San Jerónimo de Tunán", "Ingenio", "Concepción", "Jauja", "Huaytapallana", VALLEY,
+  "Tarma", "La Merced", "Satipo"];
 
 const EPOCH = Date.UTC(2026, 0, 1), DAY = 86_400_000;
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";

@@ -1,0 +1,10 @@
+.client-whatsapp { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 12px 0; padding: 8px 14px;
+  border-radius: 14px; background: #25d366; color: #04240f; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; }
+.client-whatsapp:focus-visible { outline: 3px solid var(--c-text); outline-offset: 2px; }
+.client-offer { margin: 12px 0; padding: 12px 14px; border: 1px solid #c98a12; border-radius: 14px; background: rgba(255, 190, 60, .14); color: var(--c-text); line-height: 1.4; overflow-wrap: anywhere; }
+.client-offer small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.client-offer strong { display: block; margin-top: 2px; font-size: 18px; }
+.client-offer p { margin: 4px 0 0; font-size: 15px; color: inherit; }
+.client-offer .client-offer__until { font-size: 13px; }
+.client-offer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; }
+.sponsored-tag { display: inline-block; width: fit-content; padding: 3px 9px; border-radius: 999px; background: #ffe2a0; color: #3a2500; font-size: 12px; font-weight: 800; line-height: 1.3; }

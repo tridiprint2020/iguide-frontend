@@ -1,3 +1,4 @@
+import { isRetiredPlace } from "./data/catalog";
 import { currentSlug } from "./data/legacySlugs";
 import { noteTrial } from "./engine/trial.ts";
 import {
@@ -37,6 +38,8 @@ const MapPage = lazy(() => import("./pages/MapPage"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Guardians = lazy(() => import("./pages/Guardians"));
+const ClientExample = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/ClientExample")) : null;
+const TasteRoute = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/TasteRoute")) : null;
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LocalPrivacy = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/LocalPrivacy")) : null;
 const PrivacyNotice = lazy(() => import("./pages/PrivacyNotice"));
@@ -160,6 +163,8 @@ function App() {
         {import.meta.env.VITE_PILOT_WEB === "1" && <Route path="/grupo" element={<Navigate to="/" replace />} />}
         <Route path="/admin/locales" element={MerchantPhotos ? <MerchantPhotos /> : <Navigate to="/" replace />} />
         <Route path="/guardianes" element={<Guardians />} />
+        {TasteRoute && <Route path="/ruta-del-sabor" element={<TasteRoute />} />}
+        {ClientExample && <Route path="/ejemplo-cliente" element={<ClientExample />} />}
         <Route path="/privacidad" element={LocalPrivacy ? <LocalPrivacy /> : privacyContact ? <PrivacyNotice /> : <NotFound />} />
         <Route
           path="/"
@@ -269,6 +274,7 @@ export default App;
 function ExpeditionRoute() {
   const { slug } = useParams();
   const current = currentSlug(slug);
+  if (isRetiredPlace(current)) return <Navigate replace to="/mapa" />;
   return current !== slug ? <Navigate replace to={`/expedition/${encodeURIComponent(current!)}`} /> : <Expedition />;
 }
 

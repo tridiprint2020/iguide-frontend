@@ -36,7 +36,7 @@ export default function TrialFields({en,busy,trial,favorite,difficulty,include,c
           {trial.activity[k].map(id=>(getExperienceById(id)?.title.replaceAll("`","’")??id)+" ("+id+")").join(", ")}</p>)}
         {trial.full&&<p role="status">{tr("Muestra hasta "+limit+" lugares por categoría.","Up to "+limit+" places per category.")}</p>}
       </div>}
-    </div>:<small>{tr("Solo tus respuestas. Si quieres contar el uso, entra en Inicio → ¿Qué puedo probar? antes de explorar.",
-      "Answers only. To count activity, go to Home → What can I try? before exploring.")}</small>}
+    </div>:<small>{tr("Solo tus respuestas. Si quieres contar el uso, entra en Perfil → ¿Qué puedo probar? antes de explorar.",
+      "Answers only. To count activity, go to Profile → What can I try? before exploring.")}</small>}
   </fieldset>;
 }

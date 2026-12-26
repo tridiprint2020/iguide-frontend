@@ -364,6 +364,7 @@ function HomeLayout() {
           experience.description || tx("Descubre este lugar"),
           !origin && tx("Activa tu ubicación para ordenar por cercanía")].filter(Boolean).join(" · "),
         image,
+        sponsored: experience.listingStatus === "sponsored",
         actionLabel: ready ? tx("Iniciar misión") : tx("Ver detalles"),
         onClick: () => {
           if (!ready) { openExperience(experience); return; }

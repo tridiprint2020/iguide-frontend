@@ -1,0 +1,22 @@
+.taste-route button.stamp-route-back { border: 0; background: none; cursor: pointer; }
+.taste-example { max-width: 640px; margin: 0 auto 12px; padding: 8px 12px; border-radius: 12px; background: #ffd479; color: #3a2500; font-size: 14px; font-weight: 700; text-align: center; }
+.taste-card { max-width: 640px; margin: 0 auto; padding: 16px; box-sizing: border-box; border-radius: 18px; background: #fff; color: #141a33; text-align: left; }
+.taste-card h1 { margin: 0 0 6px; font-size: 24px; color: inherit; }
+.taste-card h2 { margin: 16px 0 6px; font-size: 18px; color: inherit; }
+.taste-card p { margin: 4px 0; font-size: 16px; color: inherit; }
+.taste-card ol { margin: 0 0 14px; padding-left: 22px; font-size: 16px; line-height: 1.45; }
+.taste-card li { margin-bottom: 4px; }
+.taste-card label { display: grid; gap: 6px; font-weight: 700; }
+.taste-card input { min-height: 56px; width: 100%; box-sizing: border-box; border: 2px solid #5b6389; border-radius: 14px; background: #fff; color: #141a33; font-size: 28px; letter-spacing: .4em; text-align: center; }
+.taste-card [role="alert"] { color: #a10f2b; font-weight: 700; }
+.taste-card small { display: block; margin-top: 10px; font-size: 13px; text-align: center; }
+.taste-card form > button, .taste-done button, .taste-route .stamp-route-done button { width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 14px; background: #c40089; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.taste-card form > button:disabled { background: #6b7190; cursor: default; }
+.taste-done { display: grid; margin-top: 14px; padding: 16px; border-radius: 14px; background: #d8f7e5; color: #07391f; text-align: center; }
+.taste-done strong { font-size: 24px; }
+.taste-route :focus-visible { outline: 3px solid #ff8fd8; outline-offset: 2px; }
+.taste-card input.taste-name { padding: 0 12px; font-size: 18px; letter-spacing: normal; text-align: left; }
+.taste-card .taste-holder { margin-top: 12px; padding: 12px; border-radius: 14px; background: #eef0fb; text-align: center; overflow-wrap: anywhere; }
+.taste-card .taste-holder small { margin: 0; }
+.taste-card .taste-holder strong { font-size: 24px; line-height: 1.2; }
+.taste-card form > button.taste-edit { width: auto; min-height: 44px; margin: 0; padding: 0; background: none; color: #a00070; font-size: 15px; text-decoration: underline; }

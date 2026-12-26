@@ -1,0 +1,7 @@
+.route-weather { margin-top: 14px; padding: 12px; border: 1px solid var(--line, rgba(255, 255, 255, .13)); border-radius: 16px; color: var(--c-text); text-align: left; }
+.route-weather h3 { margin: 0 0 8px; font-size: 16px; }
+.route-weather ol { display: flex; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.route-weather li { flex: 1 1 auto; display: grid; align-content: start; justify-items: center; gap: 2px; font-size: 12px; line-height: 1.25; letter-spacing: normal; text-align: center; }
+.route-weather li span { font-size: 22px; line-height: 1.2; }
+.route-weather li strong { font-size: 17px; }
+.route-weather p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }

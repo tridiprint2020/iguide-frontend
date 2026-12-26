@@ -66,3 +66,12 @@ test("el pronóstico semanal se guarda por zona", async () => {
     assert.equal(calls, 2);
   } finally { globalThis.fetch = real; }
 });
+
+test("la ruta a la selva tiene clima propio y no toma el de Huancayo", () => {
+  assert.deepEqual(z.routeZones.map(c => c.name), ["Huancayo", "Jauja", "Tarma", "La Merced", "Satipo"]);
+  for (const [point, zone, name] of [
+    [p(-11.42, -75.688), "tarma", "Tarma"], [p(-11.0556, -75.329), "la-merced", "La Merced"],
+    [p(-11.1239, -75.3503), "la-merced", "Chanchamayo"], // San Ramón
+    [p(-11.2528, -74.6409), "satipo", "Satipo"],
+  ]) { assert.equal(z.zoneAt(point).id, zone); assert.equal(z.placeNameAt(point), name); }
+});

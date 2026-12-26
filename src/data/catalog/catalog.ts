@@ -139,6 +139,11 @@ const baseCatalog: Experience[] = [
     ...(import.meta.env?.MODE === "piloto" ? stickerWorkshops : []),
 ];
 
+/** Un local que estuvo en la app y se retiró: sus enlaces viejos llevan al mapa. */
+export const isRetiredPlace = (slug?: string) =>
+  baseCatalog.some(place => place.slug === slug && place.isActive === false) &&
+  !baseCatalog.some(place => place.slug === slug && place.isActive !== false);
+
 export function originalPlace(id:string) {
   return baseCatalog.find(place=>place.experienceId===id);
 }
