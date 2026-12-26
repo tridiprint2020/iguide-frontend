@@ -1,3 +1,4 @@
+import { isRetiredPlace } from "./data/catalog";
 import { currentSlug } from "./data/legacySlugs";
 import { noteTrial } from "./engine/trial.ts";
 import {
@@ -269,6 +270,7 @@ export default App;
 function ExpeditionRoute() {
   const { slug } = useParams();
   const current = currentSlug(slug);
+  if (isRetiredPlace(current)) return <Navigate replace to="/mapa" />;
   return current !== slug ? <Navigate replace to={`/expedition/${encodeURIComponent(current!)}`} /> : <Expedition />;
 }
 
