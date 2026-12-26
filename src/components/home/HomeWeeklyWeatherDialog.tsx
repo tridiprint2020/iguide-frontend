@@ -13,6 +13,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import RouteWeather from "./RouteWeather";
 import { useWeather } from "../../context/useWeather";
 import type {
   WeatherForecast,
@@ -510,6 +511,7 @@ export default function HomeWeeklyWeatherDialog({
               ))}
             </div>
           )}
+          <RouteWeather />
         </div>
 
       </section>

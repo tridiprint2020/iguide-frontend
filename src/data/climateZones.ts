@@ -2,7 +2,8 @@ import { region } from "./region.ts";
 // Zonas de clima del Valle del Mantaro y nombres para el saludo.
 // Coordenadas de los pueblos: GeoNames. Huancayo y Huaytapallana: las del catálogo.
 export type Point = { latitude: number; longitude: number };
-export type ClimateZone = Point & { id: string; name: string; /** Alcance propio (km), para la montaña. */ reachKm?: number };
+export type ClimateZone = Point & { id: string; name: string; /** Alcance propio (km), para la montaña. */ reachKm?: number;
+  /** Fuera del Valle: provincia que se nombra lejos de la plaza. */ province?: string };
 
 export const VALLEY = region.name;
 
@@ -15,8 +16,15 @@ export const climateZones: ClimateZone[] = [
   { id: "concepcion", name: "Concepción", latitude: -11.91762, longitude: -75.31401 },
   { id: "jauja", name: "Jauja", latitude: -11.77584, longitude: -75.49656 },
   { id: "huaytapallana", name: "Huaytapallana", latitude: -11.9311, longitude: -75.0473, reachKm: 8 },
+  // Ruta a la selva central: puntos de Google Maps junto a cada plaza.
+  { id: "tarma", name: "Tarma", latitude: -11.42008, longitude: -75.68747, province: "Tarma" },
+  { id: "la-merced", name: "La Merced", latitude: -11.05555, longitude: -75.32906, province: "Chanchamayo" },
+  { id: "satipo", name: "Satipo", latitude: -11.25339, longitude: -74.63671, province: "Satipo" },
 ];
 export const homeZone = climateZones[0];
+/** De Huancayo a la selva central, en el orden del viaje. */
+export const routeZones = ["huancayo", "jauja", "tarma", "la-merced", "satipo"]
+  .map(id => climateZones.find(zone => zone.id === id)!);
 
 /** [nombre, latitud, longitud] */
 const towns: [string, number, number][] = [
@@ -35,7 +43,7 @@ const towns: [string, number, number][] = [
 const CITY_KM = 6.5;   // Huancayo, El Tambo y Chilca se saludan como «Huancayo».
 const PLAZA_KM = 1.5;  // Muy cerca de la plaza de un pueblo, manda el pueblo.
 const TOWN_KM = 3;
-const VALLEY_KM = 15;  // Más lejos (Lima, Tarma, la selva) se muestra Huancayo, el destino.
+const VALLEY_KM = 15;  // Más lejos (Lima, Cusco) se muestra Huancayo, el destino.
 
 function km(a: Point, b: Point): number {
   const rad = Math.PI / 180;
@@ -56,6 +64,7 @@ export function placeNameAt(point: Point): string {
   const zone = zoneAt(point);
   if (!zone) return homeZone.name;
   if (zone.reachKm) return zone.name;
+  if (zone.province) return km(point, zone) <= TOWN_KM ? zone.name : zone.province;
   const [name, d] = towns
     .map(([n, latitude, longitude]) => [n, km(point, { latitude, longitude })] as const)
     .sort((a, b) => a[1] - b[1])[0];
