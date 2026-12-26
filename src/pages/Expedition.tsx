@@ -14,6 +14,7 @@ import { useWeather } from "../context/useWeather";
 import StampRouteLink from "../components/routes/StampRouteLink";
 import PageHeader from "../components/ui/PageHeader";
 import PlaceCoverImage from "../components/places/PlaceCoverImage";
+import ClientExtras from "../components/places/ClientExtras";
 import {
   useState, useEffect,
 } from "react";
@@ -746,6 +747,7 @@ function Expedition() {
           )}
 
           <PlaceCoverImage place={expedition} matchPublishedFrame style={{ margin: "12px 0" }} />
+          <ClientExtras place={expedition} />
 
           {localDraft && <aside className="pilot-draft-notice">
             <small>{tx("Borrador de esta PC")} · {localDraft.promotion ? tx("Publicidad de ejemplo") : tx("Vista privada")}</small>

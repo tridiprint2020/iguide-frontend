@@ -139,6 +139,8 @@ export interface BaseExperience {
    */
   placeCategory?: PlaceCategory;
   listingStatus?: ListingStatus;
+  /** WhatsApp del local, solo cifras con código de país (51…). Se muestra a clientes y aliados. */
+  whatsapp?: string;
   operationalVerification?: OperationalVerification;
   
   // 🚀 EVOLUCIÓN ARQUITECTÓNICA: Cualquier experiencia puede responder a múltiples perfiles o intereses

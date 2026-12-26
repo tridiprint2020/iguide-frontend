@@ -378,6 +378,8 @@ const en: Record<string, string> = {
   "Selección I·GUIDE": "I·GUIDE Selection",
   "Aliado piloto": "Pilot Partner",
   "Patrocinado": "Sponsored",
+  "Escribir por WhatsApp": "Message on WhatsApp",
+  "Hola, vi {{place}} en I·GUIDE y quisiera más información.": "Hi, I found {{place}} on I·GUIDE and would like more information.",
   "Punto de acceso I·GUIDE": "I·GUIDE access point",
   "Arte y experiencias": "Art and experiences",
   "Galería café": "Gallery café",
