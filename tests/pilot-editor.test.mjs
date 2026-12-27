@@ -6,8 +6,8 @@ import {reportScreen} from "../src/components/pilot/reportScreen.ts";
 import {getLocalityProgress} from "../src/engine/localityIndexEngine.ts";
 
 test("El nivel final sirve en todas las ciudades y conserva el umbral de XP",()=>{
-  assert.equal(getLocalityProgress({experience:2099}).currentTier.id,"neighbor");
-  const progress=getLocalityProgress({experience:2100});
+  assert.equal(getLocalityProgress({experience:2499}).currentTier.id,"neighbor");
+  const progress=getLocalityProgress({experience:2500});
   assert.equal(progress.currentTier.id,"honorary");
   assert.equal(progress.currentTier.label,"Local de corazón");
   assert.equal(progress.remainingXp,0);

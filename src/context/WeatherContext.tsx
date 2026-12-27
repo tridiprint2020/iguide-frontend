@@ -2,6 +2,7 @@ import { WeatherContext } from "./useWeather";
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,6 +13,8 @@ import { fetchZoneWeather, type ZoneWeather } from "../engine/weatherService";
 import { loadReturnPoint } from "../engine/returnPointEngine";
 
 const REFRESH_MS = 15 * 60 * 1000;
+/** Si una actualización falla, la última lectura real vale hasta una hora. */
+const KEEP_MS = 60 * 60 * 1000;
 
 function savedPoint(): Point | null {
   const saved = loadReturnPoint();
@@ -24,6 +27,8 @@ export function WeatherProvider({
   children: ReactNode;
 }) {
   const [byZone, setByZone] = useState<ZoneWeather | null>(null);
+  const [readAt, setReadAt] = useState<number | null>(null);
+  const lastRead = useRef(0);
   const [position, setPosition] = useState<Point | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,13 +59,17 @@ export function WeatherProvider({
   const readWeather = useCallback(async (): Promise<void> => {
     try {
       setByZone(await fetchZoneWeather());
+      lastRead.current = Date.now();
+      setReadAt(lastRead.current);
       setError(null);
     } catch (weatherError) {
+      if (Date.now() - lastRead.current < KEEP_MS) return;
       console.warn("Hospes utilizará el clima de respaldo:", weatherError);
       setError(weatherError instanceof Error
         ? weatherError.message
         : "No se pudo consultar el clima.");
       setByZone(null);
+      setReadAt(null);
     } finally {
       setIsLoading(false);
     }
@@ -76,11 +85,16 @@ export function WeatherProvider({
     // Cancelar el primer intento si React desmonta inmediatamente el proveedor.
     const initial = window.setTimeout(() => { void readWeather(); void locateQuietly(); }, 0);
     const refreshInterval = window.setInterval(
-      () => { void refreshWeather(); void locateQuietly(); },
+      () => { void readWeather(); void locateQuietly(); },
       REFRESH_MS
     );
     // Al volver a la app después de un viaje en combi, el saludo ya debe ser el del nuevo pueblo.
-    const onVisible = () => { if (document.visibilityState === "visible") void locateQuietly(0); };
+    // Y el clima también: con el celular guardado, el reloj de 15 minutos se detiene.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      void locateQuietly(0);
+      if (Date.now() - lastRead.current >= REFRESH_MS) void readWeather();
+    };
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
@@ -88,7 +102,7 @@ export function WeatherProvider({
       window.clearInterval(refreshInterval);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [readWeather, refreshWeather, locateQuietly]);
+  }, [readWeather, locateQuietly]);
 
   const here = position ?? savedPoint();
   const zone = (here && zoneAt(here)) || homeZone;
@@ -100,6 +114,7 @@ export function WeatherProvider({
       value={{
         weather: { ...(byZone?.[zone.id] ?? fallbackWeather), city },
         weatherAt,
+        readAt,
         zone,
         reportPosition,
         isLoading,

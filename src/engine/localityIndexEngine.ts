@@ -26,11 +26,12 @@ export type LocalityProgress = {
   currentXp: number;
   xpForNextTier: number;
   remainingXp: number;
-  remainingMissions: number;
 };
 
-const XP_PER_LEVEL = 300;
-const XP_PER_MISSION = 150;
+/*
+ * Metas según la escala de missionPoints.ts. Con unas 45 misiones hay cerca de 4 000 XP:
+ * salir solo a comer y beber no llega a «Vecino»; hace falta conocer también la cultura y el campo.
+ */
 
 const LOCALITY_TIERS: LocalityTier[] = [
   {
@@ -43,25 +44,25 @@ const LOCALITY_TIERS: LocalityTier[] = [
     id: "curious",
     label: "Curioso",
     minimumLevel: 2,
-    minimumXp: XP_PER_LEVEL,
+    minimumXp: 200,
   },
   {
     id: "explorer",
     label: "Explorador",
     minimumLevel: 3,
-    minimumXp: XP_PER_LEVEL * 2,
+    minimumXp: 600,
   },
   {
     id: "neighbor",
     label: "Vecino",
     minimumLevel: 5,
-    minimumXp: XP_PER_LEVEL * 4,
+    minimumXp: 1500,
   },
   {
     id: "honorary",
     label: "Local de corazón",
     minimumLevel: 8,
-    minimumXp: XP_PER_LEVEL * 7,
+    minimumXp: 2500,
   },
 ];
 
@@ -123,7 +124,6 @@ export function getLocalityProgress(
       currentXp,
       xpForNextTier: 0,
       remainingXp: 0,
-      remainingMissions: 0,
     };
   }
 
@@ -175,12 +175,6 @@ export function getLocalityProgress(
       0
     );
 
-  const remainingMissions =
-    Math.ceil(
-      remainingXp /
-        XP_PER_MISSION
-    );
-
   return {
     currentTier,
     nextTier,
@@ -193,6 +187,5 @@ export function getLocalityProgress(
       nextTier.minimumXp,
 
     remainingXp,
-    remainingMissions,
   };
 }

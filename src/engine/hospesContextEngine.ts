@@ -129,7 +129,7 @@ export function getHospesMessage(
 
     distanceToTargetMeters,
 
-    rewardXp = 150,
+    rewardXp = 0,
 
     progress,
 
@@ -818,7 +818,7 @@ export function getHospesMessage(
     case "completed":
       return {
         title:
-          `+${rewardXp} XP`,
+          rewardXp > 0 ? `+${rewardXp} XP` : tx(experience?.type === "hotel" ? "¡Llegaste!" : "Ya habías ganado los puntos de este lugar"),
 
         message:
           experience

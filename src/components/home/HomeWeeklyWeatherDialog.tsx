@@ -218,7 +218,7 @@ export default function HomeWeeklyWeatherDialog({
   onClose,
 }: Props) {
   const navigate = useNavigate();
-  const { zone, weather } = useWeather();
+  const { zone, weather, readAt } = useWeather();
   const [forecast, setForecast] =
     useState<WeatherForecast | null>(null);
   const [loading, setLoading] =
@@ -371,6 +371,11 @@ export default function HomeWeeklyWeatherDialog({
             >
               {tx("Clima de mañana, tarde y noche")}
             </h2>
+            {readAt !== null && <p className="weather-now" style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.4 }}>
+              <strong>{tx("Ahora {{t}}° en {{place}}", { t: weather.temperature, place: tx(zone.name) })}</strong>
+              {" · "}{tx("actualizado {{time}}", { time: new Date(readAt).toLocaleTimeString(getAppLanguage() === "en" ? "en-US" : "es-PE", { hour: "numeric", minute: "2-digit" }) })}
+              <br />{tx("Es un cálculo para toda la zona: puede variar unos grados frente a tu celular.")}
+            </p>}
             <p
               style={{
                 margin: "6px 0 0",
