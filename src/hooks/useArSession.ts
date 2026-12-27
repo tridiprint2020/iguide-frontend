@@ -377,6 +377,7 @@ export function useArSession(_horizonDiagnostics?: boolean, roomTest = false, gp
           // «Camina y te guío»: el GPS mide hacia dónde avanzas y cuánto se desvía la brújula.
           const before = walk;
           walk = addWalkFix(walk, { ...raw, atMs: measuredAt,
+            gpsCourseDegrees: position.coords.heading, speedMps: position.coords.speed,
             compassDegrees: !reference?.alignment && hasAbsoluteReading ? displayHeading : null });
           lastWalk = walk;
           if (walk !== before && walk.courseAtMs === measuredAt) {
