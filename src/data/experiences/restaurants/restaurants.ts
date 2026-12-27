@@ -517,10 +517,10 @@ estimatedVisitMinutes: 60
   image:placeholder,
   coverImage:placeholder,
   gallery:[],
-  description:"Restaurante campestre del Valle del Mantaro reconocido por mantener su sabor y calidad, especialmente en la trucha preparada de distintas maneras.",
-  latitude:-11.8900916,
-  longitude:-75.2905327,
-  link:"https://www.google.com/maps/dir/?api=1&destination=-11.89009160,-75.29053270",
+  description:"Restaurante campestre en Quichuay, con trucha preparada de distintas maneras.",
+  latitude:-11.890438,
+  longitude:-75.290763,
+  link:"https://www.google.com/maps/dir/?api=1&destination=-11.890438,-75.290763",
   certificationRadiusMeters:60,
   tags:["trucha","pachamanca","cuy","conejo","comida campestre","familia"],
   interests:["gastronomy","family"],
@@ -539,20 +539,13 @@ estimatedVisitMinutes: 60
   hasDelivery:false,
   menuHighlights:["Trucha en diferentes preparaciones","Papa a la Huancaína","Cebiche de trucha","Caldo de gallina","Chicharrón de alcachofa","Picante de cuy","Conejo chactado","Pachamanca"],
   isActive:true,
-  lastUpdated:"2026-09-05",
+  lastUpdated:"2026-12-26",
   estimatedVisitMinutes:150,
   environment:"mixed",
   weatherSensitivity:"medium",
   terrain:"paved",
-  listingStatus:"editorial",
-  huarique:{
-    verified:true,
-    reason:"Entre muchos locales del valle, ha mantenido su sabor y su calidad; los conocedores locales lo consideran una elección confiable, especialmente por su trucha en todos sus sabores.",
-    signatureDish:"Trucha en sus diferentes preparaciones",
-    hospesTip:"Llega alrededor de la 1:00 p. m.; los fines de semana suele llenarse. Prueba sin miedo todo el menú.",
-    verifiedAt:"2026-09-05",
-    evidenceSource:"Confirmación del Fundador basada en visita personal realizada aproximadamente dos meses antes del 2026-09-05. Dirección y coordenadas contrastadas con fuentes públicas; falta validación GPS en la puerta."
-  }
+  listingStatus:"editorial"
+  // 26 dic 2026: visitado otra vez por el Fundador. Sigue en el mapa, por ahora sin sello de huarique.
 },
 {
   experienceId:"RES-0012",
