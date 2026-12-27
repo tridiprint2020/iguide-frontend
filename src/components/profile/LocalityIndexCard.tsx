@@ -20,8 +20,8 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
   return <section className="locality">
     <header>
       <div>
-        <span>{tx("Tu transformación")}</span>
-        <h2>{tx("Índice de Localidad")}</h2>
+        <span>{tx("¿Qué tan local eres?")}</span>
+        <h2>{tx("Localómetro")}</h2>
       </div>
       <strong>{tx(progress.currentTier.label)}</strong>
     </header>
@@ -44,7 +44,7 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
       </div>
     </div>
 
-    <p className="locality__prizes"><span aria-hidden="true">🎁</span>{tx("Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales.")}</p>
+    <p className="locality__prizes"><span aria-hidden="true">🎁</span>{tx("Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales. Tu Localómetro no baja.")}</p>
 
     <details className="locality__scale">
       <summary>{tx("¿Cuánto vale cada misión?")}</summary>
