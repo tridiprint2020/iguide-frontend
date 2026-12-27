@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useState,
 } from "react";
 
@@ -12,6 +13,8 @@ import {
   NameCaptureModal,
 } from "../components/NameCaptureModal";
 import ReturnPointOnboardingModal from "../components/ReturnPointOnboardingModal";
+import CameraWelcome from "../components/CameraWelcome";
+import { shouldOfferCamera } from "../engine/cameraWelcome";
 
 import {
   loadUserProfile,
@@ -54,6 +57,15 @@ function Home() {
       !profile.returnPointOnboardingComplete &&
       !loadReturnPoint()
   );
+
+  const [offerCamera, setOfferCamera] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void shouldOfferCamera().then(offer => { if (alive) setOfferCamera(offer); });
+    return () => { alive = false; };
+  }, []);
+  const showCamera = offerCamera && !showNameModal && !showReturnPointModal;
+  const welcoming = showNameModal || showReturnPointModal || showCamera;
 
   function handleProfileUpdated(
     updatedProfile:
@@ -110,15 +122,15 @@ function Home() {
           "hidden",
       }}
     >
-      <Sidebar inert={showNameModal || showReturnPointModal} />
+      <Sidebar inert={welcoming} />
 
       <BrandMark />
 
       {/* Durante la bienvenida el selector vive dentro de su tarjeta. */}
-      {!showNameModal && !showReturnPointModal && <LanguageToggle />}
+      {!welcoming && <LanguageToggle />}
 
-      <main inert={showNameModal || showReturnPointModal}
-        aria-hidden={showNameModal || showReturnPointModal || undefined}
+      <main inert={welcoming}
+        aria-hidden={welcoming || undefined}
         style={{
           minHeight:
             "100vh",
@@ -147,7 +159,9 @@ function Home() {
         />
       </main>
 
-      {!showNameModal && !showReturnPointModal && <NoticePopup />}
+      {!welcoming && <NoticePopup />}
+
+      {showCamera && <CameraWelcome onComplete={() => setOfferCamera(false)} />}
 
       {showNameModal && (
         <NameCaptureModal

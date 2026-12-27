@@ -1,0 +1,10 @@
+.camera-welcome { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; box-sizing: border-box; padding: 16px; overflow-y: auto; background: var(--scrim, rgba(3,4,12,0.90)); backdrop-filter: blur(14px); }
+.camera-welcome section { width: 100%; max-width: 410px; box-sizing: border-box; padding: 20px 18px 18px; border-radius: 24px; border: 1px solid var(--cool-line, rgba(66,232,245,0.28)); background: var(--day-surface, linear-gradient(145deg, #18192f, #080912)); box-shadow: var(--day-shadow, 0 30px 90px rgba(0,0,0,0.66)); color: var(--c-text); text-align: center; }
+.camera-welcome__icon { width: 60px; height: 60px; display: grid; place-items: center; margin: 0 auto 12px; border-radius: 20px; border: 1px solid var(--cool-line, rgba(66,232,245,0.34)); background: var(--cool-wash, rgba(66,232,245,0.09)); color: var(--link, #42E8F5); }
+.camera-welcome h2 { margin: 0 0 9px; font-size: 22px; line-height: 1.15; }
+.camera-welcome p { margin: 0 auto 16px; max-width: 320px; font-size: 15px; line-height: 1.5; color: var(--c-text); }
+.camera-welcome p[role="alert"] { max-width: none; padding: 10px 12px; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255,90,90,0.30); background: var(--day-alert, rgba(90,12,24,0.72)); color: var(--day-danger, #FFD4D4); }
+.camera-welcome__buttons { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .8fr); gap: 8px; }
+.camera-welcome button { min-height: 48px; border-radius: 15px; border: 1px solid var(--line, rgba(255,255,255,0.12)); background: var(--day-inset, rgba(255,255,255,0.05)); color: var(--c-text); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.camera-welcome button.camera-welcome__yes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--day-mint, linear-gradient(145deg, #42E8F5, #00BFD1)); color: #061014; }
+.camera-welcome button:disabled { opacity: .65; cursor: wait; }
