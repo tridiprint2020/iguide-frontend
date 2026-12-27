@@ -18,7 +18,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
   { to: "/", icon: House, label: "Inicio", owns: ["/desde"], tone: "magenta" },
   { to: "/mapa", icon: Binoculars, label: "Explorar", owns: ["/explorer"], tone: "cyan" },
   { to: "/itinerario", icon: CalendarDays, label: "Itinerario", owns: [], tone: "magenta" },
-  { to: "/perfil", icon: UserRound, label: "Perfil", owns: ["/favoritos", "/guardianes", "/misiones", "/memory-cards"], tone: "cyan" },
+  { to: "/perfil", icon: UserRound, label: "Perfil", owns: ["/favoritos", "/guardianes", "/misiones", "/memory-cards", "/amigos"], tone: "cyan" },
 ];
 
 if (import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1") {

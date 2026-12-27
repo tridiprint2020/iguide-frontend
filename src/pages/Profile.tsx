@@ -11,6 +11,7 @@ import {
   Images,
   Loader2,
   Navigation,
+  QrCode,
   Route as RouteIcon,
   Volume2,
   VolumeX,
@@ -420,6 +421,7 @@ function Profile() {
         {/* MIS COSAS */}
         <nav className="profile-mine" aria-label={tx("Mis cosas")}>
           {import.meta.env.MODE === "piloto" && <MineLink to="/misiones" icon={RouteIcon} label={tx("Mis misiones")} detail={tx("Revisa tu ruta y comparte tu Memory Card")} />}
+          <MineLink to="/amigos" icon={QrCode} label={tx("Mi QR")} detail={tx("Comparte y suma amigos")} />
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
         </nav>

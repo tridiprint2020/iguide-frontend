@@ -63,13 +63,3 @@
 }
 
 .sidebar-link__name { font-size: 11px; line-height: 1.1; font-weight: 700; color: var(--c-text); white-space: nowrap; }
-
-/* En el celular los nombres se ven siempre. Con mouse, la barra se abre al acercarse. */
-@media (hover: hover) and (min-width: 760px) {
-  .guide-sidebar { transition: width 200ms ease; overflow: hidden; }
-  .sidebar-link { flex-direction: row; justify-content: flex-start; gap: 14px; width: calc(100% - 12px); min-height: 50px; padding: 0 0 0 13px; }
-  .sidebar-link__name { font-size: 15px; opacity: 0; transition: opacity 160ms ease; }
-  .guide-sidebar:is(:hover, :focus-within) { width: 176px; }
-  .guide-sidebar:is(:hover, :focus-within) .sidebar-link__name { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .guide-sidebar, .sidebar-link__name { transition: none; } }
