@@ -31,8 +31,9 @@ void i18nReady.catch(() => undefined).then(() => ReactDOM.createRoot(
       <WeatherProvider>
         <JourneyProvider>
           <App />
+          {/* Lo que va después de «#» (nombre en el QR de amigos) no se mide nunca. */}
           {/* Producción se compila en modo piloto: el medidor depende del entorno de Vercel, no del modo. */}
-          {(import.meta.env.VITE_ANALYTICS_ENABLED === "true" || import.meta.env.VITE_VERCEL_ENV === "production") && <Analytics />}
+          {(import.meta.env.VITE_ANALYTICS_ENABLED === "true" || import.meta.env.VITE_VERCEL_ENV === "production") && <Analytics beforeSend={event => ({ ...event, url: event.url.split("#")[0] })} />}
         </JourneyProvider>
       </WeatherProvider>
     </BrowserRouter>

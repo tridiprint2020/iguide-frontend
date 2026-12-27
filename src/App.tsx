@@ -38,6 +38,7 @@ const Hospes = lazy(() => import("./pages/Hospes"));
 const MapPage = lazy(() => import("./pages/MapPage"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
+const Friends = lazy(() => import("./pages/FriendsPage"));
 const Guardians = lazy(() => import("./pages/Guardians"));
 const ClientExample = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/ClientExample")) : null;
 const TasteRoute = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/TasteRoute")) : null;
@@ -164,6 +165,7 @@ function App() {
         {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
         {import.meta.env.VITE_PILOT_WEB === "1" && <Route path="/grupo" element={<Navigate to="/" replace />} />}
         <Route path="/admin/locales" element={MerchantPhotos ? <MerchantPhotos /> : <Navigate to="/" replace />} />
+        <Route path="/amigos" element={<Friends />} />
         <Route path="/guardianes" element={<Guardians />} />
         {TasteRoute && <Route path="/ruta-del-sabor" element={<TasteRoute />} />}
         {ClientExample && <Route path="/ejemplo-cliente" element={<ClientExample />} />}

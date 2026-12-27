@@ -82,6 +82,11 @@ export function getAllLocalityTiers():
   return [...LOCALITY_TIERS];
 }
 
+/** Medalla que corresponde a unos XP. */
+export function tierForXp(xp: number): LocalityTier {
+  return [...LOCALITY_TIERS].reverse().find(tier => xp >= tier.minimumXp) ?? LOCALITY_TIERS[0];
+}
+
 export function getLocalityProgress(
   profile: UserProfile
 ): LocalityProgress {
