@@ -292,7 +292,7 @@ function MemoryMapCanvas({
           <Polyline
             key={`route-gap-${index}`}
             positions={gap}
-            pathOptions={{ color: ColorValues.primary, weight: isGlass ? 2.5 : 4, opacity: 0.9, dashArray: isGlass ? "1 6" : "2 10", lineCap: "round" }}
+            pathOptions={{ color: ColorValues.primary, weight: isGlass ? 3 : 5, lineCap: "round" }}
           />
         ))}
 

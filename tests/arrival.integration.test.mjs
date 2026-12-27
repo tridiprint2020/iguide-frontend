@@ -86,6 +86,22 @@ test("GPS automático · ignora muestras imprecisas y confirma una sola vez con 
    if(gps)Object.defineProperty(navigator,"geolocation",gps);else delete navigator.geolocation;
  }
 });
+test("mirar el celular un momento deja un punto de la ruta aunque el GPS todavía no sea exacto",async()=>{
+ const {locationTracker}=await vite.ssrLoadModule("/src/engine/locationTracker.ts");
+ const gps=Object.getOwnPropertyDescriptor(navigator,"geolocation");let emit;
+ try{
+  Object.defineProperty(navigator,"geolocation",{configurable:true,value:{watchPosition:cb=>{emit=cb;return 9},clearWatch(){}}});
+  const id="RES-0011",resumes=()=>tracking.loadTrack(id).timeline.filter(i=>i.type==="resume").length;
+  tracking.createStartPoint(id,-12.068,-75.21);
+  const glance=(latitude,longitude,accuracy)=>{locationTracker.start(id,()=>{},()=>{},{startsNewSegment:true});
+   const fix={coords:{latitude,longitude,accuracy},timestamp:Date.now()};emit(fix);emit(fix);locationTracker.stop()};
+  glance(-12.0681,-75.21,120);assert.equal(resumes(),0);
+  glance(-12.03,-75.24,120);assert.equal(resumes(),1);
+  glance(-11.97,-75.27,250);assert.equal(resumes(),2);
+  glance(-11.95,-75.28,900);assert.equal(resumes(),2);
+  assert.equal(tracking.getTimelineRouteGaps(tracking.loadTrack(id).timeline).length,2);
+ }finally{locationTracker.stop();if(gps)Object.defineProperty(navigator,"geolocation",gps);else delete navigator.geolocation}
+});
 test("Calle Real · la salida no cuenta como llegada; la meta es Huamanmarca, una sola vez",()=>{
  const id="EXP-0005",p=catalog.find(x=>x.experienceId===id);
  const start={latitude:p.latitude,longitude:p.longitude};

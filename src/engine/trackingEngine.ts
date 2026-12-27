@@ -708,7 +708,8 @@ export function getTimelineRouteSegments(
 
 /**
  * Tramos que el celular no pudo medir (I·GUIDE no estaba en pantalla: Google Maps, pantalla apagada…).
- * Se dibujan punteados, para que el viaje se vea completo sin fingir que ese fue el camino exacto.
+ * Decisión del Fundador (26 dic 2026): se pintan en magenta continuo, uniendo cada vez que se miró el celular.
+ * No suman kilómetros, porque son líneas rectas y no el camino exacto.
  */
 export function getTimelineRouteGaps(timeline: TimelineItem[]): [number, number][][] {
   const gaps: [number, number][][] = [];

@@ -13,10 +13,11 @@ before(async () => {
 after(() => vite.close());
 const at = (type, lat, lng) => ({ id: type + lat, type, lat, lng, timestamp: 1 });
 
-test("un viaje con I·GUIDE en segundo plano se ve punteado y no como camino medido", () => {
+test("un viaje con I·GUIDE en segundo plano se une en magenta sin sumar kilómetros", () => {
   const trip = [at("start", -12.068, -75.21), at("resume", -11.919, -75.315), at("memory", -11.919, -75.315), at("finish", -11.9191, -75.3151)];
   assert.deepEqual(track.getTimelineRouteGaps(trip), [[[-12.068, -75.21], [-11.919, -75.315]]]);
   assert.equal(track.getTimelineRouteSegments(trip)[0].length, 1);
+  assert.ok(track.getJourneyStats(trip, 1).totalDistanceKm < 0.1);
   assert.deepEqual(track.getTimelineRouteGaps([at("start", -12, -75), at("walk", -12.001, -75)]), []);
   assert.deepEqual(track.getTimelineRouteGaps([at("start", -12, -75), at("resume", -12.00001, -75)]), []);
 });

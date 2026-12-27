@@ -1,5 +1,6 @@
 import {
   addPointToTrack,
+  loadTrack,
   certifyArrivalAtPosition,
 } from "./trackingEngine";
 
@@ -9,6 +10,8 @@ import {
 
 const MIN_DISTANCE_METERS = 8;
 const MAX_ACCEPTABLE_ACCURACY_METERS = 45;
+/** Al sacar el celular un momento, la primera lectura suele ser menos precisa: sirve para unir la ruta. */
+const MAX_GLANCE_ACCURACY_METERS = 300;
 const MIN_TIME_BETWEEN_POINTS_MS = 4000;
 const HIGH_ACCURACY_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
@@ -119,6 +122,8 @@ export class LocationTracker {
     this.arrivalCompleted =
       false;
 
+    let glanceSaved = false;
+
 
     this.watchId =
       navigator.geolocation.watchPosition(
@@ -161,6 +166,17 @@ export class LocationTracker {
                 type: "resume",
               }
             );
+          } else if (isFirstReading && options?.startsNewSegment && !glanceSaved && accuracy <= MAX_GLANCE_ACCURACY_METERS) {
+            /*
+             * Mirada rápida: si ya avanzó mucho más que el error del GPS, el punto se guarda
+             * aunque no sea exacto. Si no, al volver a guardar el celular no quedaría nada que pintar.
+             */
+            const last = loadTrack(experienceId)?.timeline.at(-1);
+            if (last && getDistanceMeters(last.lat, last.lng, latitude, longitude) > accuracy * 2) {
+              glanceSaved = true;
+              addPointToTrack(experienceId, { lat: latitude, lng: longitude, timestamp: now, type: "resume" });
+              onUpdate(latitude, longitude);
+            }
           }
 
           if (!this.arrivalCompleted && certifyArrivalAtPosition(experienceId, position).success) {

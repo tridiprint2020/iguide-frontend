@@ -195,7 +195,7 @@ function MemoryRouteGraphic({
 
         {model.gaps.map(([from, to], index) => (
           <line key={`gap-${index}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-            stroke="#FF20CE" strokeWidth={routeWidth * 0.8} strokeLinecap="round" strokeDasharray="1 11" />
+            stroke="#FF20CE" strokeWidth={routeWidth} strokeLinecap="round" />
         ))}
 
         {model.segments.map((segment, index) => {

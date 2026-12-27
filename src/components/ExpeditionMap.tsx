@@ -443,7 +443,7 @@ function ExpeditionMap({
           <Polyline
             key={`route-gap-${index}`}
             positions={gap}
-            pathOptions={{ color: MAGENTA, weight: 4, opacity: 0.85, dashArray: "2 10", lineCap: "round" }}
+            pathOptions={{ color: MAGENTA, weight: 5, lineCap: "round" }}
           />
         ))}
 
@@ -465,7 +465,7 @@ function ExpeditionMap({
       </MapContainer>
     </div>
     {pathGaps.length > 0 && <p style={{ margin: "8px 2px 0", fontSize: "13px", lineHeight: 1.4, color: "var(--c-text-soft)" }}>
-      {tx("Línea punteada: tramo sin medir porque I·GUIDE no estaba en pantalla.")}
+      {tx("Con el celular guardado, la ruta une en línea recta cada punto donde lo miraste.")}
     </p>}
     </>
   );

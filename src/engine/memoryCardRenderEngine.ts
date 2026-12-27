@@ -421,7 +421,7 @@ function drawMapFallback(
   context.restore();
 }
 
-/** Tramos sin medir: puntos en vez de línea continua. */
+/** Tramos con el celular guardado: línea magenta entre un punto y el siguiente. */
 function drawRouteGaps(
   context: CanvasRenderingContext2D,
   gaps: Coordinate[][],
@@ -432,7 +432,6 @@ function drawRouteGaps(
   context.strokeStyle = MAGENTA;
   context.lineWidth = width;
   context.lineCap = "round";
-  context.setLineDash([1, width * 2.4]);
   for (const [from, to] of gaps) {
     const a = project(from), b = project(to);
     context.beginPath();
