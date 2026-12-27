@@ -84,6 +84,7 @@ export default function CollectibleViewer({id,close}: {id:string;close:()=>void}
   function step(direction:number){setIndex(pos=>(pos+items.length+direction)%items.length)}
   return <dialog className="ar-gallery" ref={dialog} aria-labelledby="figure-title"
     onCancel={e=>{e.preventDefault();close()}}
+    onClose={()=>{ if (dialog.current?.isConnected && !dialog.current.open) close(); }}
     onKeyDown={e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)}}>
     <div className="ar-gallery__view">
       <header>
