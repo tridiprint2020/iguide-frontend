@@ -51,12 +51,12 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const figure = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const phoneCamera = useRef<HTMLInputElement>(null);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const [pose, setPose] = useState(initialPose);
   const [shot, setShot] = useState<Shot | null>(() => initialFrame && !mission ? { frame: initialFrame } : null);
   const [graphics, setGraphics] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const [ended, setEnded] = useState(false);
   const [feedback, setFeedback] = useState("");
   // Una foto guardada no se vuelve a guardar sin cambios: evita copias repetidas sin querer.
   const [savedFor, setSavedFor] = useState<{ pose: typeof pose; shot: Shot | null } | null>(null);
@@ -78,14 +78,6 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     query.addEventListener("change", rotate);
     return () => { query.removeEventListener("change", rotate); panel.close(); };
   }, []);
-  useEffect(() => {
-    if (!mission) return;
-    const stream = mission.stream;
-    const done = () => setEnded(true);
-    stream.addEventListener("inactive", done);
-    const frame = requestAnimationFrame(() => { if (!stream.active) done(); });
-    return () => { cancelAnimationFrame(frame); stream.removeEventListener("inactive", done); };
-  }, [mission]);
   useLayoutEffect(() => {
     const mount = image.current!;
     if (shot) mount.replaceChildren(shot.frame);
@@ -152,7 +144,6 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
 
   const opinion=<FeedbackButton photo variant="camera" place={figures.find(f=>f.id===id)?.experienceId}/>;
   const error = graphics === false ? tx("El navegador no pudo dibujar la figura 3D.") :
-    ended ? tx(shot ? "La cámara se cerró. Aún puedes guardar tu foto." : "La cámara se cerró. Vuelve a la misión.") :
     !shot && state === "error" ? tx(
       problem === "camera-denied" ? "La cámara está bloqueada para I·GUIDE. Toca el ícono junto a la dirección web, entra a Permisos, permite la Cámara y vuelve a intentar."
       : problem === "camera-busy" ? "Otra app o pestaña está usando la cámara. Ciérrala y toca Reintentar."
@@ -205,26 +196,34 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
             onClick={() => resize(current.size + .08)}><Plus size={20}/></button>
         </div>
         {shot ? <div className="gp-finish">
-          <button type="button" disabled={busy || ended} onClick={() => {
+          <button type="button" disabled={busy} onClick={() => {
             setFeedback(""); setShot(null); restart();
           }}><RotateCcw size={18}/>{tx("Repetir")}</button>
           <button type="button" className={saved ? "gp-save gp-saved" : "gp-save"} disabled={busy || !graphics || saved} onClick={save}>
             {mission || saved ? <Check size={21}/> : <Download size={20}/>}
             {tx(saved ? "Guardada" : busy ? "Guardando…" : mission ? "Guardar recuerdo" : "Descargar foto")}
           </button>
-        </div> : <div className="gp-actions">
+        </div> : <>
+          {/* Si el navegador no abre la cámara, la app de cámara del celular siempre puede. */}
+          {!mission && state === "error" && graphics !== false && <>
+            <input type="file" hidden accept="image/*" capture={selfie ? "user" : "environment"} ref={phoneCamera}
+              onChange={e => { void pick(e.target.files?.[0]); e.target.value = ""; }}/>
+            <button type="button" className="gp-phone-camera" disabled={busy}
+              onClick={() => phoneCamera.current?.click()}><Camera size={20}/>{tx("Tomar con la cámara del celular")}</button>
+          </>}
+          <div className="gp-actions">
           {!mission && <>
             <input type="file" hidden accept="image/jpeg,image/png,image/webp" ref={file}
               onChange={e => { void pick(e.target.files?.[0]); e.target.value = ""; }}/>
             <button type="button" className="gp-select" disabled={busy || graphics === false}
               onClick={() => file.current?.click()}><ImagePlus size={21}/>{tx("Elegir foto")}</button>
           </>}
-          {state === "error" ? <button type="button" className="gp-retry" disabled={busy || ended}
+          {state === "error" ? <button type="button" className="gp-retry" disabled={busy}
             onClick={() => restart()}><RotateCcw size={19}/>{tx("Reintentar")}</button> :
           <button type="button" className="gp-shutter" aria-label={tx("Tomar foto")} disabled={!canShoot}
             onClick={shoot}><Camera size={28}/></button>}
           {opinion}
-        </div>}
+        </div></>}
       </div>
     </div>
   </dialog>;

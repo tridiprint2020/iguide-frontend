@@ -25,6 +25,7 @@ const pilotEn: Record<string,string> = {
   "La cámara se cerró. Aún puedes guardar tu foto.": "The camera closed. You can still save your photo.",
   "La cámara se cerró. Vuelve a la misión.": "The camera closed. Go back to the mission.",
   "Cámara no disponible": "Camera unavailable",
+  "Tomar con la cámara del celular": "Take it with your phone camera",
   "¿Quedó bien? Aún puedes mover la figura.": "How does it look? You can still move the figure.",
   "Arrastra con un dedo. Con dos cambia el tamaño.": "Drag with one finger. Pinch to resize.",
   "Abriendo la cámara…": "Opening camera…",
