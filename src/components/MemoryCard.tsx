@@ -5,11 +5,9 @@ import {
 } from "react";
 
 import {
-  CalendarDays,
   Download,
   Footprints,
   Heart,
-  MapPin,
   MessageCircleHeart,
   Repeat2,
   Share2,
@@ -36,6 +34,8 @@ import type {
 import {
   useMediaUrl,
 } from "../hooks/useMediaUrl";
+import CardDataEditor from "./CardDataEditor";
+import { applyCardOptions, cardFacts, loadCardDetails, loadCardOptions, saveCardDetails, saveCardOptions } from "../engine/cardOptions";
 import { MemoryThumbnail } from "./sharing/MemoryThumbnail";
 import "./MemoryCard.css";
 import { tx } from "../i18n";
@@ -139,12 +139,16 @@ function getExperienceId(
 const MemoryCard = forwardRef<HTMLElement, Props>(
   function MemoryCard(
     {
-      data,
+      data: source,
       onShare,
       onDownload,
     },
     ref
   ) {
+    const [cardOptions, setCardOptions] = useState(loadCardOptions);
+    const [cardDetails, setCardDetails] = useState(() => loadCardDetails(source));
+    const data = applyCardOptions(source, cardOptions);
+    const facts = cardFacts(data, cardOptions, cardDetails);
     const requestedPhoto = Boolean(data.photo);
     const {
       url: photoUrl,
@@ -522,33 +526,14 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
                 display: "flex",
                 flexWrap: "wrap",
                 gap: "5px 8px",
+                lineHeight: 1.3,
                 marginTop: "5px",
                 color: "rgba(255,255,255,0.76)",
                 fontSize: "8px",
                 fontWeight: 700,
               }}
             >
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <MapPin size={11} strokeWidth={2} />
-                {data.city}
-              </span>
-
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <CalendarDays size={11} strokeWidth={2} />
-                {data.date}
-              </span>
+              {facts.map(fact => <span key={fact}>{fact}</span>)}
 
               <span
                 style={{
@@ -650,7 +635,7 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
             </div>
           )}
 
-          {!hasMap && (
+          {!hasMap && !source.mapBackground && (
             <div
               style={{
                 position: "absolute",
@@ -686,6 +671,9 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
         </section>
 
         {/* Controles de la app: no forman parte de la imagen exportada. */}
+        <CardDataEditor data={source} options={cardOptions} details={cardDetails}
+          onOptions={options => { setCardOptions(options); saveCardOptions(options); }}
+          onDetails={change => { const next = { ...cardDetails, ...loadCardDetails(source), ...change }; setCardDetails(next); saveCardDetails(source, next); }} />
         {experienceId && (
           <section
             data-export-ignore="true"

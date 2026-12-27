@@ -26,7 +26,7 @@ const copy = {
       {
         title: "Alojamiento, mapas y clima",
         paragraphs: [
-          "Vercel aloja I·GUIDE. Si la medición de visitas está habilitada, Vercel Web Analytics recibe información de uso, como páginas consultadas, procedencia de la visita y tipo de dispositivo. OpenStreetMap recibe solicitudes para mostrar la zona visible del mapa. Open-Meteo recibe las coordenadas de la consulta del tiempo.",
+          "Vercel aloja I·GUIDE. Si la medición de visitas está habilitada, Vercel Web Analytics recibe información de uso, como páginas consultadas, procedencia de la visita y tipo de dispositivo. OpenStreetMap recibe solicitudes para mostrar la zona visible del mapa. Open-Meteo recibe las coordenadas de la consulta del tiempo y, si activas la altura en tu tarjeta, las de ese lugar.",
           "Estas conexiones pueden ser procesadas fuera de Perú. Los proveedores conservan sus registros técnicos durante los plazos de sus servicios. Si abres un enlace externo, como Google Maps, el servicio de destino recibe la solicitud y aplica su propio aviso.",
         ],
       },
@@ -59,7 +59,7 @@ const copy = {
       {
         title: "Hosting, maps and weather",
         paragraphs: [
-          "Vercel hosts I·GUIDE. If visitor measurement is enabled, Vercel Web Analytics receives usage information such as pages viewed, visit sources and device types. OpenStreetMap receives requests for the visible map area. Open-Meteo receives the coordinates of the weather query.",
+          "Vercel hosts I·GUIDE. If visitor measurement is enabled, Vercel Web Analytics receives usage information such as pages viewed, visit sources and device types. OpenStreetMap receives requests for the visible map area. Open-Meteo receives the coordinates of the weather query and, if you turn on altitude on your card, those of that place.",
           "These connections may be processed outside Peru. Providers retain technical records for their service retention periods. When you open an external link, such as Google Maps, the destination service receives the request and applies its own notice.",
         ],
       },

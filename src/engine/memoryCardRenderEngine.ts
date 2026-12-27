@@ -14,6 +14,7 @@ import {
   isStoredPhotoReference,
   loadPhotoBlob,
 } from "./mediaStorage";
+import { applyCardOptions, cardFacts, loadCardDetails, loadCardOptions } from "./cardOptions";
 import { tx } from "../i18n";
 
 const WIDTH = 864;
@@ -773,7 +774,7 @@ async function drawRoutePanel(
 export function wrapText(measure: (text: string) => number, text: string, maxWidth: number, maxLines: number) {
   const lines: string[] = [];
   let current = "";
-  for (const word of text.trim().split(/\s+/)) {
+  for (const word of text.trim().split(/[ \t\n]+/)) {
     const candidate = current ? `${current} ${word}` : word;
     if (!current || measure(candidate) <= maxWidth) current = candidate;
     else { lines.push(current); current = word; }
@@ -853,8 +854,12 @@ async function drawMoments(context: CanvasRenderingContext2D, references: string
 }
 
 export async function renderMemoryCardBlob(
-  data: MemoryCardData
+  source: MemoryCardData
 ): Promise<Blob> {
+  const options = loadCardOptions();
+  const data = applyCardOptions(source, options);
+  const facts = cardFacts(data, options, loadCardDetails(source))
+    .map(fact => fact.replace(/ /g, "\u00a0")).join(" • ");
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -924,12 +929,16 @@ export async function renderMemoryCardBlob(
     } while (!title.complete && titleSize >= 36);
     const titleLines = title.lines.length;
     const hasNote = Boolean(data.note?.trim());
-    const titleLastBaseline = hasNote ? 896 : 940;
+    context.font = "700 17px Arial, sans-serif";
+    const factLines = facts ? wrapText(measure, facts, textWidth, 3).lines : [];
+    // Cada renglón extra de datos sube el bloque: nada se corta abajo.
+    const titleLastBaseline = (hasNote ? 896 : 940) - Math.max(0, factLines.length - 1) * 24;
     const titleStartY =
       titleLastBaseline - (titleLines - 1) * 52;
     if (data.extraPhotos?.length) {
       await drawMoments(context, data.extraPhotos, titleStartY - 58);
     }
+    context.font = `900 ${titleSize + 4}px Arial, sans-serif`;
     title.lines.forEach((line, index) => context.fillText(line, 26, titleStartY + index * 52));
     const lastTitleBaseline = titleLastBaseline;
 
@@ -941,7 +950,7 @@ export async function renderMemoryCardBlob(
     context.font = "700 17px Arial, sans-serif";
     context.fillStyle = "rgba(255,255,255,0.82)";
     const metadataY = hasNote ? placeLabelY + 83 : placeLabelY + 31;
-    context.fillText(`${data.city}   •   ${data.date}`, 26, metadataY);
+    factLines.forEach((line, index) => context.fillText(line.replace(/^\s*•\s*|\s*•\s*$/g, ""), 26, metadataY + index * 24));
 
     if (hasNote) {
       context.font = "italic 650 17px Arial, sans-serif";
@@ -960,7 +969,7 @@ export async function renderMemoryCardBlob(
     context.shadowBlur = 9;
     context.font = "850 16px Arial, sans-serif";
     context.fillStyle = MAGENTA;
-    context.fillText("#IGuide #LiveLikeLocal", 26, metadataY + 27);
+    context.fillText("#IGuide #LiveLikeLocal", 26, metadataY + 27 + Math.max(0, factLines.length - 1) * 24);
     context.shadowBlur = 0;
 
     if (photo && hasMap) {
