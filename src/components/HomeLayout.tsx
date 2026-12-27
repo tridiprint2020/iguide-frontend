@@ -47,6 +47,7 @@ import Hero from "./Hero";
 const PilotBar = import.meta.env.MODE === "piloto" ? lazy(() => import("./pilot/Panel")) : null;
 import HospesBanner from "./hospes/HospesBanner";
 import QuickActionsGrid from "./home/QuickActionsGrid";
+import { missionProgress } from "../engine/missionPoints";
 import ProgressPill from "./home/ProgressPill";
 
 
@@ -253,18 +254,7 @@ function HomeLayout() {
       availableExperiences
     );
 
-  const totalExperiences =
-    catalog.filter(
-      (experience) =>
-        experience.isActive !==
-        false
-    ).length;
-
-  const visitedCount =
-    new Set(
-      profile.visitedExperiences
-    ).size;
-
+  const { visited: visitedCount, total: totalExperiences } = missionProgress(catalog, profile.visitedExperiences);
 
   function openExperience(
     experience:

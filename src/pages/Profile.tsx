@@ -2,7 +2,6 @@ import FirstSteps from "../components/pilot/FirstSteps";
 import FeedbackButton from "../components/pilot/FeedbackButton";
 import {
   useEffect,
-  useMemo,
   useState,
 } from "react";
 
@@ -52,6 +51,7 @@ import {
 import type {
   UserProfile,
 } from "../types/user/user";
+import { missionProgress } from "../engine/missionPoints";
 import { tx } from "../i18n";
 import {
   sensoryFeedbackEngine,
@@ -128,21 +128,7 @@ function Profile() {
     };
   }, []);
 
-  const totalActiveExperiences =
-    useMemo(
-      () =>
-        catalog.filter(
-          (experience) =>
-            experience.isActive !==
-            false
-        ).length,
-      []
-    );
-
-  const visitedCount =
-    new Set(
-      profile.visitedExperiences
-    ).size;
+  const { visited: visitedCount, total: totalActiveExperiences } = missionProgress(catalog, profile.visitedExperiences);
 
   const { guardians, stickers } = useCollectibleCollection();
 

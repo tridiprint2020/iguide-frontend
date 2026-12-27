@@ -5,14 +5,17 @@ import type { Experience } from "../types/experience";
  * Escala única de puntos (27 dic 2026). Cada misión suma puntos de esfuerzo y cae en un nivel.
  * Pagar nunca da más puntos: «Patrocinado» no entra en la cuenta.
  */
-export type MissionGrade = "stay" | "stroll" | "discovery" | "adventure" | "challenge";
+export type MissionGrade = "stroll" | "discovery" | "adventure" | "challenge";
 export const MISSION_GRADES: { id: MissionGrade; label: string; stars: number; points: number; example: string }[] = [
   { id: "stroll", label: "Paseo", stars: 1, points: 50, example: "Un café, un restaurante o un bar de la ciudad" },
   { id: "discovery", label: "Descubrimiento", stars: 2, points: 100, example: "Un museo, una artesanía o comer fuera de la ciudad" },
   { id: "adventure", label: "Aventura", stars: 3, points: 200, example: "Torre Torre, una fiesta o una ruta completa" },
   { id: "challenge", label: "Gran reto", stars: 4, points: 500, example: "El nevado Huaytapallana" },
 ];
-const STAY = { id: "stay" as const, label: "Hospedaje", stars: 0, points: 25 };
+/** Los hoteles se pueden visitar y guardar, pero no son misiones: no dan puntos ni cuentan en el avance. */
+export function countsAsMission(place: Experience): boolean {
+  return place.type !== "hotel";
+}
 
 const PLAZA = { latitude: -12.06797, longitude: -75.21007 };
 const CULTURE = new Set(["expedition", "museum", "craft", "festival", "food_route", "event"]);
@@ -37,10 +40,17 @@ export function missionEffort(place: Experience): number {
 }
 
 export function getMissionGrade(place: Experience) {
-  if (place.type === "hotel") return STAY;
+  if (!countsAsMission(place)) return null;
   const effort = missionEffort(place);
   return MISSION_GRADES[effort >= 4 ? 3 : effort >= 2 ? 2 : effort];
 }
 export function getMissionPoints(place: Experience): number {
-  return getMissionGrade(place).points;
+  return getMissionGrade(place)?.points ?? 0;
+}
+
+/** Avance «visitados / total» de Inicio y Perfil. */
+export function missionProgress(places: readonly Experience[], visitedIds: readonly string[]) {
+  const missions = places.filter(place => place.isActive !== false && countsAsMission(place));
+  const visited = new Set(visitedIds);
+  return { visited: missions.filter(place => visited.has(place.experienceId)).length, total: missions.length };
 }

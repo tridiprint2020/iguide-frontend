@@ -679,8 +679,8 @@ function Expedition() {
             }}
           >
             {expedition.title}
-            {expedition.isActive !== false && <small className="mission-worth">
-              {grade.stars > 0 && `${"★".repeat(grade.stars)} `}{tx(grade.label)}<br />{visited ? tx("Ya la cumpliste") : `${grade.points} XP`}
+            {grade && expedition.isActive !== false && <small className="mission-worth">
+              {"★".repeat(grade.stars)} {tx(grade.label)}<br />{visited ? tx("Ya la cumpliste") : `${grade.points} XP`}
             </small>}
           </h1>
             {previewOnly ? (

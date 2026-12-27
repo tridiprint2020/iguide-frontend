@@ -818,7 +818,7 @@ export function getHospesMessage(
     case "completed":
       return {
         title:
-          rewardXp > 0 ? `+${rewardXp} XP` : tx("Ya habías ganado los puntos de este lugar"),
+          rewardXp > 0 ? `+${rewardXp} XP` : tx(experience?.type === "hotel" ? "¡Llegaste!" : "Ya habías ganado los puntos de este lugar"),
 
         message:
           experience

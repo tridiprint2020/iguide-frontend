@@ -1,5 +1,6 @@
 import ExploreTabs from "../components/ui/ExploreTabs";
 import PageHeader from "../components/ui/PageHeader";
+import { missionProgress } from "../engine/missionPoints";
 import {
   useState,
 } from "react";
@@ -115,16 +116,7 @@ function Explorer() {
       weather,
     });
 
-  const visitedCount =
-    new Set(
-      user.visitedExperiences
-    ).size;
-
-  const totalActiveExperiences =
-    catalog.filter(
-      (experience) =>
-        experience.isActive !== false
-    ).length;
+  const { visited: visitedCount, total: totalActiveExperiences } = missionProgress(catalog, user.visitedExperiences);
 
   const baseHospesBannerMessage =
   getHospesMessage({
