@@ -16,6 +16,7 @@ import type {
 
 import { catalog } from "../data/catalog";
 import { completeExpedition } from "../data/user";
+import { getMissionPoints } from "../engine/missionPoints";
 import {
   addAbortPoint,
   addMemoryToTrack,
@@ -838,9 +839,9 @@ function confirmArrival(): Promise<CompletionResult> {
       };
     }
 
-    completeExpedition(
+    if (previous.experience) completeExpedition(
       experienceId,
-      150
+      getMissionPoints(previous.experience)
     );
 
     /*

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { getAllLocalityTiers, getLocalityProgress } from "../../engine/localityIndexEngine";
 import { localityMedals } from "../../data/localityMedals";
 import type { UserProfile } from "../../types/user/user";
+import { MISSION_GRADES } from "../../engine/missionPoints";
 import { tx } from "../../i18n";
 import "./LocalityIndexCard.css";
 
@@ -14,9 +15,7 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
   const walked = progress.nextTier ? (at + progress.tierProgressPercent / 100) / (tiers.length - 1) * 100 : 100;
   const next = progress.nextTier && tx(progress.nextTier.label);
   const message = !next ? tx("Ya alcanzaste el máximo nivel de pertenencia.")
-    : progress.remainingMissions === 1
-      ? tx("Te falta 1 misión para convertirte en {{tier}}.", { tier: next })
-      : tx("Te faltan {{count}} misiones para convertirte en {{tier}}.", { count: progress.remainingMissions, tier: next });
+    : tx("Te faltan {{xp}} XP para convertirte en {{tier}}.", { xp: progress.remainingXp, tier: next });
 
   return <section className="locality">
     <header>
@@ -41,9 +40,17 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
         <p>{message}</p>
         <small>
           {progress.currentXp} {tx("XP acumulados")}
-          {progress.nextTier ? ` · ${progress.remainingXp} ${tx("XP restantes")}` : ""}
         </small>
       </div>
     </div>
+
+    <details className="locality__scale">
+      <summary>{tx("¿Cuánto vale cada misión?")}</summary>
+      <ul>{MISSION_GRADES.map(grade => <li key={grade.id}>
+        <span><b>{tx(grade.label)}</b><small>{tx(grade.example)}</small></span>
+        <strong>{grade.points} XP</strong>
+      </li>)}</ul>
+      <p>{tx("Vale más lo que queda lejos, exige más esfuerzo o te enseña cultura. Cada lugar suma una sola vez, y ningún local puede comprar puntos.")}</p>
+    </details>
   </section>;
 }

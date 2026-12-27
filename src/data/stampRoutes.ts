@@ -124,7 +124,7 @@ export const stampRoutes: StampRoute[] = [
     radiusMeters: 80,
     welcome: "¡Hola! Hay 5 sellos escondidos en el centro de Huancayo. Empieza por donde quieras: lo que vale es reunirlos todos.",
     teaser: "Junta 5 sellos y empieza por donde quieras",
-    missionXp: 150,
+    missionXp: 200,
     farewell: "Recorriste el corazón de Huancayo y ahora conoces sus secretos. ¡Cuéntaselos a alguien!",
     stops: [
       {

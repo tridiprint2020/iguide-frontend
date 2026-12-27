@@ -29,6 +29,7 @@ import {
 import {
   addMemoryToTrack,
   getJourneyStats,
+  loadAllTrackSessions,
   loadTrack,
   updateMemoryNote,
   updateMemoryPhoto,
@@ -46,6 +47,7 @@ import {
 } from "../../engine/memoryPhotoEditor";
 
 import MemoryCard from "../MemoryCard";
+import { getMissionPoints } from "../../engine/missionPoints";
 import { extraCardPhotos, joinNotes, memoryNotes } from "../../engine/cardMoments";
 const ShareArrival = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./ShareArrival")) : null;
 import GuardianCollectionLink from "../guardians/GuardianCollectionLink";
@@ -160,6 +162,14 @@ export default function JourneyCompletedView() {
     setEditableNote,
   ] = useState(() => lastNote);
 
+  // Cada lugar suma una sola vez: al repetirlo no se anuncian puntos.
+  const [rewardXp] = useState(() => {
+    const place = journey.experience;
+    if (!place) return 0;
+    const arrivals = loadAllTrackSessions(place.experienceId).filter(track => track.completedAt || track.timeline.some(item => item.type === "finish"));
+    return arrivals.length > 1 ? 0 : getMissionPoints(place);
+  });
+
   const hospesBannerMessage =
     getHospesMessage({
       screen: "completed",
@@ -167,7 +177,7 @@ export default function JourneyCompletedView() {
         journey.experience,
       timeline:
         cardTimeline,
-      rewardXp: 150,
+      rewardXp: rewardXp,
     });
 
   const memoryData = {

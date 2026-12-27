@@ -88,6 +88,8 @@ import type {
 } from "../types/memoryCard";
 
 
+import { loadUserProfile } from "../data/user";
+import { getMissionGrade } from "../engine/missionPoints";
 import { tx } from "../i18n";
 
 const CYAN = "var(--link, #39E7FF)";
@@ -238,6 +240,8 @@ function Expedition() {
     );
   }
 
+  const grade = getMissionGrade(expedition);
+  const visited = loadUserProfile().visitedExperiences.includes(expedition.experienceId);
   const isSameExperience =
     journey.experience
       ?.experienceId ===
@@ -675,6 +679,9 @@ function Expedition() {
             }}
           >
             {expedition.title}
+            {expedition.isActive !== false && <small className="mission-worth">
+              {grade.stars > 0 && `${"★".repeat(grade.stars)} `}{tx(grade.label)}<br />{visited ? tx("Ya la cumpliste") : `${grade.points} XP`}
+            </small>}
           </h1>
             {previewOnly ? (
               <SeeCollectible id={previewOnly.id} name={previewOnly.name} place={expedition.title}/>

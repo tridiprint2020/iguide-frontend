@@ -22,7 +22,7 @@ const meters = (a, b) => Math.hypot((a.latitude - b.latitude) * 111195, (a.longi
 test("en la Calle Real cada sello tiene su punto: estar en uno no regala otro", () => {
   const route = findStampRouteForExperience("paseo-calle-real");
   assert.equal(route.stops.length, 5);
-  assert.equal(route.missionXp, 150);
+  assert.equal(route.missionXp, 200);
   const spots = route.stops.map(s => stopSpot(route, s));
   for (const [i, here] of spots.entries()) for (const [j, other] of spots.entries())
     if (i !== j) assert.ok(meters(here, other) > other.radiusMeters + 15, `${route.stops[i].id} regala ${route.stops[j].id}`);

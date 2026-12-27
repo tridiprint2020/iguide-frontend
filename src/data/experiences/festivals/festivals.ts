@@ -1,3 +1,4 @@
+import santiagoImage from "../../../assets/optimized/fiesta-santiago.webp";
 import type { Experience } from "../../../types/experience/experience";
 
 export const festivals: Experience[] = [
@@ -21,8 +22,8 @@ export const festivals: Experience[] = [
     rating: 6.5,
     organizer: "Familias y barrios de Huancayo",
     ticketUrl: "",
-    coverImage: "",
-    image: "",
+    coverImage: santiagoImage,
+    image: santiagoImage,
     admissionFee: 0,
     gallery: [],
     isActive: true,
