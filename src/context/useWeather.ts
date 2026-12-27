@@ -7,6 +7,8 @@ type WeatherContextValue = {
   weather: WeatherStatus;
   /** Clima de la zona de un destino. */
   weatherAt: (point: Point) => WeatherStatus;
+  /** Hora de la última lectura real. */
+  readAt: number | null;
   zone: ClimateZone;
   reportPosition: (point: Point) => void;
   isLoading: boolean;

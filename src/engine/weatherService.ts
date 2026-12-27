@@ -87,7 +87,7 @@ const OPEN_METEO_FORECAST_URL =
 const FORECAST_DAYS = 7;
 
 const FORECAST_CACHE_TTL_MS =
-  3 * 60 * 60 * 1000;
+  60 * 60 * 1000;
 
 const forecastCache = new Map<string, { expiresAt: number; value: WeatherForecast }>();
 const forecastRequests = new Map<string, Promise<WeatherForecast>>();
