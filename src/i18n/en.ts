@@ -861,6 +861,7 @@ const en: Record<string, string> = {
   "Paseo": "Stroll",
   "Descubrimiento": "Discovery",
   "Gran reto": "Great challenge",
+  "Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales.": "Coming soon: swap your points for prizes and, now and then, for local businesses' offers.",
   "¿Cuánto vale cada misión?": "How much is each mission worth?",
   "Vale más lo que queda lejos, exige más esfuerzo o te enseña cultura. Cada lugar suma una sola vez, y ningún local puede comprar puntos.": "Places that are farther, take more effort or teach you culture are worth more. Each place counts once, and no business can buy points.",
   "Un café, un restaurante o un bar de la ciudad": "A café, restaurant or bar in the city",

@@ -44,6 +44,8 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
       </div>
     </div>
 
+    <p className="locality__prizes"><span aria-hidden="true">🎁</span>{tx("Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales.")}</p>
+
     <details className="locality__scale">
       <summary>{tx("¿Cuánto vale cada misión?")}</summary>
       <ul>{MISSION_GRADES.map(grade => <li key={grade.id}>
