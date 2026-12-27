@@ -26,7 +26,7 @@ export default function ExplorerCatalog() {
   const wanted = q.trim();
   return <section className="explorer-catalog" aria-label={tx("Explorar por categoría")}>
     <h1>{tx("Descubre Huancayo")}</h1><p>{tx("Elige una categoría y encuentra tu próxima experiencia.")}</p>
-    <label>{tx("Buscar lugares")}<input type="search" value={q} onChange={event => update("q",event.target.value)} /></label>
+    <label>{tx("Buscar lugares")}<input type="search" value={q} placeholder={tx("Escribe un nombre o un antojo")} onChange={event => update("q",event.target.value)} /></label>
     <div className="explorer-categories">{browseCategories.map(([type,label]) => <button key={type} aria-pressed={types.includes(type)}
       onClick={() => update("types",(types.includes(type) ? types.filter(value=>value!==type) : [...types,type]).join(","))}>{tx(label)}</button>)}
       <button aria-pressed={huariques} onClick={() => update("huariques", huariques ? "" : "1")}>{tx("Huariques")}</button>

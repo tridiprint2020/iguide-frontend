@@ -1,0 +1,15 @@
+.card-moments { display: flex; gap: 5px; margin: 0 0 10px; }
+.card-moments > span { flex: 0 1 46px; min-width: 0; aspect-ratio: 1; overflow: hidden; border: 2px solid #fff; border-radius: 9px; background: #2a2c3c; box-shadow: 0 3px 10px rgba(0, 0, 0, .5); }
+.card-moments .memory-no-photo { font-size: 0; }
+
+.card-data { margin: 12px 14px 0; border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; color: #fff; text-align: left; }
+.card-data summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 15px; font-weight: 750; cursor: pointer; }
+.card-data summary svg { color: #ff65df; }
+.card-data > :not(summary) { margin: 0 14px 14px; }
+.card-data__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-data button { min-height: 44px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .34); border-radius: 99px; background: transparent; color: rgba(255, 255, 255, .8); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.card-data button[aria-pressed="true"] { border-color: #c40089; background: #c40089; color: #fff; }
+.card-data p, .card-data small { font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .8); }
+.card-data label { display: block; font-size: 14px; font-weight: 700; }
+.card-data :is(input, select) { display: block; width: 100%; box-sizing: border-box; min-height: 46px; margin: 6px 0 4px; padding: 8px 12px; border: 0; border-radius: 10px; background: #fff; color: #14122b; font: inherit; font-size: 16px; }
+.card-data :focus-visible { outline: 3px solid #42e8f5; outline-offset: 2px; }

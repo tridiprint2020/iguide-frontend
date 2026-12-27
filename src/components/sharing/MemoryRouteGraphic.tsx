@@ -3,6 +3,7 @@ import {
 } from "react";
 
 import {
+  getTimelineRouteGaps,
   getTimelineRouteSegments,
 } from "../../engine/trackingEngine";
 import type {
@@ -107,6 +108,7 @@ function MemoryRouteGraphic({
 
     return {
       segments,
+      gaps: getTimelineRouteGaps(waypoints).map((gap) => gap.map(project)),
       start,
       end,
       memoryPoints: memories.map((memory) => ({
@@ -190,6 +192,11 @@ function MemoryRouteGraphic({
             opacity="0.88"
           />
         </g>
+
+        {model.gaps.map(([from, to], index) => (
+          <line key={`gap-${index}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+            stroke="#FF20CE" strokeWidth={routeWidth} strokeLinecap="round" />
+        ))}
 
         {model.segments.map((segment, index) => {
           const points = segment

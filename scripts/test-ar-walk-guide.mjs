@@ -45,21 +45,49 @@ test("una caminata recta fija el rumbo sin usar la brújula", () => {
   assert.ok(Math.abs(state.courseDegrees - 240) <= 1.5, "rumbo " + state.courseDegrees);
 });
 
-test("mide el sesgo de la brújula: fuera de la cuadrícula, la certeza pide dos tramos coherentes", () => {
-  let state = walk.createWalkState();
-  let at = home;
-  let t = 0;
-  ({ state, at } = walkLine(state, at, 195, 12, { bias: 50, startMs: t }));
-  t += 12000;
-  let c = walk.getCompassCorrection(state);
-  assert.ok(c && !c.confident, "un tramo no basta");
-  for (let i = 0; i < 1; i++) {
-    ({ state, at } = walkLine(state, at, 195, 12, { bias: 50, startMs: t }));
-    t += 12000;
-  }
-  c = walk.getCompassCorrection(state);
+test("fuera de la cuadrícula, con GPS regular la certeza pide dos tramos coherentes", () => {
+  let state = walk.createWalkState(), at = home;
+  ({ state, at } = walkLine(state, at, 195, 24, { bias: 50, accuracy: 18 }));
+  assert.equal(walk.getCompassCorrection(state)?.confident, false, "un tramo no basta");
+  ({ state } = walkLine(state, at, 195, 24, { bias: 50, accuracy: 18, startMs: 24_000 }));
+  const c = walk.getCompassCorrection(state);
   assert.ok(c.confident, JSON.stringify(c));
   assert.ok(Math.abs(c.offsetDegrees + 50) <= 3, "corrección " + c.offsetDegrees);
+});
+
+const concepcion = { latitude: -11.91762, longitude: -75.31401 };
+test("en Concepción un tramo limpio enciende el faro, y el rumbo no se ajusta a las calles de Huancayo", () => {
+  const { state } = walkLine(walk.createWalkState(), concepcion, 156, 12, { bias: 50 });
+  assert.ok(Math.abs(state.courseDegrees - 156) <= 1.5, "rumbo " + state.courseDegrees);
+  assert.ok(walk.getCompassCorrection(state).confident);
+  assert.ok(Math.abs(walk.getCompassCorrection(state).offsetDegrees + 50) <= 3);
+});
+
+// Lecturas con el rumbo que informa el GPS del celular al caminar.
+function quickWalk(seconds, { bearing = 195, course = () => bearing, speed = 1.3, bias = 50, step = 1.3, accuracy = 18 } = {}) {
+  let state = walk.createWalkState(), p = concepcion;
+  for (let s = 0; s < seconds; s++) {
+    p = move(p, bearing, step);
+    state = walk.addWalkFix(state, { ...p, accuracyMeters: accuracy, atMs: s * 1000, compassDegrees: bearing + bias, gpsCourseDegrees: course(s), speedMps: speed });
+  }
+  return state;
+}
+test("arranque rápido: con el rumbo del GPS el faro aparece en 3 segundos de caminata", () => {
+  assert.equal(walk.getCompassCorrection(quickWalk(2)), null);
+  const c = walk.getCompassCorrection(quickWalk(3));
+  assert.ok(c.confident); assert.ok(Math.abs(c.offsetDegrees + 50) <= 1);
+  assert.ok(walk.getCompassCorrection(quickWalk(24)).confident, "el tramo largo lo confirma y no se apaga");
+});
+test("arranque rápido: quieto, girando o con un rumbo que no va con el avance, no enciende nada", () => {
+  assert.equal(walk.getCompassCorrection(quickWalk(8, { step: 0, speed: 0 })), null);
+  assert.equal(walk.getCompassCorrection(quickWalk(8, { step: 0.1 })), null);
+  assert.equal(walk.getCompassCorrection(quickWalk(8, { course: s => (s * 40) % 360 })), null);
+  assert.equal(walk.getCompassCorrection(quickWalk(8, { course: () => 15 })), null);
+  assert.equal(walk.getCompassCorrection(quickWalk(8, { course: () => null })), null);
+});
+test("si el tramo largo contradice al arranque rápido, vuelve la flecha", () => {
+  const state = quickWalk(24, { course: () => 235 });
+  assert.equal(walk.getCompassCorrection(state).confident, false);
 });
 
 test("tramos incoherentes (brújula que salta) no dan certeza", () => {

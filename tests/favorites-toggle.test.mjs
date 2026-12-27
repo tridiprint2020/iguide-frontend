@@ -85,11 +85,12 @@ test("A8 · los tres botones reales de la Memory Card quitan su propia reacción
   }).outputText;
   const exports={},jsx=(type,props)=>({type,props});
   runInNewContext(js,{exports,require(name){
-    if(name==="react")return {forwardRef:f=>f,useState:x=>[x,()=>{}]};
+    if(name==="react")return {forwardRef:f=>f,useState:x=>[typeof x==="function"?x():x,()=>{}]};
     if(name==="react/jsx-runtime")return {jsx,jsxs:jsx};
     if(name==="../data/user")return user;
     if(name==="../i18n")return {tx:s=>s};
     if(name==="../hooks/useMediaUrl")return {useMediaUrl:()=>({})};
+    if(name==="../engine/cardOptions")return {applyCardOptions:d=>d,cardFacts:()=>[],loadCardDetails:()=>({}),loadCardOptions:()=>({})};
     if(name==="../engine/experiencePresentation")return {getMemoryCardDescriptor:()=>""};
     return {};
   }});

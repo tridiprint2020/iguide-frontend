@@ -34,7 +34,27 @@ export const WALK_OFFSET_WINDOW = 5;
 export const HUANCAYO_GRID_DEGREES = 150;
 export const WALK_STREET_SNAP_DEGREES = 10;
 
-export type WalkFix = ArCoordinates & { atMs: number; compassDegrees?: number | null };
+/** Fuera de Huancayo (Concepción, Jauja…) las calles tienen otro ángulo: allí no se ajusta el rumbo. */
+const HUANCAYO_CENTER = { latitude: -12.06513, longitude: -75.20486 };
+const HUANCAYO_GRID_RADIUS_METERS = 6500;
+/** Fuera de la cuadrícula, un solo tramo basta si el GPS es así de bueno. */
+export const WALK_SINGLE_SEGMENT_ACCURACY_METERS = 15;
+
+/**
+ * Arranque rápido: al caminar, el GPS del celular ya informa hacia dónde avanzas. Tres lecturas
+ * seguidas que coinciden (unos 4 o 5 pasos) encienden el faro aproximado; el tramo largo lo afina.
+ */
+export const WALK_QUICK_FIXES = 3;
+export const WALK_QUICK_MAX_MS = 6000;
+export const WALK_QUICK_MIN_SPEED = 0.6;
+export const WALK_QUICK_MIN_METERS = 2.5;
+export const WALK_QUICK_COURSE_SPREAD = 15;
+/** El tramo largo confirma el arranque rápido si la diferencia no pasa de esto. */
+export const WALK_QUICK_AGREE_DEGREES = 25;
+
+export type WalkFix = ArCoordinates & { atMs: number; compassDegrees?: number | null;
+  /** Rumbo y velocidad que informa el propio GPS (solo en movimiento). */
+  gpsCourseDegrees?: number | null; speedMps?: number | null };
 
 export type WalkState = {
   points: WalkFix[];
@@ -43,14 +63,18 @@ export type WalkState = {
   courseAtMs: number | null;
   /** Diferencias caminata − brújula, una por tramo. */
   offsets: number[];
-  /** El último tramo coincidió con la cuadrícula de calles y la brújula no se movió. */
+  /** El último tramo fue limpio (calle conocida o buen GPS) y la brújula no se movió. */
   steady: boolean;
   /** Corrección en uso: evita que el faro parpadee por un tramo dudoso. */
   trusted: number | null;
+  /** Últimas lecturas, para el arranque rápido. */
+  recent: WalkFix[];
+  /** Corrección provisional del arranque rápido, hasta que haya un tramo largo. */
+  quick: number | null;
 };
 
 export function createWalkState(): WalkState {
-  return { points: [], courseDegrees: null, courseAtMs: null, offsets: [], steady: false, trusted: null };
+  return { points: [], courseDegrees: null, courseAtMs: null, offsets: [], steady: false, trusted: null, recent: [], quick: null };
 }
 
 /** Si el rumbo cae cerca de un eje de la cuadrícula, se ajusta a la calle. */
@@ -68,14 +92,47 @@ function circularMean(values: number[]): number {
   return normalizeDegrees(Math.atan2(y, x) * 180 / Math.PI);
 }
 
-/** Añade una lectura GPS. Devuelve el nuevo estado (no muta el anterior). */
+function maxSpread(values: number[], mean: number): number {
+  return Math.max(...values.map(v => Math.abs(getSignedAngleDifference(v, mean))));
+}
+
+/** Corrección inmediata con el rumbo del GPS; null si las lecturas no coinciden entre sí. */
+function measureQuick(recent: WalkFix[]): { course: number; offset: number } | null {
+  if (recent.length < WALK_QUICK_FIXES) return null;
+  const first = recent[0], last = recent[recent.length - 1];
+  if (last.atMs - first.atMs > WALK_QUICK_MAX_MS) return null;
+  const courses: number[] = [], compass: number[] = [];
+  for (const fix of recent) {
+    if (typeof fix.gpsCourseDegrees !== "number" || !Number.isFinite(fix.gpsCourseDegrees) ||
+        typeof fix.compassDegrees !== "number" || !((fix.speedMps ?? 0) >= WALK_QUICK_MIN_SPEED)) return null;
+    courses.push(fix.gpsCourseDegrees); compass.push(fix.compassDegrees);
+  }
+  const course = circularMean(courses), heading = circularMean(compass);
+  if (maxSpread(courses, course) > WALK_QUICK_COURSE_SPREAD || maxSpread(compass, heading) > WALK_STEADY_COMPASS_DEGREES) return null;
+  // El desplazamiento real tiene que ir hacia el mismo lado: descarta rumbos inventados estando quieto.
+  if (calculateArDistanceMeters(first, last) < WALK_QUICK_MIN_METERS ||
+      Math.abs(getSignedAngleDifference(calculateArBearingDegrees(first, last), course)) > 45) return null;
+  return { course, offset: getSignedAngleDifference(course, heading) };
+}
+
+function inHuancayoGrid(here: ArCoordinates): boolean {
+  return calculateArDistanceMeters(HUANCAYO_CENTER, here) <= HUANCAYO_GRID_RADIUS_METERS;
+}
+
 /** Tras una pausa larga (bolsillo, otra postura), la corrección de brújula se vuelve a medir. */
 export const WALK_PAUSE_RESET_MS = 120_000;
 
+/** Añade una lectura GPS. Devuelve el nuevo estado (no muta el anterior). */
 export function addWalkFix(state: WalkState, fix: WalkFix): WalkState {
   if ((fix.accuracyMeters ?? Infinity) > WALK_MAX_ACCURACY_METERS) return state;
   const lastSeen = Math.max(state.points.at(-1)?.atMs ?? -Infinity, state.courseAtMs ?? -Infinity);
   if (fix.atMs - lastSeen > WALK_PAUSE_RESET_MS) state = createWalkState();
+  state = { ...state, recent: [...state.recent, fix].slice(-WALK_QUICK_FIXES) };
+  if (!state.offsets.length) {
+    const quick = measureQuick(state.recent);
+    if (quick) state = { ...state, quick: quick.offset, courseAtMs: fix.atMs,
+      courseDegrees: inHuancayoGrid(fix) ? snapToStreet(quick.course) : quick.course };
+  }
   const points = [...state.points, fix].filter(p => fix.atMs - p.atMs <= WALK_MAX_SEGMENT_MS);
   const start = points[0];
   const span = calculateArDistanceMeters(start, fix);
@@ -96,20 +153,25 @@ export function addWalkFix(state: WalkState, fix: WalkFix): WalkState {
   }
 
   const measured = calculateArBearingDegrees(start, fix);
-  const course = snapToStreet(measured);
+  const grid = inHuancayoGrid(fix);
+  const course = grid ? snapToStreet(measured) : measured;
   const compass = points.map(p => p.compassDegrees).filter((d): d is number => typeof d === "number");
   if (compass.length < 2) return { ...state, points: [fix], courseDegrees: course, courseAtMs: fix.atMs };
   const heading = circularMean(compass);
   const wobble = Math.sqrt(compass.reduce((sum, d) => sum + getSignedAngleDifference(d, heading) ** 2, 0) / compass.length);
-  const onStreet = [0, 1, 2, 3].some(k => course === normalizeDegrees(HUANCAYO_GRID_DEGREES + k * 90));
+  const onStreet = grid && [0, 1, 2, 3].some(k => course === normalizeDegrees(HUANCAYO_GRID_DEGREES + k * 90));
+  const goodGps = Math.max(start.accuracyMeters ?? Infinity, fix.accuracyMeters ?? Infinity) <= WALK_SINGLE_SEGMENT_ACCURACY_METERS;
   const next: WalkState = {
+    recent: state.recent, quick: null,
     points: [fix], courseDegrees: course, courseAtMs: fix.atMs,
     offsets: [...state.offsets, getSignedAngleDifference(course, heading)].slice(-8),
-    steady: onStreet && compass.length >= 4 && wobble <= WALK_STEADY_COMPASS_DEGREES,
+    steady: (onStreet || goodGps) && compass.length >= 4 && wobble <= WALK_STEADY_COMPASS_DEGREES,
     trusted: state.trusted,
   };
   const measuredNow = measureCorrection(next);
   if (measuredNow?.confident) next.trusted = measuredNow.offsetDegrees;
+  else if (state.quick !== null && Math.abs(getSignedAngleDifference(next.offsets[next.offsets.length - 1], state.quick)) <= WALK_QUICK_AGREE_DEGREES)
+    next.trusted = next.offsets[next.offsets.length - 1];
   else if (next.trusted !== null) {
     const latest = next.offsets.slice(-2);
     if (latest.length === 2 && latest.every(o => Math.abs(getSignedAngleDifference(o, next.trusted!)) > WALK_RELEASE_DEGREES)) next.trusted = null;
@@ -122,6 +184,7 @@ export type CompassCorrection = { offsetDegrees: number; spreadDegrees: number; 
 /** Cuánto hay que sumar a la brújula para que coincida con la caminata. */
 export function getCompassCorrection(state: WalkState): CompassCorrection | null {
   const current = measureCorrection(state);
+  if (!current && state.quick !== null) return { offsetDegrees: state.quick, spreadDegrees: WALK_QUICK_COURSE_SPREAD, segments: 0, confident: true };
   return current && !current.confident && state.trusted !== null
     ? { ...current, offsetDegrees: state.trusted, confident: true }
     : current;
@@ -143,7 +206,7 @@ function measureCorrection(state: WalkState): CompassCorrection | null {
     offsetDegrees: mean,
     spreadDegrees: spread,
     segments: used.length,
-    // Primer tramo limpio por una calle conocida: faro aproximado de inmediato. Si el
+    // Primer tramo limpio: faro aproximado de inmediato. Si el
     // siguiente lo contradice, vuelve la flecha hasta que la mayoría coincida.
     // Mayoría de tramos recientes coherentes dentro de ±15° (abanico de 30°).
     confident: (recent.length === 1 && state.steady) || used.length >= WALK_OFFSET_MIN_SEGMENTS && used.length * 2 > recent.length && spread <= WALK_OFFSET_MAX_SPREAD,

@@ -80,3 +80,4 @@ dialog.gp {
   padding:.45em 1em;border-radius:999px;background:rgba(31,122,77,.92);color:#fff;font-weight:800;font-size:clamp(14px,4.2cqw,20px);
   box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;animation:gp-saved-in .25s ease-out}
 @keyframes gp-saved-in {from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.gp button.gp-phone-camera { width: 100%; min-height: 52px; margin-bottom: 8px; border: 0; border-radius: 16px; background: #83f3e3; color: #04211d; font-size: 16px; font-weight: 800; justify-content: center; gap: 9px; }

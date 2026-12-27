@@ -38,6 +38,7 @@ import {
 } from "./PointSavedView";
 
 import HospesBanner from "../hospes/HospesBanner";
+import MissionMemories from "./MissionMemories";
 import ExpeditionMap from "../ExpeditionMap";
 import MemoryCardModal from "../sharing/MemoryCardModal";
 
@@ -350,7 +351,6 @@ export function WalkingView() {
         experience,
         track,
         {
-          includePhoto: false,
           lat: lastPoint.lat,
           lng: lastPoint.lng,
         }
@@ -537,62 +537,7 @@ export function WalkingView() {
             compassState={compassState}
           />
 
-          <section
-            aria-live="polite"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "13px 14px",
-              borderRadius: "16px",
-              border:
-                "1px solid rgba(255,0,255,0.20)",
-              background:
-                "rgba(255,0,255,0.055)",
-            }}
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                width: "12px",
-                height: "12px",
-                flex: "0 0 auto",
-                borderRadius: "50%",
-                backgroundColor:
-                  MAGENTA,
-                boxShadow:
-                  "0 0 15px rgba(255,0,255,0.92)",
-              }}
-            />
-
-            <div>
-              <strong
-                style={{
-                  display: "block",
-                  color: "#FFFFFF",
-                  fontSize: "12px",
-                }}
-              >
-                {journey.startedAt === null
-                  ? tx("Preparando Punto 0…")
-                  : tx("Timeline en vivo")}
-              </strong>
-
-              <span
-                style={{
-                  display: "block",
-                  marginTop: "3px",
-                  color:
-                    "rgba(255,255,255,0.58)",
-                  fontSize: "10px",
-                }}
-              >
-                {journey.startedAt === null
-                  ? tx("Esperando la primera ubicación GPS")
-                  : tx("{{count}} eventos registrados durante la ruta", { count: journey.timeline.length })}
-              </span>
-            </div>
-          </section>
+          <MissionMemories onShare={handleShareRoute} />
 
           {canConfirmArrival && (
             <section

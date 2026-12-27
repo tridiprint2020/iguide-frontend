@@ -7,12 +7,14 @@ import type {
   TimelineItem,
 } from "../types/tracking/tracking";
 import {
+  getTimelineRouteGaps,
   getTimelineRouteSegments,
 } from "./trackingEngine";
 import {
   isStoredPhotoReference,
   loadPhotoBlob,
 } from "./mediaStorage";
+import { applyCardOptions, cardFacts, loadCardDetails, loadCardOptions } from "./cardOptions";
 import { tx } from "../i18n";
 
 const WIDTH = 864;
@@ -27,6 +29,7 @@ type LoadedImage = ImageBitmap | HTMLImageElement;
 
 type RouteModel = {
   segments: Coordinate[][];
+  gaps: Coordinate[][];
   coordinates: Coordinate[];
   memories: TimelineItem[];
   start: Coordinate | null;
@@ -226,6 +229,7 @@ function buildRouteModel(data: MemoryCardData): RouteModel {
 
   return {
     segments,
+    gaps: getTimelineRouteGaps(waypoints),
     coordinates,
     memories,
     start: startWaypoint
@@ -256,7 +260,7 @@ function latLngToWorld(
   };
 }
 
-function createMapProjection(
+export function createMapProjection(
   coordinates: Coordinate[],
   width: number,
   height: number
@@ -266,7 +270,9 @@ function createMapProjection(
   let selectedZoom = 18;
 
   if (coordinates.length > 1) {
-    for (let zoom = 18; zoom >= 12; zoom -= 1) {
+    // Un viaje largo (Huancayo–Concepción) no entra en zoom 12: se aleja hasta que se vea entero.
+    selectedZoom = 6;
+    for (let zoom = 18; zoom >= 6; zoom -= 1) {
       const projected = coordinates.map((point) =>
         latLngToWorld(point, zoom)
       );
@@ -416,6 +422,27 @@ function drawMapFallback(
   context.restore();
 }
 
+/** Tramos con el celular guardado: línea magenta entre un punto y el siguiente. */
+function drawRouteGaps(
+  context: CanvasRenderingContext2D,
+  gaps: Coordinate[][],
+  project: (point: Coordinate) => { x: number; y: number },
+  width: number
+) {
+  context.save();
+  context.strokeStyle = MAGENTA;
+  context.lineWidth = width;
+  context.lineCap = "round";
+  for (const [from, to] of gaps) {
+    const a = project(from), b = project(to);
+    context.beginPath();
+    context.moveTo(a.x, a.y);
+    context.lineTo(b.x, b.y);
+    context.stroke();
+  }
+  context.restore();
+}
+
 function drawDot(
   context: CanvasRenderingContext2D,
   point: { x: number; y: number },
@@ -524,6 +551,7 @@ async function drawFullRouteBackground(
   const project = (coordinate: Coordinate) =>
     projection.project(coordinate);
 
+  drawRouteGaps(context, model.gaps, project, 8);
   for (const segment of model.segments) {
     if (segment.length < 2) {
       continue;
@@ -639,6 +667,7 @@ async function drawRoutePanel(
     };
   };
 
+  drawRouteGaps(context, model.gaps, project, 5);
   for (const segment of model.segments) {
     if (segment.length < 2) {
       continue;
@@ -741,6 +770,26 @@ async function drawRoutePanel(
   context.restore();
 }
 
+/** Reparte el texto en líneas; si aun así no entra, la última termina en «…». */
+export function wrapText(measure: (text: string) => number, text: string, maxWidth: number, maxLines: number) {
+  const lines: string[] = [];
+  let current = "";
+  for (const word of text.trim().split(/[ \t\n]+/)) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (!current || measure(candidate) <= maxWidth) current = candidate;
+    else { lines.push(current); current = word; }
+  }
+  if (current) lines.push(current);
+  const complete = lines.length <= maxLines && lines.every(line => measure(line) <= maxWidth);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while (last && measure(`${last}…`) > maxWidth) last = last.slice(0, -1).trimEnd();
+    lines[maxLines - 1] = `${last}…`;
+  }
+  return { lines, complete };
+}
+
 function drawWrappedText(
   context: CanvasRenderingContext2D,
   text: string,
@@ -749,38 +798,9 @@ function drawWrappedText(
   maxWidth: number,
   lineHeight: number,
   maxLines = 2
-): number {
-  const words = text.trim().split(/\s+/);
-  const lines: string[] = [];
-  let current = "";
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-
-    if (context.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-      continue;
-    }
-
-    if (current) {
-      lines.push(current);
-    }
-    current = word;
-
-    if (lines.length === maxLines - 1) {
-      break;
-    }
-  }
-
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-
-  lines.forEach((line, index) => {
-    context.fillText(line, x, y + index * lineHeight);
-  });
-
-  return y + lines.length * lineHeight;
+): void {
+  wrapText(line => context.measureText(line).width, text, maxWidth, maxLines).lines
+    .forEach((line, index) => context.fillText(line, x, y + index * lineHeight));
 }
 
 function formatDuration(totalSeconds: number): string {
@@ -809,9 +829,37 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
+/** Miniaturas de los otros momentos, sobre el título y sin tapar el mapa. */
+async function drawMoments(context: CanvasRenderingContext2D, references: string[], bottom: number) {
+  const size = 112;
+  let x = 26;
+  for (const reference of references) {
+    const image = await loadMemoryPhoto(reference).catch(() => null);
+    if (!image) continue;
+    const side = Math.min(image.width, image.height);
+    context.save();
+    roundedRect(context, x, bottom - size, size, size, 16);
+    context.shadowColor = "rgba(0,0,0,0.5)";
+    context.shadowBlur = 12;
+    context.fillStyle = "#FFFFFF";
+    context.fill();
+    context.shadowBlur = 0;
+    roundedRect(context, x + 4, bottom - size + 4, size - 8, size - 8, 13);
+    context.clip();
+    context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, x + 4, bottom - size + 4, size - 8, size - 8);
+    context.restore();
+    releaseImage(image);
+    x += size + 10;
+  }
+}
+
 export async function renderMemoryCardBlob(
-  data: MemoryCardData
+  source: MemoryCardData
 ): Promise<Blob> {
+  const options = loadCardOptions();
+  const data = applyCardOptions(source, options);
+  const facts = cardFacts(data, options, loadCardDetails(source))
+    .map(fact => fact.replace(/ /g, "\u00a0")).join(" • ");
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -871,23 +919,28 @@ export async function renderMemoryCardBlob(
     context.shadowColor = "rgba(0,0,0,0.72)";
     context.shadowBlur = 16;
     context.fillStyle = "#FFFFFF";
-    context.font = "900 52px Arial, sans-serif";
-    const titleLines =
-      context.measureText(data.title).width <= textWidth ? 1 : 2;
+    const measure = (line: string) => context.measureText(line).width;
+    let titleSize = 52;
+    let title;
+    do {
+      context.font = `900 ${titleSize}px Arial, sans-serif`;
+      title = wrapText(measure, data.title, textWidth, 2);
+      titleSize -= 4;
+    } while (!title.complete && titleSize >= 36);
+    const titleLines = title.lines.length;
     const hasNote = Boolean(data.note?.trim());
-    const titleLastBaseline = hasNote ? 896 : 940;
+    context.font = "700 17px Arial, sans-serif";
+    const factLines = facts ? wrapText(measure, facts, textWidth, 3).lines : [];
+    // Cada renglón extra de datos sube el bloque: nada se corta abajo.
+    const titleLastBaseline = (hasNote ? 896 : 940) - Math.max(0, factLines.length - 1) * 24;
     const titleStartY =
       titleLastBaseline - (titleLines - 1) * 52;
-    const nextY = drawWrappedText(
-      context,
-      data.title,
-      26,
-      titleStartY,
-      textWidth,
-      52,
-      2
-    );
-    const lastTitleBaseline = nextY - 52;
+    if (data.extraPhotos?.length) {
+      await drawMoments(context, data.extraPhotos, titleStartY - 58);
+    }
+    context.font = `900 ${titleSize + 4}px Arial, sans-serif`;
+    title.lines.forEach((line, index) => context.fillText(line, 26, titleStartY + index * 52));
+    const lastTitleBaseline = titleLastBaseline;
 
     context.font = "700 22px Arial, sans-serif";
     context.fillStyle = "rgba(255,255,255,0.94)";
@@ -897,7 +950,7 @@ export async function renderMemoryCardBlob(
     context.font = "700 17px Arial, sans-serif";
     context.fillStyle = "rgba(255,255,255,0.82)";
     const metadataY = hasNote ? placeLabelY + 83 : placeLabelY + 31;
-    context.fillText(`${data.city}   •   ${data.date}`, 26, metadataY);
+    factLines.forEach((line, index) => context.fillText(line.replace(/^\s*•\s*|\s*•\s*$/g, ""), 26, metadataY + index * 24));
 
     if (hasNote) {
       context.font = "italic 650 17px Arial, sans-serif";
@@ -916,7 +969,7 @@ export async function renderMemoryCardBlob(
     context.shadowBlur = 9;
     context.font = "850 16px Arial, sans-serif";
     context.fillStyle = MAGENTA;
-    context.fillText("#IGuide #LiveLikeLocal", 26, metadataY + 27);
+    context.fillText("#IGuide #LiveLikeLocal", 26, metadataY + 27 + Math.max(0, factLines.length - 1) * 24);
     context.shadowBlur = 0;
 
     if (photo && hasMap) {

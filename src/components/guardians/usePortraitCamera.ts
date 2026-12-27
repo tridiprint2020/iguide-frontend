@@ -7,6 +7,9 @@ export function usePortraitCamera(borrowed: MediaStream | undefined, frozen: boo
   const [selfie, setSelfie] = useState(false);
   const [request, setRequest] = useState(0);
   const [problem, setProblem] = useState<CameraProblem | null>(null);
+  // La cámara prestada por la misión puede morir (pantalla apagada, otra app). Entonces se abre una propia.
+  const [ownCamera, setOwnCamera] = useState(false);
+  const source = ownCamera ? undefined : borrowed;
 
   useEffect(() => {
     if (frozen) return;
@@ -17,13 +20,14 @@ export function usePortraitCamera(borrowed: MediaStream | undefined, frozen: boo
       if (stream) {
         stream.removeEventListener("inactive", fail);
         stream.getVideoTracks().forEach(t => t.removeEventListener("ended", fail));
-        if (!borrowed) stopArCameraStream(stream);
+        if (!source) stopArCameraStream(stream);
       }
       target.srcObject = null;
     }
     function fail() {
       if (closed) return;
       release();
+      if (source) { setOwnCamera(true); return; }
       setState("error");
     }
     // Al salir de la app se suelta la cámara; al volver se abre sola. También pasa cuando
@@ -41,8 +45,8 @@ export function usePortraitCamera(borrowed: MediaStream | undefined, frozen: boo
     };
     async function connect() {
       try {
-        const input = borrowed ?? await requestCameraStream(selfie ? "user" : "environment");
-        if (closed) { if (!borrowed) stopArCameraStream(input); return; }
+        const input = source ?? await requestCameraStream(selfie ? "user" : "environment");
+        if (closed) { if (!source) stopArCameraStream(input); return; }
         stream = input;
         if (!input.active) { fail(); return; }
         input.addEventListener("inactive", fail);
@@ -63,7 +67,7 @@ export function usePortraitCamera(borrowed: MediaStream | undefined, frozen: boo
       document.removeEventListener("visibilitychange", hide);
       release();
     };
-  }, [borrowed, selfie, request, frozen]);
+  }, [source, selfie, request, frozen]);
 
   function restart(flip = false) {
     setState("waiting");

@@ -19,6 +19,7 @@ import {
   getGeoLabel,
 } from "./geoLabelEngine";
 import { getAppLanguage } from "../i18n";
+import { extraCardPhotos, joinNotes, memoryNotes } from "./cardMoments";
 
 function getUserNote(
   item: TimelineItem
@@ -78,6 +79,12 @@ export const MemoryCardEngine = {
     const suppliedNote =
       options?.note?.trim();
 
+    const photo =
+      options?.includePhoto === false
+        ? undefined
+        : options?.photo ??
+          stats.lastPhoto;
+
     return {
       experienceId:
         experience.experienceId,
@@ -103,11 +110,10 @@ export const MemoryCardEngine = {
             : "es-PE"
         ),
 
-      photo:
-        options?.includePhoto === false
-          ? undefined
-          : options?.photo ??
-            stats.lastPhoto,
+      photo,
+
+      extraPhotos:
+        extraCardPhotos(track.timeline, photo),
 
       /*
        * No se inventa una nota.
@@ -115,8 +121,7 @@ export const MemoryCardEngine = {
        */
       note:
         suppliedNote ??
-        stats.lastNote ??
-        "",
+        joinNotes(memoryNotes(track.timeline)),
 
       placeLabel:
         geo.text,

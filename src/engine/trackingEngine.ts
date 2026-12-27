@@ -706,6 +706,24 @@ export function getTimelineRouteSegments(
   return segments;
 }
 
+/**
+ * Tramos que el celular no pudo medir (I·GUIDE no estaba en pantalla: Google Maps, pantalla apagada…).
+ * Decisión del Fundador (26 dic 2026): se pintan en magenta continuo, uniendo cada vez que se miró el celular.
+ * No suman kilómetros, porque son líneas rectas y no el camino exacto.
+ */
+export function getTimelineRouteGaps(timeline: TimelineItem[]): [number, number][][] {
+  const gaps: [number, number][][] = [];
+  let last: TimelineItem | null = null;
+  for (const item of timeline) {
+    if (item.type === "memory") continue;
+    if (item.type === "resume" && last && calculateHaversineDistance(last.lat, last.lng, item.lat, item.lng) > 0.015) {
+      gaps.push([[last.lat, last.lng], [item.lat, item.lng]]);
+    }
+    last = item;
+  }
+  return gaps;
+}
+
 export function addMemoryToTrack(
   experienceId: string,
   memory: Pick<TimelineItem, "lat" | "lng" | "note" | "photo" | "arCapture">

@@ -175,10 +175,6 @@
 }
 
 /* Los niveles y las reacciones necesitan espacio para las etiquetas en ambos idiomas. */
-[data-skin="claro"] .map-return { flex-wrap: wrap; }
-[data-skin="claro"] .map-return > div { flex-basis: 180px !important; }
-[data-skin="claro"] .map-return > div > * { white-space: normal !important; line-height: 1.4; }
-[data-skin="claro"] .map-return button { min-height: 44px !important; flex-grow: 1 !important; }
 @media(max-width:470px) {
   [data-skin="claro"] .saved-reactions { grid-template-columns: 1fr !important; }
   [data-skin="claro"] .saved-reactions button { display: flex; align-items: center; justify-content: center; gap: 8px; }
