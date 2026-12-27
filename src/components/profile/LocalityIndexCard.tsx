@@ -44,7 +44,8 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
       </div>
     </div>
 
-    <p className="locality__prizes"><span aria-hidden="true">🎁</span>{tx("Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales. Tu Localómetro no baja.")}</p>
+    {/* Solo en la vista de prueba hasta que el canje exista y se confirme el permiso. */}
+    {import.meta.env.VITE_VERCEL_ENV !== "production" && <p className="locality__prizes"><span aria-hidden="true">🎁</span>{tx("Muy pronto: cambia tus puntos por premios y, en ocasiones, por promociones de los locales. Tu Localómetro no baja.")}</p>}
 
     <details className="locality__scale">
       <summary>{tx("¿Cuánto vale cada misión?")}</summary>
