@@ -23,6 +23,7 @@ import type {
   TimelineItem,
 } from "../../types/tracking/tracking";
 import {
+  getTimelineRouteGaps,
   getTimelineRouteSegments,
 } from "../../engine/trackingEngine";
 import { tx } from "../../i18n";
@@ -157,6 +158,8 @@ function MemoryMapCanvas({
         )
       : rawRouteSegments;
 
+  const routeGaps = getTimelineRouteGaps(waypoints);
+
   const fitPath = [
     ...routeSegments.flat(),
     ...memories.map(
@@ -284,6 +287,14 @@ function MemoryMapCanvas({
           path={fitPath}
           compact={isGlass}
         />
+
+        {routeGaps.map((gap, index) => (
+          <Polyline
+            key={`route-gap-${index}`}
+            positions={gap}
+            pathOptions={{ color: ColorValues.primary, weight: isGlass ? 2.5 : 4, opacity: 0.9, dashArray: isGlass ? "1 6" : "2 10", lineCap: "round" }}
+          />
+        ))}
 
         {routeSegments.map(
           (segment, index) =>

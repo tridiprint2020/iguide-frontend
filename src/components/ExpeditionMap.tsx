@@ -39,6 +39,7 @@ import type {
 
 import {
   getJourneyStats,
+  getTimelineRouteGaps,
   getTimelineRouteSegments,
 } from "../engine/trackingEngine";
 
@@ -90,6 +91,8 @@ function ExpeditionMap({
       activeTimeline
     );
 
+  const pathGaps = getTimelineRouteGaps(activeTimeline);
+
   const path: [number, number][] =
     pathSegments.flat();
 
@@ -116,6 +119,7 @@ function ExpeditionMap({
   } = stats;
 
   return (
+    <>
     <div
       style={{
         position: "relative",
@@ -435,6 +439,14 @@ function ExpeditionMap({
           }
         )}
 
+        {pathGaps.map((gap, index) => (
+          <Polyline
+            key={`route-gap-${index}`}
+            positions={gap}
+            pathOptions={{ color: MAGENTA, weight: 4, opacity: 0.85, dashArray: "2 10", lineCap: "round" }}
+          />
+        ))}
+
         {pathSegments.map(
           (segment, index) =>
             segment.length >= 2 ? (
@@ -452,6 +464,10 @@ function ExpeditionMap({
         )}
       </MapContainer>
     </div>
+    {pathGaps.length > 0 && <p style={{ margin: "8px 2px 0", fontSize: "13px", lineHeight: 1.4, color: "var(--c-text-soft)" }}>
+      {tx("Línea punteada: tramo sin medir porque I·GUIDE no estaba en pantalla.")}
+    </p>}
+    </>
   );
 }
 

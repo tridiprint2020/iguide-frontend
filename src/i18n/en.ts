@@ -389,6 +389,7 @@ const en: Record<string, string> = {
   "Vas de {{min}}° a {{max}}°: lleva abrigo y ropa ligera.": "You'll go from {{min}}° to {{max}}°: pack a warm layer and light clothes.",
   "Lluvia ahora en {{places}}. Pregunta por la carretera antes de salir.": "Rain now in {{places}}. Ask about the road before you leave.",
   "Entre Jauja y Tarma la carretera sube y hace más frío.": "Between Jauja and Tarma the road climbs and it gets colder.",
+  "Línea punteada: tramo sin medir porque I·GUIDE no estaba en pantalla.": "Dotted line: not measured because I·GUIDE wasn't on screen.",
   "Escribir por WhatsApp": "Message on WhatsApp",
   "Hola, vi {{place}} en I·GUIDE y quisiera más información.": "Hi, I found {{place}} on I·GUIDE and would like more information.",
   "Punto de acceso I·GUIDE": "I·GUIDE access point",

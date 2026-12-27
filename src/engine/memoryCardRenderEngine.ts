@@ -7,6 +7,7 @@ import type {
   TimelineItem,
 } from "../types/tracking/tracking";
 import {
+  getTimelineRouteGaps,
   getTimelineRouteSegments,
 } from "./trackingEngine";
 import {
@@ -27,6 +28,7 @@ type LoadedImage = ImageBitmap | HTMLImageElement;
 
 type RouteModel = {
   segments: Coordinate[][];
+  gaps: Coordinate[][];
   coordinates: Coordinate[];
   memories: TimelineItem[];
   start: Coordinate | null;
@@ -226,6 +228,7 @@ function buildRouteModel(data: MemoryCardData): RouteModel {
 
   return {
     segments,
+    gaps: getTimelineRouteGaps(waypoints),
     coordinates,
     memories,
     start: startWaypoint
@@ -256,7 +259,7 @@ function latLngToWorld(
   };
 }
 
-function createMapProjection(
+export function createMapProjection(
   coordinates: Coordinate[],
   width: number,
   height: number
@@ -266,7 +269,9 @@ function createMapProjection(
   let selectedZoom = 18;
 
   if (coordinates.length > 1) {
-    for (let zoom = 18; zoom >= 12; zoom -= 1) {
+    // Un viaje largo (Huancayo–Concepción) no entra en zoom 12: se aleja hasta que se vea entero.
+    selectedZoom = 6;
+    for (let zoom = 18; zoom >= 6; zoom -= 1) {
       const projected = coordinates.map((point) =>
         latLngToWorld(point, zoom)
       );
@@ -416,6 +421,28 @@ function drawMapFallback(
   context.restore();
 }
 
+/** Tramos sin medir: puntos en vez de línea continua. */
+function drawRouteGaps(
+  context: CanvasRenderingContext2D,
+  gaps: Coordinate[][],
+  project: (point: Coordinate) => { x: number; y: number },
+  width: number
+) {
+  context.save();
+  context.strokeStyle = MAGENTA;
+  context.lineWidth = width;
+  context.lineCap = "round";
+  context.setLineDash([1, width * 2.4]);
+  for (const [from, to] of gaps) {
+    const a = project(from), b = project(to);
+    context.beginPath();
+    context.moveTo(a.x, a.y);
+    context.lineTo(b.x, b.y);
+    context.stroke();
+  }
+  context.restore();
+}
+
 function drawDot(
   context: CanvasRenderingContext2D,
   point: { x: number; y: number },
@@ -524,6 +551,7 @@ async function drawFullRouteBackground(
   const project = (coordinate: Coordinate) =>
     projection.project(coordinate);
 
+  drawRouteGaps(context, model.gaps, project, 8);
   for (const segment of model.segments) {
     if (segment.length < 2) {
       continue;
@@ -639,6 +667,7 @@ async function drawRoutePanel(
     };
   };
 
+  drawRouteGaps(context, model.gaps, project, 5);
   for (const segment of model.segments) {
     if (segment.length < 2) {
       continue;
