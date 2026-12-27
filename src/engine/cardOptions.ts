@@ -2,10 +2,10 @@ import type { MemoryCardData } from "../types/memoryCard";
 import { getAppLanguage, tx } from "../i18n";
 
 /** Qué datos salen en la Memory Card. Cada persona decide; se recuerda en su celular. */
-export type CardField = "date" | "time" | "city" | "mode" | "duration" | "gps" | "altitude" | "device" | "map" | "photos" | "note";
+export type CardField = "date" | "time" | "city" | "mode" | "duration" | "gps" | "temperature" | "altitude" | "device" | "map" | "photos" | "note";
 export type CardOptions = Record<CardField, boolean>;
 /** Datos que la persona corrige o escribe para una sola tarjeta. */
-export interface CardDetails { altitude?: string; own?: string; mode?: string; duration?: string; device?: string }
+export interface CardDetails { altitude?: string; temperature?: string; own?: string; mode?: string; duration?: string; device?: string }
 
 export const TRAVEL_MODES = ["Caminando", "En bici", "En auto", "En bus", "En tren"];
 
@@ -15,6 +15,7 @@ export const CARD_FIELDS: { id: CardField; label: string }[] = [
   { id: "city", label: "Ciudad" },
   { id: "mode", label: "Cómo fui" },
   { id: "duration", label: "Tiempo de ruta" },
+  { id: "temperature", label: "Temperatura" },
   { id: "gps", label: "GPS" },
   { id: "altitude", label: "Altura" },
   { id: "device", label: "Celular" },
@@ -23,7 +24,7 @@ export const CARD_FIELDS: { id: CardField; label: string }[] = [
   { id: "note", label: "Nota" },
 ];
 // Lo básico viene listo; lo demás se agrega a gusto. El GPS exacto empieza apagado: compartirlo es decisión de cada uno.
-const DEFAULTS: CardOptions = { date: true, time: false, city: true, mode: false, duration: false, gps: false, altitude: false, device: false, map: true, photos: true, note: true };
+const DEFAULTS: CardOptions = { date: true, time: false, city: true, mode: false, duration: false, temperature: false, gps: false, altitude: false, device: false, map: true, photos: true, note: true };
 const OPTIONS_KEY = "iguide_card_options";
 const DETAILS_KEY = "iguide_card_details";
 const MAX_DETAILS = 60;
@@ -75,9 +76,14 @@ export async function detectDevice(): Promise<string> {
   try { return (await hints?.getHighEntropyValues(["model"]))?.model?.trim().slice(0, 24) ?? ""; } catch { return ""; }
 }
 
+/** El momento de la tarjeta: el de su foto principal o, sin foto, el último punto. */
+export function cardMoment(data: MemoryCardData) {
+  return (data.photo ? data.waypoints?.findLast(item => item.type === "memory" && item.photo === data.photo) : undefined) ?? data.waypoints?.at(-1);
+}
+
 /** Los datos escritos bajo el título, ya filtrados y en orden. */
 export function cardFacts(data: MemoryCardData, options: CardOptions, details: CardDetails): string[] {
-  const moment = data.waypoints?.findLast(item => item.type === "memory" && item.photo === data.photo) ?? data.waypoints?.at(-1);
+  const moment = cardMoment(data);
   const time = moment && new Date(moment.timestamp).toLocaleTimeString(getAppLanguage() === "en" ? "en-US" : "es-PE", { hour: "numeric", minute: "2-digit" });
   return [
     options.city && data.city,
@@ -85,6 +91,7 @@ export function cardFacts(data: MemoryCardData, options: CardOptions, details: C
     options.time && time,
     options.mode && details.mode && tx(details.mode),
     options.duration && (details.duration ?? routeTime(data.stats.durationSeconds)).trim(),
+    options.temperature && details.temperature?.trim() && `${details.temperature.trim()} °C`,
     options.gps && data.lat !== undefined && data.lng !== undefined && coordinates(data.lat, data.lng),
     options.altitude && details.altitude?.trim() && tx("{{meters}} m s. n. m.", { meters: details.altitude.trim() }),
     options.device && details.device?.trim() && tx("Foto con {{device}}", { device: details.device.trim() }),
@@ -110,5 +117,17 @@ export async function fetchAltitude(lat: number, lng: number): Promise<number | 
     const body = await response.json() as { elevation?: unknown[] };
     const meters = body.elevation?.[0];
     return typeof meters === "number" && Number.isFinite(meters) ? Math.round(meters) : null;
+  } catch { return null; }
+}
+
+/** Temperatura que hacía allí a la hora del momento, no la de ahora. Se pide solo si la persona la activa. */
+export async function fetchTemperature(lat: number, lng: number, atMs = Date.now()): Promise<number | null> {
+  try {
+    const hour = new Date(Math.round(atMs / 3_600_000) * 3_600_000).toISOString().slice(0, 16);
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=temperature_2m&timezone=GMT&start_hour=${hour}&end_hour=${hour}`, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const body = await response.json() as { hourly?: { temperature_2m?: unknown[] } };
+    const degrees = body.hourly?.temperature_2m?.[0];
+    return typeof degrees === "number" && Number.isFinite(degrees) ? Math.round(degrees) : null;
   } catch { return null; }
 }
