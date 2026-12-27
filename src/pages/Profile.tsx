@@ -12,6 +12,7 @@ import {
   Images,
   Loader2,
   Navigation,
+  Route as RouteIcon,
   Volume2,
   VolumeX,
   type LucideIcon,
@@ -432,6 +433,7 @@ function Profile() {
 
         {/* MIS COSAS */}
         <nav className="profile-mine" aria-label={tx("Mis cosas")}>
+          {import.meta.env.MODE === "piloto" && <MineLink to="/misiones" icon={RouteIcon} label={tx("Mis misiones")} detail={tx("Revisa tu ruta y comparte tu Memory Card")} />}
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
         </nav>

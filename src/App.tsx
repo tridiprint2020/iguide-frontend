@@ -26,6 +26,7 @@ const WebFeedback = import.meta.env.MODE === "piloto" ? lazy(()=>import("./compo
 const PilotPanel = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/pilot/Panel")) : null;
 const Photo = import.meta.env.MODE === "piloto" ? lazy(() => import("./components/guardians/GuardianPhoto")) : null;
 const FieldAR = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/ARPage")) : null;
+const Missions = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MissionsPage")) : null;
 const Album = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/MemoryCardsPage")) : null;
 const ExploreTogether = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./pages/ExploreTogether")) : null;
 const Expedition = lazy(() => import("./pages/Expedition"));
@@ -158,6 +159,7 @@ function App() {
         {Studio && <Route path="/admin/piloto" element={<Studio/>}/>}
         {WebFeedback && <Route path="/comentarios" element={<WebFeedback/>}/>}
         {FieldAR && <Route path="/ar" element={inMission ? <FieldAR onPortrait={setPortrait}/> : <Navigate to="/" replace/>} />}
+        {Missions && <Route path="/misiones" element={<Missions/>} />}
         {Album && <Route path="/memory-cards" element={<Album/>} />}
         {ExploreTogether && <Route path="/grupo" element={<ExploreTogether />} />}
         {import.meta.env.VITE_PILOT_WEB === "1" && <Route path="/grupo" element={<Navigate to="/" replace />} />}

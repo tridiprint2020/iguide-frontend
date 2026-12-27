@@ -1,0 +1,20 @@
+.mission-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.mission { text-align: left; }
+.mission .album-cover { aspect-ratio: 16 / 9; }
+.mission .album-info > time { font-size: 14px; }
+.mission-status { display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 99px; background: #3a3d55; color: #fff; font-size: 13px; font-weight: 750; }
+.mission-status--arrived { background: #0b6b4b; }
+.mission-status--active { background: #a3007a; }
+.mission-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0; padding: 0; list-style: none; font-size: 14px; }
+.mission-facts strong { font-size: 16px; }
+.mission details { border-top: 1px solid var(--line, #303345); }
+.mission summary { display: flex; align-items: center; gap: 7px; min-height: 44px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mission details ol { margin: 0; padding: 0; list-style: none; }
+.mission details li { display: grid; grid-template-columns: 82px 1fr; gap: 8px; padding: 6px 0; font-size: 14px; }
+.mission details li time { font-size: 14px; }
+.mission q { display: block; overflow-wrap: anywhere; font-style: italic; }
+.mission details p { font-size: 14px; }
+.mission details a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link, #81e6e8); font-size: 14px; font-weight: 700; }
+.mission-invite { margin: 8px 0 0; font-size: 15px; font-weight: 650; }
+.mission .album-tools button { flex: 1 1 auto; min-height: 46px; font-size: 14px; }
+.mission .album-primary svg { color: inherit; }
