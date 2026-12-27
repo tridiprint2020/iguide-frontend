@@ -1,6 +1,7 @@
 .explorer-catalog { margin:20px 0; color:#fff; }
 .explorer-catalog label { display:grid; gap:8px; }
-.explorer-catalog input { padding:14px; border:1px solid #864185; border-radius:12px; background:#121321; color:white; font:inherit; }
+.explorer-catalog input::placeholder { color: inherit; opacity: .75; }
+.explorer-catalog input { padding:14px; border:2px solid white; border-radius:14px; background:white; color:#14122b; font:inherit; font-size:16px; font-weight:600; }
 .explorer-categories { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
 .explorer-categories button { padding:10px 14px; min-height:44px; border:1px solid #ffffff30; border-radius:22px; color:white; background:#181824; cursor:pointer; }
 .explorer-categories button[aria-pressed=true] { background:#ad009b; border-color:#ff31d8; }
@@ -19,7 +20,7 @@
 [data-skin="claro"] .explorer-catalog h1 { font-size: clamp(30px,6vw,42px); line-height: 1.1; font-weight: 800; margin-bottom: 10px; }
 [data-skin="claro"] .explorer-catalog p { color: var(--day-soft); line-height: 1.45; }
 [data-skin="claro"] .explorer-catalog label { font-weight: 650; font-size: 14px; margin-top: 20px; }
-[data-skin="claro"] .explorer-catalog input { width: 100%; min-width: 0; border-color: var(--c-border-medium); background: white; font-size: 16px; color: var(--c-text); font-weight: 400; }
+[data-skin="claro"] .explorer-catalog input { width: 100%; min-width: 0; border-color: #0a1e3a; background: #0a1e3a; color: white; color-scheme: dark; }
 [data-skin="claro"] .explorer-categories button { background: white; border-color: var(--line); color: var(--c-text); font-size: 14px; font-weight: 600; }
 [data-skin="claro"] .explorer-categories button[aria-pressed=true] { color: white; background: var(--c-primary); border-color: var(--c-primary); }
 [data-skin="claro"] :is(.explorer-map-link, .explorer-catalog-card span) { color: var(--link); font-size: 15px; font-weight: 700; }
@@ -29,3 +30,4 @@
 [data-skin="claro"] .explorer-catalog-photo { height: 72px; background: var(--cool-wash); color: var(--link); font-size: 14px; }
 
 .explorer-propose { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 12px; font-weight: 700; color: var(--accent, #d6157f); }
+[data-skin="claro"] .explorer-catalog input::placeholder { color: #c3cde0; opacity: 1; }

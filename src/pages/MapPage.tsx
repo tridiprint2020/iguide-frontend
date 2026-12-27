@@ -20,6 +20,7 @@ import {
 } from "react-leaflet";
 
 import "leaflet/dist/leaflet.css";
+import "./MapPage.css";
 
 import type {
   Map as LeafletMap,
@@ -29,6 +30,7 @@ import type {
 import {
   Beer,
   CalendarDays,
+  ChevronDown,
   Coffee,
   Footprints,
   Heart,
@@ -42,7 +44,9 @@ import {
   PartyPopper,
   RotateCcw,
   Search,
+  Shapes,
   Share2,
+  SlidersHorizontal,
   Sparkles,
   Utensils,
   X,
@@ -311,6 +315,8 @@ function MapExplorerPage() {
     startWalking,
   } = useJourney();
 
+  const [box, setBox] = useState<Box | null>(null);
+
   const [activeFilters, setActiveFilters] =
     useState<ExperienceType[]>(() =>
       searchParams.has("types") ? readBrowseTypes(searchParams) as ExperienceType[] : foodNearbyMode
@@ -495,18 +501,6 @@ function MapExplorerPage() {
             }
           );
         }
-
-        if (
-          window.matchMedia(
-            "(max-width: 700px)"
-          ).matches
-        ) {
-          mapSectionRef.current
-            ?.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
-        }
       }, 90);
     }
   }
@@ -516,18 +510,6 @@ function MapExplorerPage() {
     setOnlyFavorites(false);
     setOnlyUnvisited(false);
     setOnlyHuariques(false);
-  }
-
-  function removeFilter(
-    type: ExperienceType
-  ) {
-    setActiveFilters(
-      (currentFilters) =>
-        currentFilters.filter(
-          (activeType) =>
-            activeType !== type
-        )
-    );
   }
 
   const visibleExperiences =
@@ -936,28 +918,10 @@ function MapExplorerPage() {
           flexDirection: "column",
           alignItems: "center",
           maxWidth: "1000px",
-          margin: "0 auto 18px",
+          margin: "0 auto 12px",
           textAlign: "center",
         }}
       >
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "6px",
-            marginBottom: "5px",
-            color:
-              Theme.Colors.primary,
-            fontSize: "max(10px, var(--floor-micro))",
-            fontWeight: 850,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-          }}
-        >
-          <MapPinned size={14} />
-          {tx("Tu ciudad, a tu manera")}
-        </span>
-
         <h1 className="guide-title"
           style={{
             margin: 0,
@@ -965,7 +929,7 @@ function MapExplorerPage() {
             fontFamily:
               Theme.Typography.title,
             fontSize:
-              "clamp(2rem, 6vw, 3.25rem)",
+              "clamp(1.6rem, 6vw, 2.6rem)",
             lineHeight: 1.05,
           }}
         >
@@ -976,20 +940,11 @@ function MapExplorerPage() {
             : tx("Explora el mapa del Valle")}
         </h1>
 
-        <p
-          style={{
-            margin: "8px 0 0",
-            color:
-              Theme.Colors.textSoft,
-            fontSize: "max(13px, var(--floor-secondary))",
-          }}
-        >
+        {(onlyHuariques || foodNearbyMode) && <p className="map-lead">
           {onlyHuariques
             ? tx("Locales y rutas gastronómicas con historia y evidencia, sin perder su identidad original.")
-            : foodNearbyMode
-            ? tx("Mostramos restaurantes y cafés para elegir desde tu ubicación.")
-            : tx("Explora la ciudad, busca lugares y descubre sus detalles.")}
-        </p>
+            : tx("Mostramos restaurantes y cafés para elegir desde tu ubicación.")}
+        </p>}
       </header>
 
       {onlyHuariques &&
@@ -1038,120 +993,6 @@ function MapExplorerPage() {
           </section>
         )}
 
-      <section className="map-return"
-        style={{
-          width: "100%",
-          maxWidth: "760px",
-          boxSizing: "border-box",
-          margin: "0 auto 9px",
-          padding: "8px 9px",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          borderRadius: "14px",
-          border: "1px solid var(--cool-line, rgba(66,232,245,0.18))",
-          background:
-            "var(--cool-wash, linear-gradient(145deg, rgba(66,232,245,0.08), rgba(255,32,206,0.05)))",
-        }}
-      >
-        <span
-          aria-hidden="true"
-          style={{
-            width: "32px",
-            height: "32px",
-            flex: "0 0 auto",
-            display: "grid",
-            placeItems: "center",
-            borderRadius: "11px",
-            color: "var(--link, #42E8F5)",
-            background: "var(--cool-wash, rgba(66,232,245,0.10))",
-            border: "1px solid var(--cool-line, rgba(66,232,245,0.24))",
-          }}
-        >
-          <House size={17} />
-        </span>
-
-        <div
-          style={{
-            minWidth: 0,
-            flex: 1,
-            textAlign: "left",
-          }}
-        >
-          <strong
-            style={{
-              display: "block",
-              overflow: "hidden",
-              fontSize: "max(10px, var(--floor-micro))",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {returnPoint
-              ? tx("Tu punto de regreso está guardado")
-              : tx("Guarda tu punto de regreso desde Perfil")}
-          </strong>
-
-          <span
-            style={{
-              display: "block",
-              marginTop: "1px",
-              overflow: "hidden",
-              color: "var(--day-soft, rgba(255,255,255,0.56))",
-              fontSize: "max(8px, var(--floor-micro))",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {tx("Puedes cambiar este punto después desde Perfil.")}
-          </span>
-        </div>
-
-        {returnPoint && (
-          <button
-            type="button"
-            onClick={focusReturnPoint}
-            style={{
-              minHeight: "34px",
-              flex: "0 0 auto",
-              padding: "6px 8px",
-              borderRadius: "10px",
-              border: "1px solid var(--cool-line, rgba(66,232,245,0.22))",
-              background: "var(--cool-wash, rgba(66,232,245,0.06))",
-              color: "var(--link, #42E8F5)",
-              fontSize: "max(9px, var(--floor-micro))",
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
-          >
-            {tx("Ver casita")}
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() =>
-            navigate("/perfil")
-          }
-          style={{
-            minHeight: "34px",
-            flex: "0 0 auto",
-            padding: "6px 8px",
-            borderRadius: "10px",
-            border: "1px solid var(--line, rgba(255,255,255,0.10))",
-            background: "var(--day-inset, rgba(255,255,255,0.05))",
-            color: "var(--c-text)",
-            fontSize: "max(9px, var(--floor-micro))",
-            fontWeight: 800,
-            cursor: "pointer",
-          }}
-        >
-          {returnPoint
-            ? tx("Editar en Perfil")
-            : tx("Configurar en Perfil")}
-        </button>
-      </section>
-
       <section
         aria-label={tx("Buscar en el mapa")}
         style={{
@@ -1162,27 +1003,8 @@ function MapExplorerPage() {
           margin: "0 auto 12px",
         }}
       >
-        <div
-          style={{
-            minHeight: "52px",
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            padding: "0 14px",
-            borderRadius: "16px",
-            border:
-              "1px solid var(--tinted-line, rgba(255,0,255,0.25))",
-            background:
-              "var(--day-surface, linear-gradient(145deg, rgba(25,26,48,0.98), rgba(12,13,25,0.98)))",
-            boxShadow:
-              "var(--day-shadow, 0 12px 28px rgba(0,0,0,0.24), 0 0 22px rgba(255,0,255,0.07))",
-          }}
-        >
-          <Search
-            size={19}
-            color={MAGENTA}
-            strokeWidth={2.3}
-          />
+        <div className="map-search">
+          <Search size={22} strokeWidth={2.6} aria-hidden="true" />
 
           <input
             type="search"
@@ -1194,16 +1016,6 @@ function MapExplorerPage() {
             }
             placeholder={tx("Buscar Don Juko, Café Colonial, museo...")}
             aria-label={tx("Buscar lugar por nombre o categoría")}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              height: "48px",
-              border: "none",
-              outline: "none",
-              background: "transparent",
-              color: "var(--c-text)",
-              fontSize: "14px",
-            }}
           />
 
           {searchQuery && (
@@ -1213,19 +1025,6 @@ function MapExplorerPage() {
                 setSearchQuery("")
               }
               aria-label={tx("Limpiar búsqueda")}
-              style={{
-                width: "32px",
-                height: "32px",
-                display: "grid",
-                placeItems: "center",
-                borderRadius: "10px",
-                border:
-                  "1px solid var(--line, rgba(255,255,255,0.10))",
-                background:
-                  "var(--day-inset, rgba(255,255,255,0.05))",
-                color: "var(--c-text)",
-                cursor: "pointer",
-              }}
             >
               <X size={16} />
             </button>
@@ -1344,309 +1143,39 @@ function MapExplorerPage() {
         )}
       </section>
 
-      <section
-        aria-label={tx("Filtros rápidos del mapa")}
-        style={{
-          maxWidth: "1080px",
-          margin: "0 auto 7px",
-          display: "flex",
-          flexWrap: "nowrap",
-          justifyContent: "flex-start",
-          gap: "6px",
-          overflowX: "auto",
-          padding: "1px 1px 3px",
-          scrollbarWidth: "none",
-        }}
-      >
-        <QuickFilterButton
-          active={onlyHuariques}
-          icon={Utensils}
-          label={`${tx("Huariques")} (${huariqueCount})`}
-          onClick={() =>
-            setOnlyHuariques(
-              (current) => !current
-            )
-          }
-        />
-
-        <QuickFilterButton
-          active={onlyUnvisited}
-          icon={Sparkles}
-          label={tx("Descubrir")}
-          onClick={() =>
-            setOnlyUnvisited(
-              (current) => !current
-            )
-          }
-        />
-
-        <QuickFilterButton
-          active={onlyFavorites}
-          icon={Heart}
-          label={tx("Favoritos")}
-          onClick={() =>
-            setOnlyFavorites(
-              (current) => !current
-            )
-          }
-        />
-
-        <QuickFilterButton
-          active={showMemories}
-          icon={Images}
-          label={tx("Recuerdos")}
-          onClick={() =>
-            setShowMemories(
-              (current) => !current
-            )
-          }
-        />
-
-        {latestJourney && (
-          <QuickFilterButton
-            active={false}
-            icon={Share2}
-            label={tx("Compartir")}
-            onClick={openLatestJourneyCard}
-          />
-        )}
-      </section>
-
-      <section
-        aria-label={tx("Categorías del mapa")}
-        style={{
-          maxWidth: "1080px",
-          margin: "0 auto 7px",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "nowrap",
-            gap: "7px",
-            overflowX: "auto",
-            padding: "1px 1px 4px",
-            scrollbarWidth: "none",
-          }}
-        >
-          {TYPE_FILTERS.map(
-            (filter) => {
-              const Icon = filter.icon;
-              const isActive =
-                activeFilters.includes(
-                  filter.type
-                );
-              const count =
-                categoryCounts.get(
-                  filter.type
-                ) ?? 0;
-
-              return (
-                <button
-                  key={filter.type}
-                  type="button"
-                  onClick={() =>
-                    toggleFilter(
-                      filter.type
-                    )
-                  }
-                  aria-pressed={isActive}
-                  disabled={count === 0}
-                  style={{
-                    minHeight: "40px",
-                    flex: "0 0 auto",
-                    padding: "7px 10px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent:
-                      "center",
-                    gap: "8px",
-                    borderRadius: "14px",
-                    border: isActive
-                      ? `1px solid ${Theme.Colors.primary}`
-                      : "1px solid var(--line, rgba(255,255,255,0.09))",
-                    background: isActive
-                      ? "var(--day-action, linear-gradient(145deg, rgba(255,0,255,0.92), rgba(201,0,97,0.94)))"
-                      : "var(--day-surface, linear-gradient(145deg, rgba(25,26,48,0.96), rgba(14,15,29,0.96)))",
-                    color: isActive ? "white" : "var(--c-text)",
-                    opacity:
-                      count === 0
-                        ? 0.42
-                        : 1,
-                    fontSize: "max(12px, var(--floor-secondary))",
-                    fontWeight: 750,
-                    whiteSpace: "nowrap",
-                    cursor:
-                      count === 0
-                        ? "not-allowed"
-                        : "pointer",
-                    boxShadow: isActive
-                      ? "var(--day-shadow, 0 7px 20px rgba(255,0,122,0.23))"
-                      : "none",
-                    transition:
-                      "border-color 0.18s ease, background 0.18s ease, transform 0.18s ease",
-                  }}
-                >
-                  <Icon
-                    size={17}
-                    strokeWidth={
-                      isActive ? 2.5 : 2
-                    }
-                  />
-
-                  <span>
-                    {tx(filter.label)}
-                  </span>
-
-                  <span
-                    style={{
-                      minWidth: "20px",
-                      height: "20px",
-                      display:
-                        "inline-flex",
-                      alignItems: "center",
-                      justifyContent:
-                        "center",
-                      borderRadius:
-                        "999px",
-                      background: isActive
-                        ? "rgba(0,0,0,0.18)"
-                        : "var(--day-inset, rgba(255,255,255,0.07))",
-                      color: isActive
-                        ? "#FFFFFF"
-                        : Theme.Colors
-                            .textSoft,
-                      fontSize: "max(9px, var(--floor-micro))",
-                      fontWeight: 800,
-                    }}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            }
-          )}
+      <section className="map-boxes" aria-label={tx("Filtros del mapa")}>
+        <div className="map-boxes__tabs">
+          <BoxButton id="types" open={box} onToggle={setBox} icon={Shapes} label={tx("Categorías")} count={activeFilters.length} />
+          <BoxButton id="mine" open={box} onToggle={setBox} icon={SlidersHorizontal} label={tx("Filtros")}
+            count={[onlyHuariques, onlyUnvisited, onlyFavorites, showMemories].filter(Boolean).length} />
+          <BoxButton id="home" open={box} onToggle={setBox} icon={House} label={tx("Mi casita")} />
         </div>
 
-        {hasActiveFilters && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent:
-                "space-between",
-              flexWrap: "wrap",
-              gap: "9px",
-              marginTop: "11px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "7px",
-              }}
-            >
-              {activeFilters.map(
-                (activeType) => (
-                  <button
-                    key={activeType}
-                    type="button"
-                    onClick={() =>
-                      removeFilter(
-                        activeType
-                      )
-                    }
-                    style={{
-                      minHeight: "29px",
-                      padding:
-                        "5px 8px 5px 10px",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "5px",
-                      borderRadius:
-                        "999px",
-                      border:
-                        "1px solid var(--tinted-line, rgba(255,0,255,0.25))",
-                      background:
-                        "var(--pink-wash, rgba(255,0,255,0.08))",
-                      color:
-                        Theme.Colors.primary,
-                      fontSize: "max(10px, var(--floor-micro))",
-                      fontWeight: 750,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {getTypeLabel(
-                      activeType
-                    )}
-                    <X
-                      size={13}
-                      strokeWidth={2.4}
-                    />
-                  </button>
-                )
-              )}
-            </div>
+        {box === "types" && <div className="map-box" id="map-box-types">
+          {TYPE_FILTERS.filter(filter => (categoryCounts.get(filter.type) ?? 0) > 0).map(filter => <Chip key={filter.type}
+            active={activeFilters.includes(filter.type)} icon={filter.icon}
+            label={`${tx(filter.label)} (${categoryCounts.get(filter.type)})`} onClick={() => toggleFilter(filter.type)} />)}
+        </div>}
 
-            <button
-              type="button"
-              onClick={clearFilters}
-              style={{
-                minHeight: "32px",
-                padding: "6px 10px",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                borderRadius: "10px",
-                border:
-                  "1px solid var(--line, rgba(255,255,255,0.10))",
-                background:
-                  "var(--day-inset, rgba(255,255,255,0.04))",
-                color:
-                  Theme.Colors.textSoft,
-                fontSize: "max(10px, var(--floor-micro))",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              <RotateCcw size={14} />
-              {tx("Limpiar filtros")}
-            </button>
-          </div>
-        )}
+        {box === "mine" && <div className="map-box" id="map-box-mine">
+          <Chip active={onlyHuariques} icon={Utensils} label={`${tx("Huariques")} (${huariqueCount})`} onClick={() => setOnlyHuariques(on => !on)} />
+          <Chip active={onlyUnvisited} icon={Sparkles} label={tx("Sin visitar")} onClick={() => setOnlyUnvisited(on => !on)} />
+          <Chip active={onlyFavorites} icon={Heart} label={tx("Favoritos")} onClick={() => setOnlyFavorites(on => !on)} />
+          <Chip active={showMemories} icon={Images} label={tx("Recuerdos")} onClick={() => setShowMemories(on => !on)} />
+          {latestJourney && <Chip active={false} icon={Share2} label={tx("Compartir mi última misión")} onClick={openLatestJourneyCard} />}
+        </div>}
+
+        {box === "home" && <div className="map-box map-box--home" id="map-box-home">
+          <p>{returnPoint ? tx("Tu punto de regreso está guardado") : tx("Guarda tu punto de regreso desde Perfil")}</p>
+          {returnPoint && <Chip active={false} icon={House} label={tx("Ver casita")} onClick={focusReturnPoint} />}
+          <Chip active={false} icon={MapPinned} label={returnPoint ? tx("Editar en Perfil") : tx("Configurar en Perfil")} onClick={() => navigate("/perfil")} />
+        </div>}
+
+        <div className="map-summary">
+          <span role="status">{tx("Mostrando")} <strong>{visibleExperiences.length}</strong> {tx("lugares")}</span>
+          {hasActiveFilters && <button type="button" onClick={clearFilters}><RotateCcw size={15} aria-hidden="true" />{tx("Limpiar filtros")}</button>}
+        </div>
       </section>
-
-      <div
-        style={{
-          maxWidth: "1240px",
-          margin: "0 auto 6px",
-          display: "flex",
-          justifyContent:
-            "space-between",
-          gap: "10px",
-          color:
-            Theme.Colors.textSoft,
-          fontSize: "max(10px, var(--floor-micro))",
-        }}
-      >
-        <span>
-          {tx("Los lugares solicitados se muestran como pines en el mapa.")}
-        </span>
-
-        <span>
-          {tx("Mostrando")} {" "}
-          <strong
-            style={{
-              color:
-                Theme.Colors.primary,
-            }}
-          >
-            {visibleExperiences.length}
-          </strong>{" "}
-          {tx("lugares")}
-        </span>
-      </div>
 
       <section
         ref={mapSectionRef}
@@ -1975,57 +1504,21 @@ function MapExplorerPage() {
   );
 }
 
-type QuickFilterButtonProps = {
-  active: boolean;
-  icon: LucideIcon;
-  label: string;
-  onClick: () => void;
-};
+type Box = "types" | "mine" | "home";
 
-function QuickFilterButton({
-  active,
-  icon: Icon,
-  label,
-  onClick,
-}: QuickFilterButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      style={{
-        minHeight: "44px",
-        flex: "0 0 auto",
-        padding: "6px 8px",
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "4px",
-        borderRadius: "999px",
-        border: active
-          ? "1px solid var(--tinted-line, rgba(255,61,232,0.48))"
-          : "1px solid var(--line, rgba(255,255,255,0.10))",
-        background: active
-          ? "var(--pink-wash, linear-gradient(145deg, rgba(255,61,232,0.20), rgba(20,21,40,0.96)))"
-          : "var(--day-inset, rgba(255,255,255,0.045))",
-        color: active
-          ? "var(--day-pink, #FF6EEF)"
-          : "var(--day-soft, rgba(255,255,255,0.72))",
-        boxShadow: active
-          ? "var(--day-shadow, 0 0 18px rgba(255,0,255,0.12))"
-          : "none",
-        fontSize: "max(11px, var(--floor-secondary))",
-        fontWeight: 750,
-        whiteSpace: "nowrap",
-        cursor: "pointer",
-      }}
-    >
-      <Icon
-        size={14}
-        strokeWidth={2.1}
-      />
-      {label}
-    </button>
-  );
+/** Una caja a la vez: se abre lo que se busca y el resto queda guardado. */
+function BoxButton({ id, open, onToggle, icon: Icon, label, count = 0 }: {
+  id: Box; open: Box | null; onToggle: (box: Box | null) => void; icon: LucideIcon; label: string; count?: number;
+}) {
+  const active = open === id;
+  return <button type="button" aria-expanded={active} aria-controls={active ? `map-box-${id}` : undefined} onClick={() => onToggle(active ? null : id)}>
+    <Icon size={18} aria-hidden="true" /><span>{label}</span>
+    {count > 0 && <b>{count}</b>}<ChevronDown size={15} aria-hidden="true" />
+  </button>;
+}
+
+function Chip({ active, icon: Icon, label, onClick }: { active: boolean; icon: LucideIcon; label: string; onClick: () => void }) {
+  return <button type="button" className="map-chip" aria-pressed={active} onClick={onClick}><Icon size={16} aria-hidden="true" />{label}</button>;
 }
 
 export default function MapPage() {
