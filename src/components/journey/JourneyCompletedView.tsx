@@ -46,6 +46,7 @@ import {
 } from "../../engine/memoryPhotoEditor";
 
 import MemoryCard from "../MemoryCard";
+import { extraCardPhotos, joinNotes, memoryNotes } from "../../engine/cardMoments";
 const ShareArrival = import.meta.env.MODE === "piloto" && import.meta.env.VITE_PILOT_WEB !== "1" ? lazy(() => import("./ShareArrival")) : null;
 import GuardianCollectionLink from "../guardians/GuardianCollectionLink";
 import ShareDrawer from "../sharing/ShareDrawer";
@@ -201,13 +202,14 @@ export default function JourneyCompletedView() {
       ),
 
     photo: lastPhoto,
+    extraPhotos: extraCardPhotos(cardTimeline, lastPhoto),
 
     /*
      * Solo mostramos como protagonista
      * una nota escrita realmente por el usuario.
      * No inyectamos frases automáticas largas.
      */
-    note: editableNote,
+    note: joinNotes([...memoryNotes(cardTimeline).filter(text => text !== lastNote), editableNote]),
 
     primaryInterest:
       activeExperience?.interests?.[0],

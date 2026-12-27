@@ -769,6 +769,26 @@ async function drawRoutePanel(
   context.restore();
 }
 
+/** Reparte el texto en líneas; si aun así no entra, la última termina en «…». */
+export function wrapText(measure: (text: string) => number, text: string, maxWidth: number, maxLines: number) {
+  const lines: string[] = [];
+  let current = "";
+  for (const word of text.trim().split(/\s+/)) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (!current || measure(candidate) <= maxWidth) current = candidate;
+    else { lines.push(current); current = word; }
+  }
+  if (current) lines.push(current);
+  const complete = lines.length <= maxLines && lines.every(line => measure(line) <= maxWidth);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while (last && measure(`${last}…`) > maxWidth) last = last.slice(0, -1).trimEnd();
+    lines[maxLines - 1] = `${last}…`;
+  }
+  return { lines, complete };
+}
+
 function drawWrappedText(
   context: CanvasRenderingContext2D,
   text: string,
@@ -777,38 +797,9 @@ function drawWrappedText(
   maxWidth: number,
   lineHeight: number,
   maxLines = 2
-): number {
-  const words = text.trim().split(/\s+/);
-  const lines: string[] = [];
-  let current = "";
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-
-    if (context.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-      continue;
-    }
-
-    if (current) {
-      lines.push(current);
-    }
-    current = word;
-
-    if (lines.length === maxLines - 1) {
-      break;
-    }
-  }
-
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-
-  lines.forEach((line, index) => {
-    context.fillText(line, x, y + index * lineHeight);
-  });
-
-  return y + lines.length * lineHeight;
+): void {
+  wrapText(line => context.measureText(line).width, text, maxWidth, maxLines).lines
+    .forEach((line, index) => context.fillText(line, x, y + index * lineHeight));
 }
 
 function formatDuration(totalSeconds: number): string {
@@ -835,6 +826,30 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
       0.92
     );
   });
+}
+
+/** Miniaturas de los otros momentos, sobre el título y sin tapar el mapa. */
+async function drawMoments(context: CanvasRenderingContext2D, references: string[], bottom: number) {
+  const size = 112;
+  let x = 26;
+  for (const reference of references) {
+    const image = await loadMemoryPhoto(reference).catch(() => null);
+    if (!image) continue;
+    const side = Math.min(image.width, image.height);
+    context.save();
+    roundedRect(context, x, bottom - size, size, size, 16);
+    context.shadowColor = "rgba(0,0,0,0.5)";
+    context.shadowBlur = 12;
+    context.fillStyle = "#FFFFFF";
+    context.fill();
+    context.shadowBlur = 0;
+    roundedRect(context, x + 4, bottom - size + 4, size - 8, size - 8, 13);
+    context.clip();
+    context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, x + 4, bottom - size + 4, size - 8, size - 8);
+    context.restore();
+    releaseImage(image);
+    x += size + 10;
+  }
 }
 
 export async function renderMemoryCardBlob(
@@ -899,23 +914,24 @@ export async function renderMemoryCardBlob(
     context.shadowColor = "rgba(0,0,0,0.72)";
     context.shadowBlur = 16;
     context.fillStyle = "#FFFFFF";
-    context.font = "900 52px Arial, sans-serif";
-    const titleLines =
-      context.measureText(data.title).width <= textWidth ? 1 : 2;
+    const measure = (line: string) => context.measureText(line).width;
+    let titleSize = 52;
+    let title;
+    do {
+      context.font = `900 ${titleSize}px Arial, sans-serif`;
+      title = wrapText(measure, data.title, textWidth, 2);
+      titleSize -= 4;
+    } while (!title.complete && titleSize >= 36);
+    const titleLines = title.lines.length;
     const hasNote = Boolean(data.note?.trim());
     const titleLastBaseline = hasNote ? 896 : 940;
     const titleStartY =
       titleLastBaseline - (titleLines - 1) * 52;
-    const nextY = drawWrappedText(
-      context,
-      data.title,
-      26,
-      titleStartY,
-      textWidth,
-      52,
-      2
-    );
-    const lastTitleBaseline = nextY - 52;
+    if (data.extraPhotos?.length) {
+      await drawMoments(context, data.extraPhotos, titleStartY - 58);
+    }
+    title.lines.forEach((line, index) => context.fillText(line, 26, titleStartY + index * 52));
+    const lastTitleBaseline = titleLastBaseline;
 
     context.font = "700 22px Arial, sans-serif";
     context.fillStyle = "rgba(255,255,255,0.94)";

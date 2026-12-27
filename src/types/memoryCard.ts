@@ -34,6 +34,8 @@ export interface MemoryCardData {
   date: string;
 
   photo?: string;
+  /** Otras fotos de la misma misión: salen en miniatura junto a la principal. */
+  extraPhotos?: string[];
   note?: string;
 
   lat?: number;

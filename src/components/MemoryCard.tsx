@@ -36,6 +36,8 @@ import type {
 import {
   useMediaUrl,
 } from "../hooks/useMediaUrl";
+import { MemoryThumbnail } from "./sharing/MemoryThumbnail";
+import "./MemoryCard.css";
 import { tx } from "../i18n";
 import {
   getMemoryCardDescriptor,
@@ -458,11 +460,14 @@ const MemoryCard = forwardRef<HTMLElement, Props>(
               position: "absolute",
               left: "5px",
               right: hasMap ? "39%" : "16px",
-              bottom: "-10px",
+              bottom: hasUserNote ? "8px" : "-10px",
               zIndex: 5,
               textAlign: "left",
             }}
           >
+            {data.extraPhotos && data.extraPhotos.length > 0 && <div className="card-moments">
+              {data.extraPhotos.map((photo) => <span key={photo}><MemoryThumbnail photo={photo} title={data.title} album /></span>)}
+            </div>}
             <h2
               style={{
                 margin: 0,
