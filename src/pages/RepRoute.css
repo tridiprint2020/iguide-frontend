@@ -52,6 +52,14 @@
 .rep-qr { display: block; width: min(100%, 260px); height: auto; margin: 0 auto 8px; border-radius: 14px; image-rendering: pixelated; }
 .rep-promo { border: 2px solid #c40089; }
 .rep-promo h2 { display: flex; align-items: center; gap: 8px; }
+.rep-pitch { width: 100%; max-width: 520px; max-height: none; height: 100dvh; padding-bottom: 40px; border: 0; background: var(--c-background, #f7f7fb); overflow-y: auto; }
+.rep-pitch::backdrop { background: rgba(3, 4, 12, .9); }
+.rep-pitch .rep-top button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line, rgba(255, 255, 255, .2)); border-radius: 14px; background: var(--c-surface); color: var(--c-text); font: inherit; font-weight: 700; cursor: pointer; }
+.rep-pitch a { color: inherit; }
+.rep-steps, .rep-promise { margin: 14px 0; padding: 0; list-style: none; }
+.rep-steps li { display: flex; align-items: center; gap: 12px; margin: 8px 0; padding: 12px; border-radius: 16px; background: var(--c-surface); border: 1px solid var(--line, rgba(255, 255, 255, .16)); }
+.rep-steps svg { flex: none; color: #d6009a; }
+.rep-promise li { margin: 10px 0; padding-left: 14px; border-left: 3px solid #d6009a; }
 .rep-gps { margin: 12px 0; padding: 12px; border: 1px dashed #8b8aa0; border-radius: 14px; }
 .rep-gps p { margin: 4px 0; }
 .rep-ok { display: flex; align-items: center; gap: 8px; font-weight: 800; }

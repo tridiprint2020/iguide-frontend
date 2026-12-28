@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, Magnet, MapPin, Copy, ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
-import qrcode from "qrcode-generator";
+import { useEffect, useState } from "react";
+import { Camera, Check, Eye, Magnet, MapPin, Copy, ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
+import ClientPitch from "./ClientPitch";
+import RepQr from "./RepQr";
 import ClientExtras from "../places/ClientExtras";
 import PlaceGallery from "../places/PlaceGallery";
 import SponsoredTag from "../places/SponsoredTag";
@@ -16,11 +17,6 @@ const FIELDS: [keyof RepForm, string, string][] = [
   ["name", "Nombre del local *", "text"], ["address", "Dirección *", "text"], ["hours", "Días y horario *", "text"], ["price", "Precio por persona", "text"],
   ["top", "Lo más pedido", "text"], ["whatsapp", "WhatsApp del local", "tel"], ["contact", "Quién autoriza, nombre y cargo *", "text"], ["social", "Facebook, Instagram o web", "text"], ["ruc", "RUC, solo si pide factura", "tel"],
 ];
-
-function PayQr({ link }: { link: string }) {
-  const src = useMemo(() => { const q = qrcode(0, "M"); q.addData(link); q.make(); return q.createDataURL(8, 32); }, [link]);
-  return <img className="rep-qr" src={src} alt="QR del link de pago" />;
-}
 
 /** Escucha el GPS hasta 10 segundos y se queda con la lectura más precisa. */
 function readGps(): Promise<RepGps | null> {
@@ -47,6 +43,7 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
   const [draft, setDraft] = useState("");
   const [locating, setLocating] = useState(false);
   const [sure, setSure] = useState(false);
+  const [pitch, setPitch] = useState(false);
   const photoKey = visit.photos.join("|");
 
   // El aviso se retira solo: si se quedara, taparía los botones.
@@ -117,6 +114,8 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
   }
 
   return <div className="rep-stop">
+    <button type="button" className="rep-main" onClick={() => setPitch(true)}><Eye size={20} aria-hidden="true" />Mostrar al cliente</button>
+    {pitch && <ClientPitch place={preview} promo={promo} amount={amount} close={() => setPitch(false)} />}
     <section className="rep-card"><h2>1. Foto</h2>
       <p>Celular echado, letrero o plato al centro y sin caras de clientes.</p>
       {visit.photos.length > 0 && <ul className="rep-photos">{visit.photos.map((ref, i) => <li key={ref}>
@@ -173,7 +172,7 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
         <button type="button" className="rep-second" onClick={() => set({ paidAt: "", paidAmount: 0 })}>Anular confirmación</button>
       </> : <>
         {link ? <>
-          <PayQr link={link} />
+          <RepQr link={link} alt="QR del link de pago" />
           <p>El cliente lo escanea y paga <strong>S/ {amount}</strong>.</p>
           {wa && <a className="rep-second" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola, soy ${rep} de I·GUIDE. Este es el link para pagar tu plan trimestral de S/ ${amount}: ${link}`)}`}><MessageCircle size={20} aria-hidden="true" />Enviar link por WhatsApp</a>}
           <button type="button" className="rep-text" onClick={() => { savePayLink(""); setDraft(link); setLink(""); }}>Cambiar mi link de pago</button>
