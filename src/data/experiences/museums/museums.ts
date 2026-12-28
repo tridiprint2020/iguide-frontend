@@ -99,5 +99,36 @@ gallery: [],
 isActive: true,
 estimatedVisitMinutes: 90
 
-}
+},
+
+{
+  experienceId: "MUS-0003",
+  slug: "convento-de-ocopa",
+  title: "Convento de Santa Rosa de Ocopa",
+  type: "museum",
+  city: "Santa Rosa de Ocopa",
+  image: "",
+  description: "Convento franciscano fundado en 1725, de donde partían los misioneros a la Amazonía. Guarda una biblioteca de unos 20 000 volúmenes, pinturas y un museo. La visita es guiada y dura cerca de una hora. Cierra los martes y al mediodía: llega temprano en cada turno.",
+  latitude: -11.8739069,
+  longitude: -75.2943142,
+  link: "https://www.google.com/maps/dir/?api=1&destination=-11.8739069,-75.2943142",
+  certificationRadiusMeters: 60,
+  // PROMPERÚ (ytuqueplanes, 2025): adultos S/ 10, universitarios S/ 5, escolares S/ 3, niños S/ 2.
+  admissionFee: 10,
+  tags: ["museo", "historia", "religioso"],
+  environment: "indoor",
+  weatherSensitivity: "low",
+  terrain: "paved",
+  // Guía de Junín, PROMPERÚ: miércoles a lunes, 9:00-11:00 y 15:00-17:00. Martes cerrado.
+  openingHours: "09:00-11:00",
+  weeklySchedule: { days: [0, 1, 3, 4, 5, 6], opensAt: "09:00", closesAt: "11:00",
+    additionalPeriods: [{ days: [0, 1, 3, 4, 5, 6], opensAt: "15:00", closesAt: "17:00" }] },
+  guidedTours: true,
+  exhibitions: ["Biblioteca", "Pinacoteca", "Museo de historia natural"],
+  coverImage: "",
+  gallery: [],
+  isActive: true,
+  lastUpdated: "2026-12-28",
+  estimatedVisitMinutes: 60,
+},
 ];
