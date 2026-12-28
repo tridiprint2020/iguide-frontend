@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { getLocalityProgress } from "../../engine/localityIndexEngine";
+import { rememberLocalityTier } from "../../data/user";
 import { localityMedals } from "../../data/localityMedals";
 import type { UserProfile } from "../../types/user/user";
 import { tx } from "../../i18n";
@@ -19,6 +20,7 @@ function gainedSince(xp: number): number {
 export default function ProgressPill({ profile, visited, total }: { profile: UserProfile; visited: number; total: number }) {
   const locality = getLocalityProgress(profile);
   const xp = locality.currentXp;
+  useEffect(() => rememberLocalityTier(locality.tierIndex), [locality.tierIndex]);
   // Si ganaste XP desde la última vez que viste Inicio, el marcador lo celebra una sola vez.
   const [gained] = useState(() => gainedSince(xp));
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { noteTrial } from "../../engine/trial.ts";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowLeft, Camera, Check, Download, ImagePlus, Minus, Plus, RotateCcw, SwitchCamera,
 } from "lucide-react";
@@ -56,13 +56,22 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   const [pose, setPose] = useState(initialPose);
   const [shot, setShot] = useState<Shot | null>(() => initialFrame && !mission ? { frame: initialFrame } : null);
   const [graphics, setGraphics] = useState<boolean | null>(null);
+  // Android puede descartar el dibujo 3D al cambiar de app: se vuelve a crear antes de rendirse.
+  const [figureTry, setFigureTry] = useState(0);
+  const figureLosses = useRef(0);
+  const figureReady = useCallback((ok: boolean) => {
+    if (ok || figureLosses.current >= 2) { setGraphics(ok); return; }
+    figureLosses.current += 1;
+    setGraphics(null);
+    setFigureTry(n => n + 1);
+  }, [setGraphics, setFigureTry]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   // Una foto guardada no se vuelve a guardar sin cambios: evita copias repetidas sin querer.
   const [savedFor, setSavedFor] = useState<{ pose: typeof pose; shot: Shot | null } | null>(null);
   const saved = !!shot && savedFor?.shot === shot && savedFor.pose === pose;
   const [landscape, setLandscape] = useState(() => matchMedia("(orientation: landscape)").matches);
-  const {video: videoRef, state, selfie, restart, problem} = usePortraitCamera(mission?.stream, Boolean(shot) || graphics === false);
+  const {video: videoRef, state, selfie, restart, problem, slow} = usePortraitCamera(mission?.stream, Boolean(shot) || graphics === false);
   const ratio = shot ? shot.frame.width/shot.frame.height : landscape ? 4/3 : 3/4;
   const current = fitPose(pose, ratio);
   const ready = state === "ready";
@@ -115,6 +124,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
   async function pick(input?: File) {
     if (!input || mission || busy) return;
     setBusy(true);
+    setFeedback(tx("Preparando tu foto…"));
     try {
       setShot({ frame: await readPortraitFile(input) });
       setFeedback("");
@@ -147,9 +157,16 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     !shot && state === "error" ? tx(
       problem === "camera-denied" ? "La cámara está bloqueada para I·GUIDE. Toca el ícono junto a la dirección web, entra a Permisos, permite la Cámara y vuelve a intentar."
       : problem === "camera-busy" ? "Otra app o pestaña está usando la cámara. Ciérrala y toca Reintentar."
+      : problem === "camera-frozen" ? "La cámara se quedó sin imagen. Cierra otras apps que la usen y toca Reintentar."
       : "Cámara no disponible") : "";
   return <dialog className="gp" ref={dialog} aria-label={title}
-    onCancel={e => { e.preventDefault(); if (!busy) close(); }}>
+    onCancel={e => { e.preventDefault(); if (!busy) close(); }}
+    onClose={() => {
+      // El botón Atrás de Android puede cerrar la ventana sin avisar antes: la app debe enterarse.
+      const panel = dialog.current;
+      if (!panel?.isConnected || panel.open) return;
+      if (busy) panel.showModal(); else close();
+    }}>
     <div className="gp-shell">
       <div className="gp-heading">
         <button type="button" aria-label={tx("Volver")} disabled={busy} onClick={close}><ArrowLeft/></button>
@@ -169,8 +186,8 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           <video ref={videoRef} muted playsInline aria-hidden="true" hidden={!!shot}
             style={{ transform: selfie ? "scaleX(-1)" : undefined }}/>
           <div className="gp-still" ref={image}/>
-          <PortraitFigure id={id} surface={figure} pose={pose} ratio={ratio}
-            paused={!!shot} onReady={setGraphics}/>
+          <PortraitFigure key={figureTry} id={id} surface={figure} pose={pose} ratio={ratio}
+            paused={!!shot} onReady={figureReady}/>
           <BrandCorner ratio={ratio} side={brandSideFor(current.x)}/>
           {saved && <div className="gp-saved-badge" aria-hidden="true"><Check size={18}/>{tx("Guardada")}</div>}
         </div>
@@ -178,7 +195,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
       <div className="gp-controls">
         <p role="status">{feedback || error || (shot
           ? tx("¿Quedó bien? Aún puedes mover la figura.")
-          : ready ? tx("Arrastra con un dedo. Con dos cambia el tamaño.") : tx("Abriendo la cámara…"))}</p>
+          : ready ? tx("Arrastra con un dedo. Con dos cambia el tamaño.") : tx(slow ? "La cámara está tardando. Si el celular te pide permiso, acéptalo. También puedes tocar Reintentar." : "Abriendo la cámara…"))}</p>
         <div className="gp-sides">
           {["Izquierda", "Centro", "Derecha"].map((label, i) => {
             const next = fitPose({ ...current, x: [0, .5, 1][i] }, ratio);
@@ -205,12 +222,12 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           </button>
         </div> : <>
           {/* Si el navegador no abre la cámara, la app de cámara del celular siempre puede. */}
-          {!mission && state === "error" && graphics !== false && <>
-            <input type="file" hidden accept="image/*" capture={selfie ? "user" : "environment"} ref={phoneCamera}
-              onChange={e => { void pick(e.target.files?.[0]); e.target.value = ""; }}/>
+          {/* El campo queda montado siempre: si no, la foto se perdería al volver de esa app. */}
+          {!mission && <input type="file" hidden accept="image/*" capture={selfie ? "user" : "environment"} ref={phoneCamera}
+              onChange={e => { void pick(e.target.files?.[0]); e.target.value = ""; }}/>}
+          {!mission && (state === "error" || slow) && graphics !== false &&
             <button type="button" className="gp-phone-camera" disabled={busy}
-              onClick={() => phoneCamera.current?.click()}><Camera size={20}/>{tx("Tomar con la cámara del celular")}</button>
-          </>}
+              onClick={() => phoneCamera.current?.click()}><Camera size={20}/>{tx("Tomar con la cámara del celular")}</button>}
           <div className="gp-actions">
           {!mission && <>
             <input type="file" hidden accept="image/jpeg,image/png,image/webp" ref={file}
@@ -218,8 +235,11 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
             <button type="button" className="gp-select" disabled={busy || graphics === false}
               onClick={() => file.current?.click()}><ImagePlus size={21}/>{tx("Elegir foto")}</button>
           </>}
-          {state === "error" ? <button type="button" className="gp-retry" disabled={busy}
-            onClick={() => restart()}><RotateCcw size={19}/>{tx("Reintentar")}</button> :
+          {state === "error" || slow || graphics === false ? <button type="button" className="gp-retry" disabled={busy}
+            onClick={() => {
+              if (graphics === false) { figureLosses.current = 0; setGraphics(null); setFigureTry(n => n + 1); }
+              restart();
+            }}><RotateCcw size={19}/>{tx("Reintentar")}</button> :
           <button type="button" className="gp-shutter" aria-label={tx("Tomar foto")} disabled={!canShoot}
             onClick={shoot}><Camera size={28}/></button>}
           {opinion}

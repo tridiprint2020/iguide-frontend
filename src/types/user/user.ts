@@ -33,6 +33,9 @@ export interface UserProfile {
 
   experience: number;
 
+  /** Nivel más alto alcanzado en el Localómetro. Solo sube. */
+  localityTier?: number;
+
   visitedExperiences: string[];
 
   achievements: string[];

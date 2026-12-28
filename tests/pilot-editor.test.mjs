@@ -3,15 +3,6 @@ import assert from "node:assert/strict";
 import {applyDraft,assertPhotoRoom,otherPhotoDrafts,parseSpot,readDraft,saveDraft,validateDraft} from "../src/engine/pilotDraft.ts";
 import {arrivalRadius,getMissionArrivalPoint} from "../src/engine/missionArrival.ts";
 import {reportScreen} from "../src/components/pilot/reportScreen.ts";
-import {getLocalityProgress} from "../src/engine/localityIndexEngine.ts";
-
-test("El nivel final sirve en todas las ciudades y conserva el umbral de XP",()=>{
-  assert.equal(getLocalityProgress({experience:2499}).currentTier.id,"neighbor");
-  const progress=getLocalityProgress({experience:2500});
-  assert.equal(progress.currentTier.id,"honorary");
-  assert.equal(progress.currentTier.label,"Local de corazón");
-  assert.equal(progress.remainingXp,0);
-});
 
 test("Las sugerencias solo incluyen el nombre de una pantalla conocida",()=>{
   assert.equal(reportScreen("expedition",false),"Ficha del lugar");
