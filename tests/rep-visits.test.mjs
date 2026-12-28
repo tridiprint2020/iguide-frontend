@@ -32,3 +32,18 @@ test("link de pago seguro, WhatsApp peruano y recorrido continuo", () => {
   assert.equal(r.extendTrack(a, [-12.0706, -75.2103], 100, false).length, 1);
   assert.equal(r.extendTrack(a, [-12.0706, -75.2103], 100, true).length, 2);
 });
+test("una parada nueva entra antes de la siguiente y exige tipo, GPS y RUC válido", () => {
+  assert.deepEqual(r.withExtras(["a", "b", "c"], [{ id: "NUEVO-1", before: "b" }, { id: "NUEVO-2", before: "" }]), ["a", "NUEVO-1", "b", "c", "NUEVO-2"]);
+  let v = r.newVisit({ experienceId: "NUEVO-1", title: "" });
+  assert.ok(r.missingToActivate(v).includes("ubicación GPS") && r.missingToActivate(v).includes("tipo de local"));
+  v = r.patchVisit(v, { gps: { lat: -12.0686, lng: -75.2103, accuracy: 9 }, form: { ...v.form, name: "Doña Rosa", type: "Restaurante", ruc: "123" } });
+  assert.ok(!r.missingToActivate(v).includes("ubicación GPS")); assert.ok(r.missingToActivate(v).includes("un RUC válido (11 cifras)"));
+  const text = r.visitText({ experienceId: "NUEVO-1", title: "Doña Rosa" }, v, "Chris");
+  assert.match(text, /Código: NUEVO/); assert.match(text, /Ubicación GPS: -12\.068600, -75\.210300 \(±9 m\)/);
+});
+test("una visita guardada con la versión anterior se conserva", () => {
+  const old = { "CAF-0001": { status: "closed", plan: "p161", photos: ["x"], form: { name: "Bicho", contact: "Ana" } } };
+  globalThis.localStorage = { getItem: () => JSON.stringify(old), setItem() {} };
+  const v = r.loadVisits()["CAF-0001"];
+  assert.equal(v.status, "closed"); assert.equal(v.form.contact, "Ana"); assert.equal(v.form.ruc, ""); assert.equal(v.gps, null); assert.equal(v.isNew, false);
+});

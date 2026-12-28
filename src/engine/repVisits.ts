@@ -8,8 +8,11 @@ export const PLAN_AMOUNT: Record<RepPlan, number> = { free: 0, p128: 128, p161: 
 export const PAY_METHODS = ["Link de pago", "Yape", "Plin", "Transferencia", "Efectivo"] as const;
 export const MAX_REP_PHOTOS = 5;
 
-export type RepForm = { name: string; address: string; hours: string; holidays: string; price: string; top: string; whatsapp: string; contact: string };
+export type RepForm = { name: string; address: string; hours: string; holidays: string; price: string; top: string; whatsapp: string; contact: string; type: string; social: string; ruc: string };
+export type RepGps = { lat: number; lng: number; accuracy: number };
 export type RepVisit = {
+  /** Local que no estaba en I·GUIDE: exige tipo y ubicación. */
+  isNew: boolean; gps: RepGps | null;
   status: RepStatus; photos: string[]; consent: boolean; form: RepForm; plan: RepPlan | "";
   payMethod: string; payRef: string; paidAt: string; paidAmount: number;
   next: string; nextDate: string; visitedAt: string; activatedAt: string; sentAt: string;
@@ -17,13 +20,33 @@ export type RepVisit = {
 export type RepVisits = Record<string, RepVisit>;
 export type RepPlace = { experienceId: string; title: string; address?: string; openingHours?: string; averagePricePen?: number; whatsapp?: string };
 export type RepPoint = [number, number];
+/** Parada de la ruta: su lugar del catálogo, si existe, y su punto en el mapa, si ya se sabe. */
+export type RepStopPlace = RepPlace & { slug: string; at: RepPoint | null };
 
-const VISITS = "iguide.rep.visits", TRACK = "iguide.rep.track", LINK = "iguide.rep.payLink";
+const VISITS = "iguide.rep.visits", EXTRA = "iguide.rep.extra", TRACK = "iguide.rep.track", LINK = "iguide.rep.payLink";
+
+/** Parada agregada en el camino. `before` es la parada de la ruta que tocaba después. */
+export type RepExtra = { id: string; before: string };
+export const REP_TYPES = ["Restaurante", "Café", "Bar", "Discoteca", "Hotel", "Museo", "Artesanía", "Otro"];
+export const isNewId = (id: string) => id.startsWith("NUEVO-");
+const validGps = (g: unknown): g is RepGps => Boolean(g) && [(g as RepGps).lat, (g as RepGps).lng, (g as RepGps).accuracy].every(Number.isFinite);
+
+export function loadExtras(): RepExtra[] {
+  try { const v: unknown = JSON.parse(localStorage.getItem(EXTRA) ?? "[]");
+    return Array.isArray(v) ? v.filter((e): e is RepExtra => Boolean(e) && typeof e.id === "string" && isNewId(e.id) && typeof e.before === "string") : []; } catch { return []; }
+}
+export function saveExtras(extras: RepExtra[]): boolean {
+  try { localStorage.setItem(EXTRA, JSON.stringify(extras)); return true; } catch { return false; }
+}
+/** Mete cada parada nueva en su sitio de la ruta; si ya no quedaban, va al final. */
+export function withExtras(route: string[], extras: RepExtra[]): string[] {
+  return [...route.flatMap(id => [...extras.filter(e => e.before === id).map(e => e.id), id]), ...extras.filter(e => !route.includes(e.before)).map(e => e.id)];
+}
 
 export function newVisit(place: RepPlace): RepVisit {
   return {
-    status: "pending", photos: [], consent: false, plan: "", payMethod: "", payRef: "", paidAt: "", paidAmount: 0, next: "", nextDate: "", visitedAt: "", activatedAt: "", sentAt: "",
-    form: { name: place.title, address: place.address ?? "", hours: place.openingHours ?? "", holidays: "", price: place.averagePricePen ? `S/ ${place.averagePricePen}` : "", top: "", whatsapp: place.whatsapp ?? "", contact: "" },
+    isNew: isNewId(place.experienceId), gps: null, status: "pending", photos: [], consent: false, plan: "", payMethod: "", payRef: "", paidAt: "", paidAmount: 0, next: "", nextDate: "", visitedAt: "", activatedAt: "", sentAt: "",
+    form: { name: place.title, address: place.address ?? "", hours: place.openingHours ?? "", holidays: "", price: place.averagePricePen ? `S/ ${place.averagePricePen}` : "", top: "", whatsapp: place.whatsapp ?? "", contact: "", type: "", social: "", ruc: "" },
   };
 }
 
@@ -33,7 +56,7 @@ export function loadVisits(): RepVisits {
     return Object.fromEntries(Object.entries(raw).filter(([, v]) => v && typeof v === "object").map(([id, v]) => {
       const base = newVisit({ experienceId: id, title: "" });
       return [id, { ...base, ...v, status: v.status && v.status in REP_STATUS ? v.status : "pending", plan: v.plan && v.plan in REP_PLANS ? v.plan : "",
-        photos: Array.isArray(v.photos) ? v.photos.filter(p => typeof p === "string").slice(0, MAX_REP_PHOTOS) : [], form: { ...base.form, ...v.form } }];
+        photos: Array.isArray(v.photos) ? v.photos.filter(p => typeof p === "string").slice(0, MAX_REP_PHOTOS) : [], gps: validGps(v.gps) ? v.gps : null, form: { ...base.form, ...v.form } }];
     }));
   } catch { return {}; }
 }
@@ -61,8 +84,9 @@ export function missingToActivate(v: RepVisit): string[] {
   const f = v.form;
   return [
     !v.photos.length && "una foto", !v.consent && "permiso para usar la foto", !f.name.trim() && "nombre del local", !f.address.trim() && "dirección",
-    !f.hours.trim() && "horario", !f.holidays && "si abre feriados", !f.contact.trim() && "quién autoriza", !v.plan && "plan",
+    !f.hours.trim() && "horario", !f.holidays && "si abre feriados", v.isNew && !f.type && "tipo de local", v.isNew && !v.gps && "ubicación GPS", !f.contact.trim() && "quién autoriza", !v.plan && "plan",
     Boolean(f.whatsapp.trim()) && !peruWhatsapp(f.whatsapp) && "un WhatsApp válido (9 cifras)",
+    Boolean(f.ruc.trim()) && !/^(10|15|17|20)\d{9}$/.test(f.ruc.trim()) && "un RUC válido (11 cifras)",
   ].filter((x): x is string => Boolean(x));
 }
 
@@ -84,8 +108,9 @@ const when = (iso: string) => iso ? new Date(iso).toLocaleString("es-PE", { time
 /** La ficha lista para pegar en el administrador de I·GUIDE. */
 export function visitText(place: RepPlace, v: RepVisit, rep: string): string {
   const f = v.form;
-  return ["FICHA I·GUIDE", `Código: ${place.experienceId}`, `Local: ${f.name || place.title}`, `Dirección: ${f.address}`, `Días y horario: ${f.hours}`, `¿Abre feriados?: ${f.holidays}`,
-    `Precio por persona: ${f.price}`, `Lo más pedido: ${f.top}`, `WhatsApp del local: ${peruWhatsapp(f.whatsapp)}`, `Quién autoriza: ${f.contact}`,
+  return ["FICHA I·GUIDE", `Código: ${v.isNew ? "NUEVO" : place.experienceId}`, `Local: ${f.name || place.title}`, ...(v.isNew ? [`Tipo: ${f.type}`] : []), `Dirección: ${f.address}`,
+    `Ubicación GPS: ${v.gps ? `${v.gps.lat.toFixed(6)}, ${v.gps.lng.toFixed(6)} (±${v.gps.accuracy} m)` : v.isNew ? "falta" : "la de la app"}`, `Días y horario: ${f.hours}`, `¿Abre feriados?: ${f.holidays}`,
+    `Precio por persona: ${f.price}`, `Lo más pedido: ${f.top}`, `WhatsApp del local: ${peruWhatsapp(f.whatsapp)}`, `Redes o web: ${f.social}`, `RUC para comprobante: ${f.ruc}`, `Quién autoriza: ${f.contact}`,
     `Autoriza usar la foto: ${v.consent ? "sí" : "no"}`, `Fotos: ${v.photos.length}`, `Resultado: ${REP_STATUS[v.status]}`, `Plan: ${v.plan ? REP_PLANS[v.plan] + (v.plan === "free" ? "" : " por trimestre") : ""}`,
     `Pago: ${v.paidAt ? `S/ ${v.paidAmount} por ${v.payMethod}${v.payRef ? `, operación ${v.payRef}` : ""} (${when(v.paidAt)})` : "sin confirmar"}`,
     `Próximo paso: ${[v.next, v.nextDate].filter(Boolean).join(", ")}`, `Activar: ${v.activatedAt ? "sí" : "todavía no"}`, `Representante: ${rep}, ${when(v.visitedAt)}`].join("\n");
@@ -95,7 +120,7 @@ export function dayText(places: RepPlace[], visits: RepVisits, rep: string): str
   const s = repStats(places.map(p => p.experienceId), visits);
   return [`RESUMEN I·GUIDE · ${rep}`, `Visitados: ${s.visited} de ${s.total}`, `Interesados: ${s.interested}`, `Ventas cerradas: ${s.closed} (S/ ${s.sold})`, `Pagos confirmados: S/ ${s.paid}`, `Cierre: ${s.rate} %`, "",
     ...places.filter(p => visits[p.experienceId] && visits[p.experienceId].status !== "pending").map(p => { const v = visits[p.experienceId];
-      return `• ${p.title}: ${REP_STATUS[v.status]}${isSale(v) ? ` (${REP_PLANS[v.plan as RepPlan]}, ${v.paidAt ? "pagado" : "sin pagar"})` : ""}${v.next ? `. ${v.next}` : ""}${v.nextDate ? ` (${v.nextDate})` : ""}`; })].join("\n");
+      return `• ${v.form.name || p.title}${v.isNew ? " (nuevo)" : ""}: ${REP_STATUS[v.status]}${isSale(v) ? ` (${REP_PLANS[v.plan as RepPlan]}, ${v.paidAt ? "pagado" : "sin pagar"})` : ""}${v.next ? `. ${v.next}` : ""}${v.nextDate ? ` (${v.nextDate})` : ""}`; })].join("\n");
 }
 
 /** Solo enlaces seguros y sin usuario escondido, para no mandar a un cliente a una página falsa. */

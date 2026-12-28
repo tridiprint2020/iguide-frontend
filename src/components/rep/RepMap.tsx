@@ -1,8 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { divIcon, latLngBounds } from "leaflet";
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, useMap } from "react-leaflet";
-import type { Experience } from "../../types/experience";
-import type { RepPoint, RepStatus, RepVisits } from "../../engine/repVisits";
+import type { RepPoint, RepStatus, RepStopPlace, RepVisits } from "../../engine/repVisits";
 import "leaflet/dist/leaflet.css";
 
 const MAGENTA = "#ff00c8";
@@ -22,19 +21,19 @@ function Fit({ points }: { points: RepPoint[] }) {
 
 /** El mapa de I·GUIDE con la ruta planeada, lo caminado y las paradas numeradas. */
 export default function RepMap({ stops, visits, nextId, me, track, focus, onOpen }: {
-  stops: Experience[]; visits: RepVisits; nextId?: string; me: RepPoint | null; track: RepPoint[]; focus?: Experience; onOpen: (id: string) => void;
+  stops: RepStopPlace[]; visits: RepVisits; nextId?: string; me: RepPoint | null; track: RepPoint[]; focus?: RepStopPlace; onOpen: (id: string) => void;
 }) {
-  const line = useMemo(() => stops.map((s): RepPoint => [s.latitude, s.longitude]), [stops]);
-  const target: RepPoint | null = focus ? [focus.latitude, focus.longitude] : null;
+  const line = useMemo(() => stops.flatMap((s): RepPoint[] => s.at ? [s.at] : []), [stops]);
+  const target: RepPoint | null = focus?.at ?? null;
   return <div className={"rep-map" + (focus ? " is-small" : "")}>
-    <MapContainer center={target ?? line[0]} zoom={16} scrollWheelZoom={false} style={{ width: "100%", height: "100%" }}>
+    <MapContainer center={target ?? me ?? line[0]} zoom={16} scrollWheelZoom={false} style={{ width: "100%", height: "100%" }}>
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxNativeZoom={19} maxZoom={20}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
-      <Fit points={target ? [target] : line} />
+      <Fit points={target ? [target] : focus && me ? [me] : line} />
       {!focus && <Polyline positions={line} pathOptions={{ color: MAGENTA, weight: 5, opacity: .45 }} />}
       {track.length > 1 && <Polyline positions={track} pathOptions={{ color: MAGENTA, weight: 7 }} />}
       {target && me && <Polyline positions={[me, target]} pathOptions={{ color: MAGENTA, weight: 5 }} />}
-      {stops.map((s, i) => (!focus || s === focus) && <Marker key={s.experienceId} position={[s.latitude, s.longitude]} title={s.title} alt={`${i + 1}. ${s.title}`}
+      {stops.map((s, i) => s.at && (!focus || s === focus) && <Marker key={s.experienceId} position={s.at} title={s.title} alt={`${i + 1}. ${s.title}`}
         icon={pin(i + 1, visits[s.experienceId]?.status ?? "pending", s.experienceId === nextId)} eventHandlers={{ click: () => { if (!focus) onOpen(s.experienceId); } }} />)}
       {me && <CircleMarker center={me} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#1677ff", fillOpacity: 1 }} />}
     </MapContainer>
