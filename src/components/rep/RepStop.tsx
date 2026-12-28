@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, MapPin, Copy, ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
+import { Camera, Check, Magnet, MapPin, Copy, ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
 import qrcode from "qrcode-generator";
 import ClientExtras from "../places/ClientExtras";
 import PlaceGallery from "../places/PlaceGallery";
@@ -8,7 +8,7 @@ import type { Experience } from "../../types/experience";
 import { deletePhoto, loadPhotoBlob, storePhotoBlob } from "../../engine/mediaStorage";
 import { compressPhotoFile } from "../../engine/photoProcessing";
 import {
-  cleanPayLink, isSale, REP_TYPES, repMeters, loadPayLink, MAX_REP_PHOTOS, missingToActivate, PAY_METHODS, patchVisit, peruWhatsapp, PLAN_AMOUNT, REP_PLANS, REP_STATUS, savePayLink, visitText,
+  cleanPayLink, isSale, REP_TYPES, repMeters, loadPayLink, MAX_REP_PHOTOS, limaDate, missingToActivate, PAY_METHODS, promoDetail, promoIdeas, patchVisit, peruWhatsapp, PLAN_AMOUNT, REP_PLANS, REP_STATUS, savePayLink, visitText,
   type RepForm, type RepGps, type RepPlan, type RepStatus, type RepStopPlace, type RepVisit,
 } from "../../engine/repVisits";
 
@@ -93,9 +93,12 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
 
   const shots = visit.photos.map(ref => urls[ref]).filter(Boolean);
   const missing = missingToActivate(visit), sale = isSale(visit), wa = peruWhatsapp(visit.form.whatsapp);
+  const promo = visit.form.promo.trim();
+  const setPromo = (value: string) => change(v => patchVisit(v, { form: { ...v.form, promo: value, promoUntil: v.form.promoUntil || (value.trim() ? limaDate(30) : "") } }));
   const amount = visit.plan ? PLAN_AMOUNT[visit.plan] : 0;
   const moved = visit.gps && !visit.isNew && place.at ? Math.round(repMeters(place.at, [visit.gps.lat, visit.gps.lng])) : null;
-  const preview = { experienceId: place.experienceId, slug: place.slug, type: "restaurant", city: "Huancayo", isActive: true, tags: [], description: "", image: "", coverImage: "", ...listed, title: visit.form.name || place.title, whatsapp: wa || undefined, listingStatus: sale ? "sponsored" : undefined,
+  const preview = { experienceId: place.experienceId, slug: place.slug, type: "restaurant", city: "Huancayo", isActive: true, tags: [], description: "", image: "", coverImage: "", ...listed, title: visit.form.name || place.title, whatsapp: wa || undefined, listingStatus: sale || promo ? "sponsored" : undefined,
+    monthlyOffer: promo ? { kind: "promo", title: promo, detail: promoDetail(visit.form), until: visit.form.promoUntil } : undefined,
     ...(shots[0] && { image: shots[0], coverImage: shots[0] }), coverAspectRatio: "16 / 9", gallery: shots.slice(1) } as unknown as Experience;
 
   async function copy() {
@@ -139,12 +142,24 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
       <fieldset className="rep-chips"><legend>¿Abre feriados? *</legend>{["Sí", "No", "Algunos"].map(o => <button key={o} type="button" aria-pressed={visit.form.holidays === o} onClick={() => field("holidays", o)}>{o}</button>)}</fieldset>
     </section>
 
-    {shots.length > 0 && <section className="rep-card"><h2>3. Así se verá</h2>
-      <p>Enséñaselo al dueño.</p>
+    <section className="rep-card rep-promo"><h2><Magnet size={22} aria-hidden="true" />3. Tu imán de clientes</h2>
+      <p><strong>«Di que vienes de I·GUIDE y recibe algo».</strong> Un regalo pequeño trae gente nueva, y usted ve quién llegó por la app.</p>
+      <fieldset className="rep-chips"><legend>¿Qué le regalaría?</legend>{promoIdeas(visit.form.type || listed?.type || "").map(idea => <button key={idea} type="button" aria-pressed={visit.form.promo === idea} onClick={() => setPromo(visit.form.promo === idea ? "" : idea)}>{idea}</button>)}</fieldset>
+      <label className="rep-field">O escríbala a su manera<input maxLength={70} value={visit.form.promo} autoComplete="off" onChange={e => setPromo(e.target.value)} /></label>
+      {promo && <>
+        <fieldset className="rep-chips"><legend>Condiciones</legend>{["De 3 a 6 p. m.", "De lunes a jueves", "Uno por mesa"].map(t => <button key={t} type="button" aria-pressed={visit.form.promoTerms === t} onClick={() => field("promoTerms", visit.form.promoTerms === t ? "" : t)}>{t}</button>)}</fieldset>
+        <label className="rep-field">Otra condición<input maxLength={120} value={visit.form.promoTerms} autoComplete="off" onChange={e => field("promoTerms", e.target.value)} /></label>
+        <label className="rep-field">Válida hasta<input type="date" min={limaDate(0)} value={visit.form.promoUntil} onChange={e => field("promoUntil", e.target.value)} /></label>
+        <p>Consejo: haz una rayita en un papel por cada persona que la pida. Así sabrás cuántos llegaron.</p>
+      </>}
+    </section>
+
+    {(shots.length > 0 || promo) && <section className="rep-card"><h2>4. Así se verá</h2>
+      <p>{promo && !sale ? "Enséñaselo al dueño: así queda con un plan. Gratis sale sin promoción ni WhatsApp." : "Enséñaselo al dueño."}</p>
       <div className="rep-preview"><SponsoredTag place={preview} /><h3>{preview.title}</h3><PlaceGallery place={preview} /><ClientExtras place={preview} /></div>
     </section>}
 
-    <section className="rep-card"><h2>4. Venta</h2>
+    <section className="rep-card"><h2>5. Venta</h2>
       <fieldset className="rep-chips"><legend>Resultado</legend>{(Object.keys(REP_STATUS) as RepStatus[]).map(s => <button key={s} type="button" aria-pressed={visit.status === s} onClick={() => set({ status: s })}>{REP_STATUS[s]}</button>)}</fieldset>
       <fieldset className="rep-chips"><legend>Plan por trimestre, con IGV</legend>{(Object.keys(REP_PLANS) as RepPlan[]).map(p => <button key={p} type="button" disabled={Boolean(visit.paidAt)} aria-pressed={visit.plan === p} onClick={() => set({ plan: p })}>{REP_PLANS[p]}</button>)}</fieldset>
       {visit.status === "closed" && !sale && <p role="status">Para contar la venta, elige un plan de pago.</p>}
@@ -152,7 +167,7 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
       <label className="rep-field">Fecha<input type="date" value={visit.nextDate} onChange={e => set({ nextDate: e.target.value })} /></label>
     </section>
 
-    {amount > 0 && <section className="rep-card"><h2>5. Pago · S/ {amount}</h2>
+    {amount > 0 && <section className="rep-card"><h2>6. Pago · S/ {amount}</h2>
       {visit.paidAt ? <>
         <p className="rep-ok"><Check size={20} aria-hidden="true" />Pago confirmado: S/ {visit.paidAmount} por {visit.payMethod}{visit.payRef && `, operación ${visit.payRef}`}</p>
         <button type="button" className="rep-second" onClick={() => set({ paidAt: "", paidAmount: 0 })}>Anular confirmación</button>
@@ -173,7 +188,7 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
       </>}
     </section>}
 
-    <section className={"rep-card rep-activate" + (visit.activatedAt ? " is-on" : "")}><h2>{amount > 0 ? "6" : "5"}. Activar cliente</h2>
+    <section className={"rep-card rep-activate" + (visit.activatedAt ? " is-on" : "")}><h2>{amount > 0 ? "7" : "6"}. Activar cliente</h2>
       {visit.activatedAt ? <>
         <p className="rep-ok"><Check size={20} aria-hidden="true" />Cliente activado</p>
         <p>{visit.sentAt ? "Enviado para publicar. Aparecerá en I·GUIDE cuando se apruebe." : "Falta un paso: envíalo para que aparezca en I·GUIDE."}</p>

@@ -50,6 +50,8 @@
 .rep-photos img { width: 100%; height: 100%; object-fit: cover; }
 .rep-photos button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .7); color: #fff; cursor: pointer; }
 .rep-qr { display: block; width: min(100%, 260px); height: auto; margin: 0 auto 8px; border-radius: 14px; image-rendering: pixelated; }
+.rep-promo { border: 2px solid #c40089; }
+.rep-promo h2 { display: flex; align-items: center; gap: 8px; }
 .rep-gps { margin: 12px 0; padding: 12px; border: 1px dashed #8b8aa0; border-radius: 14px; }
 .rep-gps p { margin: 4px 0; }
 .rep-ok { display: flex; align-items: center; gap: 8px; font-weight: 800; }

@@ -47,3 +47,13 @@ test("una visita guardada con la versión anterior se conserva", () => {
   const v = r.loadVisits()["CAF-0001"];
   assert.equal(v.status, "closed"); assert.equal(v.form.contact, "Ana"); assert.equal(v.form.ruc, ""); assert.equal(v.gps, null); assert.equal(v.isNew, false);
 });
+test("el imán de clientes lleva la misma frase, fecha obligatoria y sale en la ficha", () => {
+  const v = r.newVisit(place), form = { ...v.form, promo: "Postre de cortesía", promoTerms: "Uno por mesa." };
+  assert.equal(r.promoDetail(form), "Di que vienes de I·GUIDE. Uno por mesa.");
+  assert.ok(r.missingToActivate({ ...v, form }).includes("hasta cuándo vale la promoción"));
+  const dated = { ...v, form: { ...form, promoUntil: "2027-01-27" } };
+  assert.ok(!r.missingToActivate(dated).includes("hasta cuándo vale la promoción"));
+  assert.match(r.visitText(place, dated, "Chris"), /Promoción: Postre de cortesía\. Di que vienes de I·GUIDE\. Uno por mesa\. Válida hasta 2027-01-27/);
+  assert.equal(r.limaDate(1, Date.parse("2026-12-29T03:00:00Z")), "2026-12-29");
+  assert.ok(r.promoIdeas("Café").length && r.promoIdeas("museum").length);
+});

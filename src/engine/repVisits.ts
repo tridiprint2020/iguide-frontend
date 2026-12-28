@@ -8,7 +8,8 @@ export const PLAN_AMOUNT: Record<RepPlan, number> = { free: 0, p128: 128, p161: 
 export const PAY_METHODS = ["Link de pago", "Yape", "Plin", "Transferencia", "Efectivo"] as const;
 export const MAX_REP_PHOTOS = 5;
 
-export type RepForm = { name: string; address: string; hours: string; holidays: string; price: string; top: string; whatsapp: string; contact: string; type: string; social: string; ruc: string };
+export type RepForm = { name: string; address: string; hours: string; holidays: string; price: string; top: string; whatsapp: string; contact: string; type: string; social: string; ruc: string;
+  promo: string; promoTerms: string; promoUntil: string };
 export type RepGps = { lat: number; lng: number; accuracy: number };
 export type RepVisit = {
   /** Local que no estaba en I·GUIDE: exige tipo y ubicación. */
@@ -24,6 +25,23 @@ export type RepPoint = [number, number];
 export type RepStopPlace = RepPlace & { slug: string; at: RepPoint | null };
 
 const VISITS = "iguide.rep.visits", EXTRA = "iguide.rep.extra", TRACK = "iguide.rep.track", LINK = "iguide.rep.payLink";
+
+/** Cortesías que le cuestan poco al local. La clave es el tipo del catálogo o el elegido en un local nuevo. */
+const PROMOS: [string[], string[]][] = [
+  [["restaurant", "Restaurante"], ["Postre de cortesía", "Refresco gratis con tu almuerzo", "Entrada de cortesía"]],
+  [["cafe", "Café"], ["Galleta gratis con tu café", "Segundo café a mitad de precio"]],
+  [["bar", "nightclub", "Bar", "Discoteca"], ["Piqueo gratis con la primera ronda", "Trago de bienvenida"]],
+  [["hotel", "Hotel"], ["Desayuno de cortesía", "Salida tarde sin costo"]],
+  [["craft", "Artesanía"], ["Un detalle de regalo por tu compra"]],
+];
+export const promoIdeas = (type: string) => PROMOS.find(([types]) => types.includes(type))?.[1] ?? ["Un regalo de bienvenida"];
+/** Todos los locales usan la misma frase: así el dueño sabe quién llegó por la app. */
+export function promoDetail(f: Pick<RepForm, "promoTerms">): string {
+  const terms = f.promoTerms.trim().replace(/\.$/, "");
+  return "Di que vienes de I·GUIDE." + (terms ? ` ${terms}.` : "");
+}
+/** Fecha de Lima dentro de unos días, en formato de calendario. */
+export const limaDate = (days: number, now = Date.now()) => new Date(now + days * 86400000).toLocaleDateString("en-CA", { timeZone: "America/Lima" });
 
 /** Parada agregada en el camino. `before` es la parada de la ruta que tocaba después. */
 export type RepExtra = { id: string; before: string };
@@ -46,7 +64,7 @@ export function withExtras(route: string[], extras: RepExtra[]): string[] {
 export function newVisit(place: RepPlace): RepVisit {
   return {
     isNew: isNewId(place.experienceId), gps: null, status: "pending", photos: [], consent: false, plan: "", payMethod: "", payRef: "", paidAt: "", paidAmount: 0, next: "", nextDate: "", visitedAt: "", activatedAt: "", sentAt: "",
-    form: { name: place.title, address: place.address ?? "", hours: place.openingHours ?? "", holidays: "", price: place.averagePricePen ? `S/ ${place.averagePricePen}` : "", top: "", whatsapp: place.whatsapp ?? "", contact: "", type: "", social: "", ruc: "" },
+    form: { name: place.title, address: place.address ?? "", hours: place.openingHours ?? "", holidays: "", price: place.averagePricePen ? `S/ ${place.averagePricePen}` : "", top: "", whatsapp: place.whatsapp ?? "", contact: "", type: "", social: "", ruc: "", promo: "", promoTerms: "", promoUntil: "" },
   };
 }
 
@@ -87,6 +105,7 @@ export function missingToActivate(v: RepVisit): string[] {
     !f.hours.trim() && "horario", !f.holidays && "si abre feriados", v.isNew && !f.type && "tipo de local", v.isNew && !v.gps && "ubicación GPS", !f.contact.trim() && "quién autoriza", !v.plan && "plan",
     Boolean(f.whatsapp.trim()) && !peruWhatsapp(f.whatsapp) && "un WhatsApp válido (9 cifras)",
     Boolean(f.ruc.trim()) && !/^(10|15|17|20)\d{9}$/.test(f.ruc.trim()) && "un RUC válido (11 cifras)",
+    Boolean(f.promo.trim()) && !/^\d{4}-\d{2}-\d{2}$/.test(f.promoUntil) && "hasta cuándo vale la promoción",
   ].filter((x): x is string => Boolean(x));
 }
 
@@ -110,7 +129,7 @@ export function visitText(place: RepPlace, v: RepVisit, rep: string): string {
   const f = v.form;
   return ["FICHA I·GUIDE", `Código: ${v.isNew ? "NUEVO" : place.experienceId}`, `Local: ${f.name || place.title}`, ...(v.isNew ? [`Tipo: ${f.type}`] : []), `Dirección: ${f.address}`,
     `Ubicación GPS: ${v.gps ? `${v.gps.lat.toFixed(6)}, ${v.gps.lng.toFixed(6)} (±${v.gps.accuracy} m)` : v.isNew ? "falta" : "la de la app"}`, `Días y horario: ${f.hours}`, `¿Abre feriados?: ${f.holidays}`,
-    `Precio por persona: ${f.price}`, `Lo más pedido: ${f.top}`, `WhatsApp del local: ${peruWhatsapp(f.whatsapp)}`, `Redes o web: ${f.social}`, `RUC para comprobante: ${f.ruc}`, `Quién autoriza: ${f.contact}`,
+    `Precio por persona: ${f.price}`, `Lo más pedido: ${f.top}`, `WhatsApp del local: ${peruWhatsapp(f.whatsapp)}`, `Promoción: ${f.promo.trim() ? `${f.promo.trim()}. ${promoDetail(f)} Válida hasta ${f.promoUntil || "(falta fecha)"}` : ""}`, `Redes o web: ${f.social}`, `RUC para comprobante: ${f.ruc}`, `Quién autoriza: ${f.contact}`,
     `Autoriza usar la foto: ${v.consent ? "sí" : "no"}`, `Fotos: ${v.photos.length}`, `Resultado: ${REP_STATUS[v.status]}`, `Plan: ${v.plan ? REP_PLANS[v.plan] + (v.plan === "free" ? "" : " por trimestre") : ""}`,
     `Pago: ${v.paidAt ? `S/ ${v.paidAmount} por ${v.payMethod}${v.payRef ? `, operación ${v.payRef}` : ""} (${when(v.paidAt)})` : "sin confirmar"}`,
     `Próximo paso: ${[v.next, v.nextDate].filter(Boolean).join(", ")}`, `Activar: ${v.activatedAt ? "sí" : "todavía no"}`, `Representante: ${rep}, ${when(v.visitedAt)}`].join("\n");
