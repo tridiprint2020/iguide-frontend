@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import {
+  Briefcase,
   Heart,
   House,
   Images,
@@ -422,6 +423,8 @@ function Profile() {
         <nav className="profile-mine" aria-label={tx("Mis cosas")}>
           {import.meta.env.MODE === "piloto" && <MineLink to="/misiones" icon={RouteIcon} label={tx("Mis misiones")} detail={tx("Revisa tu ruta y comparte tu Memory Card")} />}
           <MineLink to="/amigos" icon={QrCode} label={tx("Mi QR")} detail={tx("Comparte y suma amigos")} />
+          {/* Herramienta interna: no aparece en la app pública. */}
+          {import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" && <MineLink to="/representante" icon={Briefcase} label="Representante" detail="Mi ruta de ventas" />}
           <MineLink to="/favoritos" icon={Heart} label={tx("Me gusta")} detail={String(favoriteCount)} />
           {import.meta.env.MODE === "piloto" && <MineLink to="/memory-cards" icon={Images} label={tx("Mis fotos")} />}
         </nav>

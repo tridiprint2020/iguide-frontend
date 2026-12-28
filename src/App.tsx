@@ -42,6 +42,7 @@ const Friends = lazy(() => import("./pages/FriendsPage"));
 const Guardians = lazy(() => import("./pages/Guardians"));
 const ClientExample = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/ClientExample")) : null;
 const TasteRoute = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/TasteRoute")) : null;
+const RepRoute = import.meta.env.MODE === "piloto" && import.meta.env.VITE_VERCEL_ENV !== "production" ? lazy(() => import("./pages/RepRoute")) : null;
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LocalPrivacy = import.meta.env.MODE === "piloto" ? lazy(() => import("./pages/LocalPrivacy")) : null;
 const PrivacyNotice = lazy(() => import("./pages/PrivacyNotice"));
@@ -168,6 +169,7 @@ function App() {
         <Route path="/amigos" element={<Friends />} />
         <Route path="/guardianes" element={<Guardians />} />
         {TasteRoute && <Route path="/ruta-del-sabor" element={<TasteRoute />} />}
+        {RepRoute && <Route path="/representante/:id?" element={<RepRoute />} />}
         {ClientExample && <Route path="/ejemplo-cliente" element={<ClientExample />} />}
         <Route path="/privacidad" element={LocalPrivacy ? <LocalPrivacy /> : privacyContact ? <PrivacyNotice /> : <NotFound />} />
         <Route
