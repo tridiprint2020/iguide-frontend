@@ -5,7 +5,8 @@ import qrcode from "qrcode-generator";
 import { localityMedals } from "../data/localityMedals";
 import { loadUserProfile, saveUserProfile } from "../data/user";
 import { addFriend, friendUrl, loadFriends, myFriendId, readFriendHash, removeFriend, type Friend } from "../engine/friends";
-import { tierForXp } from "../engine/localityIndexEngine";
+import { getLocalityProgress, tierAt } from "../engine/localityIndexEngine";
+import { legacyTierIndex } from "../engine/localityTiers";
 import { getAppLanguage, tx } from "../i18n";
 import "./FriendsPage.css";
 
@@ -36,7 +37,8 @@ export default function FriendsPage() {
   const scanned = useMemo(() => readFriendHash(hash), [hash]);
   const incoming = scanned && scanned.id !== myId ? scanned : null;
   const name = profile.name?.trim() || tx("Explorador");
-  const link = friendUrl(window.location.origin, myId, name, profile.experience);
+  const myTier = getLocalityProgress(profile).tierIndex;
+  const link = friendUrl(window.location.origin, myId, name, profile.experience, myTier);
   const day = new Intl.DateTimeFormat(getAppLanguage() === "en" ? "en-US" : "es-PE", { day: "numeric", month: "short" });
 
   // Quien entra por un QR todavía se llama «Explorador»: su nombre es lo que verán sus amigos.
@@ -66,16 +68,17 @@ export default function FriendsPage() {
   }
 
   // Tú y tus amigos en el mismo Localómetro.
-  const board = [{ id: myId, name, xp: profile.experience, seenAt: 0 }, ...friends].sort((a, b) => b.xp - a.xp);
-  const medal = (xp: number) => localityMedals[tierForXp(xp).id];
+  const board = [{ id: myId, name, xp: profile.experience, tier: myTier, seenAt: 0 }, ...friends].sort((a, b) => b.xp - a.xp);
+  const tierOf = (person: { xp: number; tier?: number }) => tierAt(person.tier ?? legacyTierIndex(person.xp));
+  const medal = (person: { xp: number; tier?: number }) => localityMedals[tierOf(person).id];
 
   return (
     <main className="friends">
       <nav className="friends-top"><Link to="/perfil"><ArrowLeft size={18} aria-hidden="true" />{tx("Perfil")}</Link></nav>
       {incoming && <section className="friends-hello">
-        <span className="friends-medal" aria-hidden="true">{medal(incoming.xp)}</span>
+        <span className="friends-medal" aria-hidden="true">{medal(incoming)}</span>
         <h1>{tx("{{name}} te invita a I·GUIDE", { name: incoming.name })}</h1>
-        <p>{tx("Su Localómetro marca {{tier}}. ¿Y el tuyo?", { tier: tx(tierForXp(incoming.xp).label) })}</p>
+        <p>{tx("Su Localómetro marca {{tier}}. ¿Y el tuyo?", { tier: tx(tierOf(incoming).label) })}</p>
         <button type="button" className="friends-main" onClick={() => accept(incoming)}><UserPlus size={20} aria-hidden="true" />{tx("Agregar a {{name}}", { name: incoming.name })}</button>
         <Link to="/" className="friends-second">{tx("Entrar a explorar")}</Link>
       </section>}
@@ -88,7 +91,7 @@ export default function FriendsPage() {
           <button type="submit" disabled={!draft.trim()}>{tx("Guardar")}</button>
         </form>}
         <QrImage text={link} label={tx("QR de {{name}} para entrar a I·GUIDE", { name })} />
-        <strong className="friends-name"><span aria-hidden="true">{medal(profile.experience)}</span> {name} · {tx(tierForXp(profile.experience).label)}</strong>
+        <strong className="friends-name"><span aria-hidden="true">{localityMedals[tierAt(myTier).id]}</span> {name} · {tx(tierAt(myTier).label)}</strong>
         <p>{tx("Que lo escaneen con la cámara del celular: entran a la app y se hacen amigos.")}</p>
         <button type="button" className="friends-main" onClick={() => void share()}><Share2 size={19} aria-hidden="true" />{tx("Enviar mi enlace")}</button>
         {added && <Link to="/" className="friends-second">{tx("Entrar a explorar")}</Link>}
@@ -98,9 +101,9 @@ export default function FriendsPage() {
       {friends.length > 0 && <section className="friends-list">
         <h2>{tx("Entre amigos")}</h2>
         <ol>{board.map(person => <li key={person.id} aria-current={person.id === myId || undefined}>
-          <span className="friends-medal" aria-hidden="true">{medal(person.xp)}</span>
+          <span className="friends-medal" aria-hidden="true">{medal(person)}</span>
           <span><b>{person.id === myId ? tx("Tú") : person.name}</b>
-            <small>{tx(tierForXp(person.xp).label)} · {person.xp} XP{person.id !== myId && ` · ${day.format(person.seenAt)}`}</small></span>
+            <small>{tx(tierOf(person).label)} · {person.xp} XP{person.id !== myId && ` · ${day.format(person.seenAt)}`}</small></span>
           {person.id !== myId && <button type="button" aria-label={tx("Quitar a {{name}}", { name: person.name })}
             onClick={() => { removeFriend(person.id); setFriends(loadFriends()); }}><Trash2 size={18} aria-hidden="true" /></button>}
         </li>)}</ol>

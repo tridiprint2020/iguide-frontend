@@ -12,7 +12,7 @@ test("escala de puntos: cada misión vale según su esfuerzo y los niveles piden
     const { stampRoutes } = await vite.ssrLoadModule("/src/data/stampRoutes.ts");
     const { getAllLocalityTiers } = await vite.ssrLoadModule("/src/engine/localityIndexEngine.ts");
     const by = id => catalog.find(p => p.experienceId === id), points = id => getMissionPoints(by(id));
-    for (const [id, xp] of [["CAF-0001", 50], ["RES-0002", 50], ["RES-0011", 100], ["HOT-0101", 0], ["MUS-0001", 100], ["CRA-0001", 100], ["EXP-0003", 100], ["EXP-0001", 200], ["EXP-0005", 200], ["FRT-0001", 200], ["FES-0001", 200], ["EXP-0002", 500]])
+    for (const [id, xp] of [["CAF-0001", 50], ["RES-0002", 50], ["RES-0011", 100], ["HOT-0101", 0], ["MUS-0001", 100], ["CRA-0001", 100], ["EXP-0003", 100], ["EXP-0001", 200], ["EXP-0005", 200], ["FRT-0001", 200], ["FES-0001", 200], ["EXP-0013", 200], ["EXP-0002", 500], ["EXP-0009", 500]])
       assert.equal(points(id), xp, id);
     assert.deepEqual(missionProgress(catalog, ["HOT-0101", "CAF-0001"]), { visited: 1, total: catalog.filter(p => p.isActive !== false && p.type !== "hotel").length });
     // Pagar no compra puntos.

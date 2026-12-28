@@ -2,7 +2,7 @@
  * Amigos por QR. El código lleva solo un número al azar, el nombre y los XP, después de «#»:
  * esa parte del enlace no viaja a ningún servidor. La lista vive en este celular.
  */
-export type Friend = { id: string; name: string; xp: number; seenAt: number };
+export type Friend = { id: string; name: string; xp: number; seenAt: number; /** Nivel del Localómetro; falta en los QR antiguos. */ tier?: number };
 
 const ID_KEY = "iguide.friendId";
 const LIST_KEY = "iguide.friends";
@@ -22,17 +22,17 @@ export function myFriendId(): string {
   } catch { return "00000000"; }
 }
 
-export function friendUrl(origin: string, id: string, name: string, xp: number): string {
-  return `${origin.replace(/\/$/, "")}/amigos#${id}.${Math.max(0, Math.round(xp))}.${encodeURIComponent(cleanName(name))}`;
+export function friendUrl(origin: string, id: string, name: string, xp: number, tier?: number): string {
+  return `${origin.replace(/\/$/, "")}/amigos#${id}.${Math.max(0, Math.round(xp))}${tier === undefined ? "" : `-${tier}`}.${encodeURIComponent(cleanName(name))}`;
 }
 
 /** Lee el QR de otra persona. Cualquier cosa rara se ignora. */
 export function readFriendHash(hash: string, now = Date.now()): Friend | null {
-  const match = /^#?([a-z0-9]{8})\.(\d{1,7})\.(.{1,200})$/.exec(hash);
+  const match = /^#?([a-z0-9]{8})\.(\d{1,7})(?:-([0-4]))?\.(.{1,200})$/.exec(hash);
   if (!match) return null;
   try {
-    const name = cleanName(decodeURIComponent(match[3]));
-    return name ? { id: match[1], name, xp: Math.min(Number(match[2]), MAX_XP), seenAt: now } : null;
+    const name = cleanName(decodeURIComponent(match[4]));
+    return name ? { id: match[1], name, xp: Math.min(Number(match[2]), MAX_XP), seenAt: now, ...(match[3] && { tier: Number(match[3]) }) } : null;
   } catch { return null; }
 }
 

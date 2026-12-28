@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { getAllLocalityTiers, getLocalityProgress } from "../../engine/localityIndexEngine";
+import { rememberLocalityTier } from "../../data/user";
 import { localityMedals } from "../../data/localityMedals";
 import type { UserProfile } from "../../types/user/user";
 import { MISSION_GRADES } from "../../engine/missionPoints";
@@ -10,7 +11,8 @@ import "./LocalityIndexCard.css";
 export default function LocalityIndexCard({ profile }: { profile: UserProfile }) {
   const progress = getLocalityProgress(profile);
   const tiers = getAllLocalityTiers();
-  const at = tiers.findIndex(tier => tier.id === progress.currentTier.id);
+  const at = progress.tierIndex;
+  useEffect(() => rememberLocalityTier(at), [at]);
   // Las medallas están a la misma distancia, así que cada tramo se pinta con el avance de su nivel.
   const walked = progress.nextTier ? (at + progress.tierProgressPercent / 100) / (tiers.length - 1) * 100 : 100;
   const next = progress.nextTier && tx(progress.nextTier.label);
@@ -38,6 +40,8 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
       <span aria-hidden="true">{progress.nextTier ? localityMedals[progress.nextTier.id] : "🎉"}</span>
       <div>
         <p>{message}</p>
+        {progress.missing.table > 0 && <p>{tx("{{xp}} XP deben ser de lugares para comer y salir.", { xp: progress.missing.table })}</p>}
+        {progress.missing.discovery > 0 && <p>{tx("{{xp}} XP deben ser de cultura, artesanía o naturaleza.", { xp: progress.missing.discovery })}</p>}
         <small>
           {progress.currentXp} {tx("XP acumulados")}
         </small>
@@ -54,6 +58,7 @@ export default function LocalityIndexCard({ profile }: { profile: UserProfile })
         <strong>{grade.points} XP</strong>
       </li>)}</ul>
       <p>{tx("Vale más lo que queda lejos, exige más esfuerzo o te enseña cultura. Cada lugar suma una sola vez, y ningún local puede comprar puntos.")}</p>
+      <p>{tx("Las metas se ajustan solas a lo que hay para conocer. El nivel que ganaste no baja.")}</p>
     </details>
   </section>;
 }

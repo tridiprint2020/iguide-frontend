@@ -1,3 +1,4 @@
+import { isTierIndex, legacyTierIndex } from "../engine/localityTiers.ts";
 import type {
   FavoriteReaction,
   UserFavorite,
@@ -60,6 +61,8 @@ const defaultUser: UserProfile = {
 
   experience: 0,
 
+  localityTier: 0,
+
   visitedExperiences: [],
 
   achievements: [],
@@ -103,6 +106,10 @@ function normalizeUserProfile(
   return {
     ...fallback,
     ...rawProfile,
+
+    // Perfiles anteriores a las metas automáticas: conservan el nivel que ya tenían.
+    localityTier: isTierIndex(rawProfile.localityTier) ? rawProfile.localityTier
+      : legacyTierIndex(Number(rawProfile.experience) || 0),
 
     /*
      * Los perfiles creados antes de este onboarding no deben recibir
@@ -499,4 +506,10 @@ export function resetUserProfile():
   );
 
   return profile;
+}
+
+/** Guarda el nivel alcanzado; nunca guarda uno menor. */
+export function rememberLocalityTier(tierIndex: number): void {
+  const profile = loadUserProfile();
+  if (isTierIndex(tierIndex) && tierIndex > (profile.localityTier ?? 0)) saveUserProfile({ ...profile, localityTier: tierIndex });
 }
