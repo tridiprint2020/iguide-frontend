@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as r from "../src/engine/repVisits.ts";
+import { buildReport, jpegSize, reportText, textWidth, wrapText } from "../src/engine/repReport.ts";
 const place = { experienceId: "CAF-0001", title: "Bicho", openingHours: "08:00-21:00" };
 
 test("solo se activa con todo completo, y borrar un dato lo desactiva", () => {
@@ -21,7 +22,6 @@ test("las ventas y lo cobrado se cuentan por separado", () => {
   assert.deepEqual(r.repStats(["a", "b", "c"], { a: sale, b: paid }), { total: 3, visited: 2, interested: 0, closed: 2, sold: 322, paid: 161, rate: 100, active: 0 });
   assert.match(r.visitText(place, paid, "Chris"), /Pago: S\/ 161 por Yape, operación 99/);
   assert.match(r.visitText(place, sale, "Chris"), /Pago: sin confirmar/);
-  assert.match(r.dayText([place], { "CAF-0001": paid }, "Chris"), /Bicho: Cerrado \(S\/ 161, pagado\)/);
 });
 test("link de pago seguro, WhatsApp peruano y recorrido continuo", () => {
   assert.equal(r.cleanPayLink("https://pago.pe/abc"), "https://pago.pe/abc");
@@ -56,4 +56,16 @@ test("el imán de clientes lleva la misma frase, fecha obligatoria y sale en la 
   assert.match(r.visitText(place, dated, "Chris"), /Promoción: Postre de cortesía\. Di que vienes de I·GUIDE\. Uno por mesa\. Válida hasta 2027-01-27/);
   assert.equal(r.limaDate(1, Date.parse("2026-12-29T03:00:00Z")), "2026-12-29");
   assert.ok(r.promoIdeas("Café").length && r.promoIdeas("museum").length);
+});
+test("informe en PDF con fotos, tildes y posiciones correctas", async () => {
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 90, 0, 160, 1, 1, 0x11, 0, 0xff, 0xd9]);
+  assert.deepEqual(jpegSize(jpg), { width: 160, height: 90 }); assert.equal(jpegSize(new Uint8Array([1, 2, 3])), null);
+  assert.equal(reportText("Café 😀 S/ 161\nñandú"), "Café S/ 161 ñandú");
+  assert.ok(wrapText("x".repeat(300) + " fin", 11, 200).every(line => textWidth(line, 11) <= 200));
+  const item = { title: "Bicho (café)", result: "Interesado", rows: [["Dirección", ""], ["WhatsApp", "51948374174"]], missing: ["dirección"], photos: [{ bytes: jpg, width: 160, height: 90 }], lostPhotos: 0 };
+  const blob = buildReport({ title: "Informe", subtitle: "Chris", stats: [["Visitados", "1 de 1"]], items: [item, { ...item, photos: [] }] });
+  const raw = Buffer.from(await blob.arrayBuffer()).toString("latin1");
+  assert.ok(raw.startsWith("%PDF-1.4")); assert.match(raw, /Bicho \\\(caf\\351\\\)/); assert.equal(raw.split("/DCTDecode").length - 1, 1);
+  const start = Number(raw.match(/startxref\n(\d+)/)[1]); assert.ok(raw.startsWith("xref", start));
+  [...raw.slice(start).matchAll(/(\d{10}) 00000 n/g)].forEach((m, i) => assert.ok(raw.startsWith(`${i + 1} 0 obj`, Number(m[1]))));
 });

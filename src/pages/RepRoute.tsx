@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPinPlus, Navigation, Share2 } from "lucide-react";
+import { ArrowLeft, MapPinPlus, Navigation } from "lucide-react";
+import RepCloud from "../components/rep/RepCloud";
 import RepMap from "../components/rep/RepMap";
+import RepReport from "../components/rep/RepReport";
 import RepStop from "../components/rep/RepStop";
+import { useRepCloud } from "../components/rep/useRepCloud";
+import { isUploaded, REP_STATE, worthSending } from "../engine/repCloud";
 import { catalog } from "../data/catalog";
 import { repRoute } from "../data/repRoutes";
 import { loadUserProfile } from "../data/user";
-import { dayText, extendTrack, isNewId, loadExtras, loadTrack, loadVisits, newVisit, REP_STATUS, repMeters, repStats, saveExtras, saveTrack, saveVisits, withExtras, type RepPlace, type RepPoint, type RepStopPlace, type RepVisit, type RepVisits } from "../engine/repVisits";
+import { extendTrack, isNewId, loadExtras, loadTrack, loadVisits, newVisit, REP_STATUS, repMeters, repStats, saveExtras, saveTrack, saveVisits, withExtras, type RepPlace, type RepPoint, type RepStopPlace, type RepVisit, type RepVisits } from "../engine/repVisits";
 import "./RepRoute.css";
 
+const RepReview = lazy(() => import("../components/rep/RepReview"));
 const listed = new Map(catalog.map(p => [p.experienceId, p]));
 const routeIds = repRoute.stops.filter(id => listed.has(id));
 const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -32,7 +37,9 @@ export default function RepRoute() {
   const [gpsError, setGpsError] = useState(false);
   const [track, setTrack] = useState(loadTrack);
   const [note, setNote] = useState("");
-  const rep = loadUserProfile().name?.trim() || "Representante";
+  const titleOf = useCallback((target: string) => listed.get(target)?.title ?? visits[target]?.form.name.trim() ?? "Local nuevo", [visits]);
+  const cloud = useRepCloud(visits, titleOf);
+  const rep = cloud.session?.name || loadUserProfile().name?.trim() || "Representante";
   const place = stops.find(p => p.experienceId === id);
 
   useEffect(() => { document.title = "Representante · I·GUIDE"; window.scrollTo(0, 0); }, [id]);
@@ -78,12 +85,7 @@ export default function RepRoute() {
   const gps = !walking ? <button type="button" className="rep-main" onClick={start}><Navigation size={20} aria-hidden="true" />{track.length ? "Continuar ruta" : "Iniciar ruta"}</button>
     : gpsError ? <p role="alert">No encuentro tu ubicación. Activa el GPS y permite la ubicación.</p> : !fix ? <p role="status">Buscando tu ubicación…</p> : null;
 
-  async function shareDay() {
-    const text = dayText(stops, visits, rep);
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setNote("Resumen copiado."); } }
-    catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setNote("No se pudo compartir."); }
-  }
-
+  if (id === "revisar" && cloud.session?.role === "admin") return <Suspense fallback={null}><RepReview token={cloud.session.token} /></Suspense>;
   if (place) {
     const n = stops.indexOf(place), after = stops[n + 1], opening = place.openingHours, isNew = isNewId(place.experienceId);
     const near = isNew && place.at ? catalog.filter(p => p.isActive !== false && repMeters(place.at!, [p.latitude, p.longitude]) <= 25).map(p => p.title).slice(0, 3) : [];
@@ -92,7 +94,7 @@ export default function RepRoute() {
       <h1>{place.title}</h1>
       <p className="rep-where">{[place.address, opening && `abre ${opening.replace("-", " a ")}`, far(place)].filter(Boolean).join(" · ")}</p>
       {map}{gps}
-      <RepStop key={place.experienceId} place={place} listed={listed.get(place.experienceId)} near={near} remove={isNew ? () => removeStop(place.experienceId) : undefined} visit={visits[place.experienceId] ?? newVisit(place)} rep={rep} change={update => change(place, update)} />
+      <RepStop key={place.experienceId} place={place} listed={listed.get(place.experienceId)} near={near} remove={isNew ? () => removeStop(place.experienceId) : undefined} visit={visits[place.experienceId] ?? newVisit(place)} rep={rep} cloud={cloud.session ? { mark: cloud.marks[place.experienceId], busy: cloud.busy, error: cloud.error } : undefined} change={update => change(place, update)} />
       {add}
       {after ? <Link className="rep-main" to={`/representante/${after.experienceId}`}>Siguiente: {after.title}</Link> : <Link className="rep-main" to="/representante">Ver el resumen de mi ruta</Link>}
     </main>;
@@ -111,9 +113,10 @@ export default function RepRoute() {
       : <p className="rep-ok" role="status">¡Ruta completa!</p>}
     {add}
     <ol className="rep-list">{stops.map((p, i) => { const v = visits[p.experienceId], s = v?.status ?? "pending"; return <li key={p.experienceId}><Link to={`/representante/${p.experienceId}`}>
-      <span className={`rep-pin is-${s}`}>{i + 1}</span><span><strong>{p.title}</strong><small>{isNewId(p.experienceId) ? "Nuevo · " : ""}{REP_STATUS[s]}{v?.paidAt ? " · Pagado" : ""}{v?.activatedAt ? (v.sentAt ? " · Enviado" : " · Falta enviar") : ""}</small></span><em>{far(p)}</em></Link></li>; })}</ol>
-    <button type="button" className="rep-second" onClick={() => void shareDay()}><Share2 size={18} aria-hidden="true" />Compartir resumen del día</button>
+      <span className={`rep-pin is-${s}`}>{i + 1}</span><span><strong>{p.title}</strong><small>{isNewId(p.experienceId) ? "Nuevo · " : ""}{REP_STATUS[s]}{v?.paidAt ? " · Pagado" : ""}{v && cloud.session ? (isUploaded(v, cloud.marks[p.experienceId]) ? ` · Subido · ${REP_STATE[cloud.marks[p.experienceId].state]}` : s === "pending" ? "" : " · Por subir") : v?.activatedAt ? (v.sentAt ? " · Enviado" : " · Falta enviar") : ""}</small></span><em>{far(p)}</em></Link></li>; })}</ol>
+    <RepCloud cloud={cloud} total={Object.values(visits).filter(worthSending).length} />
+    <RepReport title={repRoute.title} stops={stops} visits={visits} rep={rep} />
     {note && <p role="status">{note}</p>}
-    <p className="rep-small">Todo queda guardado solo en este celular. Envía cada cliente antes de borrar los datos del navegador. La línea une las paradas en orden; camina siempre por la vereda y las calles.</p>
+    <p className="rep-small">{cloud.session ? "Todo se guarda en este celular y sube a un espacio privado de I·GUIDE." : "Todo queda guardado solo en este celular. Envía cada cliente antes de borrar los datos del navegador."} La línea une las paradas en orden; camina siempre por la vereda y las calles.</p>
   </main>;
 }

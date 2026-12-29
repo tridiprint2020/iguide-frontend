@@ -1,5 +1,11 @@
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import cafeColonial from "../../../assets/optimized/cafe-colonial.webp";
+import detrasCatedral from "../../../assets/optimized/detras-de-la-catedral.webp";
+import lalos from "../../../assets/optimized/lalos.webp";
+import elOlimpico from "../../../assets/optimized/el-olimpico.webp";
+import elPadrinazo from "../../../assets/optimized/el-padrinazo.webp";
+import losConquistadores from "../../../assets/optimized/la-casa-los-conquistadores.webp";
 export const restaurants: Experience[] = [
 
 {
@@ -59,7 +65,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: detrasCatedral,
 
     description:
       "Restaurante tradicional reconocido por su tacutacu especial y platos variados del Valle del Mantaro.",
@@ -88,7 +94,8 @@ estimatedVisitMinutes: 60
     openingHours:"08:00-22:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: detrasCatedral,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -107,7 +114,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: lalos,
 
     description:
       "Pizzería, panadería y restaurante con prestigio en el Valle del Mantaro.",
@@ -136,7 +143,8 @@ estimatedVisitMinutes: 60
     openingHours:"07:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: lalos,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -376,7 +384,7 @@ huarique:{
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: elOlimpico,
 
     description:
       "Restaurante antiguo muy reconocido con platos variados del Valle del Mantaro.",
@@ -405,7 +413,8 @@ huarique:{
     openingHours:"08:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: elOlimpico,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -418,8 +427,9 @@ estimatedVisitMinutes: 60
   type:"restaurant",
   city:"Huancayo",
   address:"Jr. Calixto 317, Huancayo",
-  image:placeholder,
-  coverImage:placeholder,
+  image:elPadrinazo,
+  coverImage:elPadrinazo,
+    coverAspectRatio: "16 / 9",
   gallery:[],
   description:"Restaurante de comida local frecuentado por comerciantes del Mercado Central, con caldos y porciones abundantes de platos del valle.",
   latitude:-12.069155261880008,
@@ -444,7 +454,7 @@ estimatedVisitMinutes: 60
   hasDelivery:false,
   menuHighlights:["Mondongo","Sancochado","Chicharrón Colorado"],
   isActive:true,
-  lastUpdated:"2026-09-05",
+  lastUpdated:"2026-12-29",
   estimatedVisitMinutes:45,
   environment:"indoor",
   weatherSensitivity:"low",
@@ -554,8 +564,9 @@ estimatedVisitMinutes: 60
   type:"restaurant",
   city:"Huancayo",
   address:"Jr. Calixto 598, Huancayo",
-  image:placeholder,
-  coverImage:placeholder,
+  image:losConquistadores,
+  coverImage:losConquistadores,
+    coverAspectRatio: "16 / 9",
   gallery:[],
   description:"Pollería local con pollo a la brasa, atención práctica y precio justo.",
   latitude:-12.069785889274364,
@@ -579,7 +590,7 @@ estimatedVisitMinutes: 60
   hasDelivery:true,
   menuHighlights:["Pollo a la brasa"],
   isActive:true,
-  lastUpdated:"2026-09-05",
+  lastUpdated:"2026-12-29",
   estimatedVisitMinutes:60,
   environment:"indoor",
   weatherSensitivity:"low",
@@ -602,7 +613,7 @@ estimatedVisitMinutes: 60
     type: "restaurant",
     city: "Huancayo",
     address: "Jirón Puno 482, Huancayo",
-    image: placeholder,
+    image: cafeColonial,
     description:
       "Ambiente elegante y buena atmósfera, a un paso de la Plaza Constitución. La carta tiene de todo un poco: desayunos, almuerzos, cenas, postres y bebidas. Música en vivo desde las 6 de la tarde. Calcula entre S/ 40 y S/ 60 por persona.",
     // Coordenadas y horario del Fundador (24/12/2026); el horario coincide con cafecolonial.pe.
@@ -626,10 +637,11 @@ estimatedVisitMinutes: 60
     },
     hasDelivery: true,
     admissionFee: 0,
-    coverImage: placeholder,
+    coverImage: cafeColonial,
+    coverAspectRatio: "16 / 9",
     gallery: [],
     isActive: true,
-    lastUpdated: "2026-12-24",
+    lastUpdated: "2026-12-29",
     estimatedVisitMinutes: 60,
   },
 ];

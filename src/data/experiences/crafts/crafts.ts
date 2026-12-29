@@ -1,6 +1,8 @@
 import mercadoImage from "../../../assets/optimized/mercado-huamanmarca.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import casaBarro from "../../../assets/optimized/casa-del-barro-wanka.webp";
+import casaArtesano from "../../../assets/optimized/casa-del-artesano.webp";
 export const crafts: Experience[] = [
     {
     experienceId:"CRA-0001",
@@ -13,7 +15,7 @@ export const crafts: Experience[] = [
 
     city:"Huancayo",
 
-    image:"",
+    image:casaArtesano,
 
     description:"Muchas variedad de artesanía, la atención es muy amable y la calidad y precio van de mano.",
 
@@ -34,7 +36,8 @@ export const crafts: Experience[] = [
     openingHours:"09:00-22:00",
    
 
-coverImage: placeholder, // O string vacío ""
+coverImage: casaArtesano,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -52,7 +55,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image:"",
+    image:casaBarro,
 
     description:"Muchas variedad de artesanía, la atención personalizada.",
 
@@ -73,7 +76,8 @@ estimatedVisitMinutes: 60
     openingHours:"09:00-22:00",
     
 
-coverImage: placeholder, // O string vacío ""
+coverImage: casaBarro,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60

@@ -65,3 +65,17 @@
 .rep-ok { display: flex; align-items: center; gap: 8px; font-weight: 800; }
 .rep-note { position: sticky; bottom: 12px; z-index: 5; padding: 12px 14px; border-radius: 14px; background: #14122b; color: #fff; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
 .rep :focus-visible { outline: 3px solid var(--nav-cyan, #42e8f5); outline-offset: 2px; }
+.rep-lack { color: #c40089; font-weight: 700; }
+.rep-shots, .rep-team { margin: 0 0 10px; padding: 0; list-style: none; }
+.rep-shots li { margin: 0 0 14px; }
+.rep-shots img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: #222; }
+.rep-shots .is-rejected img { opacity: .45; }
+.rep-team li { padding: 10px 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .14)); }
+.rep-data div { padding: 6px 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .14)); }
+.rep-data dt { font-size: 14px; }
+.rep-data dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.rep summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.rep-why { margin: 8px 0; padding: 12px; border: 2px solid #c40089; border-radius: 16px; }
+.rep-code { font-family: ui-monospace, monospace; font-size: 20px; letter-spacing: 1px; user-select: all; }
+.rep-warn { margin: 10px 0; padding: 12px 14px; border: 2px solid #c40089; border-radius: 16px; background: var(--c-surface); }
+.rep-why .rep-two, .rep-shots .rep-two, .rep-team .rep-two { grid-template-columns: 1fr 1fr; }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Camera, Check, Eye, Magnet, MapPin, Copy, ImagePlus, MessageCircle, Send, Trash2 } from "lucide-react";
+import { isUploaded, REP_STATE, type RepMark } from "../../engine/repCloud";
 import ClientPitch from "./ClientPitch";
 import RepQr from "./RepQr";
 import ClientExtras from "../places/ClientExtras";
@@ -33,7 +34,8 @@ function readGps(): Promise<RepGps | null> {
 }
 
 /** La misión del representante en un local: foto, ficha, venta, pago y activación. */
-export default function RepStop({ place, listed, near, visit, rep, change, remove }: {
+export default function RepStop({ place, listed, near, visit, rep, cloud, change, remove }: {
+  /** Presente cuando la subida automática está encendida. */ cloud?: { mark?: RepMark; busy: boolean; error: string };
   place: RepStopPlace; listed?: Experience; near: string[]; remove?: () => void; visit: RepVisit; rep: string; change: (update: (visit: RepVisit) => RepVisit) => boolean;
 }) {
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -113,7 +115,9 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
     } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setNote("No se pudo enviar. Prueba con «Copiar ficha»."); }
   }
 
+  const up = cloud ? isUploaded(visit, cloud.mark) : false, mark = cloud?.mark;
   return <div className="rep-stop">
+    {mark && (mark.state === "fix" || mark.state === "rejected") && mark.reason && <p className="rep-warn" role="status"><strong>{REP_STATE[mark.state]}:</strong> {mark.reason}</p>}
     <button type="button" className="rep-main" onClick={() => setPitch(true)}><Eye size={20} aria-hidden="true" />Mostrar al cliente</button>
     {pitch && <ClientPitch place={preview} promo={promo} amount={amount} close={() => setPitch(false)} />}
     <section className="rep-card"><h2>1. Foto</h2>
@@ -121,6 +125,7 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
       {visit.photos.length > 0 && <ul className="rep-photos">{visit.photos.map((ref, i) => <li key={ref}>
         {urls[ref] ? <img src={urls[ref]} alt={`Foto ${i + 1}`} /> : <span>…</span>}
         <button type="button" onClick={() => removePhoto(ref)} aria-label={`Quitar foto ${i + 1}`}><Trash2 size={18} /></button></li>)}</ul>}
+      {mark && visit.photos.map((ref, i) => mark.notes[ref] && <p key={ref} className="rep-lack">Foto {i + 1}: {mark.notes[ref]}. Quítala y toma otra.</p>)}
       {visit.photos.length < MAX_REP_PHOTOS && <div className="rep-two">
         <label className="rep-main"><Camera size={20} aria-hidden="true" />Tomar foto<input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} /></label>
         <label className="rep-second"><ImagePlus size={20} aria-hidden="true" />Elegir<input type="file" accept="image/*" disabled={busy} onChange={e => { void addPhoto(e.target.files?.[0]); e.target.value = ""; }} /></label>
@@ -190,8 +195,10 @@ export default function RepStop({ place, listed, near, visit, rep, change, remov
     <section className={"rep-card rep-activate" + (visit.activatedAt ? " is-on" : "")}><h2>{amount > 0 ? "7" : "6"}. Activar cliente</h2>
       {visit.activatedAt ? <>
         <p className="rep-ok"><Check size={20} aria-hidden="true" />Cliente activado</p>
+        {cloud ? <p role="status">{up ? `Subido. ${mark!.state === "approved" ? "Aprobado: listo para publicar." : mark!.state === "review" ? "El administrador lo revisará." : "Corrige lo que se pide arriba."}` : cloud.busy ? "Subiendo…" : cloud.error || "Subirá solo en unos segundos."}</p> : <>
         <p>{visit.sentAt ? "Enviado para publicar. Aparecerá en I·GUIDE cuando se apruebe." : "Falta un paso: envíalo para que aparezca en I·GUIDE."}</p>
         <button type="button" className="rep-main" onClick={() => void send()}><Send size={20} aria-hidden="true" />{visit.sentAt ? "Enviar otra vez" : "Enviar para publicar"}</button>
+        </>}
       </> : <>
         {missing.length > 0 && <p>Falta: {missing.join(", ")}.</p>}
         <button type="button" className="rep-main" disabled={missing.length > 0} onClick={() => set({ activatedAt: new Date().toISOString(), ...(visit.status === "pending" ? { status: "visited" as const } : {}) })}><Check size={20} aria-hidden="true" />Activar cliente</button>
