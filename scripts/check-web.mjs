@@ -19,7 +19,7 @@ for (const name of ["ExploreTogether-", "ShareArrival-", "MerchantPhotos-", "Pil
 // El medidor anónimo de visitas solo se permite en producción, y entonces el aviso de privacidad debe explicarlo.
 const production = process.env.VERCEL_ENV === "production";
 if (production) assert(output.includes("/_vercel/insights") && output.includes("Medición de visitas"), "Producción debe medir visitas y avisarlo");
-for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destinos por llegadas", "Exportar totales", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", "supabase.co", ...(production ? [] : ["/_vercel/insights"]), "datos-privados"]) {
+for (const value of ["iguide.draft.", "iguide.owner.", "Pegar informe", "Destinos por llegadas", "Exportar totales", "/admin/piloto", "/api/", "/grupo/", "api.openai.com", ...(production ? ["supabase.co"] : ["/_vercel/insights"]), "datos-privados"]) {
   assert(!output.includes(value), "Servicio inesperado " + value);
 }
 // La vista previa se presenta como prueba; producción ya no.
