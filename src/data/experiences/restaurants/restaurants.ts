@@ -1,5 +1,9 @@
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import cafeColonial from "../../../assets/optimized/cafe-colonial.webp";
+import detrasCatedral from "../../../assets/optimized/detras-de-la-catedral.webp";
+import lalos from "../../../assets/optimized/lalos.webp";
+import elOlimpico from "../../../assets/optimized/el-olimpico.webp";
 export const restaurants: Experience[] = [
 
 {
@@ -59,7 +63,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: detrasCatedral,
 
     description:
       "Restaurante tradicional reconocido por su tacutacu especial y platos variados del Valle del Mantaro.",
@@ -88,7 +92,8 @@ estimatedVisitMinutes: 60
     openingHours:"08:00-22:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: detrasCatedral,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -107,7 +112,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: lalos,
 
     description:
       "Pizzería, panadería y restaurante con prestigio en el Valle del Mantaro.",
@@ -136,7 +141,8 @@ estimatedVisitMinutes: 60
     openingHours:"07:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: lalos,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -376,7 +382,7 @@ huarique:{
 
     city:"Huancayo",
 
-    image: placeholder,
+    image: elOlimpico,
 
     description:
       "Restaurante antiguo muy reconocido con platos variados del Valle del Mantaro.",
@@ -405,7 +411,8 @@ huarique:{
     openingHours:"08:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: elOlimpico,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -602,7 +609,7 @@ estimatedVisitMinutes: 60
     type: "restaurant",
     city: "Huancayo",
     address: "Jirón Puno 482, Huancayo",
-    image: placeholder,
+    image: cafeColonial,
     description:
       "Ambiente elegante y buena atmósfera, a un paso de la Plaza Constitución. La carta tiene de todo un poco: desayunos, almuerzos, cenas, postres y bebidas. Música en vivo desde las 6 de la tarde. Calcula entre S/ 40 y S/ 60 por persona.",
     // Coordenadas y horario del Fundador (24/12/2026); el horario coincide con cafecolonial.pe.
@@ -626,10 +633,11 @@ estimatedVisitMinutes: 60
     },
     hasDelivery: true,
     admissionFee: 0,
-    coverImage: placeholder,
+    coverImage: cafeColonial,
+    coverAspectRatio: "16 / 9",
     gallery: [],
     isActive: true,
-    lastUpdated: "2026-12-24",
+    lastUpdated: "2026-12-29",
     estimatedVisitMinutes: 60,
   },
 ];

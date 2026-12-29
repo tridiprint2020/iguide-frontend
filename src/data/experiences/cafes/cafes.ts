@@ -1,5 +1,7 @@
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import laPetiteBakery from "../../../assets/optimized/la-petite-bakery.webp";
+import laSerranita from "../../../assets/optimized/la-serranita.webp";
 export const cafes: Experience[] = [
 
 {
@@ -57,7 +59,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image:"",
+    image:laPetiteBakery,
 
     description:"El lugar es bonito, la atención es muy amable y el personal se nota detallista, eso se agradece. La presentación también está muy cuidada. ",
 
@@ -81,7 +83,8 @@ estimatedVisitMinutes: 60
     openingHours:"08:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: laPetiteBakery,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
@@ -145,7 +148,7 @@ estimatedVisitMinutes: 60
 
     city: "Huancayo",
 
-    image: placeholder,
+    image: laSerranita,
 
     description: "Heladería de Huancayo y punto de acceso I·GUIDE.",
 
@@ -179,13 +182,14 @@ estimatedVisitMinutes: 60
       closedOnHolidays: false,
     },
 
-    coverImage: placeholder,
+    coverImage: laSerranita,
+    coverAspectRatio: "16 / 9",
 
     gallery: [],
 
     isActive: true,
 
-    lastUpdated: "2026-09-11",
+    lastUpdated: "2026-12-29",
 
     estimatedVisitMinutes: 60,
 
