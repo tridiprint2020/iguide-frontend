@@ -4,6 +4,8 @@ import cafeColonial from "../../../assets/optimized/cafe-colonial.webp";
 import detrasCatedral from "../../../assets/optimized/detras-de-la-catedral.webp";
 import lalos from "../../../assets/optimized/lalos.webp";
 import elOlimpico from "../../../assets/optimized/el-olimpico.webp";
+import elPadrinazo from "../../../assets/optimized/el-padrinazo.webp";
+import losConquistadores from "../../../assets/optimized/la-casa-los-conquistadores.webp";
 export const restaurants: Experience[] = [
 
 {
@@ -425,8 +427,9 @@ estimatedVisitMinutes: 60
   type:"restaurant",
   city:"Huancayo",
   address:"Jr. Calixto 317, Huancayo",
-  image:placeholder,
-  coverImage:placeholder,
+  image:elPadrinazo,
+  coverImage:elPadrinazo,
+    coverAspectRatio: "16 / 9",
   gallery:[],
   description:"Restaurante de comida local frecuentado por comerciantes del Mercado Central, con caldos y porciones abundantes de platos del valle.",
   latitude:-12.069155261880008,
@@ -451,7 +454,7 @@ estimatedVisitMinutes: 60
   hasDelivery:false,
   menuHighlights:["Mondongo","Sancochado","Chicharrón Colorado"],
   isActive:true,
-  lastUpdated:"2026-09-05",
+  lastUpdated:"2026-12-29",
   estimatedVisitMinutes:45,
   environment:"indoor",
   weatherSensitivity:"low",
@@ -561,8 +564,9 @@ estimatedVisitMinutes: 60
   type:"restaurant",
   city:"Huancayo",
   address:"Jr. Calixto 598, Huancayo",
-  image:placeholder,
-  coverImage:placeholder,
+  image:losConquistadores,
+  coverImage:losConquistadores,
+    coverAspectRatio: "16 / 9",
   gallery:[],
   description:"Pollería local con pollo a la brasa, atención práctica y precio justo.",
   latitude:-12.069785889274364,
@@ -586,7 +590,7 @@ estimatedVisitMinutes: 60
   hasDelivery:true,
   menuHighlights:["Pollo a la brasa"],
   isActive:true,
-  lastUpdated:"2026-09-05",
+  lastUpdated:"2026-12-29",
   estimatedVisitMinutes:60,
   environment:"indoor",
   weatherSensitivity:"low",

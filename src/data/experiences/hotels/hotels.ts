@@ -4,6 +4,9 @@ import wankaPalace from "../../../assets/optimized/hotel-wanka-palace.webp";
 import amazonCentric from "../../../assets/optimized/amazon-centric-hotel.webp";
 import hotelPlaza from "../../../assets/optimized/hotel-plaza.webp";
 import hotelConfort from "../../../assets/optimized/hotel-confort.webp";
+import hotelRogger from "../../../assets/optimized/hotel-rogger.webp";
+import hotelCasahuanca from "../../../assets/optimized/hotel-casahuanca.webp";
+import hotelKiya from "../../../assets/optimized/hotel-kiya.webp";
 
 export const hotels: Experience[] = [
   // Fichas históricas de demostración. Se conservan como referencia,
@@ -131,10 +134,11 @@ export const hotels: Experience[] = [
     arrivalLongitude: -75.20934350415044,
     certificationRadiusMeters: 20,
     tags: ["hotel"],
-    image: placeholder,
-    coverImage: placeholder,
+    image: hotelCasahuanca,
+    coverImage: hotelCasahuanca,
+    coverAspectRatio: "16 / 9",
     isActive: true,
-    lastUpdated: "2026-08-19",
+    lastUpdated: "2026-12-29",
   },
   {
     experienceId: "HOT-0103",
@@ -151,10 +155,11 @@ export const hotels: Experience[] = [
     arrivalLongitude: -75.21004064984943,
     certificationRadiusMeters: 20,
     tags: ["hotel"],
-    image: placeholder,
-    coverImage: placeholder,
+    image: hotelKiya,
+    coverImage: hotelKiya,
+    coverAspectRatio: "16 / 9",
     isActive: true,
-    lastUpdated: "2026-08-19",
+    lastUpdated: "2026-12-29",
   },
   {
     experienceId: "HOT-0104",
@@ -192,10 +197,11 @@ export const hotels: Experience[] = [
     arrivalLongitude: -75.20912169329803,
     certificationRadiusMeters: 20,
     tags: ["hotel"],
-    image: placeholder,
-    coverImage: placeholder,
+    image: hotelRogger,
+    coverImage: hotelRogger,
+    coverAspectRatio: "16 / 9",
     isActive: true,
-    lastUpdated: "2026-08-19",
+    lastUpdated: "2026-12-29",
   },
   {
     experienceId: "HOT-0106",

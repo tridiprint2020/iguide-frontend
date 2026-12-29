@@ -2,6 +2,7 @@ import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
 import laPetiteBakery from "../../../assets/optimized/la-petite-bakery.webp";
 import laSerranita from "../../../assets/optimized/la-serranita.webp";
+import bicho from "../../../assets/optimized/bicho.webp";
 export const cafes: Experience[] = [
 
 {
@@ -15,7 +16,7 @@ export const cafes: Experience[] = [
 
     city:"Huancayo",
 
-    image:"",
+    image:bicho,
 
     // Café de especialidad confirmado por el Fundador el 19/10/2026.
     description:"Cafetería de especialidad de Huancayo, una opción local para disfrutar de un café y hacer una pausa durante tu recorrido por la ciudad.",
@@ -40,10 +41,11 @@ export const cafes: Experience[] = [
     openingHours:"08:00-21:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: bicho,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
-lastUpdated: "2026-10-19",
+lastUpdated: "2026-12-29",
 estimatedVisitMinutes: 60
 
 },
