@@ -135,13 +135,6 @@ export function visitText(place: RepPlace, v: RepVisit, rep: string): string {
     `Próximo paso: ${[v.next, v.nextDate].filter(Boolean).join(", ")}`, `Activar: ${v.activatedAt ? "sí" : "todavía no"}`, `Representante: ${rep}, ${when(v.visitedAt)}`].join("\n");
 }
 
-export function dayText(places: RepPlace[], visits: RepVisits, rep: string): string {
-  const s = repStats(places.map(p => p.experienceId), visits);
-  return [`RESUMEN I·GUIDE · ${rep}`, `Visitados: ${s.visited} de ${s.total}`, `Interesados: ${s.interested}`, `Ventas cerradas: ${s.closed} (S/ ${s.sold})`, `Pagos confirmados: S/ ${s.paid}`, `Cierre: ${s.rate} %`, "",
-    ...places.filter(p => visits[p.experienceId] && visits[p.experienceId].status !== "pending").map(p => { const v = visits[p.experienceId];
-      return `• ${v.form.name || p.title}${v.isNew ? " (nuevo)" : ""}: ${REP_STATUS[v.status]}${isSale(v) ? ` (${REP_PLANS[v.plan as RepPlan]}, ${v.paidAt ? "pagado" : "sin pagar"})` : ""}${v.next ? `. ${v.next}` : ""}${v.nextDate ? ` (${v.nextDate})` : ""}`; })].join("\n");
-}
-
 /** Solo enlaces seguros y sin usuario escondido, para no mandar a un cliente a una página falsa. */
 export function cleanPayLink(value: string): string {
   try { const u = new URL(value.trim()); return u.protocol === "https:" && !u.username && u.hostname.includes(".") ? u.href : ""; } catch { return ""; }

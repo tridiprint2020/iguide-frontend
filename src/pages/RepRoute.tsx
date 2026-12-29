@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPinPlus, Navigation, Share2 } from "lucide-react";
+import { ArrowLeft, MapPinPlus, Navigation } from "lucide-react";
 import RepMap from "../components/rep/RepMap";
+import RepReport from "../components/rep/RepReport";
 import RepStop from "../components/rep/RepStop";
 import { catalog } from "../data/catalog";
 import { repRoute } from "../data/repRoutes";
 import { loadUserProfile } from "../data/user";
-import { dayText, extendTrack, isNewId, loadExtras, loadTrack, loadVisits, newVisit, REP_STATUS, repMeters, repStats, saveExtras, saveTrack, saveVisits, withExtras, type RepPlace, type RepPoint, type RepStopPlace, type RepVisit, type RepVisits } from "../engine/repVisits";
+import { extendTrack, isNewId, loadExtras, loadTrack, loadVisits, newVisit, REP_STATUS, repMeters, repStats, saveExtras, saveTrack, saveVisits, withExtras, type RepPlace, type RepPoint, type RepStopPlace, type RepVisit, type RepVisits } from "../engine/repVisits";
 import "./RepRoute.css";
 
 const listed = new Map(catalog.map(p => [p.experienceId, p]));
@@ -78,12 +79,6 @@ export default function RepRoute() {
   const gps = !walking ? <button type="button" className="rep-main" onClick={start}><Navigation size={20} aria-hidden="true" />{track.length ? "Continuar ruta" : "Iniciar ruta"}</button>
     : gpsError ? <p role="alert">No encuentro tu ubicación. Activa el GPS y permite la ubicación.</p> : !fix ? <p role="status">Buscando tu ubicación…</p> : null;
 
-  async function shareDay() {
-    const text = dayText(stops, visits, rep);
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setNote("Resumen copiado."); } }
-    catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setNote("No se pudo compartir."); }
-  }
-
   if (place) {
     const n = stops.indexOf(place), after = stops[n + 1], opening = place.openingHours, isNew = isNewId(place.experienceId);
     const near = isNew && place.at ? catalog.filter(p => p.isActive !== false && repMeters(place.at!, [p.latitude, p.longitude]) <= 25).map(p => p.title).slice(0, 3) : [];
@@ -112,7 +107,7 @@ export default function RepRoute() {
     {add}
     <ol className="rep-list">{stops.map((p, i) => { const v = visits[p.experienceId], s = v?.status ?? "pending"; return <li key={p.experienceId}><Link to={`/representante/${p.experienceId}`}>
       <span className={`rep-pin is-${s}`}>{i + 1}</span><span><strong>{p.title}</strong><small>{isNewId(p.experienceId) ? "Nuevo · " : ""}{REP_STATUS[s]}{v?.paidAt ? " · Pagado" : ""}{v?.activatedAt ? (v.sentAt ? " · Enviado" : " · Falta enviar") : ""}</small></span><em>{far(p)}</em></Link></li>; })}</ol>
-    <button type="button" className="rep-second" onClick={() => void shareDay()}><Share2 size={18} aria-hidden="true" />Compartir resumen del día</button>
+    <RepReport title={repRoute.title} stops={stops} visits={visits} rep={rep} />
     {note && <p role="status">{note}</p>}
     <p className="rep-small">Todo queda guardado solo en este celular. Envía cada cliente antes de borrar los datos del navegador. La línea une las paradas en orden; camina siempre por la vereda y las calles.</p>
   </main>;
