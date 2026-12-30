@@ -654,7 +654,7 @@ estimatedVisitMinutes: 60
     address: "Jirón Puno 444, Huancayo",
     image: laPergola,
     description:
-      "Restaurante y lounge bar en el jirón Puno, cerca de la Plaza Constitución. En su carta tiene trucha andina, bistec a lo pobre, lomo saltado y fettuccine con lomo. También ofrece desayunos y menú ejecutivo.",
+      "Restaurante y lounge bar en el jirón Puno, cerca de la Plaza Constitución. En su carta tiene trucha andina, bistec a lo pobre, lomo saltado y fettuccine con lomo. También ofrece desayunos y menú ejecutivo. Calcula entre S/ 20 y S/ 50 por persona.",
     // Coordenadas y horario del Fundador (29/12/2026); platos de su pizarra.
     latitude: -12.067889,
     longitude: -75.210326,
@@ -664,6 +664,9 @@ estimatedVisitMinutes: 60
     weatherSensitivity: "low",
     terrain: "paved",
     cuisine: "carta y menú",
+    priceRange: "mid",
+    // El Fundador indicó S/ 20-50 por persona.
+    averagePricePen: 35,
     openingHours: "08:00-23:30",
     weeklySchedule: {
       days: [0, 1, 2, 3, 4, 5, 6],
