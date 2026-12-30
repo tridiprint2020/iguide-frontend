@@ -165,7 +165,7 @@ export interface PublishableExperience extends BaseExperience {
   /** Encuadre de la foto incorporada, solo para la vista de detalle. */
   coverAspectRatio?: "16 / 9";
   /** Crédito obligatorio de una portada con licencia libre (Creative Commons). */
-  coverCredit?: { author: string; sourceUrl: string; license: string; licenseUrl: string };
+  coverCredit?: { author: string; sourceUrl: string; license: string; licenseUrl: string; cropped: boolean };
   gallery?: string[];
   isActive: boolean;
   lastUpdated?: string;

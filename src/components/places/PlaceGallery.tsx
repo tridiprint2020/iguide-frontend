@@ -11,7 +11,7 @@ function PhotoCredit({ place: { coverCredit: credit } }: { place: Experience }) 
   return <p className="place-gallery__credit">
     {tx("Foto:")} <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.author}</a>
     {" · "}<a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">{credit.license}</a>
-    {" · "}{tx("recortada")}
+    {credit.cropped && ` · ${tx("recortada")}`}
   </p>;
 }
 
