@@ -6,6 +6,7 @@ import lalos from "../../../assets/optimized/lalos.webp";
 import elOlimpico from "../../../assets/optimized/el-olimpico.webp";
 import elPadrinazo from "../../../assets/optimized/el-padrinazo.webp";
 import losConquistadores from "../../../assets/optimized/la-casa-los-conquistadores.webp";
+import laPergola from "../../../assets/optimized/la-pergola.webp";
 export const restaurants: Experience[] = [
 
 {
@@ -638,6 +639,42 @@ estimatedVisitMinutes: 60
     hasDelivery: true,
     admissionFee: 0,
     coverImage: cafeColonial,
+    coverAspectRatio: "16 / 9",
+    gallery: [],
+    isActive: true,
+    lastUpdated: "2026-12-29",
+    estimatedVisitMinutes: 60,
+  },
+  {
+    experienceId: "RES-0014",
+    slug: "la-pergola",
+    title: "La Pérgola",
+    type: "restaurant",
+    city: "Huancayo",
+    address: "Jirón Puno 444, Huancayo",
+    image: laPergola,
+    description:
+      "Restaurante y lounge bar en el jirón Puno, cerca de la Plaza Constitución. En su carta tiene trucha andina, bistec a lo pobre, lomo saltado y fettuccine con lomo. También ofrece desayunos y menú ejecutivo. Calcula entre S/ 20 y S/ 50 por persona.",
+    // Coordenadas y horario del Fundador (29/12/2026); platos de su pizarra.
+    latitude: -12.067889,
+    longitude: -75.210326,
+    certificationRadiusMeters: 20,
+    tags: ["restaurante", "desayuno", "almuerzo", "cena", "bar"],
+    environment: "indoor",
+    weatherSensitivity: "low",
+    terrain: "paved",
+    cuisine: "carta y menú",
+    priceRange: "mid",
+    // El Fundador indicó S/ 20-50 por persona.
+    averagePricePen: 35,
+    openingHours: "08:00-23:30",
+    weeklySchedule: {
+      days: [0, 1, 2, 3, 4, 5, 6],
+      opensAt: "08:00",
+      closesAt: "23:30",
+    },
+    admissionFee: 0,
+    coverImage: laPergola,
     coverAspectRatio: "16 / 9",
     gallery: [],
     isActive: true,

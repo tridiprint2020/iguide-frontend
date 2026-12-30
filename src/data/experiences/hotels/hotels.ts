@@ -7,6 +7,7 @@ import hotelConfort from "../../../assets/optimized/hotel-confort.webp";
 import hotelRogger from "../../../assets/optimized/hotel-rogger.webp";
 import hotelCasahuanca from "../../../assets/optimized/hotel-casahuanca.webp";
 import hotelKiya from "../../../assets/optimized/hotel-kiya.webp";
+import hotelTuristas from "../../../assets/optimized/hotel-de-turistas-huancayo.webp";
 
 export const hotels: Experience[] = [
   // Fichas históricas de demostración. Se conservan como referencia,
@@ -244,5 +245,28 @@ export const hotels: Experience[] = [
     coverAspectRatio: "16 / 9",
     isActive: true,
     lastUpdated: "2026-08-19",
+  },
+  {
+    experienceId: "HOT-0108",
+    slug: "hotel-de-turistas-huancayo",
+    title: "Hotel de Turistas Huancayo",
+    type: "hotel",
+    placeCategory: "hotel",
+    city: "Huancayo",
+    address: "Jirón Áncash 729, Huancayo",
+    description: "Hotel histórico de estilo neocolonial, construido en 1943 y declarado Monumento Histórico del Perú. Está frente a la Plaza Huamanmarca. Tiene restaurante, café bar y recepción las 24 horas.",
+    latitude: -12.0703708,
+    longitude: -75.2079681,
+    arrivalLatitude: -12.0703708,
+    arrivalLongitude: -75.2079681,
+    certificationRadiusMeters: 20,
+    tags: ["hotel"],
+    checkIn: "14:00",
+    checkOut: "12:00",
+    image: hotelTuristas,
+    coverImage: hotelTuristas,
+    coverAspectRatio: "16 / 9",
+    isActive: true,
+    lastUpdated: "2026-12-29",
   },
 ];
