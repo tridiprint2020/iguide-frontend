@@ -1,5 +1,6 @@
 // museums.ts
 import type { Experience } from "../../../types/experience/experience";
+import wariwillkaImage from "../../../assets/optimized/wariwillka.webp";
 export const museums: Experience[] = [
 
 {
@@ -70,7 +71,7 @@ estimatedVisitMinutes: 90
 
     city:"Huancayo",
 
-    image:"",
+    image:wariwillkaImage,
 
     description:"museo creado en 1965con una momia muy bien conservada y una zona arqueológica",
 
@@ -94,7 +95,15 @@ estimatedVisitMinutes: 90
     openingHours:"09:00-17:00",
     guidedTours: false,
 exhibitions: ["Colección Permanente"],
-coverImage: "",
+coverImage: wariwillkaImage,
+    coverAspectRatio: "16 / 9",
+    coverCredit: {
+      author: "PsamatheM",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Wariwillka_(Huancayo)-nX-23.jpg",
+      license: "CC BY-SA 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      cropped: true,
+    },
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 90

@@ -1,6 +1,9 @@
 import cerritoImage from "../../../assets/optimized/cerrito-libertad.webp";
+import huaytapallanaImage from "../../../assets/optimized/huaytapallana.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import torreTorreImage from "../../../assets/optimized/torre-torre.webp";
+import parqueIdentidadImage from "../../../assets/optimized/parque-identidad.webp";
 const castillaImage = "/images/ramon-castilla.webp";
 export const expeditions: Experience[] = [
   {
@@ -37,8 +40,16 @@ export const expeditions: Experience[] = [
       nightlife: 10,
     },
     // 🏛️ Propiedades extraídas a la raíz legal del contrato PublishableExperience
-    image: placeholder, 
-    coverImage: placeholder,
+    image: torreTorreImage, 
+    coverImage: torreTorreImage,
+    coverAspectRatio: "16 / 9",
+    coverCredit: {
+      author: "Tomato356",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Torre_Torre_(Huancayo,_Peru).jpg",
+      license: "CC BY-SA 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+      cropped: true,
+    },
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 
@@ -81,8 +92,16 @@ export const expeditions: Experience[] = [
       gastronomy: 20, 
       nightlife: 0,
     },
-    image: placeholder,
-    coverImage: placeholder,
+    image: huaytapallanaImage,
+    coverImage: huaytapallanaImage,
+    coverAspectRatio: "16 / 9",
+    coverCredit: {
+      author: "PsamatheM",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Glacier_Huaytapallana-6.jpg",
+      license: "CC BY-SA 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      cropped: true,
+    },
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 
@@ -156,8 +175,16 @@ export const expeditions: Experience[] = [
       gastronomy: 50, 
       nightlife: 10,
     },
-    image: placeholder,
-    coverImage: placeholder,
+    image: parqueIdentidadImage,
+    coverImage: parqueIdentidadImage,
+    coverAspectRatio: "16 / 9",
+    coverCredit: {
+      author: "Heiner Amado Cadillo",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Parque_de_la_Identidad_Huanca_-_panoramio_(8).jpg",
+      license: "CC BY-SA 3.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+      cropped: false,
+    },
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 

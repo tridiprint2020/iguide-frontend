@@ -5,3 +5,5 @@
 .place-gallery__strip > img { flex: 0 0 88%; width: 88% !important; height: auto !important; aspect-ratio: 16 / 9 !important; object-fit: cover; border-radius: 16px; scroll-snap-align: start; }
 .place-gallery__strip:focus-visible { outline: 3px solid var(--link, #39e7ff); outline-offset: 2px; }
 .place-gallery figcaption { margin-top: 6px; color: var(--day-soft, rgba(255, 255, 255, .7)); font-size: 13px; text-align: center; }
+.place-gallery__credit { margin: -6px 0 12px; color: var(--day-soft, rgba(255, 255, 255, .7)); font-size: 12px; text-align: center; }
+.place-gallery__credit a { color: inherit; text-decoration: underline; }

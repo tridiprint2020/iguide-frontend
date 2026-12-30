@@ -1,5 +1,6 @@
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
+import galileo from "../../../assets/optimized/galileo-taberna.webp";
 export const bars: Experience[] = [
 
 {
@@ -56,7 +57,7 @@ estimatedVisitMinutes: 60
 
     city:"Huancayo",
 
-    image:"",
+    image:galileo,
 
     description:"El ambiente es increíble. La música es precisa, excelente si les gusta el rock, la comida es muy rica y la atención al cliente es buenísima",
 
@@ -79,7 +80,8 @@ estimatedVisitMinutes: 60
     openingHours:"18:00-00:00",
     hasDelivery: false,
 admissionFee: 0,
-coverImage: placeholder, // O string vacío ""
+coverImage: galileo,
+    coverAspectRatio: "16 / 9",
 gallery: [],
 isActive: true,
 estimatedVisitMinutes: 60
