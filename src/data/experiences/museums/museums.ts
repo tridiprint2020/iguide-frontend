@@ -73,7 +73,7 @@ estimatedVisitMinutes: 90
 
     image:wariwillkaImage,
 
-    description:"museo creado en 1965con una momia muy bien conservada y una zona arqueológica",
+    description:"Museo creado en 1965, con una momia muy bien conservada y una zona arqueológica.",
 
     latitude:-12.117197981744543, 
 
