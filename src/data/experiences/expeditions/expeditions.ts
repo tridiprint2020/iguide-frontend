@@ -1,4 +1,5 @@
 import cerritoImage from "../../../assets/optimized/cerrito-libertad.webp";
+import huaytapallanaImage from "../../../assets/optimized/huaytapallana.webp";
 import type { Experience } from "../../../types/experience/experience";
 import placeholder from "../../../assets/branding/logo-light-bg.png";
 const castillaImage = "/images/ramon-castilla.webp";
@@ -81,8 +82,15 @@ export const expeditions: Experience[] = [
       gastronomy: 20, 
       nightlife: 0,
     },
-    image: placeholder,
-    coverImage: placeholder,
+    image: huaytapallanaImage,
+    coverImage: huaytapallanaImage,
+    coverAspectRatio: "16 / 9",
+    coverCredit: {
+      author: "PsamatheM",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Glacier_Huaytapallana-6.jpg",
+      license: "CC BY-SA 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    },
     gallery: [],
     isActive: true,
     estimatedVisitMinutes: 120 

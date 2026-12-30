@@ -376,6 +376,8 @@ const en: Record<string, string> = {
   "Fotos de {{place}}": "Photos of {{place}}",
   "{{place}}, foto {{n}}": "{{place}}, photo {{n}}",
   "Desliza para ver {{n}} fotos": "Swipe to see {{n}} photos",
+  "Foto:": "Photo:",
+  "recortada": "cropped",
   "Carta del mes": "Menu of the month",
   "Promoción del mes": "Offer of the month",
   "Válido hasta el {{date}}": "Valid until {{date}}",
