@@ -3,8 +3,10 @@ import { Images, MapPin, Pencil, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { MemoryThumbnail } from "../components/sharing/MemoryThumbnail";
+import GuardianPhotoTile from "../components/sharing/GuardianPhotoTile";
 import AlbumPhotoEditor from "../components/sharing/AlbumPhotoEditor";
 import MemoryCardModal from "../components/sharing/MemoryCardModal";
+import { loadGuardianPhotos, removeGuardianPhoto } from "../engine/guardianAlbum";
 import { loadMemoryAlbum, type AlbumEntry } from "../engine/memoryAlbum";
 import { MemoryCardEngine } from "../engine/memoryCardEngine";
 import { shareEngine } from "../engine/shareEngine";
@@ -18,6 +20,7 @@ function buildCard({ experience, track, item }: AlbumEntry) {
 
 export default function MemoryCardsPage() {
   const [entries, setEntries] = useState(() => loadMemoryAlbum());
+  const [guardianPhotos, setGuardianPhotos] = useState(loadGuardianPhotos);
   const [editing, setEditing] = useState<AlbumEntry | null>(null);
   const [openKey, setOpenKey] = useState<string>();
   const [sharing, setSharing] = useState<string>();
@@ -60,11 +63,15 @@ export default function MemoryCardsPage() {
       <div className="album-content">
         <header><h1>Memory Cards</h1><p>{tx("Tus recuerdos guardados en este navegador.")}</p></header>
         {feedback && <p role="status">{feedback}</p>}
-        {entries.length === 0 ? <section className="album-empty">
+        {entries.length + guardianPhotos.length === 0 ? <section className="album-empty">
           <Images aria-hidden="true" size={36} /><h2>{tx("Tu primer recuerdo")}</h2>
           <p>{tx("Durante una misión, usa Capturar AR o guarda una foto. Tu tarjeta aparecerá aquí.")}</p>
           <Link to="/mapa"><MapPin size={16} />{tx("Ver mapa")}</Link>
         </section> : <div className="album-grid">
+          {guardianPhotos.map(entry => <GuardianPhotoTile key={entry.id} entry={entry} date={dateFormat.format(entry.timestamp)}
+            onError={() => setFeedback(tx("No se pudo preparar la imagen. Inténtalo nuevamente."))}
+            onRemove={() => { void removeGuardianPhoto(entry).then(() => setGuardianPhotos(loadGuardianPhotos()),
+              () => setFeedback(tx("No se pudo borrar. Vuelve a intentarlo."))); }}/>)}
           {entries.map(entry => <article className="album-tile" key={entry.key}>
             <button className="album-cover" onClick={() => setOpenKey(entry.key)}
               aria-label={tx("Ver tarjeta de {{title}}", { title: entry.experience.title })}>

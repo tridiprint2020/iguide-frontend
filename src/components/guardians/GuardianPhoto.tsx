@@ -1,11 +1,13 @@
 import { noteTrial } from "../../engine/trial.ts";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowLeft, Camera, Check, Download, ImagePlus, Minus, Plus, RotateCcw, SwitchCamera,
+  ArrowLeft, Camera, Check, Download, ImagePlus, Minus, Plus, RotateCcw, Share2, SwitchCamera,
 } from "lucide-react";
 import {
   composePortrait, fitPose, freezePhoto, gesture, initialPose, maxSize, minSize, movePose, readPortraitFile,
 } from "../../engine/guardianPhoto";
+import { keepGuardianPhoto, type GuardianPhotoEntry } from "../../engine/guardianAlbum";
+import { canShareFiles, currentSaveWay, downloadPhoto, sharePhoto } from "../../engine/savePhoto";
 import { tx } from "../../i18n";
 import FeedbackButton from "../pilot/FeedbackButton";
 import {figures} from "../../engine/arCollection";
@@ -35,16 +37,7 @@ function BrandCorner({ ratio, side }: { ratio: number; side: "left" | "right" })
   </span>;
 }
 
-function download(blob: Blob, id: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "I.GUIDE-" + id + "-" + Date.now() + ".jpg";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
+const photoName = (id: string) => "I.GUIDE-" + id + "-" + Date.now() + ".jpg";
 
 export default function GuardianPhoto({ id, name, mission, initialFrame, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -66,6 +59,10 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     setFigureTry(n => n + 1);
   }, [setGraphics, setFigureTry]);
   const [busy, setBusy] = useState(false);
+  const [way] = useState(currentSaveWay);
+  const [shareable] = useState(canShareFiles);
+  // La copia de «Mis fotos»: una sola por foto tomada, aunque después se mueva la figura.
+  const [kept, setKept] = useState<{ shot: Shot; entry: GuardianPhotoEntry } | null>(null);
   const [feedback, setFeedback] = useState("");
   // Una foto guardada no se vuelve a guardar sin cambios: evita copias repetidas sin querer.
   const [savedFor, setSavedFor] = useState<{ pose: typeof pose; shot: Shot | null } | null>(null);
@@ -115,9 +112,12 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     try {
       if (video.readyState < 2 || !(video.srcObject as MediaStream | null)?.active) throw Error("video");
       const frame = freezePhoto(video, ratio, selfie);
+      const next: Shot = { frame, save: mission?.atShutter() };
       setPose(current);
-      setShot({ frame, save: mission?.atShutter() });
+      setShot(next);
       setFeedback("");
+      // Como en la cámara del celular: la foto queda guardada al tomarla, sin otro paso.
+      if (!mission) void save(next, current, way === "download");
     } catch { setFeedback(tx("Espera a que la cámara esté lista e inténtalo otra vez.")); }
   }
 
@@ -132,23 +132,51 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
     finally { setBusy(false); }
   }
 
-  async function save() {
-    if (!shot || busy || !graphics || !figure.current) return;
+  async function save(target = shot, at = pose, gallery = true) {
+    if (!target || busy || !graphics || !figure.current) return;
     setBusy(true);
     try {
-      const photo = await composePortrait(shot.frame, figure.current, current, await loadBrand());
-      if (shot.save) {
-        await shot.save(photo);
-        setSavedFor({ pose, shot });
+      const photo = await composePortrait(target.frame, figure.current, at, await loadBrand());
+      if (target.save) {
+        await target.save(photo);
         setFeedback(tx("Guardada en Mis recuerdos."));
         window.setTimeout(close, 1400);
-      } else {
-        download(photo, id);
-        setSavedFor({ pose, shot });
-        setFeedback(tx("Foto guardada. Está en Descargas y en tu galería."));
+        setSavedFor({ pose: at, shot: target });
+        noteTrial("photo");
+        return;
       }
+      const keeping = keepGuardianPhoto(photo, id, kept?.shot === target ? kept.entry : undefined)
+        .then(entry => { setKept({ shot: target, entry }); return true; }, () => false);
+      if (!gallery) {
+        if (!await keeping) setFeedback(tx("La foto todavía no se guardó. Toca «Guardar en la galería»."));
+        return;
+      }
+      if (way === "download") {
+        downloadPhoto(photo, photoName(id));
+        setFeedback(tx(await keeping
+          ? "Guardada en «Mis fotos» y en tu galería, álbum «Descargas» o «Download»."
+          : "Guardada en tu galería, álbum «Descargas» o «Download». No se pudo sumar a «Mis fotos»."));
+      } else if (way === "share") {
+        if (!await sharePhoto(photo, photoName(id))) {
+          setFeedback(tx("Falta la galería: toca «Guardar en la galería» y elige «Guardar imagen»."));
+          return;
+        }
+        setFeedback(tx("Listo. Si elegiste «Guardar imagen», la foto está en tu galería."));
+      } else {
+        setFeedback(tx("Este navegador no deja guardar en la galería. Haz una captura de pantalla o abre I·GUIDE en Chrome o Safari."));
+        return;
+      }
+      setSavedFor({ pose: at, shot: target });
       noteTrial("photo");
     } catch { setFeedback(tx("No se pudo guardar. Tu foto sigue aquí. Vuelve a intentarlo.")); }
+    finally { setBusy(false); }
+  }
+
+  async function share() {
+    if (!shot || busy || !figure.current) return;
+    setBusy(true);
+    try { await sharePhoto(await composePortrait(shot.frame, figure.current, pose, await loadBrand()), photoName(id)); }
+    catch { setFeedback(tx("No se pudo compartir. Vuelve a intentarlo.")); }
     finally { setBusy(false); }
   }
 
@@ -194,7 +222,7 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
       </div>
       <div className="gp-controls">
         <p role="status">{feedback || error || (shot
-          ? tx("¿Quedó bien? Aún puedes mover la figura.")
+          ? tx(mission || saved ? "¿Quedó bien? Aún puedes mover la figura." : savedFor?.shot === shot ? "Tu foto ya está guardada. Si moviste la figura, guárdala otra vez." : kept?.shot === shot ? "Guardada en «Mis fotos». Para tenerla también en tu celular, toca «Guardar en la galería»." : "Mueve la figura si quieres y toca «Guardar en la galería». Si sales antes, la foto se pierde.")
           : ready ? tx("Arrastra con un dedo. Con dos cambia el tamaño.") : tx(slow ? "La cámara está tardando. Si el celular te pide permiso, acéptalo. También puedes tocar Reintentar." : "Abriendo la cámara…"))}</p>
         <div className="gp-sides">
           {["Izquierda", "Centro", "Derecha"].map((label, i) => {
@@ -216,10 +244,14 @@ export default function GuardianPhoto({ id, name, mission, initialFrame, close }
           <button type="button" disabled={busy} onClick={() => {
             setFeedback(""); setShot(null); restart();
           }}><RotateCcw size={18}/>{tx("Repetir")}</button>
-          <button type="button" className={saved ? "gp-save gp-saved" : "gp-save"} disabled={busy || !graphics || saved} onClick={save}>
+          {saved && !mission && shareable ?
+          <button type="button" className="gp-save" disabled={busy} onClick={() => void share()}>
+            <Share2 size={20}/>{tx("Compartir foto")}
+          </button> :
+          <button type="button" className={saved ? "gp-save gp-saved" : "gp-save"} disabled={busy || !graphics || saved} onClick={() => void save()}>
             {mission || saved ? <Check size={21}/> : <Download size={20}/>}
-            {tx(saved ? "Guardada" : busy ? "Guardando…" : mission ? "Guardar recuerdo" : "Descargar foto")}
-          </button>
+            {tx(saved ? "Guardada" : busy ? "Guardando…" : mission ? "Guardar recuerdo" : "Guardar en la galería")}
+          </button>}
         </div> : <>
           {/* Si el navegador no abre la cámara, la app de cámara del celular siempre puede. */}
           {/* El campo queda montado siempre: si no, la foto se perdería al volver de esa app. */}
