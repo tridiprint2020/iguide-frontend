@@ -1434,9 +1434,6 @@ const en: Record<string, string> = {
   "Sitio arqueológico de Arwaturo": "Arwaturo Archaeological Site",
   "Construcciones de piedra en fila sobre un cerro de Áhuac, encima de la laguna de Ñahuinpuquio. Hay que subir a pie, y arriba la vista abarca el valle y, con cielo limpio, el Huaytapallana. No te subas a los muros. Lleva sombrero, agua y casaca: casi no hay sombra.": "A row of stone buildings on a hill in Áhuac, above Ñahuinpuquio lagoon. You climb on foot, and from the top the view takes in the valley and, under clear skies, Mount Huaytapallana. Do not climb on the walls. Bring a hat, water and a jacket: there is almost no shade.",
   "En Áhuac, sobre la laguna de Ñahuinpuquio": "In Áhuac, above Ñahuinpuquio lagoon",
-  "Virgen de Piedra Parada": "Piedra Parada Virgin",
-  "Una Virgen monumental sobre un cerro de Concepción, dentro del complejo turístico Piedra Parada. Se puede subir por dentro de la imagen para mirar el valle; hay partes de techo bajo, así que cuida la cabeza. Combínala con el convento de Ocopa.": "A monumental statue of the Virgin on a hill in Concepción, inside the Piedra Parada tourist complex. You can climb up inside the statue to look over the valley; some parts have a low ceiling, so mind your head. Combine it with the Ocopa convent.",
-  "En la ciudad de Concepción": "In the town of Concepción",
   "Wawi Wawi, gigantes de arcilla": "Wawi Wawi, Clay Giants",
   "Torres de arcilla que la lluvia y el viento tallaron en un cerro cerca de Mito. El sendero tiene gradas y descansos, y hasta la cima son unos 15 a 35 minutos, según tu paso. Anda temprano y con buen tiempo: más tarde corre viento. No te apoyes en las formaciones y lleva agua y sombrero.": "Clay towers carved by rain and wind on a hill near Mito. The trail has steps and rest stops, and it takes about 15 to 35 minutes to reach the top, depending on your pace. Go early and in good weather: it gets windy later. Do not lean on the formations, and bring water and a hat.",
   "Cerca de Mito": "Near Mito",
@@ -1507,6 +1504,16 @@ const en: Record<string, string> = {
   "Mis cosas": "My things",
   "Me gusta": "Liked",
   "Mis fotos": "My photos",
+  "Capilla Cristo Pobre": "Cristo Pobre Chapel",
+  "Capilla blanca de estilo gótico en el centro de Jauja, con dos torres y un aire a Notre Dame de París. Su construcción empezó en 1920. Casi siempre está cerrada, así que cuenta con verla desde la reja; para entrar, pregunta por el horario de misa.": "White Gothic-style chapel in downtown Jauja, with two towers and a hint of Notre-Dame de Paris. Construction began in 1920. It is almost always closed, so expect to see it from the gate; to go inside, ask about Mass times.",
+  "Plaza de Armas de Jauja": "Jauja Main Square",
+  "La plaza principal de Jauja, la primera capital del Perú. Aquí se proclamó la independencia en 1820 y desde 1989 es ambiente urbano monumental. Tiene al frente la iglesia matriz, y la capilla Cristo Pobre queda a pocas cuadras.": "The main square of Jauja, Peru’s first capital. Independence was proclaimed here in 1820, and it has been a protected urban landmark since 1989. The main church faces it, and the Cristo Pobre Chapel is a few blocks away.",
+  "Parque de los Sombreros": "Park of the Hats",
+  "Plaza de El Tambo con esculturas de sombreros tradicionales gigantes, buena para una foto rápida. Está cerca del mercado del distrito. Es pequeña: en media hora la recorres.": "A square in El Tambo with sculptures of giant traditional hats, good for a quick photo. It is close to the district market. It is small: half an hour is enough.",
+  "En El Tambo": "In El Tambo",
+  "Yalpana Wasi, Lugar de la Memoria": "Yalpana Wasi, Place of Memory",
+  "Museo sobre la violencia que vivió la región entre 1980 y 2000, contada con fotos, murales, mates burilados y alfombras. Son cinco pisos por escaleras y el tema es fuerte: piénsalo bien si vas con niños. Abre lunes, miércoles y viernes por la mañana. El ingreso es gratuito. Confirma antes de ir, porque su horario cambia.": "A museum about the violence the region lived through between 1980 and 2000, told with photos, murals, carved gourds and rugs. It has five floors with stairs and the subject is hard: think twice if you are going with children. Open Monday, Wednesday and Friday mornings. Admission is free. Check before you go, because its hours change.",
+  "Exposición permanente": "Permanent exhibition",
 };
 
 export default en;
